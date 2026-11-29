@@ -12,6 +12,7 @@
 #include "data_move.h"
 #include "data_transfer.h"
 #include "saves_ui.h"
+#include "coop_ui.h"
 #include "disc_import.h"
 #include "ds3_ui.h"
 #include "file_browser.h"
@@ -139,6 +140,8 @@ class LauncherUi {
   AchievementsScreen achievements_screen_;
   Ds3Screen ds3_screen_;  // R3 / 3: the 3DS games (ds3_ui.h)
   SavesScreen saves_screen_;  // RT / S
+  CoopScreen coop_screen_;    // L3 / C: play together online (coop_ui.h), only with the co-op add-on
+  bool coop_available_ = false;  // the add-on is installed (looked for in Refresh)
   size_t running_game_ = 0;          // AllGames index of the running game
   uint64_t last_auto_backup_ = 0;    // MonotonicMs of the last automatic copy
   SetupScreen setup_;  // the first-run setup

@@ -398,11 +398,13 @@ void LauncherUi::ApplyHubSettings() {
   achievements_screen_.Init(regular_, bold_, german_);
   ds3_screen_.Init(regular_, bold_, german_);
   saves_screen_.Init(regular_, bold_, german_);
+  coop_screen_.Init(regular_, bold_, german_);
   setup_.Init(regular_, bold_, german_);
 }
 
 void LauncherUi::Refresh() {
   FindGames(found_, launcher_dir_);
+  coop_available_ = !CoopAddonPath().empty();
   setups_.clear();
   installed_versions_.clear();
   for (size_t i = 0; i < AllGames().size(); ++i) {
@@ -1788,6 +1790,7 @@ bool LauncherUi::Draw(float width, float height) {
                        : browser_.is_open()             ? "files"
                        : profiles_screen_.is_open()     ? "profiles"
                        : saves_screen_.is_open()        ? "saves"
+                       : coop_screen_.is_open()         ? "coop"
                        : achievements_screen_.is_open() ? "achievements"
                        : ds3_screen_.is_open()          ? "3ds"
                        : figures_screen_.is_open()      ? "figures"
@@ -3374,6 +3377,10 @@ bool LauncherUi::DrawScreens(float width, float height) {
     saves_screen_.Draw(width, height);
     return true;
   }
+  if (coop_screen_.is_open()) {
+    coop_screen_.Draw(width, height);
+    return true;
+  }
   if (achievements_screen_.is_open()) {
     achievements_screen_.Draw(width, height);
     return true;
@@ -3710,6 +3717,15 @@ bool LauncherUi::DrawScreens(float width, float height) {
       selected_ < found_.size() && !found_[selected_].exe.empty()) {
     saves_screen_.Open(selected_, found_[selected_].exe, GameBackground(selected_));
   }
+  // L3 / C: play the chosen game together online (coop_ui.h), when the co-op add-on is installed.
+  if ((ImGui::IsKeyPressed(ImGuiKey_GamepadL3, false) || ImGui::IsKeyPressed(ImGuiKey_C, false)) &&
+      coop_available_ && selected_ < found_.size() && !found_[selected_].exe.empty()) {
+    const size_t game = selected_;
+    coop_screen_.Open(game, found_[game].exe, GameBackground(game), [this, game] {
+      Start(game);  // the launcher's usual start: it says why when it can't
+      return started_ != nullptr;
+    });
+  }
   // Back / P: the profiles (profiles_ui.h).
   if (profile_clicked || ImGui::IsKeyPressed(ImGuiKey_GamepadBack, false) || ImGui::IsKeyPressed(ImGuiKey_P, false)) {
     profiles_screen_.Open(&found_);
@@ -3833,6 +3849,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
   hx = Hint(dl, bold_, hs, {hx, hy}, "RT", Rgba(80, 90, 140), german_ ? "Spielst\xC3\xA4nde" : "Saves");
   hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Profile" : "Profiles", "P");
   hx = Hint(dl, bold_, hs, {hx, hy}, "R3", Rgba(80, 90, 140), "3DS", "3");
+  if (coop_available_) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "L3", Rgba(80, 90, 140), german_ ? "Zusammen" : "Together", "C");
+  }
   hx = Hint(dl, bold_, hs, {hx, hy}, "LB", Rgba(80, 90, 140), "Launcher");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
             import_.running() ? (german_ ? "Einlesen abbrechen" : "Stop") : (german_ ? "Beenden" : "Quit"));

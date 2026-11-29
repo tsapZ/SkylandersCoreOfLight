@@ -107,6 +107,7 @@ constexpr const char* kUsage =
     "  --documents=<folder>      where the saves and figures go (a copy, to try)\n"
     "  --install_dir=<folder>    where games installed from the launcher go\n"
     "  --offline                 no release check, no download\n"
+    "  --coop_addon=<exe>        the co-op add-on from another place (test)\n"
     "  --fullscreen              start fullscreen\n"
     "  --no_game_art             no game pictures (scripted screenshots)\n"
     "  --own_font                the launcher's own font, as under Wine\n"
@@ -150,6 +151,9 @@ ParseResult ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts,
         coreoflight::SetStartBackdropFromGame(true);  // launcher_ui.h (#78: to compare the two)
       } else if (arg == "--own_font") {
         g_own_font = true;  // the fallback font (Noto Sans) as under Wine
+      } else if (arg.starts_with("--coop_addon=")) {
+        // The co-op add-on from another place (coop_ui.h; a dev build, to try the screen).
+        coreoflight::SetCoopAddonPath(coreoflight::PathFromUtf8(arg.substr(13)));
       } else if (arg == "--offline") {
         // No releases, no check, nothing downloaded or installed from GitHub (scripted tests).
         coreoflight::SetOffline(true);
