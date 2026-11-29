@@ -439,6 +439,13 @@ def check_repo(repo, history=False):
     private = [e for e in emails if not e.endswith("users.noreply.github.com") and e != "noreply@github.com"]
     if private:
         problems.append(f"commits with a non-noreply e-mail: {sorted(private)}")
+    # The launcher's "What's new" (src/whats_new.h) is rewritten for each release; 0.6.0-beta.1 first shipped with the
+    # last release's lines (2026-11-29). Unchanged since the newest version tag: the old text would show as new.
+    whats_new = d / "src" / "whats_new.h"
+    if whats_new.exists():
+        tags = sk.git(repo, "tag", "--list", "v*", "--sort=-v:refname").split()
+        if tags and not sk.git(repo, "diff", "--name-only", tags[0], "HEAD", "--", "src/whats_new.h").strip():
+            problems.append(f"src/whats_new.h is unchanged since {tags[0]}: rewrite it for this release")
     scan_roots = [d / "installer" / "staging"]
     scan_roots += [p for p in (d / "dist").glob("*-linux-*-release") if p.is_dir()]
     # The other builds' exes (sk.SIBLINGS) in every package: the game names them in its disc check.
