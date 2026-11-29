@@ -1901,6 +1901,11 @@ bool LauncherUi::Draw(float width, float height) {
 // A game installed with its disc but without its pictures (achievements.txt is the last thing the
 // export writes): the game writes them, hidden and muted, one game at a time and after the title
 // music (games.h StartPictureExport). The library, the cards and the achievements then have them.
+LauncherUi::~LauncherUi() {
+  if (pictures_process_) TerminateAndCloseProcess(pictures_process_);
+  if (export_process_) TerminateAndCloseProcess(export_process_);
+}
+
 void LauncherUi::UpdatePictureExport() {
   if (pictures_tried_.size() != found_.size()) pictures_tried_.assign(found_.size(), false);
   if (pictures_process_) {

@@ -40,6 +40,9 @@ void SetStartBackdropFromGame(bool on);
 
 class LauncherUi {
  public:
+  // Ends the hidden helpers still running (a game writing its pictures or title music): closing the
+  // launcher left them going for up to 200 s.
+  ~LauncherUi();
   void Init(const std::filesystem::path& launcher_dir, ImFont* regular, ImFont* bold);
   // Draws a frame into the whole window. Returns false when the launcher should close.
   bool Draw(float width, float height);
