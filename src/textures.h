@@ -55,5 +55,8 @@ void ReleaseTextures();
 // picture is one of the games' (discs, figures, hats, achievements), so LoadTexture gives none and
 // the screens draw their own placeholders (an element's colour and initial, the plain backdrop).
 void SetNoGameArt(bool on);
+// Also no game started in the background to write its pictures or title music (a scripted test's
+// launcher found the developer builds next to it and ran one without the test's GPU turn, 2026-11-29).
+bool NoGameArt();
 
 }  // namespace coreoflight

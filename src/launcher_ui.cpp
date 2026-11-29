@@ -1913,7 +1913,7 @@ void LauncherUi::UpdatePictureExport() {
     hero_checked_ = -100.0;  // the cards' hero pictures looked for again
     CountAchievements();
   }
-  if (export_process_ || starting_ || install_process_ || import_.running()) return;
+  if (export_process_ || starting_ || install_process_ || import_.running() || NoGameArt()) return;
   for (size_t i = 0; i < found_.size(); ++i) {
     const Found& f = found_[i];
     if (pictures_tried_[i] || f.exe.empty() || f.disc.load() != DiscState::kMatches) continue;
@@ -1943,7 +1943,7 @@ void LauncherUi::UpdateTitleMusicExport() {
       CloseProcessHandle(export_process_);
     }
   }
-  if (!hub_.title_music || selected_ >= found_.size() || export_tried_[selected_]) return;
+  if (!hub_.title_music || selected_ >= found_.size() || export_tried_[selected_] || NoGameArt()) return;
   const Found& f = found_[selected_];
   if (f.exe.empty() || f.disc.load() != DiscState::kMatches) return;
   std::error_code ec;
