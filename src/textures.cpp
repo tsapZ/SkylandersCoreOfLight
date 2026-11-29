@@ -194,6 +194,7 @@ void SetTextureDevice(void* device) { g_gl_ready = device != nullptr; }
 bool g_no_game_art = false;
 
 void SetNoGameArt(bool on) { g_no_game_art = on; }
+bool NoGameArt() { return g_no_game_art; }
 
 ImTextureID LoadTexture(const std::filesystem::path& path) {
   if (g_no_game_art) return ImTextureID{};
