@@ -465,10 +465,9 @@ void SettingsScreen::Draw(float width, float height) {
         SetSlider(settings[i], s.slider_min + int(std::lround(f * float(s.slider_max - s.slider_min))));
       }
     }
-    if (hovered && !slider && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-      row_ = i;
-      Step(1);
-    }
+    // A left click steps forward, on the "<" left of the value back (Core of Light #172: a tap on
+    // the "<" went forward, 30 -> 60 -> 120); see the value's place below.
+    const bool left_click = hovered && !slider && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
     if (hovered && !slider && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
       row_ = i;
       Step(-1);
@@ -498,6 +497,12 @@ void SettingsScreen::Draw(float width, float height) {
     const std::string value = FitStart(bold_, vs, ValueLabel(s), std::max(room, 80 * u));
     const float vw = TextWidth(bold_, vs, value.c_str());
     const float vx = b.x - 40 * u - vw;
+    if (left_click) {
+      row_ = i;
+      // The "<" is drawn at vx - 28u: a click from there to the value counts as the "<".
+      const bool on_back_arrow = io.MousePos.x >= vx - 40 * u && io.MousePos.x < vx - 4 * u;
+      Step(on_back_arrow ? -1 : 1);
+    }
     Text(dl, bold_, vs, {vx, y + 10 * u}, enabled ? kGold : greyed, value);
     if (chosen && enabled && s.type != "action" && (!s.options.empty() || s.type == "bool")) {
       Text(dl, bold_, vs, {vx - 28 * u, y + 10 * u}, kDim, "<");
