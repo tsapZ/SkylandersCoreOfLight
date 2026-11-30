@@ -12,12 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Settings: a click or tap on the \"<\" of a setting steps back (#172).",
-     "Einstellungen: Ein Klick oder Tippen auf das \xE2\x80\x9E<\xE2\x80\x9C einer Einstellung geht einen Schritt "
-     "zur\xC3\xBC" "ck (#172)."},
-    {"Closing Core of Light also ends the hidden helpers that collect a game's pictures and title music.",
-     "Beim Schlie\xC3\x9F" "en beendet Core of Light auch die versteckten Helfer, die Bilder und Titelmusik eines "
-     "Spiels sammeln."},
+    {"The Wii U figures (Donkey Kong, Bowser and their vehicles) now come into SuperChargers and Imaginators on Linux "
+     "and the Steam Deck too (#173).",
+     "Die Wii-U-Figuren (Donkey Kong, Bowser und ihre Fahrzeuge) kommen jetzt auch unter Linux und auf dem Steam Deck "
+     "in SuperChargers und Imaginators (#173)."},
 };
 
 }  // namespace coreoflight
