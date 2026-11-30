@@ -8,6 +8,7 @@
 
 #include "games.h"
 #include "key_names.h"
+#include "wiiu_figures.h"
 #include "portal/data_folder.h"
 
 namespace coreoflight {
@@ -413,12 +414,9 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   page.settings.push_back(std::move(sc_language));
   // The Wii U figures from the player's own Wii U game (wiiu_figures.h, #56): SkyP4tcher's converters; the value says
   // whether they are in (LauncherUi::WiiuLabel), pressing again takes them out. Linux too since #173 (its own package).
-#ifdef _WIN32
-  const char* converter_size = "111 MB";
-#else
-  const char* converter_size = "140 MB";
-#endif
+  const std::string converter_size = WiiuFigures::PackageSize();
   for (const bool sc : {true, false}) {
+    if (!WiiuFigures::Supported()) break;  // no package for this platform (arm64 Linux): no rows
     GameSetting wiiu;
     wiiu.cvar = sc ? "sc_wiiu" : "im_wiiu";
     wiiu.en = sc ? "SuperChargers: Wii U figures" : "Imaginators: Wii U figures";

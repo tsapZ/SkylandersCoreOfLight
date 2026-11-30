@@ -125,11 +125,26 @@ def untar(path, target, strip_top=True, only=None):
             dest.parent.mkdir(parents=True, exist_ok=True)
             with t.extractfile(m) as src, open(dest, "wb") as out:
                 shutil.copyfileobj(src, out)
-    for dest, link, relative in links:
-        source = (dest.parent / link) if relative else (target / link)
-        if source.is_file() and not (dest.exists() and os.path.samefile(source, dest)):
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, dest)
+    # In passes: a link to a link listed later gets its file once that one is there. A target outside the folder
+    # (an absolute path, or ../ out of it) is refused.
+    inside = str(target.resolve())
+    for _ in range(8):
+        left = []
+        for dest, link, relative in links:
+            source = (dest.parent / link) if relative else (target / link)
+            if os.path.commonpath([str(source.resolve()), inside]) != inside:
+                raise SystemExit(f"{path.name}: the link {dest.name} -> {link} leaves the folder")
+            if source.is_file():
+                if not (dest.exists() and os.path.samefile(source, dest)):
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, dest)
+            else:
+                left.append((dest, link, relative))
+        if len(left) == len(links):
+            break
+        links = left
+    for dest, link, _ in links:
+        print(f"note: {dest.name} -> {link} left out (a link to a folder or to nothing)")
 
 
 def build_linux(out, cache):
@@ -168,7 +183,8 @@ def build_linux(out, cache):
             shutil.copy(lic, stage / "LICENSES" / f"{project}.txt")
         manifest["parts"].append({"name": project, "version": version, "url": wheel["url"], "sha256": digest})
 
-    if FFMPEG_LINUX.get("sha256") and (cache / FFMPEG_LINUX["asset"]).exists():
+    pinned = bool(FFMPEG_LINUX.get("sha256") and (cache / FFMPEG_LINUX["asset"]).exists())
+    if pinned:
         url = f"https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/{FFMPEG_LINUX['asset']}"
         path, digest = fetch(url, cache, FFMPEG_LINUX["asset"], FFMPEG_LINUX["sha256"])
     else:
@@ -180,14 +196,8 @@ def build_linux(out, cache):
     (stage / "ffmpeg" / "bin" / "ffmpeg").replace(stage / "ffmpeg" / "ffmpeg")
     (stage / "ffmpeg" / "bin").rmdir()
     (stage / "ffmpeg" / "LICENSE.txt").replace(stage / "LICENSES" / "ffmpeg.txt")
-    # Its symbols out (136 MB as shipped): strip under WSL, the build machine being Windows.
-    r = subprocess.run(["wsl", "-u", "root", "--", "strip", "--strip-unneeded", wsl_path(stage / "ffmpeg" / "ffmpeg")],
-                       capture_output=True, text=True, timeout=300)
-    if r.returncode:
-        raise SystemExit("strip ffmpeg failed: " + r.stderr[-400:])
     manifest["parts"].append({"name": "ffmpeg", "version": FFMPEG_LINUX["asset"], "url": url, "sha256": digest,
-                              "pinned": bool(FFMPEG_LINUX["sha256"]), "stripped": True,
-                              "source": "https://github.com/FFmpeg/FFmpeg"})
+                              "pinned": pinned, "source": "https://github.com/FFmpeg/FFmpeg"})
 
     for repo, tag_name, script in TOOLS:
         commit = get_json(f"https://api.github.com/repos/{OWNER}/{repo}/commits/{tag_name}")["sha"]
@@ -206,8 +216,6 @@ def build_linux(out, cache):
         "Core of Light downloads and runs it; manifest.json says where every part comes from, LICENSES has\n"
         "their licences (the tools are LGPL-2.1-or-later, ffmpeg is an LGPL build).\n", encoding="utf-8")
 
-    check_linux(stage)
-
     archive = out / f"{stage.name}.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in sorted(stage.rglob("*")):
@@ -221,6 +229,7 @@ def build_linux(out, cache):
             info.compress_type = zipfile.ZIP_DEFLATED
             with open(f, "rb") as src:
                 z.writestr(info, src.read(), compresslevel=9)
+    check_linux(archive, stage.name)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (out / (archive.name + ".sha256")).write_text(f"{digest}  {archive.name}\n", encoding="ascii")
     print(f"{archive} {archive.stat().st_size // (1 << 20)} MB sha256 {digest}")
@@ -230,34 +239,54 @@ def build_linux(out, cache):
 
 
 def wsl_path(p):
-    """A Windows path as WSL sees it (/mnt/<drive>/...)."""
+    """A Windows path on a drive letter as WSL sees it (/mnt/<drive>/...)."""
     drive, rest = os.path.splitdrive(str(pathlib.Path(p).resolve()))
+    if len(drive) != 2 or drive[1] != ":":
+        raise SystemExit(f"{p}: not on a drive letter (WSL reaches those as /mnt/<letter>)")
     return "/mnt/" + drive.rstrip(":").lower() + rest.replace("\\", "/")
 
 
-def check_linux(stage):
-    """As check(), run under WSL (the build machine is Windows): numpy and scipy.signal import with the package's own
-    Python, both tools answer --help with --install / --uninstall, ffmpeg has xma2."""
-    root = wsl_path(stage)
-    env = (f"env -i HOME=/tmp PATH={root}/ffmpeg:/usr/bin:/bin PYTHONPATH={root}/site-packages "
+def check_linux(archive, top):
+    """The finished zip as a player gets it: unpacked under WSL by the normal user (not root) into a scratch folder,
+    each file with the mode the zip gives it (as the launcher's unpacker does), nothing chmod-ed afterwards; then
+    numpy and scipy.signal import with the package's Python, both tools answer --help with --install / --uninstall,
+    ffmpeg has xma2. The build machine is Windows, so all of it runs through wsl."""
+    import shlex
+    q = shlex.quote
+    scratch = "/tmp/coreoflight-wiiu-check"
+    unpack = ("import os, sys, zipfile\n"
+              "z = zipfile.ZipFile(sys.argv[1])\n"
+              "for i in z.infolist():\n"
+              "    path = z.extract(i, sys.argv[2])\n"
+              "    mode = (i.external_attr >> 16) & 0o777\n"
+              "    if mode: os.chmod(path, mode)\n")
+    root = f"{scratch}/{top}"
+    env = (f"env -i HOME=/tmp PATH={q(root + '/ffmpeg')}:/usr/bin:/bin PYTHONPATH={q(root + '/site-packages')} "
            "PYTHONNOUSERSITE=1 LANG=C.UTF-8")
-    py = f"{root}/python/bin/python3"
-    wsl = lambda script: subprocess.run(["wsl", "-u", "root", "--", "bash", "-c", script], capture_output=True,
-                                        text=True, timeout=600)
-    r = wsl(f"chmod +x {root}/python/bin/* {root}/ffmpeg/ffmpeg; cd {root} && {env} {py} -c "
-            "'import numpy, scipy, scipy.signal; print(numpy.__version__, scipy.__version__)'")
+    py = q(f"{root}/python/bin/python3")
+
+    def wsl(script):
+        return subprocess.run(["wsl", "--", "bash", "-c", script], capture_output=True, text=True, timeout=900)
+
+    r = wsl(f"rm -rf {scratch} && mkdir -p {scratch} && python3 -c {q(unpack)} {q(wsl_path(archive))} {scratch}")
     if r.returncode:
-        raise SystemExit("linux python check failed: " + (r.stderr or r.stdout)[-800:])
-    print("linux python ok:", r.stdout.strip())
-    for repo, _, script in TOOLS:
-        r = wsl(f"cd {root} && {env} {py} {root}/{repo}/{script} --help")
-        if r.returncode or "usage" not in r.stdout.lower() or "--install" not in r.stdout or "--uninstall" not in r.stdout:
-            raise SystemExit(f"linux {repo} --help failed: {(r.stderr or r.stdout)[-800:]}")
-        print(f"linux {repo} ok")
-    r = wsl(f"{root}/ffmpeg/ffmpeg -hide_banner -decoders")
-    if r.returncode or " xma2 " not in r.stdout:
-        raise SystemExit("linux ffmpeg has no xma2 decoder: " + r.stderr[-400:])
-    print("linux ffmpeg ok: xma2 decoder")
+        raise SystemExit("linux unpack failed: " + (r.stderr or r.stdout)[-800:])
+    try:
+        r = wsl(f"cd {q(root)} && {env} {py} -c 'import numpy, scipy, scipy.signal; print(numpy.__version__, scipy.__version__)'")
+        if r.returncode:
+            raise SystemExit("linux python check failed: " + (r.stderr or r.stdout)[-800:])
+        print("linux python ok:", r.stdout.strip())
+        for repo, _, script in TOOLS:
+            r = wsl(f"cd {q(root)} && {env} {py} {q(root + '/' + repo + '/' + script)} --help")
+            if r.returncode or "usage" not in r.stdout.lower() or "--install" not in r.stdout or "--uninstall" not in r.stdout:
+                raise SystemExit(f"linux {repo} --help failed: {(r.stderr or r.stdout)[-800:]}")
+            print(f"linux {repo} ok")
+        r = wsl(f"{q(root + '/ffmpeg/ffmpeg')} -hide_banner -decoders")
+        if r.returncode or " xma2 " not in r.stdout:
+            raise SystemExit("linux ffmpeg has no xma2 decoder: " + r.stderr[-400:])
+        print("linux ffmpeg ok: xma2 decoder")
+    finally:
+        wsl(f"rm -rf {scratch}")
 
 
 def main():
