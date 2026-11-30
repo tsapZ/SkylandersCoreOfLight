@@ -89,13 +89,15 @@ std::filesystem::path CoopAddonPath() {
 }
 
 // The running add-on: its process with stdin and stdout as pipes, a thread reading its lines (coop_probe's
-// lines: JOIN/REPLY <code>, WAITING, CONNECTED ..., ENDED <why>, ERROR <text>).
+// lines: JOIN/REPLY <code>, WAITING, CONNECTED ..., CHECK ..., ENDED <why>, ERROR <text>).
 struct CoopScreen::Addon {
   std::mutex mutex;
   std::string code;       // ours to send (JOIN on the host, REPLY on the guest)
   bool waiting = false;   // the host waits for the game's window
   bool connected = false;
   std::string ended;      // why it ended ("" while it runs)
+  int check_rtt = -1;     // the connection check's round trip in ms (-1: none yet)
+  bool check_slow = false;  // the check found the line too slow for 720p60
   std::string error;
   bool given = false;     // the other side's code went in
 #ifdef _WIN32
@@ -113,6 +115,11 @@ struct CoopScreen::Addon {
     } else if (line.rfind("CONNECTED", 0) == 0) {
       connected = true;
       waiting = false;
+    } else if (line.rfind("CHECK ", 0) == 0) {
+      // "CHECK rtt=<ms> shown=<n>/<m> latency=<ms> kbps=<n> -> ok|slow"
+      const size_t at = line.find("rtt=");
+      if (at != std::string::npos) check_rtt = std::atoi(line.c_str() + at + 4);
+      check_slow = line.size() >= 4 && line.compare(line.size() - 4, 4, "slow") == 0;
     } else if (line.rfind("ENDED", 0) == 0) {
       ended = line.size() > 6 ? line.substr(6) : "ended";
     } else if (line.rfind("ERROR", 0) == 0) {
@@ -296,9 +303,12 @@ void CoopScreen::Draw(float width, float height) {
     if (back) open_ = false;
   } else if (addon_) {
     std::string code, ended, error;
-    bool waiting, connected, given;
+    bool waiting, connected, given, check_slow;
+    int check_rtt;
     {
       std::lock_guard lock(addon_->mutex);
+      check_rtt = addon_->check_rtt;
+      check_slow = addon_->check_slow;
       code = addon_->code;
       ended = addon_->ended;
       error = addon_->error;
@@ -354,6 +364,15 @@ void CoopScreen::Draw(float width, float height) {
       status = german_ ? "Verbinde ..." : "Connecting ...";
     }
     Text(dl, bold_, 22 * u, {left, y + 8 * u}, status_col, status, panel_w);
+    // The connection check's result under it (the add-on measured the line before the game's picture).
+    if (connected && error.empty() && ended.empty() && check_rtt >= 0) {
+      const std::string rtt = std::to_string(check_rtt);
+      const std::string line =
+          check_slow ? (german_ ? "Die Verbindung ist langsam (" + rtt + " ms): das Bild kann ruckeln."
+                                : "The connection is slow (" + rtt + " ms): the picture may stutter.")
+                     : (german_ ? "Verbindung gepr\xC3\xBC" "ft: " + rtt + " ms." : "Connection checked: " + rtt + " ms.");
+      Text(dl, regular_, 18 * u, {left, y + 40 * u}, check_slow ? kRed : kDim, line, panel_w);
+    }
 
     if (copy_now && Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
       ImGui::SetClipboardText(code.c_str());
