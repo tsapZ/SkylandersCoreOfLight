@@ -411,9 +411,13 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   sc_language.type = "action";
   sc_language.options = {{"", "Choose", "W\xC3\xA4hlen"}};
   page.settings.push_back(std::move(sc_language));
-#ifdef _WIN32
   // The Wii U figures from the player's own Wii U game (wiiu_figures.h, #56): SkyP4tcher's converters; the value says
-  // whether they are in (LauncherUi::WiiuLabel), pressing again takes them out.
+  // whether they are in (LauncherUi::WiiuLabel), pressing again takes them out. Linux too since #173 (its own package).
+#ifdef _WIN32
+  const char* converter_size = "111 MB";
+#else
+  const char* converter_size = "140 MB";
+#endif
   for (const bool sc : {true, false}) {
     GameSetting wiiu;
     wiiu.cvar = sc ? "sc_wiiu" : "im_wiiu";
@@ -422,20 +426,21 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     wiiu.help_en = std::string("The Wii U version of ") + (sc ? "SuperChargers" : "Imaginators") +
                    " has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or "
                    "the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
-                   "Nintendo). The converter is downloaded once (111 MB); the conversion takes a few minutes. Your "
+                   "Nintendo). The converter is downloaded once (" + converter_size +
+                   "); the conversion takes a few minutes. Your "
                    "game's original files are kept, and pressing here again puts them back.";
     wiiu.help_de = std::string("Die Wii-U-Version von ") + (sc ? "SuperChargers" : "Imaginators") +
                    " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle dein eigenes Wii-U-Spiel, "
                    "Cemus .wua, wie sie ist, oder den entpackten Ordner, und SkyP4tchers Konverter bringt sie in dein "
                    "Xbox-360-Spiel (das "
-                   "Portalmen\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (111 MB); die "
+                   "Portalmen\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
+                   "); die "
                    "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und ein "
                    "erneuter Druck hier legt sie zur\xC3\xBC" "ck.";
     wiiu.type = "action";
     wiiu.options = {{"", "Add", "Hinzuf\xC3\xBCgen"}};
     page.settings.push_back(std::move(wiiu));
   }
-#endif
   // The games' updates without asking (#27, the owner's wish: on unless someone wants to keep a version).
   page.settings.push_back(Switch(
       "auto_update_games", "Update games by themselves", "Spiele automatisch aktualisieren",

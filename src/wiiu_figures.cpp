@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <string_view>
 #include <thread>
 #include <utility>
 #include <vector>
@@ -24,6 +25,17 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#else
+#include <cerrno>
+#include <fcntl.h>
+#include <signal.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
+extern char** environ;
 #endif
 
 namespace coreoflight {
@@ -37,10 +49,22 @@ namespace {
 // the setting's name in the code; v0.2.1 missed them, SkyP4tcher 2026-11-20); 111 MB). A new tool
 // version means a new package with a new name, URL and hash here (an unpacked package is never looked at again).
 // COREOFLIGHT_WIIU_PACKAGE=<zip> takes a local copy instead of the download (tests); its hash must match all the same.
+#ifdef _WIN32
 constexpr char kPackageName[] = "CoreOfLight-WiiU-Tools-3";
 constexpr char kPackageUrl[] =
     "https://github.com/tsapZ/CoreOfLight-WiiU-Tools/releases/download/v3/CoreOfLight-WiiU-Tools-3.zip";
 constexpr char kPackageSha256[] = "cddf3ae1e064ab6eab70f648cba4353b9f585f225cbdb4590741d9ca669ed836";
+constexpr char kPackageSize[] = "111 MB";
+#else
+// Linux x86_64 (#173, the Steam Deck): the same tools and versions, with python-build-standalone's CPython 3.14.10,
+// numpy and scipy's manylinux_2_28 wheels and BtbN's static LGPL ffmpeg (stripped); 140 MB. The Python finds the
+// packages through PYTHONPATH (RunPython), the executables get their x bits back after unpacking.
+constexpr char kPackageName[] = "CoreOfLight-WiiU-Tools-3-linux-x86_64";
+constexpr char kPackageUrl[] =
+    "https://github.com/tsapZ/CoreOfLight-WiiU-Tools/releases/download/v3/CoreOfLight-WiiU-Tools-3-linux-x86_64.zip";
+constexpr char kPackageSha256[] = "ecfc99f77cb9c3ff323cce2cc8671ce05e1ff3f4dbc44f11666454f9a490aaca";
+constexpr char kPackageSize[] = "140 MB";
+#endif
 
 // The tools do the whole job in the game folder themselves (SkyP4tcher's v0.2.0, made for this button, CoL #56):
 // `--wiiu <folder> --install <game folder>` converts, copies into rom\archives, sets the .igx files and the .toml
@@ -54,6 +78,10 @@ struct Tool {
   const char* name_en;
   const char* name_de;
 };
+
+// A command line argument as the platform passes it (UTF-16 on Windows, the path's bytes elsewhere).
+using Arg = fs::path::string_type;
+Arg A(std::string_view ascii) { return Arg(ascii.begin(), ascii.end()); }
 
 const Tool& ToolFor(WiiuFigures::Game game) {
   static const Tool kSuperChargers{"superpatcher/superpatcher.py", "superpatcher-backup", "SuperChargers",
@@ -123,7 +151,8 @@ bool EnsurePackage(WiiuFigures::Shared& s, bool german, std::string& error) {
   const fs::path zip = DownloadsDir() / (std::string(kPackageName) + ".zip");
   fs::create_directories(zip.parent_path(), ec);
   if (FileSha256(zip) != kPackageSha256) {
-    SetStep(s, german ? "Lade den Wii-U-Konverter (111 MB, nur einmal)" : "Getting the Wii U converter (111 MB, once)");
+    SetStep(s, german ? std::string("Lade den Wii-U-Konverter (") + kPackageSize + ", nur einmal)"
+                      : std::string("Getting the Wii U converter (") + kPackageSize + ", once)");
     const std::string local = EnvVarUtf8("COREOFLIGHT_WIIU_PACKAGE");
     if (!local.empty()) {
       fs::copy_file(PathFromUtf8(local), zip, fs::copy_options::overwrite_existing, ec);
@@ -167,6 +196,13 @@ bool EnsurePackage(WiiuFigures::Shared& s, bool german, std::string& error) {
     return false;
   }
   fs::remove(zip, ec);
+#ifndef _WIN32
+  // A zip keeps no x bits for every unpacker: the interpreter and ffmpeg get theirs here.
+  for (const fs::path& exe : {dir / "python" / "bin" / "python3", dir / "ffmpeg" / "ffmpeg"}) {
+    fs::permissions(exe, fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec,
+                    fs::perm_options::add, ec);
+  }
+#endif
   s.progress = 0.3f;
   return true;
 }
@@ -215,7 +251,7 @@ std::wstring ToolEnvironment(const fs::path& ffmpeg_dir) {
 
 // Runs the package's Python on `args` in the package folder, without a window; every line it prints (output and
 // errors) goes to `line`. Its exit code, -1 if it didn't start.
-int RunPython(const std::vector<std::wstring>& args, const std::function<void(const std::string&)>& line) {
+int RunPython(const std::vector<Arg>& args, const std::function<void(const std::string&)>& line) {
   const fs::path dir = PackageDir();
   std::wstring command = Quote((dir / "python" / "python.exe").wstring());
   for (const std::wstring& a : args) command += L" " + Quote(a);
@@ -273,6 +309,83 @@ int RunPython(const std::vector<std::wstring>& args, const std::function<void(co
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
   return int(code);
+}
+#else
+// Runs the package's python3 on `args` in the package folder (#173): its packages through PYTHONPATH, ffmpeg first on
+// PATH, no PYTHON* settings of the player's own Python, unbuffered UTF-8 output. Every line it prints (output and
+// errors) goes to `line`. Its exit code, -1 if it didn't start. On Linux the tool dies with the launcher (the
+// parent-death signal); everything the child does before exec is built here, before the fork.
+int RunPython(const std::vector<Arg>& args, const std::function<void(const std::string&)>& line) {
+  const fs::path dir = PackageDir();
+  const std::string python = (dir / "python" / "bin" / "python3").string();
+  const std::string cwd = dir.string();
+  std::vector<std::string> argv_s = {python};
+  argv_s.insert(argv_s.end(), args.begin(), args.end());
+  std::vector<std::string> env_s;
+  bool path_set = false;
+  for (char** e = environ; e && *e; ++e) {
+    std::string v = *e;
+    if (v.rfind("PYTHON", 0) == 0) continue;
+    if (v.rfind("PATH=", 0) == 0) {
+      v = "PATH=" + (dir / "ffmpeg").string() + ":" + v.substr(5);
+      path_set = true;
+    }
+    env_s.push_back(std::move(v));
+  }
+  if (!path_set) env_s.push_back("PATH=" + (dir / "ffmpeg").string() + ":/usr/bin:/bin");
+  env_s.push_back("PYTHONPATH=" + (dir / "site-packages").string());
+  env_s.push_back("PYTHONNOUSERSITE=1");
+  env_s.push_back("PYTHONUNBUFFERED=1");
+  env_s.push_back("PYTHONIOENCODING=utf-8");
+  std::vector<char*> argv, envp;
+  for (std::string& a : argv_s) argv.push_back(a.data());
+  argv.push_back(nullptr);
+  for (std::string& v : env_s) envp.push_back(v.data());
+  envp.push_back(nullptr);
+  int fds[2];
+  if (pipe(fds) != 0) return -1;
+  const pid_t pid = fork();
+  if (pid < 0) {
+    close(fds[0]);
+    close(fds[1]);
+    return -1;
+  }
+  if (pid == 0) {
+#ifdef __linux__
+    prctl(PR_SET_PDEATHSIG, SIGKILL);
+#endif
+    const int nul = open("/dev/null", O_RDONLY);
+    if (nul >= 0) dup2(nul, 0);
+    dup2(fds[1], 1);
+    dup2(fds[1], 2);
+    close(fds[0]);
+    close(fds[1]);
+    if (chdir(cwd.c_str()) != 0) _exit(127);
+    execve(python.c_str(), argv.data(), envp.data());
+    _exit(127);
+  }
+  close(fds[1]);
+  char buffer[4096];
+  std::string pending;
+  for (;;) {
+    const ssize_t got = read(fds[0], buffer, sizeof(buffer));
+    if (got < 0 && errno == EINTR) continue;
+    if (got <= 0) break;
+    pending.append(buffer, size_t(got));
+    size_t at;
+    while ((at = pending.find_first_of("\r\n")) != std::string::npos) {
+      if (at) line(pending.substr(0, at));
+      pending.erase(0, at + 1);
+    }
+  }
+  if (!pending.empty()) line(pending);
+  close(fds[0]);
+  int status = 0;
+  while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+  }
+  if (!WIFEXITED(status)) return 1;
+  const int code = WEXITSTATUS(status);
+  return code == 127 ? -1 : code;  // 127: exec failed (no package Python)
 }
 #endif
 
@@ -338,13 +451,37 @@ std::string WiiuFigures::TakeSummary() {
   return shared_->summary;
 }
 
+int WiiuFigures::SelfCheck() {
+  Shared s;
+  std::string error;
+  std::printf("package: %s\n", PathUtf8(PackageDir()).c_str());
+  if (!EnsurePackage(s, false, error)) {
+    std::printf("package FAILED: %s\n", error.c_str());
+    return 1;
+  }
+  std::printf("package ok\n");
+  int failed = 0;
+  for (Game game : {Game::kSuperChargers, Game::kImaginators}) {
+    const Tool& tool = ToolFor(game);
+    std::vector<std::string> lines;
+    const int code = RunPython({(PackageDir() / tool.script).native(), A("--help")},
+                               [&](const std::string& text) { lines.push_back(text); });
+    bool usage = false, install = false;
+    for (const std::string& l : lines) {
+      usage = usage || l.find("usage") != std::string::npos;
+      install = install || l.find("--install") != std::string::npos;
+    }
+    const bool ok = code == 0 && usage && install;
+    std::printf("%s: exit %d, %zu lines%s\n", tool.script, code, lines.size(), ok ? ", ok" : ", FAILED");
+    if (!ok && !lines.empty()) std::printf("  last: %s\n", lines.back().c_str());
+    failed += !ok;
+  }
+  return failed ? 1 : 0;
+}
+
 void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, const fs::path& exe_dir, bool german) {
   shared_ = std::make_shared<Shared>();
   std::thread([s = shared_, game, wiiu, rom, exe_dir, german] {
-#ifndef _WIN32
-    (void)game, (void)wiiu, (void)rom, (void)exe_dir;
-    Finish(*s, german ? "Die Wii-U-Figuren gibt es bisher nur unter Windows." : "The Wii U figures are Windows only for now.");
-#else
     const Tool& tool = ToolFor(game);
     // A .wua (Cemu's compressed Wii U game, CoL #166): the game's content/archives unpacked into a scratch folder first
     // (wua_unpack.h), which goes again before the summary shows, also when the tool failed. One an earlier run left
@@ -394,8 +531,8 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     // Imaginators with another language imported (CoL #124): the earlier pointing of Bowser's and Donkey Kong's texts
     // undone first (the tool leaves a file alone that changed since its install), and the Wii U files of that language
     // kept next to the disc's own, so their texts can show it too.
-    std::vector<std::wstring> args = {(PackageDir() / tool.script).wstring(), L"--wiiu", source.wstring(), L"--install",
-                                      exe_dir.wstring()};
+    std::vector<Arg> args = {(PackageDir() / tool.script).native(), A("--wiiu"), source.native(), A("--install"),
+                             exe_dir.native()};
     std::string imported;
     if (game == Game::kImaginators) {
       if (!UndoWiiuText(rom)) {
@@ -406,9 +543,9 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
       std::vector<std::string> languages = ImaginatorsInstallLanguages(rom);
       if (imported.size() == 2 && !languages.empty() &&
           std::find(languages.begin(), languages.end(), imported) == languages.end()) {
-        std::wstring list(imported.begin(), imported.end());
-        for (const std::string& l : languages) list += L"," + std::wstring(l.begin(), l.end());
-        args.push_back(L"--languages");
+        Arg list = A(imported);
+        for (const std::string& l : languages) list += A(",") + A(l);
+        args.push_back(A("--languages"));
         args.push_back(list);
         HubLog("Wii U figures: with the imported " + imported + " text");
       } else {
@@ -437,17 +574,12 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     }
     end(german ? std::string("Die Wii-U-Figuren sind in ") + tool.name_de + ": im Portalmen\xC3\xBC unter Nintendo."
                : std::string("The Wii U figures are in ") + tool.name_en + ": in the portal menu under Nintendo.");
-#endif
   }).detach();
 }
 
 void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& exe_dir, bool german) {
   shared_ = std::make_shared<Shared>();
   std::thread([s = shared_, game, rom, exe_dir, german] {
-#ifndef _WIN32
-    (void)game, (void)rom, (void)exe_dir;
-    Finish(*s, german ? "Die Wii-U-Figuren gibt es bisher nur unter Windows." : "The Wii U figures are Windows only for now.");
-#else
     const Tool& tool = ToolFor(game);
     RemoveWuaScratch();  // what a closed or crashed .wua run left behind (#166)
     std::string error;
@@ -461,7 +593,7 @@ void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& e
     SetStep(*s, german ? "Lege die Originaldateien zur\xC3\xBC" "ck" : "Putting the original files back");
     ToolOutput out{*s, 0.3f, 0.99f, {}};
     bool kept = false;
-    const int code = RunPython({(PackageDir() / tool.script).wstring(), L"--uninstall", exe_dir.wstring()},
+    const int code = RunPython({(PackageDir() / tool.script).native(), A("--uninstall"), exe_dir.native()},
                                [&](const std::string& text) {
                                  out(text);
                                  if (text.find("left as it is") != std::string::npos) kept = true;
@@ -475,7 +607,6 @@ void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& e
                             (kept ? " Was ein Update seitdem ersetzt hat, bleibt so (coreoflight.log)." : "")
                       : std::string(tool.name_en) + " is back as it was." +
                             (kept ? " What an update replaced since stays as it is (coreoflight.log)." : ""));
-#endif
   }).detach();
 }
 

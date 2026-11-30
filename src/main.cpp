@@ -86,6 +86,7 @@ struct LaunchOptions {
   std::filesystem::path iso;
   std::filesystem::path check_disc;
   bool check_disc_given = false;  // --check_disc was on the command line (an empty one is an error)
+  bool wiiu_check = false;        // --wiiu_check (wiiu_figures.h SelfCheck)
   std::filesystem::path portable_update;
   std::string sc_language;
   std::string im_language;
@@ -104,6 +105,7 @@ constexpr const char* kUsage =
     "Options:\n"
     "  --help                    show this help and exit\n"
     "  --check_disc=<disc>       print one JSON line about a disc and exit (no window)\n"
+    "  --wiiu_check              get the Wii U converter and run its tools' --help, then exit (no window)\n"
     "  --documents=<folder>      where the saves and figures go (a copy, to try)\n"
     "  --install_dir=<folder>    where games installed from the launcher go\n"
     "  --offline                 no release check, no download\n"
@@ -138,6 +140,9 @@ ParseResult ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts,
         // The disc check without a window (disc_report.h); set up nothing.
         opts.check_disc_given = true;
         opts.check_disc = coreoflight::PathFromUtf8(arg.substr(13));
+      } else if (arg == "--wiiu_check") {
+        // The Wii U converter package and both tools' --help, without a window (#173).
+        opts.wiiu_check = true;
       } else if (arg.starts_with("--install_dir=")) {
         // A library folder for games installed from the launcher (games.h StartGameInstall).
         coreoflight::SetInstallDir(coreoflight::PathFromUtf8(arg.substr(14)));
@@ -210,6 +215,7 @@ int HandleCli(const LaunchOptions& opts, ParseResult parsed, const std::string& 
     }
     return coreoflight::CheckDiscReport(opts.check_disc);
   }
+  if (opts.wiiu_check) return coreoflight::WiiuFigures::SelfCheck();
   return -1;
 }
 
