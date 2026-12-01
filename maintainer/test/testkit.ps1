@@ -16,6 +16,8 @@ $script:Games = [ordered]@{
   SuperChargersRecomp = @{ Name = "SuperChargers"; Exe = "superchargersrecompiled" }
   ImaginatorsRecomp   = @{ Name = "Imaginators"; Exe = "imaginatorsrecompiled" }
 }
+# The graphics card's claim file (gpu_claim.ps1): every game run waits for another program's claim and writes its own.
+. (Join-Path $PSScriptRoot "gpu_claim.ps1")
 # The log lines that mean a crash, a hang or a broken start.
 $script:TroublePattern = "invalid or unregistered|Unhandled|Crash: |exception C0|Fatal|assert|Could not set"
 
@@ -170,9 +172,21 @@ public static class TestkitWindow {
 # The game started through its tools\run_scripted.ps1 (window shots on a timeline), muted (only the
 # samples are zeroed: SDL and the sound driver run as usual), then its newest log copied to the run.
 # -Build: the build folder's name after win-amd64- (release, or devkit for the developer kit's build).
+# The graphics card is claimed for the run (gpu_claim.ps1): it waits while another program's claim is there.
 function Invoke-Game([string]$Repo, [string]$Script, [string]$UserData, [string]$Run, [string]$Shots,
                      [string]$Extra = "", [int]$QuitTimeout = 180, [string]$Build = "release",
                      [switch]$ShotsFromLog, [string]$RenderDocCapture = "") {
+  $claim = Enter-GpuClaim "$Repo $(Split-Path $Run -Leaf)"
+  try {
+    Invoke-GameRun @PSBoundParameters
+  } finally {
+    Exit-GpuClaim $claim
+  }
+}
+
+function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [string]$Run, [string]$Shots,
+                        [string]$Extra = "", [int]$QuitTimeout = 180, [string]$Build = "release",
+                        [switch]$ShotsFromLog, [string]$RenderDocCapture = "") {
   # The game of a run just before can still be closing (saving, its threads ending): up to 60 s for it
   # to go before calling it another run (2026-11-12: three runs of a chain were lost to this).
   for ($i = 0; $i -lt 120 -and (Get-Process *recompiled* -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
@@ -210,14 +224,23 @@ function Invoke-Game([string]$Repo, [string]$Script, [string]$UserData, [string]
   if (-not (Test-Path $runner)) { $runner = ".\tools\run_scripted.ps1" }
   # -ShotsFromLog: no timeline; each picture is taken a second after the game logs the route's
   # "log shot <name>" line, so a waitfor before it (any length) can't put it off (2026-11-12).
-  $timeline = if ($ShotsFromLog) { "" } else { $Shots }
+  # The runner splits its timeline at ";"; commas (as in a route's "# shots:" header) count the same, since a
+  # comma list passed straight in made the runner throw "unknown step" and ended the run (2026-11-28).
+  $timeline = if ($ShotsFromLog) { "" } else { $Shots -replace ',', ';' }
   # -RenderDocCapture <path\prefix>: the game started through RenderDoc (the runner's own option), so the dev kit's
   # "renderdoc <frames>" line can take a capture (the SDK only talks to a RenderDoc that is already loaded).
   $more = @{}
   if ($RenderDocCapture) { $more.RenderDocCapture = $RenderDocCapture }
-  try { & $runner -OutDir $Run -GameArgs $gameArgs -Shots $timeline -Config $Build -KeepRunning @more 2>&1 | Out-File -Encoding utf8 (Join-Path $Run "run.txt") }
-  finally { Pop-Location }
   $exe = $script:Games[$Repo].Exe
+  try { & $runner -OutDir $Run -GameArgs $gameArgs -Shots $timeline -Config $Build -KeepRunning @more 2>&1 | Out-File -Encoding utf8 (Join-Path $Run "run.txt") }
+  catch {
+    # The runner gave up (2026-11-26: "the game has no window" for a game that ran its other build's exe): the game
+    # goes too, so it doesn't run on after this run's turn and claim on the graphics card are given back (the GPU watch
+    # had to claim the card for it, 00:37).
+    Get-Process "$exe*" -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false
+    throw
+  }
+  finally { Pop-Location }
   $limit = 2 * $QuitTimeout
   if ($ShotsFromLog) { $limit += 2 * [int](Get-ScriptLength $Script) }
   $reader = $null
@@ -237,7 +260,10 @@ function Invoke-Game([string]$Repo, [string]$Script, [string]$UserData, [string]
         if ($line -match 'Input script: shot (\S+)( full)?' -and -not $Matches[1].EndsWith(".png")) {
           $name = $Matches[1]; $full = [bool]$Matches[2]
           Start-Sleep -Milliseconds 1000
-          $game = Get-Process $exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          # The one with a window: a game started with its other build's disc runs that build's exe ("<exe>_...",
+          # skylanders-portal sibling_build.h, 2026-11-26) and has none itself.
+          $game = Get-Process "$exe*" -ErrorAction SilentlyContinue |
+            Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
           if ($game) { Save-GameWindow $game (Join-Path $Run "$name.png") -Full:$full }
         }
       }
@@ -245,7 +271,7 @@ function Invoke-Game([string]$Repo, [string]$Script, [string]$UserData, [string]
   } finally {
     if ($reader) { $reader.Dispose() }
   }
-  Get-Process $exe -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false
+  Get-Process "$exe*" -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false
   Start-Sleep -Milliseconds 500
   $log = Get-ChildItem $logDir -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $before } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1

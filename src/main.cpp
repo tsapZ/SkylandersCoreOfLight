@@ -5,11 +5,10 @@
 #include <windows.h>
 #include <d3d11.h>
 #include <shellapi.h>
+#include <tlhelp32.h>
 #else
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
-#include <dlfcn.h>
-#include <execinfo.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <unistd.h>
@@ -18,6 +17,7 @@
 #include <ctime>
 #endif
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #ifdef _WIN32
@@ -85,6 +85,8 @@ void LogTerminate() {
 struct LaunchOptions {
   std::filesystem::path iso;
   std::filesystem::path check_disc;
+  bool check_disc_given = false;  // --check_disc was on the command line (an empty one is an error)
+  bool wiiu_check = false;        // --wiiu_check (wiiu_figures.h SelfCheck)
   std::filesystem::path portable_update;
   std::string sc_language;
   std::string im_language;
@@ -93,79 +95,162 @@ struct LaunchOptions {
   bool test_crash = false;
 };
 
-void ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts) {
+enum class ParseResult { kOk, kHelp, kError };
+
+constexpr const char* kUsage =
+    "Usage: coreoflight [options] [disc]\n"
+    "\n"
+    "  disc                      an ISO image or an unpacked disc folder to set up\n"
+    "\n"
+    "Options:\n"
+    "  --help                    show this help and exit\n"
+    "  --check_disc=<disc>       print one JSON line about a disc and exit (no window)\n"
+    "  --wiiu_check              get the Wii U converter and run its tools' --help, then exit (no window)\n"
+    "  --documents=<folder>      where the saves and figures go (a copy, to try)\n"
+    "  --install_dir=<folder>    where games installed from the launcher go\n"
+    "  --offline                 no release check, no download\n"
+    "  --fullscreen              start fullscreen\n"
+    "  --no_game_art             no game pictures (scripted screenshots)\n"
+    "  --own_font                the launcher's own font, as under Wine\n"
+    "  --start_backdrop=game     the first game's backdrop\n"
+    "  --hint_pad=playstation    controller hints as that pad's (or nintendo)\n"
+    "  --portable_update=<zip>   apply a portable update and start it (test)\n"
+    "  --sc_language=<spec>      SuperChargers language import (test)\n"
+    "  --im_language=<spec>      Imaginators language import (test)\n"
+    "  --wiiu_figures=<spec>     Wii U figures test\n"
+    "  --ds3_package_zip=<zip>   a 3DS screen game package from a local ZIP\n"
+    "  --test_crash              crash on purpose, to see the crash lines (test)\n"
+    "  --                        everything after it is a positional disc path\n";
+
+// The switches are the launcher's whole command line: an unknown one is an error rather than a
+// disc path, so a typo doesn't start the window on a folder called "--fullscren". `--` ends the
+// switches: a disc whose name starts with "--" can follow it. Returns kHelp for --help.
+ParseResult ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts, std::string& error) {
+  bool positional_only = false;
   for (size_t i = 1; i < args.size(); ++i) {
     const std::string& arg = args[i];
-    if (arg.starts_with("--documents=")) {
-      coreoflight::SetDocumentsDir(coreoflight::PathFromUtf8(arg.substr(12)));
-    } else if (arg.starts_with("--check_disc=")) {
-      // The disc check without a window (disc_report.h); set up nothing.
-      opts.check_disc = coreoflight::PathFromUtf8(arg.substr(13));
-    } else if (arg.starts_with("--install_dir=")) {
-      // A library folder for games installed from the launcher (games.h StartGameInstall).
-      coreoflight::SetInstallDir(coreoflight::PathFromUtf8(arg.substr(14)));
-    } else if (arg == "--no_game_art") {
-      // Screenshots to show: none of the games' pictures (textures.h), and the hints stay the
-      // controller's while the screenshot script presses keys (hints.h).
-      coreoflight::SetNoGameArt(true);
-      coreoflight::KeepControllerHints();
-    } else if (arg == "--start_backdrop=game") {
-      coreoflight::SetStartBackdropFromGame(true);  // launcher_ui.h (#78: to compare the two)
-    } else if (arg == "--own_font") {
-      g_own_font = true;  // the fallback font (Noto Sans) as under Wine
-    } else if (arg == "--offline") {
-      // No releases, no check, nothing downloaded or installed from GitHub (scripted tests).
-      coreoflight::SetOffline(true);
-    } else if (arg == "--hint_pad=playstation" || arg == "--hint_pad=nintendo") {
-      // The hints as that controller's from the start, whatever pad is used (#29; to see them
-      // without such a pad).
-      coreoflight::ForceHintPad(arg.ends_with("playstation") ? coreoflight::HintPad::kPlayStation
-                                                           : coreoflight::HintPad::kNintendo);
-    } else if (arg.starts_with("--portable_update=")) {
-      // A test of the portable launcher's update without a release (portable.h): this archive's
-      // launcher in this one's place, then started, as the update dialog does after its download.
-      opts.portable_update = coreoflight::PathFromUtf8(arg.substr(18));
-    } else if (arg.starts_with("--sc_language=")) {
-      // A test of SuperChargers' language import without the window (language_import.h).
-      opts.sc_language = arg.substr(14);
-    } else if (arg.starts_with("--im_language=")) {
-      // The same for Imaginators' import from its PS3 disc.
-      opts.im_language = arg.substr(14);
-    } else if (arg.starts_with("--wiiu_figures=")) {
-      // A test of the Wii U figures (wiiu_figures.h) without the window: "<sc|im>|<Wii U folder>|<game folder>" or
-      // "<sc|im>|restore|<game folder>".
-      opts.wiiu_figures = arg.substr(15);
-    } else if (arg == "--fullscreen") {
-      // Fullscreen for this start, whatever the setting says (Steam's launch options on a
-      // handheld or a TV setup such as Bazzite; a colleague's wish, 2026-10-23).
-      opts.fullscreen_arg = true;
-    } else if (arg.starts_with("--ds3_package_zip=")) {
-      // The 3DS screen's game package from a local ZIP (ds3_games.h, read there through LaunchArgs).
-    } else if (arg == "--test_crash") {
-      opts.test_crash = true;
+    if (!positional_only && arg == "--") {
+      positional_only = true;
+    } else if (!positional_only && arg == "--help") {
+      return ParseResult::kHelp;
+    } else if (!positional_only && arg.starts_with("--")) {
+      if (arg.starts_with("--documents=")) {
+        coreoflight::SetDocumentsDir(coreoflight::PathFromUtf8(arg.substr(12)));
+      } else if (arg.starts_with("--check_disc=")) {
+        // The disc check without a window (disc_report.h); set up nothing.
+        opts.check_disc_given = true;
+        opts.check_disc = coreoflight::PathFromUtf8(arg.substr(13));
+      } else if (arg == "--wiiu_check") {
+        // The Wii U converter package and both tools' --help, without a window (#173).
+        opts.wiiu_check = true;
+      } else if (arg.starts_with("--install_dir=")) {
+        // A library folder for games installed from the launcher (games.h StartGameInstall).
+        coreoflight::SetInstallDir(coreoflight::PathFromUtf8(arg.substr(14)));
+      } else if (arg == "--no_game_art") {
+        // Screenshots to show: none of the games' pictures (textures.h), and the hints stay the
+        // controller's while the screenshot script presses keys (hints.h).
+        coreoflight::SetNoGameArt(true);
+        coreoflight::KeepControllerHints();
+      } else if (arg == "--start_backdrop=game") {
+        coreoflight::SetStartBackdropFromGame(true);  // launcher_ui.h (#78: to compare the two)
+      } else if (arg == "--own_font") {
+        g_own_font = true;  // the fallback font (Noto Sans) as under Wine
+      } else if (arg == "--offline") {
+        // No releases, no check, nothing downloaded or installed from GitHub (scripted tests).
+        coreoflight::SetOffline(true);
+      } else if (arg == "--hint_pad=playstation" || arg == "--hint_pad=nintendo") {
+        // The hints as that controller's from the start, whatever pad is used (#29; to see them
+        // without such a pad).
+        coreoflight::ForceHintPad(arg.ends_with("playstation") ? coreoflight::HintPad::kPlayStation
+                                                              : coreoflight::HintPad::kNintendo);
+      } else if (arg.starts_with("--portable_update=")) {
+        // A test of the portable launcher's update without a release (portable.h): this archive's
+        // launcher in this one's place, then started, as the update dialog does after its download.
+        opts.portable_update = coreoflight::PathFromUtf8(arg.substr(18));
+      } else if (arg.starts_with("--sc_language=")) {
+        // A test of SuperChargers' language import without the window (language_import.h).
+        opts.sc_language = arg.substr(14);
+      } else if (arg.starts_with("--im_language=")) {
+        // The same for Imaginators' import from its PS3 disc.
+        opts.im_language = arg.substr(14);
+      } else if (arg.starts_with("--wiiu_figures=")) {
+        // A test of the Wii U figures (wiiu_figures.h) without the window: "<sc|im>|<Wii U folder>|<game folder>" or
+        // "<sc|im>|restore|<game folder>".
+        opts.wiiu_figures = arg.substr(15);
+      } else if (arg == "--fullscreen") {
+        // Fullscreen for this start, whatever the setting says (Steam's launch options on a
+        // handheld or a TV setup such as Bazzite; a colleague's wish, 2026-10-23).
+        opts.fullscreen_arg = true;
+      } else if (arg.starts_with("--ds3_package_zip=")) {
+        // The 3DS screen's game package from a local ZIP (ds3_games.h, read there through LaunchArgs).
+      } else if (arg == "--test_crash") {
+        opts.test_crash = true;
+      } else {
+        error = "unknown option: " + arg;
+        return ParseResult::kError;
+      }
     } else if (opts.iso.empty()) {
       opts.iso = coreoflight::PathFromUtf8(arg);
     }
   }
+  return ParseResult::kOk;
+}
+
+// The part of a start that needs no window or device: --help, a bad command line, and the headless
+// disc check (before SDL and video on Linux: a machine without usable video can still check a
+// disc). -1 when the launcher goes on to its window.
+int HandleCli(const LaunchOptions& opts, ParseResult parsed, const std::string& error) {
+  if (parsed == ParseResult::kHelp) {
+    std::printf("%s", kUsage);
+    return 0;
+  }
+  if (parsed == ParseResult::kError) {
+    std::fprintf(stderr, "%s\n\n%s", error.c_str(), kUsage);
+    return 2;
+  }
+  if (opts.check_disc_given) {
+    if (opts.check_disc.empty()) {
+      std::fprintf(stderr, "--check_disc needs a path to an ISO image or an unpacked disc folder.\n\n%s", kUsage);
+      return 2;
+    }
+    return coreoflight::CheckDiscReport(opts.check_disc);
+  }
+  if (opts.wiiu_check) return coreoflight::WiiuFigures::SelfCheck();
+  return -1;
 }
 
 int RunHeadlessTools(const LaunchOptions& opts) {
-  if (!opts.check_disc.empty()) {
-    // One JSON line on stdout; no window, no user data (disc_report.h).
-    return coreoflight::CheckDiscReport(opts.check_disc);
-  }
   if (!opts.portable_update.empty()) {
     const std::filesystem::path exe = coreoflight::SelfExePath();
-#ifdef _WIN32
-    std::string why = "not a portable launcher (no portable.txt next to it)";
-    const bool allowed = coreoflight::IsPortable(exe.parent_path());
-#else
+    const std::filesystem::path dir = exe.parent_path();
     std::string why;
-    const bool allowed = true;
+    std::error_code ec;
+    bool allowed = true;
+#ifdef _WIN32
+    // Only the portable launcher (portable.txt next to it) is overwritten by a local archive.
+    if (!coreoflight::IsPortable(dir)) {
+      allowed = false;
+      why = "not a portable launcher (no portable.txt next to it)";
+    }
+#else
+    // The same gate as the launcher's own update: an AppImage runs from a read-only mount that
+    // can't swap its files, and a developer's build (CMakeCache.txt next to it) is left alone.
+    if (std::getenv("APPIMAGE")) {
+      allowed = false;
+      why = "an AppImage doesn't update itself (a new file comes from the release page)";
+    } else if (std::filesystem::exists(dir / "CMakeCache.txt", ec)) {
+      allowed = false;
+      why = "a developer's build is left alone";
+    }
 #endif
+    if (allowed && (dir.empty() || std::filesystem::is_symlink(std::filesystem::symlink_status(dir, ec)) ||
+                    !std::filesystem::is_directory(std::filesystem::symlink_status(dir, ec)))) {
+      allowed = false;
+      why = "the launcher's folder is not a plain directory";
+    }
     const bool done =
         allowed &&
-        coreoflight::ApplyPortableUpdate(opts.portable_update, exe.parent_path(), exe.filename(), false, why) &&
+        coreoflight::ApplyPortableUpdate(opts.portable_update, dir, exe.filename(), false, why) &&
         coreoflight::StartLauncher(exe);
     coreoflight::HubLog(done ? "portable update test: done, the new launcher started"
                              : "portable update test: " + why);
@@ -306,17 +391,46 @@ void TakeForeground(HWND hwnd) {
   if (joined) AttachThreadInput(front_thread, own_thread, FALSE);
 }
 
+// The game's process and the ones it started itself: SuperChargers started with a French / Dutch or Scandinavian disc
+// starts the exe made from that build and waits for it (skylanders-portal sibling_build.h, 2026-11-26), so the window
+// belongs to the child. Looked up again, as the child comes a moment after the game, but at most twice a second: the
+// launch screen asks every frame, and a snapshot of every process on the PC costs a few milliseconds.
+std::vector<DWORD> GameProcessIds(DWORD pid) {
+  static DWORD cached_pid = 0;
+  static ULONGLONG cached_at = 0;
+  static std::vector<DWORD> cached;
+  const ULONGLONG now = GetTickCount64();
+  if (pid == cached_pid && now - cached_at < 500) return cached;
+  std::vector<DWORD> ids{pid};
+  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if (snap == INVALID_HANDLE_VALUE) return ids;
+  PROCESSENTRY32W entry = {};
+  entry.dwSize = sizeof(entry);
+  for (BOOL more = Process32FirstW(snap, &entry); more; more = Process32NextW(snap, &entry)) {
+    if (entry.th32ParentProcessID == pid && entry.th32ProcessID != pid) ids.push_back(entry.th32ProcessID);
+  }
+  CloseHandle(snap);
+  cached_pid = pid;
+  cached_at = now;
+  cached = ids;
+  return ids;
+}
+
+bool OwnedByGame(HWND w, const std::vector<DWORD>& ids) {
+  DWORD owner = 0;
+  GetWindowThreadProcessId(w, &owner);
+  return std::find(ids.begin(), ids.end(), owner) != ids.end();
+}
+
 bool HasVisibleWindow(DWORD pid) {
   struct Find {
-    DWORD pid;
+    std::vector<DWORD> ids;
     bool found;
-  } find{pid, false};
+  } find{GameProcessIds(pid), false};
   EnumWindows(
       [](HWND w, LPARAM p) -> BOOL {
         auto* f = reinterpret_cast<Find*>(p);
-        DWORD owner = 0;
-        GetWindowThreadProcessId(w, &owner);
-        if (owner == f->pid && IsWindowVisible(w)) {
+        if (OwnedByGame(w, f->ids) && IsWindowVisible(w)) {
           f->found = true;
           return FALSE;
         }
@@ -330,16 +444,14 @@ bool HasVisibleWindow(DWORD pid) {
 // "SDL_app"). Not just a visible one: a hidden or minimized window is still a game that runs.
 bool HasGameWindow(DWORD pid) {
   struct Find {
-    DWORD pid;
+    std::vector<DWORD> ids;
     bool found;
-  } find{pid, false};
+  } find{GameProcessIds(pid), false};
   EnumWindows(
       [](HWND w, LPARAM p) -> BOOL {
         auto* f = reinterpret_cast<Find*>(p);
-        DWORD owner = 0;
-        GetWindowThreadProcessId(w, &owner);
         wchar_t name[32] = L"";
-        if (owner == f->pid && GetClassNameW(w, name, 32) && std::wcscmp(name, L"SDL_app") == 0) {
+        if (OwnedByGame(w, f->ids) && GetClassNameW(w, name, 32) && std::wcscmp(name, L"SDL_app") == 0) {
           f->found = true;
           return FALSE;
         }
@@ -544,6 +656,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
                                              GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
   RegisterClassExW(&wc);
   LaunchOptions opts;
+  std::string arg_error;
+  ParseResult parsed = ParseResult::kOk;
   int argc = 0;
   if (LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc)) {
     std::vector<std::string> utf8_args;
@@ -553,8 +667,16 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     for (std::string& s : utf8_args) argv_ptrs.push_back(s.data());
     LocalFree(argv);
     coreoflight::SetLaunchArgs(argc, argv_ptrs.data());
-    ParseArgs(utf8_args, opts);
+    parsed = ParseArgs(utf8_args, opts, arg_error);
   }
+  // A window program: nothing shows its stderr, so a typo in a shortcut or in Steam's launch options
+  // would end the launcher without a word. The help and the error come in a box as well.
+  if (parsed != ParseResult::kOk) {
+    const std::string text = parsed == ParseResult::kHelp ? std::string(kUsage) : arg_error + "\n\n" + kUsage;
+    MessageBoxW(nullptr, coreoflight::PathFromUtf8(text).wstring().c_str(), L"Core of Light",
+                MB_OK | (parsed == ParseResult::kError ? MB_ICONWARNING : MB_ICONINFORMATION));
+  }
+  if (const int code = HandleCli(opts, parsed, arg_error); code >= 0) return code;
   if (opts.test_crash) {
     // A fault inside ntdll.dll on purpose (a string at address 0x10), to see the crash lines
     // LogFault writes: the module and offset, the thread, the calls back into the launcher.
@@ -775,7 +897,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
 namespace {
 
 char g_crash_log_path[1024] = {};
-pthread_t g_main_pthread{};
 
 void AppendCrashBytes(int fd, const char* data, size_t len) {
   while (len > 0) {
@@ -820,18 +941,6 @@ void AppendCrashDec(int fd, unsigned long v) {
   AppendCrashBytes(fd, buf, size_t(len));
 }
 
-void AppendCrashAddress(int fd, void* addr) {
-  Dl_info info{};
-  if (dladdr(addr, &info) && info.dli_fname && info.dli_fbase) {
-    const char* slash = std::strrchr(info.dli_fname, '/');
-    AppendCrashStr(fd, slash ? slash + 1 : info.dli_fname);
-    AppendCrashStr(fd, "+");
-    AppendCrashHex(fd, uintptr_t(addr) - uintptr_t(info.dli_fbase));
-  } else {
-    AppendCrashHex(fd, uintptr_t(addr));
-  }
-}
-
 void SignalCrashHandler(int sig, siginfo_t* si, void*) {
   const int fd = g_crash_log_path[0] ? ::open(g_crash_log_path, O_WRONLY | O_CREAT | O_APPEND, 0644) : STDERR_FILENO;
   if (fd >= 0) {
@@ -839,26 +948,15 @@ void SignalCrashHandler(int sig, siginfo_t* si, void*) {
     AppendCrashDec(fd, static_cast<unsigned long>(sig));
     if (si && si->si_addr) {
       AppendCrashStr(fd, " at ");
-      AppendCrashAddress(fd, si->si_addr);
+      AppendCrashHex(fd, uintptr_t(si->si_addr));
     }
-    AppendCrashStr(fd, pthread_equal(pthread_self(), g_main_pthread) ? ", main thread\n" : ", another thread\n");
-    void* frames[12]{};
-    const int nframes = ::backtrace(frames, 12);
-    if (nframes > 0) {
-      AppendCrashStr(fd, "ERROR: launcher: called from ");
-      for (int i = 0; i < nframes; ++i) {
-        if (i) AppendCrashStr(fd, ", ");
-        AppendCrashAddress(fd, frames[i]);
-      }
-      AppendCrashStr(fd, "\n");
-    }
+    AppendCrashStr(fd, "\n");
     if (fd != STDERR_FILENO) ::close(fd);
   }
   std::raise(sig);
 }
 
 void InstallCrashHandler() {
-  g_main_pthread = pthread_self();
   const std::filesystem::path log_file = coreoflight::HubLogFile();
   std::error_code ec;
   if (!log_file.empty()) std::filesystem::create_directories(log_file.parent_path(), ec);
@@ -921,7 +1019,11 @@ int main(int argc, char* argv[]) {
   args.reserve(size_t(argc));
   for (int i = 0; i < argc; ++i) args.emplace_back(argv[i] ? argv[i] : "");
   LaunchOptions opts;
-  ParseArgs(args, opts);
+  std::string arg_error;
+  const ParseResult parsed = ParseArgs(args, opts, arg_error);
+  // --help, a bad switch and --check_disc need no SDL or video (a machine without usable video can
+  // still check a disc); the disc check runs before device initialization here.
+  if (const int code = HandleCli(opts, parsed, arg_error); code >= 0) return code;
 
   InstallCrashHandler();
   if (opts.test_crash) TriggerTestCrash();
@@ -1069,7 +1171,7 @@ int main(int argc, char* argv[]) {
       }
     }
     if (game && game_shown) {
-      int code = 0;
+      int64_t code = 0;
       if (coreoflight::IsProcessRunning(game, 100, &code)) {
         ui->GameRunning();
         continue;

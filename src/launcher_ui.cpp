@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "exit_code_text.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "nxe_art.h"
@@ -26,9 +27,13 @@
 #include "game_files.h"
 #include "handheld.h"
 #include "hub_log.h"
+#include "key_names.h"
 #include "problem_report.h"
+#include "profiles.h"
+#include "saves.h"
 #include "textures.h"
 #include "whats_new.h"
+#include "wua_unpack.h"
 
 namespace sp = skylanders::portal;
 
@@ -492,7 +497,7 @@ void LauncherUi::UpdateImport() {
 // then asks for the disc ("Disc einlesen" on A). It copies about 100 MB, a few seconds.
 void LauncherUi::UpdateInstall() {
   if (!install_process_) return;
-  int code = 3;
+  int64_t code = 3;
   if (IsProcessRunning(install_process_, 0, &code)) {
     if (ImGui::GetTime() - install_since_ < 300.0) return;
     TerminateAndCloseProcess(install_process_);
@@ -520,8 +525,9 @@ void LauncherUi::UpdateInstall() {
     HubWarn("install: " + std::string(AllGames()[game].name_en) + (update ? " update" : " install") +
             " stopped, code " + std::to_string(code) + (why.empty() ? std::string() : ": " + why));
     char text[256];
-    std::snprintf(text, sizeof(text), german_ ? "%s: Installation abgebrochen (Code %d)%s%s" : "%s: installation stopped (code %d)%s%s",
-                  name.c_str(), code, why.empty() ? "" : ": ", why.c_str());
+    // code is an int64_t: %lld (a %d took 32 bits of it, the Linux build warned).
+    std::snprintf(text, sizeof(text), german_ ? "%s: Installation abgebrochen (Code %lld)%s%s" : "%s: installation stopped (code %lld)%s%s",
+                  name.c_str(), static_cast<long long>(code), why.empty() ? "" : ": ", why.c_str());
     error_ = text;
   }
   error_until_ = ImGui::GetTime() + 8.0;
@@ -598,12 +604,9 @@ void LauncherUi::GameExitCode(unsigned long code) {
     const std::string message = GameErrorMessage(found_[game]);
     HubWarn("game: " + name + " stopped with a message: " + (message.empty() ? "(none in its log)" : message));
   } else {
-    char line[96];
+    char line[128];
     std::snprintf(line, sizeof(line), " ended with an error (exit code 0x%08lX%s)", code,
-                  code == 0xC0000005 ? ", an access violation"
-                  : code == 0xC0000409 ? ", a stack buffer overrun or fast fail"
-                  : code == 0xC0000135 ? ", a DLL missing"
-                                       : "");
+                  coreoflight::ExitCodeKind(code, coreoflight::kLinuxBuild));
     HubError("game: " + name + line +
              (crash_missing_dlls_.empty() ? "" : "; missing in its folder: " + crash_missing_dlls_));
   }
@@ -637,6 +640,13 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
     dll_line = (german_ ? "Fehlt im Spielordner: " : "Missing in the game's folder: ") + crash_missing_dlls_;
     av_line = german_ ? "Windows-Sicherheit hat sie vielleicht entfernt: Schutzverlauf > Wiederherstellen."
                       : "Windows Security may have taken it: Protection history > Restore.";
+  } else if (coreoflight::ExitCodeIsBusError(crash_code_, coreoflight::kLinuxBuild)) {
+    // Linux, a bus error: older game versions left their memory in /dev/shm after every run, and a full
+    // /dev/shm stops the next start at once (#135). The report line stays below it.
+    dll_line = german_ ? "Oft ist /dev/shm voll: Ein Neustart des Rechners leert es."
+                       : "Often /dev/shm is full: restarting the computer empties it.";
+    av_line = german_ ? "Problem melden legt die Logs als Textdatei ab, ohne deinen Benutzernamen."
+                      : "Report a problem saves the logs as a text file, without your user name.";
   }
   const float bw = std::min(width - 40 * u, std::max({680 * u, TextWidth(regular_, 19 * u, dll_line.c_str()) + 60 * u,
                                                        TextWidth(regular_, 19 * u, av_line.c_str()) + 60 * u})),
@@ -649,8 +659,12 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
                                : std::string(german_ ? "Das Spiel" : "The game");
   const std::string title = name + (german_ ? " wurde unerwartet beendet" : " ended unexpectedly");
   Text(dl, bold_, 30 * u, {(width - TextWidth(bold_, 30 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
-  char code[48];
-  std::snprintf(code, sizeof(code), german_ ? "Fehlercode 0x%08lX" : "Error code 0x%08lX", crash_code_);
+  // On Linux the signal's name after the code ("Error code 0x00000087 (SIGBUS)").
+  const std::string sig = coreoflight::ExitCodeSignal(crash_code_, coreoflight::kLinuxBuild);
+  const std::string sig_text = sig.empty() ? std::string() : " (" + sig + ")";
+  char code[64];
+  std::snprintf(code, sizeof(code), german_ ? "Fehlercode 0x%08lX%s" : "Error code 0x%08lX%s", crash_code_,
+                sig_text.c_str());
   Text(dl, regular_, 20 * u, {(width - TextWidth(regular_, 20 * u, code)) * 0.5f, a.y + 80 * u}, kDim, code);
   const char* line = german_ ? "Problem melden legt die Logs als Textdatei auf den Desktop, ohne deinen Benutzernamen."
                              : "Report a problem puts the logs on the desktop as a text file, without your user name.";
@@ -1176,7 +1190,23 @@ void LauncherUi::OpenHubSettings(int page) {
       break;
     }
   }
-  hub_loader_.SetReady(HubSettingsPages(shown));
+  // The keyboard page (#156): each key as every set-up game has it (its settings file, else the default);
+  // empty when the games differ.
+  std::map<std::string, std::string> keys;
+  for (const KeyBinding& k : KeyBindings()) {
+    bool first = true;
+    std::string common;
+    for (const Found& f : found_) {
+      if (f.exe.empty()) continue;
+      std::string value = k.sdk_default;
+      if (auto it = f.settings.find(k.cvar); it != f.settings.end()) value = it->second;  // ReadIni: no quotes
+      if (first) common = value;
+      else if (value != common) common.clear();
+      first = false;
+    }
+    if (!first) keys[k.cvar] = common;
+  }
+  hub_loader_.SetReady(HubSettingsPages(shown, keys));
   // What's new in this version, at the bottom right (#44).
   std::vector<std::pair<std::string, std::string>> news;
   for (const WhatsNewLine& line : kWhatsNew) news.emplace_back(line.en, line.de);
@@ -1749,6 +1779,8 @@ bool LauncherUi::Draw(float width, float height) {
                        : ask_language_                 ? "language"
                        : setup_.is_open()              ? "setup"
                        : ask_import_settings_          ? "importquestion"
+                       : ask_export_game_              ? "exportgame"
+                       : ask_one_game_import_          ? "onegameimport"
                        : !ask_reimport_.empty()        ? "reimportquestion"
                        : confirm_quit_                 ? "quit"
                        : ask_update_ >= 0              ? "update"
@@ -1866,6 +1898,11 @@ bool LauncherUi::Draw(float width, float height) {
 // A game installed with its disc but without its pictures (achievements.txt is the last thing the
 // export writes): the game writes them, hidden and muted, one game at a time and after the title
 // music (games.h StartPictureExport). The library, the cards and the achievements then have them.
+LauncherUi::~LauncherUi() {
+  if (pictures_process_) TerminateAndCloseProcess(pictures_process_);
+  if (export_process_) TerminateAndCloseProcess(export_process_);
+}
+
 void LauncherUi::UpdatePictureExport() {
   if (pictures_tried_.size() != found_.size()) pictures_tried_.assign(found_.size(), false);
   if (pictures_process_) {
@@ -1878,7 +1915,7 @@ void LauncherUi::UpdatePictureExport() {
     hero_checked_ = -100.0;  // the cards' hero pictures looked for again
     CountAchievements();
   }
-  if (export_process_ || starting_ || install_process_ || import_.running()) return;
+  if (export_process_ || starting_ || install_process_ || import_.running() || NoGameArt()) return;
   for (size_t i = 0; i < found_.size(); ++i) {
     const Found& f = found_[i];
     if (pictures_tried_[i] || f.exe.empty() || f.disc.load() != DiscState::kMatches) continue;
@@ -1908,7 +1945,7 @@ void LauncherUi::UpdateTitleMusicExport() {
       CloseProcessHandle(export_process_);
     }
   }
-  if (!hub_.title_music || selected_ >= found_.size() || export_tried_[selected_]) return;
+  if (!hub_.title_music || selected_ >= found_.size() || export_tried_[selected_] || NoGameArt()) return;
   const Found& f = found_[selected_];
   if (f.exe.empty() || f.disc.load() != DiscState::kMatches) return;
   std::error_code ec;
@@ -2035,6 +2072,161 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   } else if (keep || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
     ask_import_settings_ = false;
     data_transfer_.StartImport(false);
+  }
+  return true;
+}
+
+// "Share one game's saves" (#161): the six games with their number of saves, and "Figures too";
+// up / down and A, or a click; B back. A game that isn't set up, has no saves or runs can't be chosen.
+bool LauncherUi::DrawExportGame(float width, float height) {
+  const float u = UiScale(width, height);
+  const int games = int(AllGames().size());
+  const int rows = games + 1;  // the last row: the figures too, on or off
+  export_game_row_ = std::clamp(export_game_row_, 0, rows - 1);
+  ImGui::SetNextWindowPos({0, 0});
+  ImGui::SetNextWindowSize({width, height});
+  ImGui::Begin("exportgame", nullptr,
+               ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground |
+                   ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus |
+                   ImGuiWindowFlags_NoNav);
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  DrawBackdrop(dl, width, height, {});
+  const float row_h = 54 * u;
+  const float bw = 800 * u, bh = 236 * u + float(rows) * row_h;
+  const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
+  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
+  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  const char* title = german_ ? "Spielst\xC3\xA4nde eines Spiels teilen" : "Share one game's saves";
+  Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 26 * u}, kGold, title);
+  const char* line = german_ ? "Welches Spiel? Seine Spielst\xC3\xA4nde kommen in eine Datei auf dem Desktop, ohne die "
+                               "Einstellungen des Spiels."
+                             : "Which game? Its saves go into a file on the desktop, without the game's settings.";
+  Text(dl, regular_, 21 * u, {a.x + 40 * u, a.y + 78 * u}, kWhite, line, bw - 80 * u);
+  const ImGuiIO& io = ImGui::GetIO();
+  int clicked = -1;
+  for (int r = 0; r < rows; ++r) {
+    const ImVec2 p{a.x + 40 * u, a.y + 150 * u + float(r) * row_h}, q{b.x - 40 * u, p.y + row_h - 8 * u};
+    const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
+    if (over && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) export_game_row_ = r;
+    const bool chosen = r == export_game_row_;
+    dl->AddRectFilled(p, q, chosen ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 14 * u);
+    if (chosen) dl->AddRect(p, q, kGold, 14 * u, 0, 2 * u);
+    std::string label, right;
+    bool usable = true;
+    if (r < games) {
+      const Game& g = AllGames()[size_t(r)];
+      label = german_ ? g.name_de : g.name_en;
+      const int saves = r < int(export_game_saves_.size()) ? export_game_saves_[size_t(r)] : -1;
+      usable = saves > 0 && !(running_game_ == size_t(r) && !running_key_.empty());
+      if (saves < 0) {
+        right = german_ ? "nicht eingerichtet" : "not set up";
+      } else if (saves == 0) {
+        right = german_ ? "keine Spielst\xC3\xA4nde" : "no saves";
+      } else if (!usable) {
+        right = german_ ? "l\xC3\xA4uft gerade" : "running";
+      } else {
+        right = std::to_string(saves) + (german_ ? (saves == 1 ? " Spielstand" : " Spielst\xC3\xA4nde")
+                                                 : (saves == 1 ? " save" : " saves"));
+      }
+    } else {
+      label = german_ ? "Meine Figuren auch" : "My figures too";
+      right = export_game_figures_ ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off");
+    }
+    Text(dl, bold_, 24 * u, {p.x + 24 * u, p.y + 9 * u}, usable ? kWhite : kDim, label.c_str());
+    Text(dl, regular_, 20 * u, {q.x - 24 * u - TextWidth(regular_, 20 * u, right.c_str()), p.y + 12 * u},
+         r == games ? kGold : kDim, right.c_str());
+    if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) clicked = r;
+  }
+  const char* note = german_ ? "Wer die Datei importiert, bekommt diese Spielst\xC3\xA4nde statt seiner; seine werden "
+                               "vorher gesichert."
+                             : "Whoever imports the file gets these saves instead of theirs; theirs are backed up "
+                               "first.";
+  Text(dl, regular_, 18 * u, {a.x + 40 * u, b.y - 74 * u}, kDim, note, bw - 80 * u);
+  ButtonHint(dl, bold_, 22 * u, {a.x + 40 * u, b.y - 42 * u}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
+  ButtonHint(dl, bold_, 22 * u, {a.x + 250 * u, b.y - 42 * u}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  ImGui::End();
+  if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp) ||
+      ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
+    export_game_row_ = (export_game_row_ + rows - 1) % rows;
+  }
+  if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickDown) ||
+      ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
+    export_game_row_ = (export_game_row_ + 1) % rows;
+  }
+  if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+    ask_export_game_ = false;
+    return true;
+  }
+  if (clicked >= 0) export_game_row_ = clicked;
+  if (clicked < 0 && !ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) && !ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
+    return true;
+  }
+  if (export_game_row_ == games) {  // the figures row: A switches it
+    export_game_figures_ = !export_game_figures_;
+    return true;
+  }
+  const size_t game = size_t(export_game_row_);
+  const int saves = game < export_game_saves_.size() ? export_game_saves_[game] : -1;
+  if (saves <= 0 || (running_game_ == game && !running_key_.empty()) || data_transfer_.running()) return true;
+  ask_export_game_ = false;
+  data_transfer_.StartExportGame(game, found_[game], export_game_figures_, german_);
+  hub_screen_.ShowMessage(german_ ? "Exportiere ..." : "Exporting ...");
+  return true;
+}
+
+// A file from "Share one game's saves" (#161): replace that game's saves here with the file's? Yours
+// are copied into the backups first (RT on the card puts one back).
+bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
+  const float u = UiScale(width, height);
+  ImGui::SetNextWindowPos({0, 0});
+  ImGui::SetNextWindowSize({width, height});
+  ImGui::Begin("onegameimport", nullptr,
+               ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground |
+                   ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus |
+                   ImGuiWindowFlags_NoNav);
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  DrawBackdrop(dl, width, height, {});
+  const float bw = 720 * u, bh = 290 * u;
+  const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
+  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
+  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  const Game& g = AllGames()[size_t(std::max(0, data_transfer_.one_game()))];
+  const std::string title = std::string(german_ ? g.name_de : g.name_en) +
+                            (german_ ? ": Spielst\xC3\xA4nde ersetzen?" : ": replace the saves?");
+  Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
+  char text[400];
+  std::snprintf(text, sizeof(text),
+                german_ ? "In der Datei: %zu Spielst\xC3\xA4nde. Sie ersetzen deine %zu; deine kommen vorher in die "
+                          "Kopien (RT auf der Karte holt einen zur\xC3\xBC" "ck). Figuren aus der Datei kommen dazu, "
+                          "ohne etwas zu \xC3\xBC" "berschreiben."
+                        : "In the file: %zu saves. They replace your %zu; yours go into the copies first (RT on the "
+                          "card puts one back). Figures in the file come in without overwriting anything.",
+                data_transfer_.one_game_saves(), data_transfer_.one_game_saves_here());
+  dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text, nullptr, bw - 72 * u);
+  const ImGuiIO& io = ImGui::GetIO();
+  auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
+    const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
+    const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
+    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
+    return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+  };
+  const bool replace = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Ersetzen" : "Replace");
+  const bool back = button(b.x - 330 * u, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
+  ImGui::End();
+  if (replace || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
+    ask_one_game_import_ = false;
+    // Not while that game runs: it would write its saves over the file's, or read half-replaced ones.
+    if (!running_key_.empty() && running_game_ == size_t(data_transfer_.one_game())) {
+      ShowToast(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : "Close ") + (german_ ? g.name_de : g.name_en) +
+                    (german_ ? "." : " first."),
+                8.0);
+    } else {
+      data_transfer_.StartImport(false);
+    }
+  } else if (back || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+    ask_one_game_import_ = false;
   }
   return true;
 }
@@ -2442,11 +2634,9 @@ void LauncherUi::ApplyReleases() {
   for (size_t i = 0; i < AllGames().size() && i < setups_.size(); ++i) {
     const Game& game = AllGames()[i];
     for (const Release& r : releases_) {
-#ifndef _WIN32
-      // A release cached on x86 (or a Windows setup) never goes onto an arm64 machine, and the other
-      // way round.
-      if (!r.asset.ends_with("-linux-" COREOFLIGHT_LINUX_ARCH ".tar.gz")) continue;
-#endif
+      // A release cached on another platform or architecture (a Windows setup, or an amd64 tarball
+      // on arm64) never goes onto this machine.
+      if (!AssetFitsThisPlatform(r.asset)) continue;
       if (r.repo != game.repo) continue;
       // The release's setup when it's newer than the one here, or there is none here.
       if (setups_[i].empty() || VersionLess(SetupVersion(game, setups_[i]), r.version)) {
@@ -3066,9 +3256,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
         // The Wii U game for the Wii U figures (wiiu_figures.h); the note at the bottom right shows how far it is.
         folder_browser_.SetForData(false);
         const bool sc = wiiu == 1;
-        if (!WiiuFigures::LooksLikeWiiuGame(chosen)) {
-          ShowToast(german_ ? "Dort ist kein entpacktes Wii-U-Spiel (kein Ordner archives)."
-                            : "That isn't an extracted Wii U game (no archives folder).",
+        if (!IsWuaFile(chosen) && !WiiuFigures::LooksLikeWiiuGame(chosen)) {
+          ShowToast(german_ ? "Dort ist kein entpacktes Wii-U-Spiel (kein Ordner archives) und keine .wua."
+                            : "That isn't an extracted Wii U game (no archives folder) or a .wua.",
                     10.0);
         } else if ((sc ? SuperChargersReady() : ImaginatorsReady()) && !wiiu_figures_.running() &&
                    !language_import_.running()) {
@@ -3139,6 +3329,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
     return true;
   }
   if (ask_import_settings_) return DrawImportQuestion(width, height);
+  if (ask_export_game_) return DrawExportGame(width, height);
+  if (ask_one_game_import_) return DrawOneGameImportQuestion(width, height);
   if (!ask_reimport_.empty()) return DrawReimportQuestion(width, height);
   if (confirm_quit_) return DrawQuitConfirm(width, height);
   if (wiiu_remove_) return DrawWiiuRemove(width, height);
@@ -3153,6 +3345,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
         std::string error;
         if (!data_transfer_.PlanImport(chosen, found_, german_, error)) {
           ShowToast(error, 8.0);
+        } else if (data_transfer_.one_game() >= 0) {
+          ask_one_game_import_ = true;  // its saves replace that game's: asked first (#161)
         } else if (!data_transfer_.settings_differ().empty()) {
           ask_import_settings_ = true;
         } else {
@@ -3235,6 +3429,23 @@ bool LauncherUi::DrawScreens(float width, float height) {
           }
         }
       }
+      // The keyboard page's keys (#156) go into every set-up game's settings file the same way, where
+      // each game's F4 > Keyboard keeps them (["Input/Keybinds/Controller"]).
+      for (const KeyBinding& k : KeyBindings()) {
+        auto it = saved.find(k.cvar);
+        if (it == saved.end() || it->second.empty()) continue;
+        for (Found& f : found_) {
+          if (f.exe.empty()) continue;
+          const std::filesystem::path toml = f.exe.parent_path() / (UserDataName(f.exe) + ".toml");
+          if (WriteGameSetting(toml, kKeyBindingCategory, k.cvar, "string", it->second)) {
+            f.settings[k.cvar] = it->second;  // as ReadIni gives it: without the quotes
+          } else {
+            HubWarn("keyboard page: could not write " + std::string(k.cvar) + " into " +
+                    std::string(reinterpret_cast<const char*>(toml.u8string().c_str())));
+          }
+        }
+        HubLog("keyboard page: " + std::string(k.cvar) + " = " + it->second + " for every game");
+      }
     }
     // "Problem melden": the report on the desktop, shown in Explorer.
     const std::string action = hub_screen_.TakeAction();
@@ -3264,6 +3475,20 @@ bool LauncherUi::DrawScreens(float width, float height) {
     if (action == "export_data" && !data_transfer_.running()) {
       data_transfer_.StartExport(found_, german_);
       hub_screen_.ShowMessage(german_ ? "Exportiere ..." : "Exporting ...");
+    }
+    // "Share one game's saves" (#161): the game and the figures picked first (DrawExportGame); each
+    // game's saves counted once here, not every frame.
+    if (action == "export_game" && !data_transfer_.running()) {
+      export_game_saves_.assign(AllGames().size(), -1);
+      for (size_t i = 0; i < AllGames().size() && i < found_.size(); ++i) {
+        if (found_[i].exe.empty()) continue;
+        int saves = 0;
+        for (const SaveSlot& slot : ListSaves(ActiveProfile(), found_[i].exe)) saves += slot.options ? 0 : 1;
+        export_game_saves_[i] = saves;
+      }
+      export_game_row_ = 0;
+      export_game_figures_ = false;
+      ask_export_game_ = true;
     }
     if (action == "import_data" && !data_transfer_.running()) {
       browse_for_language_ = false;

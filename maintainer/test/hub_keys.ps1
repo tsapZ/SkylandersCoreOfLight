@@ -28,11 +28,32 @@ public static class W5 {
   [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint flags);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
 }
 "@
 New-Item -ItemType Directory -Force $Out | Out-Null
+# The settings files of the games this PC has installed (their uninstall entries): kept here and put back if the run
+# changed them. A launcher older than the fix (games.cpp InstalledByEntry, skipped with --documents) finds an installed
+# game by its entry even on stand-in data, and on 2026-11-26 a keyboard page test wrote keys into the owner's real
+# Trap Team settings (put back from an export copy).
+$ownSettings = @{}
+foreach ($root in "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall", "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall") {
+  Get-ChildItem $root -ErrorAction SilentlyContinue | ForEach-Object { Get-ItemProperty $_.PSPath } |
+    Where-Object { $_.DisplayName -match 'Recompiled' -and $_.InstallLocation -and (Test-Path -LiteralPath $_.InstallLocation) } |
+    ForEach-Object {
+      Get-ChildItem -LiteralPath $_.InstallLocation -Filter *.toml -File | ForEach-Object {
+        $ownSettings[$_.FullName] = @{ Bytes = [IO.File]::ReadAllBytes($_.FullName); Time = $_.LastWriteTimeUtc }
+      }
+    }
+}
+# The graphics card claimed for the run (gpu_claim.ps1): the launcher draws with it, and a test may start a game.
+. (Join-Path $PSScriptRoot "gpu_claim.ps1")
+$gpuClaim = Enter-GpuClaim "launcher test"
+try {
 $p = Start-Process -FilePath $exe -ArgumentList "--offline --documents=$Docs $Extra" -PassThru
 Start-Sleep -Seconds 3
 for ($i = 0; $i -lt 30; $i++) { $p.Refresh(); $h = $p.MainWindowHandle; if ($h -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 500 }
@@ -67,6 +88,11 @@ foreach ($k in $Keys.Split(",")) {
   if ($k -match '^rclick:(\d+);(\d+)$') {
     $saved = New-Object W5+POINT; [W5]::GetCursorPos([ref]$saved) | Out-Null
     $pt = New-Object W5+POINT; $pt.X = [int]$Matches[1]; $pt.Y = [int]$Matches[2]; [W5]::ClientToScreen($h, [ref]$pt) | Out-Null
+    # Only onto the launcher: a real click lands in whatever window is at that point (an off-screen window, -X, or
+    # another one in front would take it). Brought to the front once, else the click is left out (2026-11-29).
+    $under = [W5]::GetAncestor([W5]::WindowFromPoint($pt), 2)
+    if ($under -ne $h) { [W5]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400; $under = [W5]::GetAncestor([W5]::WindowFromPoint($pt), 2) }
+    if ($under -ne $h) { "rclick $($Matches[1]);$($Matches[2]) left out: the launcher isn't the window at that point"; continue }
     [W5]::SetCursorPos($pt.X, $pt.Y) | Out-Null; Start-Sleep -Milliseconds 150
     [W5]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 80; [W5]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
     Start-Sleep -Milliseconds 250; [W5]::SetCursorPos($saved.X, $saved.Y) | Out-Null
@@ -87,3 +113,17 @@ foreach ($k in $Keys.Split(",")) {
 }
 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 "done"
+} finally {
+  Exit-GpuClaim $gpuClaim
+  if ($p) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500 }
+  foreach ($file in $ownSettings.Keys) {
+    $kept = $ownSettings[$file]
+    $now = if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllBytes($file) } else { $null }
+    if ($null -eq $now -or [Convert]::ToBase64String($now) -ne [Convert]::ToBase64String($kept.Bytes)) {
+      [IO.File]::WriteAllBytes($file, $kept.Bytes)
+      (Get-Item -LiteralPath $file).LastWriteTimeUtc = $kept.Time
+      Write-Warning "hub_keys: the run changed this PC's own $file; put back as it was"
+      "RESTORED $file"
+    }
+  }
+}

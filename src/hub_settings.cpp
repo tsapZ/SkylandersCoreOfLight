@@ -7,6 +7,8 @@
 #include <unordered_map>
 
 #include "games.h"
+#include "key_names.h"
+#include "wiiu_figures.h"
 #include "portal/data_folder.h"
 
 namespace coreoflight {
@@ -130,7 +132,8 @@ void PortableDataLabels(std::string& en, std::string& de) {
   de = "An: " + path;
 }
 
-std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings) {
+std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
+                                               const std::map<std::string, std::string>& keys) {
   auto out = std::make_shared<GameSettings>();
   out->config_file = HubSettingsFile();
   GameSettingsPage page{"Core of Light", "Core of Light", {}};
@@ -319,16 +322,35 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings) {
   export_data.type = "action";
   export_data.options = {{"", "To the desktop", "Auf den Desktop"}};
   page.settings.push_back(std::move(export_data));
+  // A button: one game's saves into a file (#161: a save for a friend, or for the Deck); the game and
+  // the figures are picked next (LauncherUi::DrawExportGame).
+  GameSetting export_game;
+  export_game.cvar = "export_game";
+  export_game.en = "Share one game's saves";
+  export_game.de = "Spielst\xC3\xA4nde eines Spiels teilen";
+  export_game.help_en = "One game's saves in a file on the desktop, for a friend or your other PC. You pick the game "
+                        "next, and whether your figures come along. \"Import my data\" takes the file: there that "
+                        "game's saves are copied into the backups first and then replaced.";
+  export_game.help_de = "Die Spielst\xC3\xA4nde eines Spiels in einer Datei auf dem Desktop, f\xC3\xBCr einen Freund "
+                        "oder deinen anderen PC. Du w\xC3\xA4hlst gleich das Spiel und ob deine Figuren mitkommen. "
+                        "\xE2\x80\x9EMeine Daten importieren\xE2\x80\x9C nimmt die Datei: Dort werden die "
+                        "Spielst\xC3\xA4nde des Spiels erst gesichert und dann ersetzt.";
+  export_game.type = "action";
+  export_game.options = {{"", "Choose the game", "Spiel w\xC3\xA4hlen"}};
+  page.settings.push_back(std::move(export_game));
   GameSetting import_data;
   import_data.cvar = "import_data";
   import_data.en = "Import my data";
   import_data.de = "Meine Daten importieren";
   import_data.help_en = "Pick the file from \"Export my data\". What's already here stays: nothing is overwritten. "
                         "Only when a game has settings of its own here already, you're asked whether the file's "
-                        "replace them.";
+                        "replace them. A file from \"Share one game's saves\" replaces that game's saves, after "
+                        "you say so; yours are copied into the backups first.";
   import_data.help_de = "W\xC3\xA4hle die Datei aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C. Was schon da "
                         "ist, bleibt: Nichts wird \xC3\xBC" "berschrieben. Nur wenn ein Spiel hier schon eigene "
-                        "Einstellungen hat, wirst du gefragt, ob die aus der Datei sie ersetzen.";
+                        "Einstellungen hat, wirst du gefragt, ob die aus der Datei sie ersetzen. Eine Datei aus "
+                        "\xE2\x80\x9ESpielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C ersetzt die Spielst\xC3\xA4nde "
+                        "dieses Spiels, wenn du es sagst; deine werden vorher gesichert.";
   import_data.type = "action";
   import_data.options = {{"", "Choose the file", "Datei w\xC3\xA4hlen"}};
   page.settings.push_back(std::move(import_data));
@@ -390,30 +412,33 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings) {
   sc_language.type = "action";
   sc_language.options = {{"", "Choose", "W\xC3\xA4hlen"}};
   page.settings.push_back(std::move(sc_language));
-#ifdef _WIN32
   // The Wii U figures from the player's own Wii U game (wiiu_figures.h, #56): SkyP4tcher's converters; the value says
-  // whether they are in (LauncherUi::WiiuLabel), pressing again takes them out.
+  // whether they are in (LauncherUi::WiiuLabel), pressing again takes them out. Linux too since #173 (its own package).
+  const std::string converter_size = WiiuFigures::PackageSize();
   for (const bool sc : {true, false}) {
+    if (!WiiuFigures::Supported()) break;  // no package for this platform (arm64 Linux): no rows
     GameSetting wiiu;
     wiiu.cvar = sc ? "sc_wiiu" : "im_wiiu";
     wiiu.en = sc ? "SuperChargers: Wii U figures" : "Imaginators: Wii U figures";
     wiiu.de = sc ? "SuperChargers: Wii-U-Figuren" : "Imaginators: Wii-U-Figuren";
     wiiu.help_en = std::string("The Wii U version of ") + (sc ? "SuperChargers" : "Imaginators") +
-                   " has Nintendo figures the Xbox 360 one lacks. Pick the folder of your own extracted Wii U game, "
-                   "and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
-                   "Nintendo). The converter is downloaded once (111 MB); the conversion takes a few minutes. Your "
+                   " has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or "
+                   "the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
+                   "Nintendo). The converter is downloaded once (" + converter_size +
+                   "); the conversion takes a few minutes. Your "
                    "game's original files are kept, and pressing here again puts them back.";
     wiiu.help_de = std::string("Die Wii-U-Version von ") + (sc ? "SuperChargers" : "Imaginators") +
-                   " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle den Ordner deines eigenen "
-                   "entpackten Wii-U-Spiels, und SkyP4tchers Konverter bringt sie in dein Xbox-360-Spiel (das "
-                   "Portalmen\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (111 MB); die "
+                   " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle dein eigenes Wii-U-Spiel, "
+                   "Cemus .wua, wie sie ist, oder den entpackten Ordner, und SkyP4tchers Konverter bringt sie in dein "
+                   "Xbox-360-Spiel (das "
+                   "Portalmen\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
+                   "); die "
                    "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und ein "
                    "erneuter Druck hier legt sie zur\xC3\xBC" "ck.";
     wiiu.type = "action";
     wiiu.options = {{"", "Add", "Hinzuf\xC3\xBCgen"}};
     page.settings.push_back(std::move(wiiu));
   }
-#endif
   // The games' updates without asking (#27, the owner's wish: on unless someone wants to keep a version).
   page.settings.push_back(Switch(
       "auto_update_games", "Update games by themselves", "Spiele automatisch aktualisieren",
@@ -477,6 +502,30 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings) {
     pads.settings.push_back(std::move(rumble));
   }
   out->pages.push_back(std::move(pads));
+  // The keyboard's keys for all six games at once (#156, plotylty): the rows of each game's F4 > Keyboard,
+  // saving writes them into every set-up game's settings file (LauncherUi). Each game's own page stays for
+  // keys of its own.
+  GameSettingsPage keyboard{"Keyboard", "Tastatur", {}};
+  for (const KeyBinding& k : KeyBindings()) {
+    GameSetting row;
+    row.cvar = k.cvar;
+    row.en = k.en;
+    row.de = k.de;
+    row.help_en = "The key that plays this controller button, in all your games (each game's F4 > Keyboard "
+                  "is the same setting, for keys of its own).\n\nA (or a click), then the key you want. Esc keeps "
+                  "the old one, Delete puts the default back. Saving writes it into every game.";
+    row.help_de = "Die Taste, die diese Controller-Taste spielt, in allen deinen Spielen (F4 > Tastatur im Spiel "
+                  "ist dieselbe Einstellung, f\xC3\xBCr eigene Tasten eines Spiels).\n\nA (oder ein Klick), dann "
+                  "die gew\xC3\xBCnschte Taste. Esc l\xC3\xA4sst die alte, Entf holt die Standardtaste. Speichern "
+                  "tr\xC3\xA4gt sie in jedes Spiel ein.";
+    row.type = "key";
+    row.category = kKeyBindingCategory;
+    row.key_default = k.sdk_default;
+    const auto it = keys.find(k.cvar);
+    row.value = it == keys.end() ? std::string(k.sdk_default) : it->second;
+    keyboard.settings.push_back(std::move(row));
+  }
+  out->pages.push_back(std::move(keyboard));
   return out;
 }
 

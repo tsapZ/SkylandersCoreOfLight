@@ -12,10 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Figure library: R3 (F) makes a figure a favourite, the same favourites as in the games' portal menu, with a "
-     "Favourites tab of their own.",
-     "Figurenbibliothek: R3 (F) macht eine Figur zum Favoriten, dieselben Favoriten wie im Portalmen\xC3\xBC der Spiele, "
-     "mit einem eigenen Favoriten-Tab."},
+    {"The Wii U figures (Donkey Kong, Bowser and their vehicles) now come into SuperChargers and Imaginators on Linux "
+     "and the Steam Deck too (#173).",
+     "Die Wii-U-Figuren (Donkey Kong, Bowser und ihre Fahrzeuge) kommen jetzt auch unter Linux und auf dem Steam Deck "
+     "in SuperChargers und Imaginators (#173)."},
 };
 
 }  // namespace coreoflight

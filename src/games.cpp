@@ -25,6 +25,7 @@
 #include "hub_log.h"  // WineVersion
 #include "platform.h"
 #include "profiles.h"
+#include "updates.h"  // Offline
 
 namespace coreoflight {
 namespace {
@@ -72,13 +73,16 @@ const std::vector<Game> kGames = {
      "{9A774956-7256-4E2C-A3D6-418903FC71B6}"},
     {"superchargers", "SuperChargers", "SuperChargers", 2015, 0x4156091F, "superchargersrecompiled" COL_EXE_EXT,
      "SuperChargersRecomp", "SuperChargers Recompiled",
-     // The European English / German and Spanish / Italian discs: the code the downloads are recompiled from.
-     // Not the French / Dutch one (c6b1d7a3..., pin 82450000:d379ae25..., also the Scandinavian disc's): another
-     // build whose code points at read-only data elsewhere; the download crashed at start with it (#135, #118) and
-     // refuses it since skylanders-portal fix/own-code-pin. Only a port built from source with that disc runs it.
+     // The European English / German and Spanish / Italian discs (one build), and the French / Dutch and
+     // Scandinavian ones (another build, pin 82450000:d379ae25...): the download carries an exe for each, and the
+     // game started with the other build's disc starts that build's exe itself (SuperChargersRecomp discs.md,
+     // 2026-11-26; before, the download refused those discs: #135, #118).
      "02ff6672d460c9aaa54e69d584af67a7138c6c93cde5e04b0da4284207be7c61,"
      "02846647633e93c627e74b92d3ad63a90e1504546958fc8d81e28ac65de1f9bc,"
-     "82450000:3140330d024070a570409f8ebb651593ffdf5e038495721f2ca3538dbecd4671", 3412, 16640,
+     "c6b1d7a32195ace94f31a49d750b06b01c817ed70ce3a41f3d977d3d80241f10,"
+     "71063aafa3f0ce3270d92fdf7e38a543a3056a385430b87ba672409e3e5a5c58,"
+     "82450000:3140330d024070a570409f8ebb651593ffdf5e038495721f2ca3538dbecd4671,"
+     "82450000:d379ae251fb9336a3ea4aadd46bfb6f0a51d5bef2cbc26b704e3c43c95234f7f", 3412, 16640,
      "{44F04CDA-C049-4558-AAA6-25A6E7932D71}"},
     {"imaginators", "Imaginators", "Imaginators", 2016, 0x41560930, "imaginatorsrecompiled" COL_EXE_EXT,
      "ImaginatorsRecomp", "Imaginators Recompiled",
@@ -199,6 +203,12 @@ void FindRom(const fs::path& exe, fs::path& workdir, fs::path& rom) {
 // Where the game's installer put it: InstallLocation of its uninstall entry (per user, else for
 // everyone), wherever that is (a library folder, a folder chosen in the setup).
 fs::path InstalledByEntry(const Game& game) {
+  // Not in a test run on stand-in data (--documents with --offline, as maintainer/test/hub_keys.ps1 starts
+  // it): then only the games folder counts. Before, a test found the PC's installed Trap Team by its entry
+  // and wrote a key page's keys into that real settings file (2026-11-26). --documents alone (a copy to
+  // try) still finds the installed games (code review t19b: a game installed in a folder of its own was
+  // gone then).
+  if (DocumentsMoved() && Offline()) return {};
 #ifdef _WIN32
   const std::wstring key = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" +
                            PathFromUtf8(game.app_id).wstring() + L"_is1";
@@ -292,14 +302,9 @@ fs::path FindExe(const Game& game, const fs::path& launcher_dir,
 
 const std::vector<Game>& AllGames() { return kGames; }
 
-int GameForTitleId(uint32_t title_id) {
-  if (title_id == 0) return -1;
-  const auto& games = AllGames();
-  for (size_t i = 0; i < games.size(); ++i) {
-    if (games[i].title_id == title_id) return static_cast<int>(i);
-  }
-  return -1;
-}
+int GameForDisc(const XexId& xex) { return GameForDiscIn(AllGames(), xex); }
+
+int GameForTitleId(uint32_t title_id) { return GameForTitleIdIn(AllGames(), title_id); }
 
 fs::path g_install_dir;  // --install_dir, or "library" in coreoflight.ini
 

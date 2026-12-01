@@ -11,7 +11,7 @@ endif()
 
 # The launcher's version: the problem report names it, tools/package_installer.ps1 builds the
 # installer with it, and updates from GitHub Releases (#17) will compare against it.
-set(COREOFLIGHT_VERSION "0.5.0-beta.4")
+set(COREOFLIGHT_VERSION "0.6.0-beta.2")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -52,6 +52,32 @@ endif()
 set(SKYLANDERS_STB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/stb)
 add_subdirectory(${PORTAL_DIR} skylanders-portal EXCLUDE_FROM_ALL)
 
+# Cemu's .wua archives for the Wii U figures (#166, wua_unpack.h): Exzap's ZArchive (MIT-0) on zstd (BSD), pinned
+# submodules built here from their sources: the launcher gets the reader and zstd's decoder; the writer, zstd's encoder
+# and ZArchive's SHA-256 only go into the test, which writes its own archives. No assembly (ZSTD_DISABLE_ASM): the
+# same C on every platform. On Linux zstd's functions are hidden (no ZSTDLIB_VISIBLE, -fvisibility=hidden): the
+# launcher's copy must not stand in for the system libzstd that libarchive loads.
+enable_language(C)
+set(ZSTD_LIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/zstd/lib)
+set(ZARCHIVE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/zarchive)
+if(NOT EXISTS ${ZARCHIVE_DIR}/src/zarchivereader.cpp OR NOT EXISTS ${ZSTD_LIB_DIR}/zstd.h)
+  message(FATAL_ERROR "thirdparty/zarchive or thirdparty/zstd is missing: git submodule update --init")
+endif()
+function(coreoflight_zstd_flags target)
+  target_include_directories(${target} PRIVATE ${ZSTD_LIB_DIR})
+  # ZSTD_TRACE=0: no weak trace hooks (ZSTD_trace_decompress_begin) left open for another library to fill.
+  target_compile_definitions(${target} PRIVATE ZSTD_DISABLE_ASM ZSTD_TRACE=0 ZSTDLIB_VISIBLE= ZSTDERRORLIB_VISIBLE=
+                                               ZDICTLIB_VISIBLE=)
+  if(NOT WIN32)
+    set_target_properties(${target} PROPERTIES C_VISIBILITY_PRESET hidden CXX_VISIBILITY_PRESET hidden)
+  endif()
+endfunction()
+file(GLOB COREOFLIGHT_ZSTD_DECODER ${ZSTD_LIB_DIR}/common/*.c ${ZSTD_LIB_DIR}/decompress/*.c)
+add_library(coreoflight_zarchive STATIC ${ZARCHIVE_DIR}/src/zarchivereader.cpp ${COREOFLIGHT_ZSTD_DECODER})
+target_include_directories(coreoflight_zarchive PUBLIC ${ZARCHIVE_DIR}/include)
+target_compile_features(coreoflight_zarchive PUBLIC cxx_std_20)
+coreoflight_zstd_flags(coreoflight_zarchive)
+
 set(COREOFLIGHT_SOURCES
   src/main.cpp
   src/platform.cpp
@@ -69,6 +95,7 @@ set(COREOFLIGHT_SOURCES
   src/textures.cpp
   src/xiso.cpp
   src/settings_ui.cpp
+  src/key_names.cpp
   src/setup_ui.cpp
   src/launcher_ui.cpp
   src/hints.cpp
@@ -93,6 +120,7 @@ set(COREOFLIGHT_SOURCES
   src/portable.cpp
   src/language_import.cpp
   src/zip_extract.cpp
+  src/wua_unpack.cpp
   src/wiiu_figures.cpp
   ${IMGUI_DIR}/imgui.cpp
   ${IMGUI_DIR}/imgui_draw.cpp
@@ -150,6 +178,8 @@ else()
   set_target_properties(coreoflight PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
 endif()
 
+target_link_libraries(coreoflight PRIVATE coreoflight_zarchive)
+
 # The fallback font next to the exe (main.cpp LoadFont: where system UI fonts aren't there).
 add_custom_command(TARGET coreoflight POST_BUILD
                    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/fonts $<TARGET_FILE_DIR:coreoflight>/fonts)
@@ -178,6 +208,65 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_pe_imports_test PRIVATE src)
   target_compile_features(coreoflight_pe_imports_test PRIVATE cxx_std_20)
   add_test(NAME pe_imports COMMAND coreoflight_pe_imports_test)
+  # The problem report's private words (private_words.h): a name only where it stands alone.
+  add_executable(coreoflight_private_words_test tests/private_words_test.cpp)
+  target_include_directories(coreoflight_private_words_test PRIVATE src)
+  target_compile_features(coreoflight_private_words_test PRIVATE cxx_std_20)
+  add_test(NAME private_words COMMAND coreoflight_private_words_test)
+  # What a game's exit code means: a Linux signal's name (#135: 0x87, a bus error).
+  add_executable(coreoflight_exit_code_text_test tests/exit_code_text_test.cpp)
+  target_include_directories(coreoflight_exit_code_text_test PRIVATE src)
+  target_compile_features(coreoflight_exit_code_text_test PRIVATE cxx_std_20)
+  add_test(NAME exit_code_text COMMAND coreoflight_exit_code_text_test)
+  # Which Linux graphics card is the games' one: an NVIDIA card over a Ryzen's graphics (#163).
+  add_executable(coreoflight_gpu_card_pick_test tests/gpu_card_pick_test.cpp)
+  target_include_directories(coreoflight_gpu_card_pick_test PRIVATE src)
+  target_compile_features(coreoflight_gpu_card_pick_test PRIVATE cxx_std_20)
+  add_test(NAME gpu_card_pick COMMAND coreoflight_gpu_card_pick_test)
+  # Which cached release assets belong to this build's platform and architecture (#134).
+  add_executable(coreoflight_asset_platform_test tests/asset_platform_test.cpp)
+  target_include_directories(coreoflight_asset_platform_test PRIVATE src)
+  target_compile_definitions(coreoflight_asset_platform_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
+  target_compile_features(coreoflight_asset_platform_test PRIVATE cxx_std_20)
+  add_test(NAME asset_platform COMMAND coreoflight_asset_platform_test)
+  # The update extractor's containment (platform.cpp ExtractArchive): synthetic tarballs only.
+  if(NOT WIN32)
+    add_executable(coreoflight_archive_extract_test tests/archive_extract_test.cpp src/platform.cpp)
+    target_include_directories(coreoflight_archive_extract_test PRIVATE src)
+    target_compile_features(coreoflight_archive_extract_test PRIVATE cxx_std_20)
+    target_link_libraries(coreoflight_archive_extract_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
+    add_test(NAME archive_extract COMMAND coreoflight_archive_extract_test)
+  endif()
+  # The portable update's ZIP reader (portable.cpp ReadZipFiles): synthetic ZIPs only.
+  add_executable(coreoflight_portable_zip_test tests/portable_package_test.cpp src/portable.cpp src/platform.cpp
+                 src/hub_log.cpp)
+  target_include_directories(coreoflight_portable_zip_test PRIVATE src)
+  target_compile_features(coreoflight_portable_zip_test PRIVATE cxx_std_20)
+  target_compile_definitions(coreoflight_portable_zip_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
+  if(WIN32)
+    target_link_libraries(coreoflight_portable_zip_test PRIVATE bcrypt)
+  else()
+    target_link_libraries(coreoflight_portable_zip_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
+  endif()
+  add_test(NAME portable_zip COMMAND coreoflight_portable_zip_test)
+  # The .wua unpacking for the Wii U figures (wua_unpack.cpp, #166): archives the test writes itself with ZArchive's
+  # writer on zstd's encoder (only here).
+  file(GLOB COREOFLIGHT_ZSTD_ENCODER ${ZSTD_LIB_DIR}/compress/*.c)
+  add_library(coreoflight_zarchive_writer STATIC ${ZARCHIVE_DIR}/src/zarchivewriter.cpp ${ZARCHIVE_DIR}/src/sha_256.c
+              ${COREOFLIGHT_ZSTD_ENCODER})
+  target_link_libraries(coreoflight_zarchive_writer PUBLIC coreoflight_zarchive)
+  coreoflight_zstd_flags(coreoflight_zarchive_writer)
+  add_executable(coreoflight_wua_unpack_test tests/wua_unpack_test.cpp src/wua_unpack.cpp src/platform.cpp
+                 src/hub_log.cpp)
+  target_include_directories(coreoflight_wua_unpack_test PRIVATE src)
+  target_compile_definitions(coreoflight_wua_unpack_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
+  target_link_libraries(coreoflight_wua_unpack_test PRIVATE coreoflight_zarchive_writer)
+  if(WIN32)
+    target_link_libraries(coreoflight_wua_unpack_test PRIVATE bcrypt)
+  else()
+    target_link_libraries(coreoflight_wua_unpack_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
+  endif()
+  add_test(NAME wua_unpack COMMAND coreoflight_wua_unpack_test)
   # The Linux game install/update transaction (games.cpp, game_install.h): synthetic packages in a
   # scratch folder, no game or user data.
   if(NOT WIN32)

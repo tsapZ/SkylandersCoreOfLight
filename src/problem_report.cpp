@@ -3,6 +3,9 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <dxgi.h>
+#else
+#include <sys/stat.h>
+#include <sys/statvfs.h>
 #endif
 
 #include <algorithm>
@@ -19,6 +22,7 @@
 #include "hub_log.h"
 #include "hub_settings.h"
 #include "platform.h"
+#include "private_words.h"
 #include "xiso.h"
 
 namespace coreoflight {
@@ -46,26 +50,6 @@ class TextReport {
 
 // A log's end is enough (a long session's log runs to many MB).
 constexpr size_t kLogTail = 512u << 10;
-
-// Replaces every `from` (ASCII letters in any case) with `to`.
-void ReplaceAll(std::string& text, const std::string& from, const std::string& to) {
-  if (from.empty()) return;
-  auto lower = [](char c) { return (c >= 'A' && c <= 'Z') ? char(c - 'A' + 'a') : c; };
-  std::string out;
-  out.reserve(text.size());
-  size_t i = 0;
-  while (i < text.size()) {
-    bool match = i + from.size() <= text.size();
-    for (size_t k = 0; match && k < from.size(); ++k) match = lower(text[i + k]) == lower(from[k]);
-    if (match) {
-      out += to;
-      i += from.size();
-    } else {
-      out += text[i++];
-    }
-  }
-  text = std::move(out);
-}
 
 // The user's home/profile folder (both slash directions), the user name and the computer's name.
 std::vector<std::pair<std::string, std::string>> PrivateWords() {
@@ -195,6 +179,32 @@ uint64_t TotalPhysicalMemoryMb() {
 #endif
 }
 
+#ifndef _WIN32
+// How full /dev/shm is and how much of it the games' guest memory holds: game versions before
+// 2026-11-26 left their 4.5 GB object there after every run, and a full /dev/shm stopped the next
+// start with a bus error (#135). "" where there is no /dev/shm (macOS).
+std::string SharedMemoryLine() {
+  struct statvfs vfs {};
+  if (statvfs("/dev/shm", &vfs) != 0 || vfs.f_blocks == 0) return {};
+  const uint64_t total = uint64_t(vfs.f_blocks) * vfs.f_frsize >> 20;
+  const uint64_t used = uint64_t(vfs.f_blocks - vfs.f_bfree) * vfs.f_frsize >> 20;
+  int files = 0;
+  uint64_t held = 0;
+  std::error_code ec;
+  for (const auto& entry : fs::directory_iterator("/dev/shm", ec)) {
+    if (entry.path().filename().string().rfind("xenia_memory_", 0) != 0) continue;
+    struct stat st {};
+    if (::stat(entry.path().c_str(), &st) == 0) held += uint64_t(st.st_blocks) * 512;
+    ++files;
+  }
+  char line[160];
+  std::snprintf(line, sizeof(line), "/dev/shm: %llu of %llu MB used, %d game memory file(s) holding %llu MB\n",
+                static_cast<unsigned long long>(used), static_cast<unsigned long long>(total), files,
+                static_cast<unsigned long long>(held >> 20));
+  return line;
+}
+#endif
+
 const char* DiscText(DiscState state) {
   switch (state) {
     case DiscState::kMatches:
@@ -230,17 +240,15 @@ std::vector<fs::path> Newest(const fs::path& dir, const std::string& extension, 
 
 fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& launcher_dir, bool german,
                             std::string& error) {
-  fs::path desktop = DesktopDir();
-  if (desktop.empty()) desktop = DocumentsDir();
   const LocalDateTime t = NowLocalDateTime();
   char name[96];
   std::snprintf(name, sizeof(name), "%s-%04d-%02d-%02d-%02d%02d.txt", "Skylanders-problem-report", t.year, t.month,
                 t.day, t.hour, t.minute);
-  const fs::path report_path = desktop / PathFromUtf8(name);
+  const fs::path filename = PathFromUtf8(name);
 
   const auto words = PrivateWords();
   auto clean = [&](std::string text) {
-    for (const auto& [from, to] : words) ReplaceAll(text, from, to);
+    for (const auto& [from, to] : words) ReplacePrivateWord(text, from, to);
     return text;
   };
 
@@ -260,6 +268,9 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
   info += "Processor: " + ProcessorName() + "\n";
   std::snprintf(line, sizeof(line), "Memory: %llu MB\n", static_cast<unsigned long long>(TotalPhysicalMemoryMb()));
   info += line;
+#ifndef _WIN32
+  info += SharedMemoryLine();
+#endif
   info += "Graphics cards:\n" + GraphicsCards();
   info += "Launcher: " + PathUtf8(SelfExePath()) + "\n";
   // Where the saves and figures are (the one data folder since 0.2.0-beta.3, data_move.h).
@@ -339,9 +350,15 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
   // The launcher's own log (hub_log.h): discs, updates, games started and ended.
   if (std::string text = ReadTail(HubLogFile(), kLogTail); !text.empty()) report.Add("launcher/coreoflight.log", clean(text));
 
-  if (!report.Write(report_path)) {
-    error = german ? "Konnte den Bericht nicht auf den Desktop schreiben" : "Could not write the report to the desktop";
-    return {};
+  const fs::path desktop = DesktopDir();
+  const fs::path documents = DocumentsDir();
+  fs::path report_path = desktop / filename;
+  if (desktop.empty() || !report.Write(report_path)) {
+    report_path = documents / filename;
+    if (documents.empty() || documents == desktop || !report.Write(report_path)) {
+      error = german ? "Konnte den Problembericht nicht schreiben" : "Could not write the problem report";
+      return {};
+    }
   }
   // The notes' pictures beside it, <report>-1.png, -2.png, ...
   int picture = 0;

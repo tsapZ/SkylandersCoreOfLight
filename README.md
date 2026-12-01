@@ -158,6 +158,9 @@ the game.
 - **Saves with backups:** each save's earlier versions, and putting one back.
 - **Moving to a new PC:** *Export my data* puts all your saves, figures and settings into one ZIP,
   *Import my data* takes it back without overwriting anything.
+- **Sharing a save:** *Share one game's saves* puts one game's saves (and your figures, if you like) into a ZIP
+  for a friend or your other PC. Importing it replaces that game's saves there, after asking; the ones it
+  replaces go into the backups first.
 - **Portable:** with the portable ZIP, all your data can live next to the launcher instead of in
   Documents.
 - **Checked downloads:** every setup and launcher update is checked against the SHA-256 GitHub
@@ -171,8 +174,8 @@ the game.
 - **SuperChargers in any of its six languages** from another Xbox 360 disc of the game that has it
   (each European disc has two), even one of a build that can't run here itself.
 - **Wii U figures:** the Nintendo figures of the Wii U SuperChargers and Imaginators, from your own
-  extracted Wii U game, with SkyP4tcher's converters (launcher settings). Your game's own files are
-  kept, and the same button puts them back.
+  Wii U game (extracted, or Cemu's compressed .wua as it is), with SkyP4tcher's converters (launcher
+  settings). Your game's own files are kept, and the same button puts them back.
 - **The 3DS games:** the five 3DS Skylanders, recompiled for Windows
   ([tsapZ/3dsrecomp](https://github.com/tsapZ/3dsrecomp/releases)). 3 or R3 on the start screen;
   each is installed and set up from your own cartridge dump (the European editions for now).
@@ -232,6 +235,13 @@ than x86-64.
 **Why do the screenshots look so plain?** The games' artwork belongs to Activision, so the
 pictures here leave it out. The banner at the top is our own drawing.
 
+### Antivirus warnings
+
+Check for the detection and any steps to resolve it in [Known issues](https://github.com/tsapZ/SkylandersCoreOfLight/issues/81).
+
+For a new detection, include the release tag, file name, antivirus name and exact detection label.
+Add the SHA-256 or VirusTotal report link if you have it. [Open an issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose).
+
 <br>
 
 ## How you can help
@@ -241,7 +251,10 @@ pictures here leave it out. The banner at the top is our own drawing.
   That tells me whether it works or what is missing. Wanted most: Imaginators with English or German, and the
   title updates a console downloaded (SuperChargers 1.06, Imaginators 1.1.0).
 - **A Traptanium portal:** how its speaker and trap light behave in Trap Team (I don't have one to test with).
-- **Problems:** a report from *Report a problem* in an issue, as above. Ideas are welcome there too.
+- **Problems:** a report from *Report a problem* in an issue, as above. Ideas are welcome there too. A report has
+  the game's last four sessions (the end of each log), not everything since you installed it. So on a long
+  playthrough, press F12 right where something looks or sounds wrong (it saves the spot and your settings), and make
+  the report on the day it happened.
 
 <br>
 
@@ -310,6 +323,8 @@ The pictures at the top of this page are drawn by `tools/make_banner.ps1`, the i
   (MIT).
 - **[stb_image](https://github.com/nothings/stb)** by Sean Barrett: its zlib decoder unpacks
   Imaginators' archives for the language import, in `thirdparty/stb` (public domain / MIT).
+- **[ZArchive](https://github.com/Exzap/ZArchive)** by Exzap reads Cemu's .wua files for the Wii U
+  figures (MIT-0), on **[zstd](https://github.com/facebook/zstd)** by Meta (BSD). Submodules.
 - **[Noto Sans](https://github.com/notofonts/latin-greek-cyrillic)** by the Noto Project Authors, the
   font where Windows' Segoe UI isn't there (Wine / Proton) and on the pictures at the top, in
   `fonts/` (SIL Open Font License, `fonts/OFL.txt`).
