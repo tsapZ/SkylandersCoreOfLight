@@ -3,25 +3,32 @@
 // The POSIX shell program that installs or updates one recompiled game (games.cpp
 // StartGameInstall), kept here so a test can run it on synthetic packages without the window.
 //
-// It never extracts over the live install: the folder is copied into a staging folder next to it
-// with independent data (cp -a --reflink=auto, an ordinary copy where the filesystem has no
-// reflinks, so a staged write can never reach the live files) and the package is extracted there.
-// The game's own data, the top-level rom and saves folders, is never copied: it is renamed into the
-// staged install at commit time, so a sparse or large ROM and the saves keep their device and
-// inode and a link stays a link. The package may not ship rom or saves, and every folder it writes
-// into is a real directory in the stage, never a link, so no write can leave the staged tree. The
-// folder is swapped in with same-filesystem renames only after the staged package was checked; the
-// old folder stays as <folder>.rollback until the swap succeeded. The staging folder has a fixed
-// name so the next run can find one a killed run left behind, put its rom and saves back into the
-// install, and only then clear it; a failed rollback keeps every backup. A per-target flock keeps
-// two runs of the same folder from sharing that rollback folder.
+// The install folder itself is never moved, and neither is its own data: the top-level rom and
+// saves folders stay exactly where they are for every update and every recovery, so a sparse or
+// large ROM and the saves keep their device and inode, a link stays a link, and a killed run can
+// never hide or lose them. A symlinked install is resolved first, and an existing install's
+// staging and rollback folders live inside the resolved folder, so every rename stays on the same
+// filesystem and mount even when the install is a symlink to another drive or a bind mount.
 //
-// The game's settings file is copied out to the private work folder (not into the staged package
-// tree) before the swap and put back afterwards, so a package entry with the copy's name cannot
-// replace it; a settings link stays a link. Only a new install's own settings are edited, inside
-// its existing Game table. A failed copy or promotion leaves the live folder as it was, and a
-// failed run leaves an actionable "ROM: ..." line in the setup log, which the launcher's
-// GameInstallError surfaces.
+// The package is extracted and checked in a private staging folder: it may not ship rom or saves,
+// every entry it installs is a plain file or folder, and a folder it writes into is a real
+// directory in the stage, never a link, so no write can leave the staged tree. A top-level folder
+// the package updates is first copied from the install into the stage (cp -a --reflink=auto) so
+// files the owner added inside it are kept.
+//
+// The commit swaps only the package's top-level entries, one at a time: the old entry moves to a
+// rollback folder and the staged entry moves into the install. A manifest and a commit marker are
+// written before the first move, so the next run can put back an interrupted commit whether it
+// stopped mid-stage, mid-commit or mid-recovery; recovery is idempotent, and the rollback folder
+// only ever holds program files, so deleting it after a finished commit is always safe. A fresh
+// install stages next to the folder and renames the finished stage into place.
+//
+// The game's settings file is kept in the private work folder (not in the staged package tree)
+// before the commit and put back afterwards, so a package entry with the same name cannot replace
+// it; a settings link stays a link. Only a new install's own settings are edited, inside its
+// existing Game table. An update is refused while the game is running. A failed copy or commit
+// leaves the live folder as it was, and a failed run leaves an actionable "ROM: ..." line in the
+// setup log, which the launcher's GameInstallError surfaces.
 
 namespace coreoflight {
 
@@ -41,8 +48,8 @@ fail() {
 }
 
 # The Linux launcher depends on util-linux's flock(1). The per-target lock keeps two updates of the
-# same folder from moving each other's rollback folder; the kernel releases it when the run exits,
-# so a killed update never leaves the folder locked.
+# same folder from sharing its staging and rollback folders; the kernel releases it when the run
+# exits, so a killed update never leaves the folder locked.
 if ! command -v flock >/dev/null 2>&1; then
   fail "flock (util-linux) is needed to install a game"
 fi
@@ -52,55 +59,107 @@ if ! flock -n 9; then
   fail "another install or update of $base is already running"
 fi
 
-backup="$parent/.$base.rollback"
-# A fixed name so the next run can find a staging folder left by a killed one: the live rom and
-# saves are renamed into it during the commit, so they must be put back before it is cleared.
-work="$parent/.$base.extract"
+# Never replace the install folder: resolve a symlinked one so the staging and rollback folders
+# and every rename are inside the real folder, on its filesystem and mount.
+dest_exists=0
+if [ -d "$dest" ]; then
+  dest_exists=1
+  real_dest=$(cd -P "$dest" && pwd -P) || fail "the install folder $dest could not be resolved"
+elif [ -e "$dest" ] || [ -L "$dest" ]; then
+  fail "$dest exists but is not a folder"
+else
+  real_dest=$dest
+fi
+if [ "$dest_exists" -eq 1 ]; then
+  work="$real_dest/.coreoflight-extract"
+  rollback="$real_dest/.coreoflight-rollback"
+else
+  # No folder yet: stage beside it on the same filesystem and rename the finished stage into place.
+  work="$parent/.$base.extract"
+  rollback=""
+fi
 stage="$work/stage"
 
-recover_install() {
-  restore_into="$dest"
-  if [ -d "$backup" ] && [ ! -d "$dest" ]; then
-    restore_into="$backup"
-  fi
-  for data in rom saves; do
-    if [ -e "$stage/$data" ] || [ -L "$stage/$data" ]; then
-      if [ ! -d "$restore_into" ] || [ -e "$restore_into/$data" ] ||
-         [ -L "$restore_into/$data" ] || ! mv -T "$stage/$data" "$restore_into/$data"; then
-        printf "ROM: could not safely restore %s from %s\n" "$data" "$stage" >>"$log"
-        return 1
+# Refuse while the game is running: its files must not be replaced under it.
+step=checking_the_game
+if [ "$dest_exists" -eq 1 ] && [ -d /proc ]; then
+  game_path=$(readlink -f "$real_dest/$exe" 2>/dev/null || true)
+  if [ -n "$game_path" ]; then
+    for running in /proc/[0-9]*/exe; do
+      [ -e "$running" ] || continue
+      running_path=$(readlink "$running" 2>/dev/null) || continue
+      running_path=${running_path%" (deleted)"}
+      if [ "$running_path" = "$game_path" ]; then
+        fail "$base is running; close the game before installing"
       fi
-    fi
-  done
-  if [ "$restore_into" = "$backup" ] && ! mv -T "$backup" "$dest"; then
-    printf "ROM: the old install is at %s and could not be put back\n" "$backup" >>"$log"
-    return 1
+    done
   fi
+fi
+
+# The commit's manifest lists every top-level entry it installs, and 'added' the ones the install
+# did not have before. Recovery restores an old entry from the rollback folder, removes a new
+# entry only when the stage no longer has it (so it was moved into the install), and never touches
+# rom or saves. It is idempotent: a run killed during recovery leaves a state the next run finishes.
+in_list() {
+  [ -f "$2" ] && grep -Fqx -- "$1" "$2" 2>/dev/null
+}
+
+recover_install() {
+  if [ -d "$work" ] && [ -f "$work/committing" ] && [ -f "$work/manifest" ]; then
+    while IFS= read -r name; do
+      [ -n "$name" ] || continue
+      case "$name" in
+        rom|saves|.|..) continue ;;
+      esac
+      if [ -n "$rollback" ] && { [ -e "$rollback/$name" ] || [ -L "$rollback/$name" ]; }; then
+        if [ -e "$real_dest/$name" ] || [ -L "$real_dest/$name" ]; then
+          rm -rf -- "$real_dest/$name" || return 1
+        fi
+        mv -T -- "$rollback/$name" "$real_dest/$name" || return 1
+      elif in_list "$name" "$work/added" && [ ! -e "$stage/$name" ] && [ ! -L "$stage/$name" ]; then
+        if [ -e "$real_dest/$name" ] || [ -L "$real_dest/$name" ]; then
+          rm -rf -- "$real_dest/$name" || return 1
+        fi
+      fi
+    done <"$work/manifest"
+  fi
+  if [ -n "$rollback" ] && [ -d "$rollback" ]; then
+    rm -rf -- "$rollback" || return 1
+  fi
+  if [ -d "$work" ]; then
+    rm -rf -- "$work" || return 1
+  fi
+  return 0
 }
 
 cleanup() {
   status=$?
-  if [ "$preserve" -eq 0 ] && ! recover_install; then preserve=1; fi
+  if [ "$preserve" -eq 0 ] && ! recover_install; then
+    preserve=1
+    printf "ROM: the interrupted update in %s could not be rolled back\n" "$real_dest" >>"$log"
+  fi
   if [ "$status" -ne 0 ] && [ "$reported" -eq 0 ]; then
     printf "ROM: installation stopped while %s\n" "$step" >>"$log"
   fi
-  if [ "$preserve" -eq 0 ]; then rm -rf "$work" 2>/dev/null || true; fi
   exit "$status"
 }
 trap cleanup EXIT
 
-# Restore live data before clearing a staging folder left by an interrupted update.
+# Finish or undo a run this folder's last update left behind before changing anything.
 step=recovering
 if ! recover_install; then
   preserve=1
-  fail "the interrupted install needs recovery from $backup and $stage"
+  fail "the interrupted update in $real_dest could not be rolled back"
 fi
-if [ -d "$backup" ]; then
-  rm -rf "$backup" || { preserve=1; fail "the old copy at $backup could not be removed"; }
+# A fresh install stages beside the folder; a kill after it renamed the stage into place can leave
+# that copy behind. It holds package files only, never rom or saves.
+if [ "$dest_exists" -eq 1 ]; then
+  stale="$parent/.$base.extract"
+  if [ -d "$stale" ] && [ ! -e "$stale/stage/rom" ] && [ ! -L "$stale/stage/rom" ] &&
+     [ ! -e "$stale/stage/saves" ] && [ ! -L "$stale/stage/saves" ]; then
+    rm -rf "$stale" || fail "the previous staging folder $stale could not be removed"
+  fi
 fi
-rm -rf "$work" 2>/dev/null || { preserve=1; fail "the interrupted update's staging folder could not be removed"; }
-# Older runs used a random suffix; those folders hold copies only.
-rm -rf "$parent/.$base.extract."* 2>/dev/null || true
 
 step=preparing
 mkdir -m 700 "$work"
@@ -136,9 +195,9 @@ if [ "$entries" -eq 1 ]; then
 fi
 
 # The package's entries are checked in the private extraction folder: only plain files and folders
-# are copied into the staged tree, so a link or device entry cannot make a later staged path point
-# elsewhere. The game's own data is not the package's to replace. An existing rom may be a symlink
-# to the owner's disc folder; it stays exactly as it is.
+# are installed, so a link or device entry cannot make a later path point elsewhere. The game's
+# own data is not the package's to replace. An existing rom may be a symlink to the owner's disc
+# folder; it stays exactly as it is.
 step=checking_the_package
 if [ -n "$(find "$src" ! -type d ! -type f -print -quit)" ]; then
   fail "the package contains an entry that is not a plain file or folder"
@@ -148,6 +207,12 @@ for protected in rom saves; do
     fail "the package changes '$protected', which holds the game's own data"
   fi
 done
+# These names are the update's own workspace inside an existing install.
+for reserved in .coreoflight-extract .coreoflight-rollback; do
+  if [ -e "$src/$reserved" ] || [ -L "$src/$reserved" ]; then
+    fail "the package contains the update's reserved entry '$reserved'"
+  fi
+done
 # An archive link is not an executable to run: require a regular file in the package.
 if [ -L "$src/$exe" ] || [ ! -f "$src/$exe" ]; then
   fail "the package's $exe is not a regular file in it"
@@ -155,27 +220,34 @@ fi
 
 step=copying_the_install
 had_toml=0
-if [ -d "$dest" ]; then
-  # Independent staged data: a reflink clone or a real copy, never a hardlink that a staged write
-  # would carry into the live install. The game's own data is not copied: renaming it at commit
-  # time keeps a large or sparse ROM and the saves on the same device and inode.
-  if ! find "$dest" -mindepth 1 -maxdepth 1 ! -name rom ! -name saves \
-        -exec cp -a --reflink=auto -t "$stage" -- {} + 2>>"$log"; then
-    if ! find "$dest" -mindepth 1 -maxdepth 1 ! -name rom ! -name saves \
-          -exec cp -a -t "$stage" -- {} + 2>>"$log"; then
-      fail "the installed folder could not be copied for the update"
-    fi
-  fi
+if [ "$dest_exists" -eq 1 ]; then
   # Kept outside the stage: the package is applied into the stage, so a package entry with the
   # copy's name must not be able to replace the owner's settings. A link is copied as a link and
   # put back as one, so the owner's settings link stays a link and nothing writes through it.
-  if [ -L "$dest/$toml" ]; then
+  if [ -L "$real_dest/$toml" ]; then
     had_toml=1
-    cp -P -p "$dest/$toml" "$keep" || fail "the settings file could not be kept"
-  elif [ -f "$dest/$toml" ]; then
+    cp -P -p "$real_dest/$toml" "$keep" || fail "the settings file could not be kept"
+  elif [ -f "$real_dest/$toml" ]; then
     had_toml=1
-    cp -p "$dest/$toml" "$keep" || fail "the settings file could not be kept"
+    cp -p "$real_dest/$toml" "$keep" || fail "the settings file could not be kept"
   fi
+  # Copy only the top-level folders and links the package updates, as independent staged data
+  # (a reflink clone or a real copy, never a hardlink a staged write would carry into the install),
+  # so files the owner added inside a folder the package also ships are kept.
+  find "$src" -mindepth 1 -maxdepth 1 -printf "%P\n" >"$work/touched"
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    case "$name" in
+      rom|saves) continue ;;
+    esac
+    if [ -L "$real_dest/$name" ] || [ -d "$real_dest/$name" ]; then
+      if ! cp -a --reflink=auto -- "$real_dest/$name" "$stage/" 2>>"$log"; then
+        if ! cp -a -- "$real_dest/$name" "$stage/" 2>>"$log"; then
+          fail "the installed '$name' could not be copied into the update"
+        fi
+      fi
+    fi
+  done <"$work/touched"
 fi
 
 # 0: every existing part is a real directory; 1: a link is in the way; 2: a folder is missing
@@ -233,7 +305,7 @@ if [ -L "$stage/$exe" ] || [ ! -f "$stage/$exe" ]; then
 fi
 
 step=writing_the_settings
-if [ "$had_toml" -eq 1 ]; then
+if [ "$had_toml" -eq 1 ] && { [ -e "$stage/$toml" ] || [ -L "$stage/$toml" ]; }; then
   # Replace whatever the package put at the settings path, including a folder, before putting the
   # kept file or link back.
   rm -rf "$stage/$toml" || fail "the settings file could not be put back"
@@ -271,26 +343,49 @@ if [ -n "$ver" ]; then
   rm -f "$stage/.coreoflight-version"
   printf "%s\n" "$ver" >"$stage/.coreoflight-version"
 fi
-# Commit: the game's own data goes into the staged install with same-filesystem renames to exactly
-# where it was in the folder, then the old folder aside, the staged one in, and the old folder goes.
-# A failure before that leaves the install as it was; cleanup puts the old folder and data back.
+
+# Commit: the existing install and its rom and saves never move. The package's top-level entries
+# are swapped one at a time, with the old entry kept in the rollback folder; a manifest and a
+# commit marker are written first, so a run killed at any point can be rolled back or finished.
+# A fresh install has no old entries: its finished stage is renamed into place.
 step=committing_the_install
-for protected in rom saves; do
-  if [ -e "$dest/$protected" ] || [ -L "$dest/$protected" ]; then
-    if [ "$(stat -c %d -- "$dest/$protected")" != "$(stat -c %d -- "$stage")" ]; then
-      fail "the game's $protected cannot be renamed across filesystems"
-    fi
-    mv -T "$dest/$protected" "$stage/$protected" ||
-      fail "the game's $protected could not be moved into the new install"
+if [ "$dest_exists" -eq 0 ]; then
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    fail "the install folder $dest appeared during the update"
   fi
-done
-if [ -d "$dest" ]; then
-  mv -T "$dest" "$backup" || fail "the old install could not be moved aside"
+  mv -T "$stage" "$dest" || fail "the new install could not be put in place"
+else
+  : >"$work/manifest"
+  find "$stage" -mindepth 1 -maxdepth 1 -printf "%P\n" >"$work/all"
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    case "$name" in
+      rom|saves) continue ;;
+    esac
+    printf "%s\n" "$name" >>"$work/manifest"
+  done <"$work/all"
+  : >"$work/added"
+  while IFS= read -r name; do
+    if [ ! -e "$real_dest/$name" ] && [ ! -L "$real_dest/$name" ]; then
+      printf "%s\n" "$name" >>"$work/added"
+    fi
+  done <"$work/manifest"
+  : >"$work/committing"
+  mkdir -p "$rollback"
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    case "$name" in
+      rom|saves) fail "the package tried to replace the game's $name" ;;
+    esac
+    if [ -e "$real_dest/$name" ] || [ -L "$real_dest/$name" ]; then
+      mv -T "$real_dest/$name" "$rollback/$name" || fail "the old '$name' could not be moved aside"
+    fi
+    mv -T "$stage/$name" "$real_dest/$name" || fail "'$name' could not be put in place"
+  done <"$work/manifest"
+  rm -f "$work/committing" || fail "the update could not be finished"
+  rm -rf "$rollback" || fail "the old files could not be removed"
+  rm -rf "$work" || fail "the staging folder could not be removed"
 fi
-if ! mv -T "$stage" "$dest"; then
-  fail "the new install could not be put in place"
-fi
-rm -rf "$backup" || fail "the old install could not be removed"
 )COLINSTALL";
 
 }  // namespace coreoflight

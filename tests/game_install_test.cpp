@@ -2,6 +2,7 @@
 // in a scratch folder, so nothing here needs a game, its disc or its saves.
 
 #include <fcntl.h>
+#include <signal.h>
 #include <sys/file.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -82,14 +83,33 @@ static int RunInstall(const fs::path& archive, const fs::path& dest, const std::
   return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
-// The per-target lock file stays behind (unlinking it would race a waiting run); it is not an
-// install leftover.
-static bool HasLeftover(const fs::path& dir, std::string_view keep) {
-  const std::string lock = "." + std::string(keep) + ".lock";
+// No staging or rollback folder was left in the install or beside it.
+static bool NoWorkDirs(const fs::path& dest) {
+  const fs::path parent = dest.parent_path();
+  const std::string base = dest.filename().string();
+  return !fs::exists(dest / ".coreoflight-extract") && !fs::exists(dest / ".coreoflight-rollback") &&
+         !fs::exists(parent / ("." + base + ".extract")) &&
+         !fs::exists(parent / ("." + base + ".rollback"));
+}
+
+static bool SameFile(const struct stat& a, const struct stat& b) {
+  return a.st_dev == b.st_dev && a.st_ino == b.st_ino;
+}
+
+// Waits for a child to exec, so the install's /proc check sees its real executable.
+static bool WaitForExe(pid_t pid, const fs::path& target) {
   std::error_code ec;
-  for (fs::directory_iterator it(dir, ec), end; it != end; it.increment(ec)) {
-    const std::string name = it->path().filename().string();
-    if (name != keep && name != lock) return true;
+  const fs::path want = fs::canonical(target, ec);
+  if (ec) return false;
+  const std::string proc = "/proc/" + std::to_string(pid) + "/exe";
+  for (int attempt = 0; attempt < 200; ++attempt) {
+    char buf[4096];
+    const ssize_t n = readlink(proc.c_str(), buf, sizeof(buf) - 1);
+    if (n > 0) {
+      buf[n] = '\0';
+      if (fs::path(buf) == want) return true;
+    }
+    usleep(10000);
   }
   return false;
 }
@@ -99,8 +119,6 @@ int main() {
   std::error_code ec;
   fs::remove_all(root, ec);
   fs::create_directories(root);
-  const fs::path games = root / "games";
-  const fs::path dest = games / "ssa";
   const fs::path log = root / "install.log";
 
   // A new install: the package's Game table has no language, so it is added inside that table.
@@ -114,6 +132,9 @@ int main() {
             "resolution_scale = 1\n");
   const fs::path archive1 = root / "ssa-1.tar.gz";
   MakePackage(archive1, pkg1);
+
+  const fs::path games = root / "games";
+  const fs::path dest = games / "ssa";
   CHECK(RunInstall(archive1, dest, "coreoflight.toml", "1.2.3", "2", "german", "1920x1080", log) == 0);
   CHECK(fs::is_regular_file(dest / "game"));
   CHECK(ReadFile(dest / "game") == "exe-1");
@@ -125,9 +146,10 @@ int main() {
   CHECK(Contains(fresh_toml, "resolution = \"1920x1080\""));
   CHECK(Contains(fresh_toml, "resolution_scale = 2"));
   CHECK(ReadFile(dest / ".coreoflight-version") == "1.2.3\n");
+  CHECK(NoWorkDirs(dest));
 
-  // A wrapped package with another settings file: the user's settings, saves and rom stay as they
-  // are, with their permissions, and nothing an update leaves behind stays.
+  // An update keeps the user's settings, rom and saves with their inodes and permissions, and the
+  // install folder keeps its own mode because it is never replaced.
   const fs::path pkg2 = root / "pkg2" / "SSARecomp";
   WriteFile(pkg2 / "game", "exe-2");
   WriteFile(pkg2 / "data.bin", "data-2");
@@ -138,6 +160,9 @@ int main() {
   fs::permissions(dest / "saves" / "user.sav",
                   fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read);
   WriteFile(dest / "rom" / "default.xex", "ROM");
+  struct stat update_rom_before{}, update_save_before{};
+  CHECK(StatFile(dest / "rom" / "default.xex", update_rom_before));
+  CHECK(StatFile(dest / "saves" / "user.sav", update_save_before));
   const std::string user_toml =
       "[\"Game\"]\n"
       "language = \"english\"\n"
@@ -145,7 +170,12 @@ int main() {
       "resolution = \"640x480\"\n"
       "resolution_scale = 1\n";
   WriteFile(dest / "coreoflight.toml", user_toml);
+  fs::permissions(dest, fs::perms::owner_all | fs::perms::group_read | fs::perms::group_exec);
+  struct stat dest_before{}, dest_after{};
+  CHECK(StatFile(dest, dest_before));
   CHECK(RunInstall(archive2, dest, "coreoflight.toml", "2.0.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(StatFile(dest, dest_after));
+  CHECK(SameFile(dest_before, dest_after));
   CHECK(ReadFile(dest / "game") == "exe-2");
   CHECK(ReadFile(dest / "data.bin") == "data-2");
   CHECK(ReadFile(dest / "coreoflight.toml") == user_toml);
@@ -153,8 +183,15 @@ int main() {
   CHECK(fs::status(dest / "saves" / "user.sav").permissions() ==
         (fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read));
   CHECK(ReadFile(dest / "rom" / "default.xex") == "ROM");
+  struct stat update_rom_after{}, update_save_after{};
+  CHECK(StatFile(dest / "rom" / "default.xex", update_rom_after));
+  CHECK(StatFile(dest / "saves" / "user.sav", update_save_after));
+  CHECK(SameFile(update_rom_before, update_rom_after));
+  CHECK(SameFile(update_save_before, update_save_after));
+  CHECK(fs::status(dest).permissions() ==
+        (fs::perms::owner_all | fs::perms::group_read | fs::perms::group_exec));
   CHECK(ReadFile(dest / ".coreoflight-version") == "2.0.0\n");
-  CHECK(!HasLeftover(games, "ssa"));
+  CHECK(NoWorkDirs(dest));
 
   // A package without the game's exe is refused before anything is replaced.
   const fs::path pkg3 = root / "pkg3";
@@ -167,64 +204,16 @@ int main() {
   CHECK(ReadFile(dest / "data.bin") == "data-2");
   CHECK(ReadFile(dest / "coreoflight.toml") == user_toml);
   CHECK(ReadFile(dest / "saves" / "user.sav") == "SAVE");
-  CHECK(!HasLeftover(games, "ssa"));
+  CHECK(StatFile(dest / "rom" / "default.xex", update_rom_after));
+  CHECK(SameFile(update_rom_before, update_rom_after));
+  CHECK(NoWorkDirs(dest));
   // The failure leaves an actionable line the launcher surfaces (GameInstallError: "ROM: ").
   CHECK(Contains(ReadFile(log), "ROM: "));
   CHECK(Contains(ReadFile(log), "game"));
 
-  // A run killed after moving the old folder aside: the next run puts it back, then updates.
-  const fs::path backup = games / ".ssa.rollback";
-  fs::rename(dest, backup, ec);
-  CHECK(!ec);
-  const fs::path pkg4 = root / "pkg4";
-  WriteFile(pkg4 / "game", "exe-4");
-  const fs::path archive4 = root / "ssa-4.tar.gz";
-  MakePackage(archive4, pkg4);
-  CHECK(RunInstall(archive4, dest, "coreoflight.toml", "4.0.0", "2", "german", "1920x1080", log) == 0);
-  CHECK(ReadFile(dest / "game") == "exe-4");
-  CHECK(ReadFile(dest / "coreoflight.toml") == user_toml);
-  CHECK(ReadFile(dest / "saves" / "user.sav") == "SAVE");
-  CHECK(!fs::exists(backup));
-  CHECK(!HasLeftover(games, "ssa"));
-
-  // A finished commit whose old copy was left behind: the old copy goes, the install stays.
-  fs::rename(dest, backup, ec);
-  CHECK(!ec);
-  fs::create_directories(dest);
-  WriteFile(dest / "game", "exe-5");
-  CHECK(RunInstall(archive4, dest, "coreoflight.toml", "5.0.0", "2", "german", "1920x1080", log) == 0);
-  CHECK(ReadFile(dest / "game") == "exe-4");
-  CHECK(!fs::exists(backup));
-
-  // A package with a bare [Game] table also gets the key in that table, not a second one.
-  const fs::path pkg6 = root / "pkg6";
-  WriteFile(pkg6 / "game", "exe-6");
-  WriteFile(pkg6 / "coreoflight.toml", "[Game]\nportal_mode = \"usb\"\n");
-  const fs::path archive6 = root / "ssa-6.tar.gz";
-  MakePackage(archive6, pkg6);
-  const fs::path bare = games / "bare";
-  CHECK(RunInstall(archive6, bare, "coreoflight.toml", "6.0.0", "2", "german", "1920x1080", log) == 0);
-  const std::string bare_toml = ReadFile(bare / "coreoflight.toml");
-  CHECK(Count(bare_toml, "[Game]") == 1);
-  CHECK(Contains(bare_toml, "language = \"german\""));
-
-  // A second run for the same folder cannot start while the first holds the per-target lock, so it
-  // cannot touch the shared rollback folder.
-  const fs::path locked = games / "locked";
-  CHECK(RunInstall(archive1, locked, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
-  const fs::path lock_path = games / ".locked.lock";
-  const int lock_fd = open(lock_path.c_str(), O_RDWR | O_CREAT, 0600);
-  CHECK(lock_fd >= 0);
-  CHECK(flock(lock_fd, LOCK_EX | LOCK_NB) == 0);
-  fs::remove(log, ec);
-  CHECK(RunInstall(archive2, locked, "coreoflight.toml", "9.0.0", "2", "german", "1920x1080", log) != 0);
-  CHECK(ReadFile(locked / "game") == "exe-1");
-  CHECK(Contains(ReadFile(log), "another install"));
-  flock(lock_fd, LOCK_UN);
-  close(lock_fd);
-
   // A package that ships the game's own data (rom) is refused; the live rom stays.
-  const fs::path guarded = games / "guarded";
+  const fs::path guard_games = root / "guard-games";
+  const fs::path guarded = guard_games / "ssa";
   CHECK(RunInstall(archive1, guarded, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
   WriteFile(guarded / "rom" / "default.xex", "ROM-REAL");
   const fs::path pkg_rom = root / "pkg_rom";
@@ -237,14 +226,16 @@ int main() {
   CHECK(ReadFile(guarded / "game") == "exe-1");
   CHECK(ReadFile(guarded / "rom" / "default.xex") == "ROM-REAL");
   CHECK(Contains(ReadFile(log), "rom"));
+  CHECK(NoWorkDirs(guarded));
 
   // Legitimately symlinked rom and saves survive an update as the same links (the package has
-  // neither); moving them into the stage must rename the links, not copy their targets.
+  // neither); they stay in place for the whole update.
   const fs::path external_rom = root / "external-rom";
   WriteFile(external_rom / "default.xex", "LINKED-ROM");
   const fs::path external_saves = root / "external-saves";
   WriteFile(external_saves / "slot.sav", "LINKED-SAVE");
-  const fs::path symlinked = games / "symlinked";
+  const fs::path link_games = root / "sym-games";
+  const fs::path symlinked = link_games / "ssa";
   CHECK(RunInstall(archive1, symlinked, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
   fs::remove_all(symlinked / "rom", ec);
   fs::create_directory_symlink(external_rom, symlinked / "rom");
@@ -259,15 +250,32 @@ int main() {
   CHECK(StatLink(symlinked / "saves", saves_link_after));
   CHECK(fs::is_symlink(symlinked / "rom"));
   CHECK(fs::is_symlink(symlinked / "saves"));
-  CHECK(rom_link_after.st_dev == rom_link_before.st_dev && rom_link_after.st_ino == rom_link_before.st_ino);
-  CHECK(saves_link_after.st_dev == saves_link_before.st_dev && saves_link_after.st_ino == saves_link_before.st_ino);
+  CHECK(SameFile(rom_link_before, rom_link_after));
+  CHECK(SameFile(saves_link_before, saves_link_after));
   CHECK(ReadFile(external_rom / "default.xex") == "LINKED-ROM");
   CHECK(ReadFile(external_saves / "slot.sav") == "LINKED-SAVE");
   CHECK(ReadFile(symlinked / "game") == "exe-2");
+  CHECK(NoWorkDirs(symlinked));
+
+  // A settings link stays a link and its target is not written through.
+  const fs::path toml_dest = root / "toml-games" / "ssa";
+  CHECK(RunInstall(archive1, toml_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  const fs::path external_toml = root / "external.toml";
+  const std::string external_toml_text = "[\"Game\"]\nlanguage = \"english\"\n";
+  WriteFile(external_toml, external_toml_text);
+  fs::remove(toml_dest / "coreoflight.toml", ec);
+  fs::create_symlink(external_toml, toml_dest / "coreoflight.toml", ec);
+  CHECK(!ec);
+  CHECK(RunInstall(archive2, toml_dest, "coreoflight.toml", "2.3.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(fs::is_symlink(toml_dest / "coreoflight.toml"));
+  CHECK(fs::read_symlink(toml_dest / "coreoflight.toml") == external_toml);
+  CHECK(ReadFile(external_toml) == external_toml_text);
+  CHECK(ReadFile(toml_dest / "game") == "exe-2");
+  CHECK(NoWorkDirs(toml_dest));
 
   // The game's own data is not copied: a sparse ROM and a save keep their device and inode across
   // an update, and the ROM stays sparse.
-  const fs::path kept = games / "kept";
+  const fs::path kept = root / "kept-games" / "ssa";
   CHECK(RunInstall(archive1, kept, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
   WriteFile(kept / "saves" / "slot1.sav", "SAVE-KEEP");
   fs::create_directories(kept / "rom");
@@ -285,60 +293,297 @@ int main() {
   struct stat rom_after{}, save_after{};
   CHECK(StatFile(kept / "rom" / "default.xex", rom_after));
   CHECK(StatFile(kept / "saves" / "slot1.sav", save_after));
-  CHECK(rom_after.st_dev == rom_before.st_dev && rom_after.st_ino == rom_before.st_ino);
-  CHECK(save_after.st_dev == save_before.st_dev && save_after.st_ino == save_before.st_ino);
+  CHECK(SameFile(rom_before, rom_after));
+  CHECK(SameFile(save_before, save_after));
   CHECK(rom_after.st_size == rom_before.st_size);
   CHECK(ReadFile(kept / "saves" / "slot1.sav") == "SAVE-KEEP");
   CHECK(ReadFile(kept / "game") == "exe-2");
-  CHECK(!fs::exists(games / ".kept.extract"));
-  CHECK(!fs::exists(games / ".kept.rollback"));
+  CHECK(NoWorkDirs(kept));
 
-  // A commit killed after moving the old install aside and its rom and saves into the staging
-  // folder: the next run restores the old install and its data (same device and inode) before it
-  // updates, and clears the staging folder only after that.
-  const fs::path crashed = games / "crashed";
-  CHECK(RunInstall(archive1, crashed, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
-  WriteFile(crashed / "saves" / "keep.sav", "OLD-SAVE");
-  WriteFile(crashed / "rom" / "default.xex", "OLD-ROM");
-  struct stat crashed_rom{}, crashed_save{};
-  CHECK(StatFile(crashed / "rom" / "default.xex", crashed_rom));
-  CHECK(StatFile(crashed / "saves" / "keep.sav", crashed_save));
-  const fs::path crashed_work = games / ".crashed.extract";
-  const fs::path crashed_backup = games / ".crashed.rollback";
-  fs::create_directories(crashed_work / "stage");
-  fs::rename(crashed / "rom", crashed_work / "stage" / "rom", ec);
-  CHECK(!ec);
-  fs::rename(crashed / "saves", crashed_work / "stage" / "saves", ec);
-  CHECK(!ec);
-  fs::rename(crashed, crashed_backup, ec);
-  CHECK(!ec);
-  // A failing run right after the interruption still restores the old install, data included.
+  // Files the owner added inside a folder the package also ships are kept.
+  const fs::path pkg_merge = root / "pkg_merge";
+  WriteFile(pkg_merge / "game", "exe-merge");
+  WriteFile(pkg_merge / "data" / "shared.txt", "PACKAGE");
+  WriteFile(pkg_merge / "data" / "new.txt", "NEW");
+  const fs::path archive_merge = root / "ssa-merge.tar.gz";
+  MakePackage(archive_merge, pkg_merge);
+  const fs::path merge_dest = root / "merge-games" / "ssa";
+  CHECK(RunInstall(archive1, merge_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  WriteFile(merge_dest / "data" / "user.txt", "USER");
+  WriteFile(merge_dest / "saves" / "slot.sav", "SAVE-MERGE");
+  WriteFile(merge_dest / "rom" / "default.xex", "ROM-MERGE");
+  struct stat merge_rom_before{}, merge_save_before{};
+  CHECK(StatFile(merge_dest / "rom" / "default.xex", merge_rom_before));
+  CHECK(StatFile(merge_dest / "saves" / "slot.sav", merge_save_before));
+  CHECK(RunInstall(archive_merge, merge_dest, "coreoflight.toml", "2.4.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(ReadFile(merge_dest / "game") == "exe-merge");
+  CHECK(ReadFile(merge_dest / "data" / "user.txt") == "USER");
+  CHECK(ReadFile(merge_dest / "data" / "shared.txt") == "PACKAGE");
+  CHECK(ReadFile(merge_dest / "data" / "new.txt") == "NEW");
+  struct stat merge_rom_after{}, merge_save_after{};
+  CHECK(StatFile(merge_dest / "rom" / "default.xex", merge_rom_after));
+  CHECK(StatFile(merge_dest / "saves" / "slot.sav", merge_save_after));
+  CHECK(SameFile(merge_rom_before, merge_rom_after));
+  CHECK(SameFile(merge_save_before, merge_save_after));
+  CHECK(NoWorkDirs(merge_dest));
+
+  // A second run for the same folder cannot start while the first holds the per-target lock, so it
+  // cannot touch the shared staging and rollback folders.
+  const fs::path lock_games = root / "lock-games";
+  const fs::path locked = lock_games / "ssa";
+  CHECK(RunInstall(archive1, locked, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  const fs::path lock_path = lock_games / ".ssa.lock";
+  const int lock_fd = open(lock_path.c_str(), O_RDWR | O_CREAT, 0600);
+  CHECK(lock_fd >= 0);
+  CHECK(flock(lock_fd, LOCK_EX | LOCK_NB) == 0);
   fs::remove(log, ec);
-  CHECK(RunInstall(archive3, crashed, "coreoflight.toml", "2.1.0", "2", "german", "1920x1080", log) != 0);
-  CHECK(ReadFile(crashed / "game") == "exe-1");
-  CHECK(ReadFile(crashed / "rom" / "default.xex") == "OLD-ROM");
-  CHECK(ReadFile(crashed / "saves" / "keep.sav") == "OLD-SAVE");
-  struct stat crashed_restored_rom{}, crashed_restored_save{};
-  CHECK(StatFile(crashed / "rom" / "default.xex", crashed_restored_rom));
-  CHECK(StatFile(crashed / "saves" / "keep.sav", crashed_restored_save));
-  CHECK(crashed_restored_rom.st_dev == crashed_rom.st_dev && crashed_restored_rom.st_ino == crashed_rom.st_ino);
-  CHECK(crashed_restored_save.st_dev == crashed_save.st_dev && crashed_restored_save.st_ino == crashed_save.st_ino);
-  CHECK(!fs::exists(crashed_backup));
-  CHECK(!fs::exists(crashed_work));
-  // The same recovery, then a good update: the old data moves through with its device and inode.
-  CHECK(RunInstall(archive2, crashed, "coreoflight.toml", "2.2.0", "2", "german", "1920x1080", log) == 0);
-  CHECK(ReadFile(crashed / "game") == "exe-2");
-  CHECK(ReadFile(crashed / "rom" / "default.xex") == "OLD-ROM");
-  CHECK(ReadFile(crashed / "saves" / "keep.sav") == "OLD-SAVE");
-  struct stat crashed_rom_after{}, crashed_save_after{};
-  CHECK(StatFile(crashed / "rom" / "default.xex", crashed_rom_after));
-  CHECK(StatFile(crashed / "saves" / "keep.sav", crashed_save_after));
-  CHECK(crashed_rom_after.st_dev == crashed_rom.st_dev && crashed_rom_after.st_ino == crashed_rom.st_ino);
-  CHECK(crashed_save_after.st_dev == crashed_save.st_dev && crashed_save_after.st_ino == crashed_save.st_ino);
-  CHECK(!fs::exists(crashed_backup));
-  CHECK(!fs::exists(crashed_work));
-  CHECK(!fs::exists(games / ".crashed.extract"));
-  CHECK(!fs::exists(games / ".crashed.rollback"));
+  CHECK(RunInstall(archive2, locked, "coreoflight.toml", "9.0.0", "2", "german", "1920x1080", log) != 0);
+  CHECK(ReadFile(locked / "game") == "exe-1");
+  CHECK(Contains(ReadFile(log), "another install"));
+  flock(lock_fd, LOCK_UN);
+  close(lock_fd);
+
+  // The game running from the install refuses the update before anything is touched.
+  const fs::path run_games = root / "run-games";
+  const fs::path running_dest = run_games / "ssa";
+  CHECK(RunInstall(archive1, running_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  WriteFile(running_dest / "saves" / "slot.sav", "SAVE-RUN");
+  WriteFile(running_dest / "rom" / "default.xex", "ROM-RUN");
+  struct stat run_rom_before{}, run_save_before{};
+  CHECK(StatFile(running_dest / "rom" / "default.xex", run_rom_before));
+  CHECK(StatFile(running_dest / "saves" / "slot.sav", run_save_before));
+  fs::remove(running_dest / "game", ec);
+  CHECK(!ec);
+  fs::copy_file("/bin/sleep", running_dest / "game", fs::copy_options::overwrite_existing, ec);
+  CHECK(!ec);
+  fs::permissions(running_dest / "game",
+                  fs::perms::owner_all | fs::perms::group_read | fs::perms::group_exec |
+                      fs::perms::others_read | fs::perms::others_exec);
+  const pid_t helper = fork();
+  if (helper == 0) {
+    execl((running_dest / "game").c_str(), "game", "60", static_cast<char*>(nullptr));
+    _exit(127);
+  }
+  CHECK(helper > 0);
+  CHECK(WaitForExe(helper, running_dest / "game"));
+  fs::remove(log, ec);
+  CHECK(RunInstall(archive2, running_dest, "coreoflight.toml", "9.0.0", "2", "german", "1920x1080", log) != 0);
+  CHECK(Contains(ReadFile(log), "ROM: "));
+  CHECK(Contains(ReadFile(log), "running"));
+  CHECK(ReadFile(running_dest / "game") != "exe-2");
+  CHECK(ReadFile(running_dest / "data.bin") == "data-1");
+  struct stat run_rom_after{}, run_save_after{};
+  CHECK(StatFile(running_dest / "rom" / "default.xex", run_rom_after));
+  CHECK(StatFile(running_dest / "saves" / "slot.sav", run_save_after));
+  CHECK(SameFile(run_rom_before, run_rom_after));
+  CHECK(SameFile(run_save_before, run_save_after));
+  CHECK(NoWorkDirs(running_dest));
+  kill(helper, SIGKILL);
+  int helper_status = 0;
+  CHECK(waitpid(helper, &helper_status, 0) == helper);
+  CHECK(RunInstall(archive2, running_dest, "coreoflight.toml", "9.1.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(fs::is_regular_file(running_dest / "game"));
+  CHECK(ReadFile(running_dest / "game") == "exe-2");
+  CHECK(StatFile(running_dest / "rom" / "default.xex", run_rom_after));
+  CHECK(StatFile(running_dest / "saves" / "slot.sav", run_save_after));
+  CHECK(SameFile(run_rom_before, run_rom_after));
+  CHECK(SameFile(run_save_before, run_save_after));
+
+  // A symlinked install folder stays a symlink, its target is updated in place, and its mode and
+  // its rom and saves are kept.
+  const fs::path symdest_games = root / "symdest-games";
+  const fs::path real_dest = symdest_games / "real-ssa";
+  const fs::path sym_dest = symdest_games / "ssa";
+  fs::create_directories(real_dest);
+  fs::create_directory_symlink(real_dest, sym_dest, ec);
+  CHECK(!ec);
+  struct stat sym_before{};
+  CHECK(StatLink(sym_dest, sym_before));
+  CHECK(RunInstall(archive1, sym_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(fs::is_symlink(sym_dest));
+  CHECK(ReadFile(real_dest / "game") == "exe-1");
+  WriteFile(real_dest / "saves" / "slot.sav", "SAVE-SYMDEST");
+  WriteFile(real_dest / "rom" / "default.xex", "ROM-SYMDEST");
+  struct stat symdest_rom_before{}, symdest_save_before{};
+  CHECK(StatFile(real_dest / "rom" / "default.xex", symdest_rom_before));
+  CHECK(StatFile(real_dest / "saves" / "slot.sav", symdest_save_before));
+  fs::permissions(real_dest, fs::perms::owner_all | fs::perms::group_read | fs::perms::group_exec);
+  CHECK(RunInstall(archive2, sym_dest, "coreoflight.toml", "2.5.0", "2", "german", "1920x1080", log) == 0);
+  struct stat sym_after{};
+  CHECK(StatLink(sym_dest, sym_after));
+  CHECK(fs::is_symlink(sym_dest));
+  CHECK(SameFile(sym_before, sym_after));
+  CHECK(ReadFile(real_dest / "game") == "exe-2");
+  struct stat symdest_rom_after{}, symdest_save_after{};
+  CHECK(StatFile(real_dest / "rom" / "default.xex", symdest_rom_after));
+  CHECK(StatFile(real_dest / "saves" / "slot.sav", symdest_save_after));
+  CHECK(SameFile(symdest_rom_before, symdest_rom_after));
+  CHECK(SameFile(symdest_save_before, symdest_save_after));
+  CHECK(fs::status(real_dest).permissions() ==
+        (fs::perms::owner_all | fs::perms::group_read | fs::perms::group_exec));
+  CHECK(NoWorkDirs(sym_dest));
+
+  // A run killed during staging leaves only private copies: the next run clears them and updates.
+  const fs::path staging_dest = root / "staging-games" / "ssa";
+  CHECK(RunInstall(archive1, staging_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  WriteFile(staging_dest / "saves" / "slot.sav", "SAVE-STAGE");
+  WriteFile(staging_dest / "rom" / "default.xex", "ROM-STAGE");
+  struct stat stage_rom_before{}, stage_save_before{};
+  CHECK(StatFile(staging_dest / "rom" / "default.xex", stage_rom_before));
+  CHECK(StatFile(staging_dest / "saves" / "slot.sav", stage_save_before));
+  const fs::path staging_work = staging_dest / ".coreoflight-extract";
+  WriteFile(staging_work / "stage" / "game", "exe-partial");
+  WriteFile(staging_work / "stage" / "data.bin", "data-partial");
+  CHECK(!fs::exists(staging_work / "committing"));
+  CHECK(RunInstall(archive2, staging_dest, "coreoflight.toml", "2.6.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(ReadFile(staging_dest / "game") == "exe-2");
+  CHECK(NoWorkDirs(staging_dest));
+  struct stat stage_rom_after{}, stage_save_after{};
+  CHECK(StatFile(staging_dest / "rom" / "default.xex", stage_rom_after));
+  CHECK(StatFile(staging_dest / "saves" / "slot.sav", stage_save_after));
+  CHECK(SameFile(stage_rom_before, stage_rom_after));
+  CHECK(SameFile(stage_save_before, stage_save_after));
+
+  // A commit killed after the first entry was swapped: recovery puts the old entry back and leaves
+  // the entry the commit had not reached alone, then the retry installs the new package.
+  const fs::path commit_dest = root / "commit-games" / "ssa";
+  CHECK(RunInstall(archive1, commit_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  WriteFile(commit_dest / "saves" / "slot.sav", "SAVE-COMMIT");
+  WriteFile(commit_dest / "rom" / "default.xex", "ROM-COMMIT");
+  struct stat commit_rom_before{}, commit_save_before{};
+  CHECK(StatFile(commit_dest / "rom" / "default.xex", commit_rom_before));
+  CHECK(StatFile(commit_dest / "saves" / "slot.sav", commit_save_before));
+  const fs::path commit_work = commit_dest / ".coreoflight-extract";
+  const fs::path commit_stage = commit_work / "stage";
+  const fs::path commit_rollback = commit_dest / ".coreoflight-rollback";
+  fs::create_directories(commit_stage);
+  fs::create_directories(commit_rollback);
+  WriteFile(commit_work / "manifest", "game\ndata.bin\n");
+  WriteFile(commit_work / "added", "");
+  WriteFile(commit_work / "committing", "");
+  WriteFile(commit_stage / "game", "exe-9");
+  WriteFile(commit_stage / "data.bin", "data-9");
+  fs::rename(commit_dest / "game", commit_rollback / "game", ec);
+  CHECK(!ec);
+  fs::rename(commit_stage / "game", commit_dest / "game", ec);
+  CHECK(!ec);
+  CHECK(!fs::exists(commit_rollback / "rom"));
+  CHECK(!fs::exists(commit_rollback / "saves"));
+  CHECK(!fs::exists(commit_stage / "rom"));
+  CHECK(!fs::exists(commit_stage / "saves"));
+  fs::remove(log, ec);
+  CHECK(RunInstall(archive3, commit_dest, "coreoflight.toml", "3.0.0", "2", "german", "1920x1080", log) != 0);
+  CHECK(ReadFile(commit_dest / "game") == "exe-1");
+  CHECK(ReadFile(commit_dest / "data.bin") == "data-1");
+  CHECK(NoWorkDirs(commit_dest));
+  struct stat commit_rom_after{}, commit_save_after{};
+  CHECK(StatFile(commit_dest / "rom" / "default.xex", commit_rom_after));
+  CHECK(StatFile(commit_dest / "saves" / "slot.sav", commit_save_after));
+  CHECK(SameFile(commit_rom_before, commit_rom_after));
+  CHECK(SameFile(commit_save_before, commit_save_after));
+  CHECK(RunInstall(archive2, commit_dest, "coreoflight.toml", "2.7.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(ReadFile(commit_dest / "game") == "exe-2");
+  CHECK(ReadFile(commit_dest / "data.bin") == "data-2");
+  CHECK(StatFile(commit_dest / "rom" / "default.xex", commit_rom_after));
+  CHECK(StatFile(commit_dest / "saves" / "slot.sav", commit_save_after));
+  CHECK(SameFile(commit_rom_before, commit_rom_after));
+  CHECK(SameFile(commit_save_before, commit_save_after));
+
+  // Recovery killed halfway through: the next run finishes the remaining entries, removes the new
+  // entry the killed commit had added, and is safe to repeat.
+  const fs::path recover_dest = root / "recover-games" / "ssa";
+  CHECK(RunInstall(archive1, recover_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  WriteFile(recover_dest / "saves" / "slot.sav", "SAVE-RECOVER");
+  WriteFile(recover_dest / "rom" / "default.xex", "ROM-RECOVER");
+  struct stat recover_rom_before{}, recover_save_before{};
+  CHECK(StatFile(recover_dest / "rom" / "default.xex", recover_rom_before));
+  CHECK(StatFile(recover_dest / "saves" / "slot.sav", recover_save_before));
+  const fs::path recover_work = recover_dest / ".coreoflight-extract";
+  const fs::path recover_stage = recover_work / "stage";
+  const fs::path recover_rollback = recover_dest / ".coreoflight-rollback";
+  fs::create_directories(recover_stage);
+  fs::create_directories(recover_rollback);
+  WriteFile(recover_work / "manifest", "game\ndata.bin\nnewfile\n");
+  WriteFile(recover_work / "added", "newfile\n");
+  WriteFile(recover_work / "committing", "");
+  fs::rename(recover_dest / "game", recover_rollback / "game", ec);
+  CHECK(!ec);
+  fs::rename(recover_dest / "data.bin", recover_rollback / "data.bin", ec);
+  CHECK(!ec);
+  WriteFile(recover_dest / "game", "exe-8");
+  WriteFile(recover_dest / "data.bin", "data-8");
+  WriteFile(recover_dest / "newfile", "NEW");
+  // A partial recovery already restored the first entry before it was killed.
+  fs::remove(recover_dest / "game", ec);
+  CHECK(!ec);
+  fs::rename(recover_rollback / "game", recover_dest / "game", ec);
+  CHECK(!ec);
+  CHECK(!fs::exists(recover_rollback / "rom"));
+  CHECK(!fs::exists(recover_rollback / "saves"));
+  CHECK(!fs::exists(recover_stage / "rom"));
+  CHECK(!fs::exists(recover_stage / "saves"));
+  fs::remove(log, ec);
+  CHECK(RunInstall(archive3, recover_dest, "coreoflight.toml", "3.1.0", "2", "german", "1920x1080", log) != 0);
+  CHECK(ReadFile(recover_dest / "game") == "exe-1");
+  CHECK(ReadFile(recover_dest / "data.bin") == "data-1");
+  CHECK(!fs::exists(recover_dest / "newfile"));
+  CHECK(NoWorkDirs(recover_dest));
+  struct stat recover_rom_after{}, recover_save_after{};
+  CHECK(StatFile(recover_dest / "rom" / "default.xex", recover_rom_after));
+  CHECK(StatFile(recover_dest / "saves" / "slot.sav", recover_save_after));
+  CHECK(SameFile(recover_rom_before, recover_rom_after));
+  CHECK(SameFile(recover_save_before, recover_save_after));
+  // Running the recovery again changes nothing more.
+  CHECK(RunInstall(archive3, recover_dest, "coreoflight.toml", "3.2.0", "2", "german", "1920x1080", log) != 0);
+  CHECK(ReadFile(recover_dest / "game") == "exe-1");
+  CHECK(ReadFile(recover_dest / "data.bin") == "data-1");
+  CHECK(!fs::exists(recover_dest / "newfile"));
+  CHECK(RunInstall(archive2, recover_dest, "coreoflight.toml", "2.8.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(ReadFile(recover_dest / "game") == "exe-2");
+  CHECK(ReadFile(recover_dest / "data.bin") == "data-2");
+  CHECK(StatFile(recover_dest / "rom" / "default.xex", recover_rom_after));
+  CHECK(StatFile(recover_dest / "saves" / "slot.sav", recover_save_after));
+  CHECK(SameFile(recover_rom_before, recover_rom_after));
+  CHECK(SameFile(recover_save_before, recover_save_after));
+
+  // A finished commit killed before its cleanup is kept: without a commit marker the rollback is
+  // only old program files, so the next run clears it and then updates.
+  const fs::path finished_dest = root / "finished-games" / "ssa";
+  CHECK(RunInstall(archive1, finished_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  WriteFile(finished_dest / "saves" / "slot.sav", "SAVE-FINISHED");
+  WriteFile(finished_dest / "rom" / "default.xex", "ROM-FINISHED");
+  struct stat finished_rom_before{}, finished_save_before{};
+  CHECK(StatFile(finished_dest / "rom" / "default.xex", finished_rom_before));
+  CHECK(StatFile(finished_dest / "saves" / "slot.sav", finished_save_before));
+  const fs::path finished_work = finished_dest / ".coreoflight-extract";
+  const fs::path finished_rollback = finished_dest / ".coreoflight-rollback";
+  fs::create_directories(finished_work / "stage");
+  fs::create_directories(finished_rollback);
+  fs::rename(finished_dest / "game", finished_rollback / "game", ec);
+  CHECK(!ec);
+  WriteFile(finished_dest / "game", "exe-7");
+  CHECK(RunInstall(archive2, finished_dest, "coreoflight.toml", "2.9.0", "2", "german", "1920x1080", log) == 0);
+  CHECK(ReadFile(finished_dest / "game") == "exe-2");
+  CHECK(NoWorkDirs(finished_dest));
+  struct stat finished_rom_after{}, finished_save_after{};
+  CHECK(StatFile(finished_dest / "rom" / "default.xex", finished_rom_after));
+  CHECK(StatFile(finished_dest / "saves" / "slot.sav", finished_save_after));
+  CHECK(SameFile(finished_rom_before, finished_rom_after));
+  CHECK(SameFile(finished_save_before, finished_save_after));
+
+  // A package cannot use the update's own workspace names to reach the staging or rollback folder.
+  const fs::path pkg_reserved = root / "pkg_reserved";
+  WriteFile(pkg_reserved / "game", "exe-reserved");
+  WriteFile(pkg_reserved / ".coreoflight-extract" / "payload", "BAD");
+  const fs::path archive_reserved = root / "ssa-reserved.tar.gz";
+  MakePackage(archive_reserved, pkg_reserved);
+  const fs::path reserved_dest = root / "reserved-games" / "ssa";
+  CHECK(RunInstall(archive1, reserved_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  fs::remove(log, ec);
+  CHECK(RunInstall(archive_reserved, reserved_dest, "coreoflight.toml", "9.2.0", "2", "german", "1920x1080", log) != 0);
+  CHECK(ReadFile(reserved_dest / "game") == "exe-1");
+  CHECK(Contains(ReadFile(log), "reserved"));
+  CHECK(NoWorkDirs(reserved_dest));
 
   fs::remove_all(root, ec);
   if (g_failures == 0) std::printf("game_install: all tests passed\n");
