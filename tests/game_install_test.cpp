@@ -798,18 +798,50 @@ int main(int argc, char** argv) {
     reap(hidden);
   }
 
-  // Hidden staging folders a former release left inside the install are cleared when they hold no
-  // game data, and anything with rom or saves is left alone.
+  // Hidden .extract.?????? staging folders a former release left inside the install are cleared
+  // best-effort when they hold no game data or *.keep settings backup; non-6-char names, *.keep
+  // folders, rom/saves folders, and undeletable leftovers must not break an update.
   const fs::path legacy_dest = root / "legacy-games" / "ssa";
   CHECK(RunInstall(archive1, legacy_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
   WriteFile(legacy_dest / ".extract.abc123" / "files" / "old", "OLD");
-  WriteFile(legacy_dest / ".extract.keepme" / "files" / "rom", "KEEP-ROM");
-  WriteFile(legacy_dest / ".extract.keeprom" / "rom", "KEEP-ROM2");
+  WriteFile(legacy_dest / ".extract.keep01" / "files" / "rom", "KEEP-ROM");
+  WriteFile(legacy_dest / ".extract.keep02" / "coreoflight.toml.keep", "KEEP-SETTINGS");
+  WriteFile(legacy_dest / ".extract.longname" / "files" / "other", "KEEP-OTHER");
+  const fs::path undeletable = legacy_dest / ".extract.ro1234";
+  WriteFile(undeletable / "sub" / "locked", "LOCKED");
+  fs::permissions(undeletable / "sub", fs::perms::owner_read | fs::perms::owner_exec, ec);
+  fs::permissions(undeletable, fs::perms::owner_read | fs::perms::owner_exec, ec);
   CHECK(RunInstall(archive2, legacy_dest, "coreoflight.toml", "3.9.0", "2", "german", "1920x1080", log) == 0);
   CHECK(!fs::exists(legacy_dest / ".extract.abc123"));
-  CHECK(ReadFile(legacy_dest / ".extract.keepme" / "files" / "rom") == "KEEP-ROM");
-  CHECK(ReadFile(legacy_dest / ".extract.keeprom" / "rom") == "KEEP-ROM2");
+  CHECK(ReadFile(legacy_dest / ".extract.keep01" / "files" / "rom") == "KEEP-ROM");
+  CHECK(ReadFile(legacy_dest / ".extract.keep02" / "coreoflight.toml.keep") == "KEEP-SETTINGS");
+  CHECK(ReadFile(legacy_dest / ".extract.longname" / "files" / "other") == "KEEP-OTHER");
   CHECK(ReadFile(legacy_dest / "game") == "exe-2");
+  fs::permissions(undeletable, fs::perms::owner_all, ec);
+  fs::permissions(undeletable / "sub", fs::perms::owner_all, ec);
+
+  // Killed while staging a rollback copy into $work/copy (when hardlinks aren't available):
+  // $rollback/$name was never created, so recovery leaves the intact original untouched and drops
+  // $work/copy.
+  const fs::path copy_dest = root / "copy-fallback-games" / "ssa";
+  CHECK(RunInstall(archive1, copy_dest, "coreoflight.toml", "1.0.0", "2", "german", "1920x1080", log) == 0);
+  struct stat copy_game_before{};
+  CHECK(StatFile(copy_dest / "game", copy_game_before));
+  const fs::path copy_work = copy_dest / ".coreoflight-extract";
+  const fs::path copy_rollback = copy_dest / ".coreoflight-rollback";
+  fs::create_directories(copy_work / "stage");
+  fs::create_directories(copy_rollback);
+  WriteFile(copy_work / "manifest", "game\n");
+  WriteFile(copy_work / "added", "");
+  WriteFile(copy_work / "committing", "");
+  WriteFile(copy_work / "stage" / "game", "exe-copy-new");
+  WriteFile(copy_work / "copy", "TRUNC");
+  CHECK(RunInstall(archive3, copy_dest, "coreoflight.toml", "3.9.5", "2", "german", "1920x1080", log) != 0);
+  struct stat copy_game_after{};
+  CHECK(StatFile(copy_dest / "game", copy_game_after));
+  CHECK(SameFile(copy_game_before, copy_game_after));
+  CHECK(ReadFile(copy_dest / "game") == "exe-1");
+  CHECK(NoWorkDirs(copy_dest));
 
   // Both shells must parse the released script, and a full update and recovery also run under bash.
   if (fs::exists("/bin/bash")) {

@@ -18,28 +18,33 @@
 // the package updates is first copied from the install into the stage (cp -a --reflink=auto) so
 // files the owner added inside it are kept.
 //
-// The commit swaps only the package's top-level entries, one at a time: a regular file or link is
-// kept as a hardlink (or a copy of a link) in the rollback folder and replaced atomically with
-// mv -f -T, so the exe is never missing, while a folder is moved aside first. A manifest and a
-// commit marker are written and synced before the first move, so the next run can put back an
-// interrupted commit whether it stopped mid-stage, mid-commit or mid-recovery; recovery is
-// idempotent, it recognises the untouched original hardlink and restores a replaced file
-// atomically, and the rollback folder only ever holds program files, so deleting it after a
-// finished commit is always safe. A fresh install stages next to the folder and renames the
-// finished stage into place.
+// The commit swaps only the package's top-level entries, one at a time: a regular file is kept as
+// a hardlink in the rollback folder (or copied to a private temporary, synced, and renamed into
+// rollback when hardlinks are unavailable, and symlinks follow the same staged copy path) and
+// replaced atomically with mv -f -T, so the exe is never missing and a rollback entry is never
+// partial; a folder is moved aside first. A manifest and a commit marker are written and synced
+// before the first move, and the install filesystem is flushed before dropping the commit marker,
+// so the next run can put back an interrupted commit whether it stopped mid-stage, mid-commit or
+// mid-recovery; recovery is idempotent, it recognises the untouched original hardlink and restores
+// a replaced file atomically, and the rollback folder only ever holds program files, so deleting
+// it after a finished commit is always safe. A fresh install stages next to the folder, flushes
+// the stage, and renames it into place.
 //
-// TERM, INT and HUP are ignored while committing and while recovering, so a cancelled run cannot
-// stop between the moves that make up a transaction; they stay catchable while a package is
-// unpacked.
+// TERM, INT and HUP are ignored while committing and while recovering so a signal cannot start a
+// racing EXIT-trap recovery under bash; a hard SIGKILL (such as the launcher's 200 ms escalation
+// after SIGTERM) stops the shell without running the trap, leaving the lock on any child and the
+// marker on disk for idempotent recovery on the next run. Those signals stay catchable while a
+// package is unpacked.
 //
 // The game's settings file is kept in the private work folder (not in the staged package tree)
 // before the commit and put back afterwards, so a package entry with the same name cannot replace
 // it; a settings link stays a link. Only a new install's own settings are edited, inside its
 // existing Game table. An update is refused while the game is running, except for the launcher's
 // own hidden helper runs (settings schema, picture and title music export, figure checks); old
-// staging folders a former release left behind are cleared. A failed copy or commit leaves the
-// live folder as it was, and a failed run leaves an actionable "ROM: ..." line in the setup log,
-// which the launcher's GameInstallError surfaces.
+// .extract.?????? folders a former release left behind are cleared best-effort when they hold no
+// game data or *.keep settings backup. A failed copy or commit leaves the live folder as it was,
+// and a failed run leaves an actionable "ROM: ..." line in the setup log, which the launcher's
+// GameInstallError surfaces.
 
 namespace coreoflight {
 
@@ -168,6 +173,7 @@ recover_install() {
         fi
       fi
     done <"$work/manifest"
+    sync -f "$real_dest" 2>/dev/null || sync
     rm -f -- "$work/committing" || return 1
     sync "$work" 2>/dev/null || sync
   fi
@@ -194,18 +200,20 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Finish or undo a run this folder's last update left behind before changing anything. A recovery
-# must not be interrupted halfway, so cancelling waits until the staging phase.
+# Finish or undo a run this folder's last update left behind before changing anything. Ignoring
+# TERM/INT/HUP prevents a racing EXIT-trap recovery under bash; a later SIGKILL leaves the marker
+# for the next run.
 trap '' TERM INT HUP
 step=recovering
 if ! recover_install; then
   preserve=1
   fail "the interrupted update in $real_dest could not be rolled back"
 fi
-# An earlier release staged in hidden .extract.* folders inside the install. They hold package
-# files only, never rom or saves; clear the ones that do not, and leave anything with game data.
+# An earlier release staged in mktemp .extract.?????? folders inside the install and kept the
+# player's settings in *.keep during its copy. Clear those folders best-effort only when they hold
+# no rom, saves, or *.keep backup.
 if [ "$dest_exists" -eq 1 ]; then
-  for legacy in "$real_dest"/.extract.*; do
+  for legacy in "$real_dest"/.extract.??????; do
     [ -d "$legacy" ] && [ ! -L "$legacy" ] || continue
     if { [ -e "$legacy/rom" ] || [ -L "$legacy/rom" ]; } ||
        { [ -e "$legacy/saves" ] || [ -L "$legacy/saves" ]; } ||
@@ -213,7 +221,15 @@ if [ "$dest_exists" -eq 1 ]; then
        { [ -e "$legacy/files/saves" ] || [ -L "$legacy/files/saves" ]; }; then
       continue
     fi
-    rm -rf -- "$legacy" || fail "the previous staging folder $legacy could not be removed"
+    has_keep=0
+    for kept in "$legacy"/*.keep; do
+      if [ -e "$kept" ] || [ -L "$kept" ]; then
+        has_keep=1
+        break
+      fi
+    done
+    [ "$has_keep" -eq 0 ] || continue
+    rm -rf -- "$legacy" 2>/dev/null || true
   done
   # A fresh install stages beside the folder; a kill after it renamed the stage into place can leave
   # that copy behind. It holds package files only, never rom or saves.
@@ -412,14 +428,16 @@ fi
 # Commit: the existing install and its rom and saves never move. The package's top-level entries
 # are swapped one at a time, with the old entry kept in the rollback folder; a manifest and a
 # commit marker are written and synced first, so a run killed at any point can be rolled back or
-# finished. Cancelling waits until the commit is done. A fresh install has no old entries: its
-# finished stage is renamed into place.
+# finished. Ignoring TERM/INT/HUP prevents a racing EXIT-trap recovery under bash; a SIGKILL (such
+# as the launcher's 200 ms timeout escalation) skips the trap and leaves the marker for the next
+# run. A fresh install has no old entries: its finished stage is flushed and renamed into place.
 step=committing_the_install
 trap '' TERM INT HUP
 if [ "$dest_exists" -eq 0 ]; then
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     fail "the install folder $dest appeared during the update"
   fi
+  sync -f "$stage" 2>/dev/null || sync
   mv -T "$stage" "$dest" || fail "the new install could not be put in place"
 else
   : >"$work/manifest"
@@ -450,13 +468,20 @@ else
       if { [ ! -d "$real_dest/$name" ] || [ -L "$real_dest/$name" ]; } &&
          { [ ! -d "$stage/$name" ] || [ -L "$stage/$name" ]; }; then
         # Keep the old file without removing it, then replace it with one atomic rename: the
-        # install never lacks its exe, even if the run is killed right here. A link is copied as a
-        # link; a regular file is hardlinked (or copied when the filesystem refuses the link).
+        # install never lacks its exe, even if the run is killed right here. A regular file is
+        # hardlinked into rollback; if hardlinks fail (exFAT/vfat, protected_hardlinks, EMLINK) or
+        # the entry is a link, stage the copy in $work/copy, sync it, and rename it into rollback
+        # so a partial copy can never land in rollback and overwrite the intact original.
         if [ -L "$real_dest/$name" ]; then
-          cp -P -p -- "$real_dest/$name" "$rollback/$name" || fail "the old '$name' could not be kept"
-        else
-          ln -- "$real_dest/$name" "$rollback/$name" 2>/dev/null ||
-            cp -p -- "$real_dest/$name" "$rollback/$name" || fail "the old '$name' could not be kept"
+          rm -rf -- "$work/copy"
+          cp -P -p -- "$real_dest/$name" "$work/copy" || fail "the old '$name' could not be kept"
+          sync "$work/copy" "$work" 2>/dev/null || sync
+          mv -T -- "$work/copy" "$rollback/$name" || fail "the old '$name' could not be kept"
+        elif ! ln -- "$real_dest/$name" "$rollback/$name" 2>/dev/null; then
+          rm -rf -- "$work/copy"
+          cp -p -- "$real_dest/$name" "$work/copy" || fail "the old '$name' could not be kept"
+          sync "$work/copy" "$work" 2>/dev/null || sync
+          mv -T -- "$work/copy" "$rollback/$name" || fail "the old '$name' could not be kept"
         fi
         mv -f -T -- "$stage/$name" "$real_dest/$name" || fail "'$name' could not be put in place"
       else
@@ -467,6 +492,9 @@ else
       mv -T "$stage/$name" "$real_dest/$name" || fail "'$name' could not be put in place"
     fi
   done <"$work/manifest"
+  # Flush the new files and directory entries before clearing the commit marker so a power cut
+  # cannot leave zero-length files after rollback is gone.
+  sync -f "$real_dest" 2>/dev/null || sync
   rm -f -- "$work/committing" || fail "the update could not be finished"
   sync "$work" 2>/dev/null || sync
   rm -rf "$rollback" || fail "the old files could not be removed"
