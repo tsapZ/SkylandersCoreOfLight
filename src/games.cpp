@@ -19,7 +19,9 @@
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
+#ifndef _WIN32
 #include "game_install.h"
+#endif
 #include "gpu_tier.h"
 #include "handheld.h"
 #include "hub_log.h"  // WineVersion

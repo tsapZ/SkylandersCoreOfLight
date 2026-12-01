@@ -48,7 +48,10 @@
 
 namespace coreoflight {
 
-inline constexpr char kGameInstallScript[] = R"COLINSTALL(set -e
+// Split into adjacent raw literals so every compiler (including MSVC's 16,380-byte cap per
+// string literal) compiles it cleanly.
+inline constexpr char kGameInstallScript[] =
+    R"COLINSTALL(set -e
 archive="$1"; dest="$2"; toml="$3"; ver="$4"; scale="$5"; lang="$6"; res="$7"; log="$8"; exe="$9"
 parent=$(dirname "$dest")
 base=$(basename "$dest")
@@ -139,7 +142,8 @@ fi
 # did not have before. Recovery restores an old entry from the rollback folder, removes a new
 # entry only when the stage no longer has it (so it was moved into the install), and never touches
 # rom or saves. It is idempotent: a run killed during recovery leaves a state the next run finishes.
-in_list() {
+)COLINSTALL"
+    R"COLINSTALL(in_list() {
   [ -f "$2" ] && grep -Fqx -- "$1" "$2" 2>/dev/null
 }
 
@@ -386,7 +390,8 @@ if [ -L "$stage/$exe" ] || [ ! -f "$stage/$exe" ]; then
 fi
 
 step=writing_the_settings
-if [ "$had_toml" -eq 1 ] && { [ -e "$stage/$toml" ] || [ -L "$stage/$toml" ]; }; then
+)COLINSTALL"
+    R"COLINSTALL(if [ "$had_toml" -eq 1 ] && { [ -e "$stage/$toml" ] || [ -L "$stage/$toml" ]; }; then
   # Replace whatever the package put at the settings path, including a folder, before putting the
   # kept file or link back.
   rm -rf "$stage/$toml" || fail "the settings file could not be put back"
