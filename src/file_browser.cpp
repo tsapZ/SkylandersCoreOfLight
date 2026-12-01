@@ -329,7 +329,9 @@ void FileBrowser::Draw(float width, float height) {
          : for_data_  ? (german_ ? "SPIELDATEN-ORDNER" : "DATA FOLDER")
                       : (german_ ? "SPIELE-ORDNER" : "GAMES FOLDER"));
     Text(dl, bold_, 40 * u, {46 * u, 56 * u}, kGold,
-         for_wiiu_      ? (german_ ? "Wo liegt dein Wii-U-Spiel?" : "Where is your Wii U game?")
+         // The Wii U version, not the Xbox 360 game that is set up already (Core of Light #173: "Where is your Wii U
+         // game?" under "SUPERCHARGERS" was read as asking for the SuperChargers install).
+         for_wiiu_      ? (german_ ? "Wo liegt die Wii-U-Version des Spiels?" : "Where is the Wii U version of the game?")
          : for_3ds_ ? (german_ ? "Wo liegen deine 3DS-Dumps?" : "Where are your 3DS dumps?")
          : for_figures_ ? (german_ ? "Welcher Ordner hat die Figurendateien?" : "Which folder has the figure files?")
          : for_data_  ? (german_ ? "Wohin mit Spielst\xC3\xA4nden und Figuren?" : "Where should saves and figures go?")
@@ -476,8 +478,8 @@ void FileBrowser::Draw(float width, float height) {
     hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
     hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
     Text(dl, regular_, 18 * u, {hx, hy + 2 * u}, kDim,
-         for_wiiu_ ? (german_ ? "Cemus .wua oder der Ordner mit content\\archives. Deine Wii-U-Dateien bleiben, wie sie sind."
-                              : "Cemu's .wua or the folder with content\\archives. Your Wii U files stay as they are.")
+         for_wiiu_ ? (german_ ? "Nicht das Xbox-360-Spiel: Cemus .wua oder der Ordner mit content\\archives. Nur gelesen."
+                              : "Not the Xbox 360 game: Cemu's .wua or the folder with content\\archives. Only read.")
          : for_3ds_ ? (german_ ? "Dumps deiner Module (.cci, .3ds) hier und zwei Ordner tiefer werden gefunden."
                              : "Dumps of your cartridges (.cci, .3ds) here and two folders down are found.")
          : for_figures_ ? (german_ ? "Unterordner z\xC3\xA4hlen mit. Imaginators pr\xC3\xBC" "ft jede Datei selbst; nur echte kommen dazu."
