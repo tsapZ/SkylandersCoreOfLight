@@ -67,6 +67,7 @@ ImU32 ElementColor(sp::Element e) {
     case sp::Element::kAir: return Rgba(120, 200, 240);
     case sp::Element::kLight: return Rgba(250, 220, 90);
     case sp::Element::kDark: return Rgba(80, 50, 110);
+    case sp::Element::kKaos: return Rgba(204, 56, 128);  // the portal menu's (Imaginators' Kaos, the Kaos traps)
     default: return Rgba(90, 95, 120);
   }
 }
@@ -83,6 +84,7 @@ const char* ElementDe(sp::Element e) {
     case sp::Element::kAir: return "Luft";
     case sp::Element::kLight: return "Licht";
     case sp::Element::kDark: return "Dunkelheit";
+    case sp::Element::kKaos: return "Kaos";
     default: return "";
   }
 }
@@ -232,12 +234,12 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     }
   }
   // The element symbols the same way: the newest game's, an older game's for the ones it has none
-  // of (Light and Dark come only from Trap Team on).
+  // of (Light and Dark come only from Trap Team on, Kaos only from Imaginators).
   element_pictures_.clear();
   for (const std::string_view game : kGames) {
     for (size_t root = pictures_dirs_.size(); root-- > 0;) {
       const fs::path dir = pictures_dirs_[root] / fs::path(std::u8string(game.begin(), game.end()));
-      for (int e = int(sp::Element::kMagic); e <= int(sp::Element::kDark); ++e) {
+      for (int e = int(sp::Element::kMagic); e <= int(sp::Element::kKaos); ++e) {
         std::string name(sp::ElementName(sp::Element(e)));
         for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
         const fs::path picture = dir / ("element-" + name + ".png");
@@ -1399,7 +1401,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
   }
   if (board_list_ == 6) {
     // Each element's figure with the most XP.
-    for (int e = int(sp::Element::kMagic); e <= int(sp::Element::kDark); ++e) {
+    for (int e = int(sp::Element::kMagic); e <= int(sp::Element::kKaos); ++e) {
       const Figure* best = nullptr;
       for (const Figure* f : mine) {
         if (int(f->element) == e && f->stats->xp && (!best || f->stats->xp > best->stats->xp)) best = f;
