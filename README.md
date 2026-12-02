@@ -101,18 +101,20 @@ figures should go too.
 
 ## The six games
 
-| Game | Page | How far it is |
-|---|---|---|
-| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | Chapter 1, played a lot |
-| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | the intro and Chapter 1; real 5.1 sound |
-| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | the tutorial and Woodburrow; swappers, real USB portals |
-| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | Chapter 1 and the Academy, with traps and villains |
-| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | the first level and the ship; all three European discs |
-| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | the first level; English, German or French from your PS3 disc |
+| Game | Page | Story run (2026-12-01) | Played by hand so far |
+|---|---|---|---|
+| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | Chapter 1 a lot; a player reports from the Heroic Challenges with every chapter done |
+| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | the intro and Chapter 1; real 5.1 sound |
+| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | the tutorial and Woodburrow; swappers, real USB portals |
+| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | Chapter 1 and the Academy, with traps and villains |
+| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first level and the ship; all three European discs |
+| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | the first level; English, German or French from your PS3 disc |
 
-None of them has been played to the end yet. Each one runs on its own as well; the launcher just
-makes it easier. Every level of each game gets loaded and played by an automatic test: the
-[test status](TESTING.md) shows how the last runs went.
+The story run is a script: after every bigger change it loads each story level from a copy of a real
+save and plays it for a while. It can't tell whether every quest and boss works to the end, so if
+you get further than the last column and something breaks, please tell me. Each game runs on its
+own as well; the launcher just makes it easier. The [roadmap](docs/roadmap.md) says what's next; the
+[test status](TESTING.md) has the older full rounds (every level, every figure, the end credits).
 
 All six share one portal and one settings menu:
 
