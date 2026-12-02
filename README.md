@@ -112,7 +112,7 @@ figures should go too.
 
 The story run is a script: after every bigger change it loads each story level from a copy of a real
 save and plays it for a while. It can't tell whether every quest and boss works to the end, so if
-you get further than the last column and something breaks, please tell me. Each game runs on its
+you get further than the last column and something breaks, please tell me. If you've played far, [your save helps](https://github.com/tsapZ/SkylandersCoreOfLight/discussions/179): the test runs start from real saves. Each game runs on its
 own as well; the launcher just makes it easier. The [roadmap](docs/roadmap.md) says what's next; the
 [test status](TESTING.md) has the older full rounds (every level, every figure, the end credits).
 

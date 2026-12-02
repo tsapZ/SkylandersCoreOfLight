@@ -42,6 +42,9 @@ me](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose). The one o
 right now: Spyro's Adventure's Heroic Challenge 6 on some saves
 ([#178](https://github.com/tsapZ/SkylandersCoreOfLight/issues/178)).
 
+**Played far, or to the end?** Your save helps: the test runs start from real saves, and a late one lets
+me test the later chapters by script and by hand. [How to share it](https://github.com/tsapZ/SkylandersCoreOfLight/discussions/179).
+
 ## Next
 
 - **Bugs players report** come first, then speed, then new things.
