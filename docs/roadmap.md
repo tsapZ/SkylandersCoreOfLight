@@ -9,7 +9,7 @@ done when it was seen working in a real build, not inferred.
 | Part | State |
 |---|---|
 | The six games | all six released as betas (0.8.0-beta.5), for Windows and Linux |
-| Launcher | released (0.6.0-beta.2): sets the games up from your discs, keeps them updated, each game's settings |
+| Launcher | released (0.6.0-beta.3): sets the games up from your discs, keeps them updated, each game's settings |
 | Figure library | released: every figure by game, with level, gold, hat and upgrade tree; favourites |
 | Profiles | released: own saves, figures and achievements per profile |
 | The 3DS games | the five 3DS Skylanders recompiled for Windows, early beta ([tsapZ/3dsrecomp](https://github.com/tsapZ/3dsrecomp/releases)) |
