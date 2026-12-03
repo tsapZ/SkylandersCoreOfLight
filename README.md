@@ -137,7 +137,8 @@ Trap Team and SuperChargers Racing ([tsapZ/3dsrecomp](https://github.com/tsapZ/3
 - **How:** press **3** (keyboard) or **R3** (controller) on the start screen. The 3DS screen installs a game and
   sets it up from your own dump of the cartridge; nothing of the game comes with it.
 - **Which cartridges:** the European ones for now.
-- **The portal:** the 3DS games' infrared Portal of Power is emulated, with a figure menu like the big games'.
+- **The portal:** the 3DS games' infrared Portal of Power is emulated. The in-game menu's Portal page puts
+  figures on it, from the same figure folder the six games use.
 - **State:** early beta. They play with music and sound at full speed; less tested than the six Xbox 360 games.
 
 ## What the launcher does
