@@ -40,6 +40,7 @@ inline const char* ExitCodeKind(unsigned long code, bool on_linux) {
     return code == 0xC0000005   ? ", an access violation"
            : code == 0xC0000409 ? ", a stack buffer overrun or fast fail"
            : code == 0xC0000135 ? ", a DLL missing"
+           : code == 0xC0E90002 ? ", blocked by Windows before it started (code integrity, e.g. Smart App Control)"
                                 : "";
   }
   for (const ExitSignal& s : kExitSignals) {
@@ -51,6 +52,11 @@ inline const char* ExitCodeKind(unsigned long code, bool on_linux) {
 // The bus error's usual cause on Linux, for the crash box: game versions before 2026-11-26 left
 // their memory in /dev/shm after every run, and a full /dev/shm stops the next start at once.
 inline bool ExitCodeIsBusError(unsigned long code, bool on_linux) { return on_linux && code == 128 + 7; }
+
+// Windows refused to start the game: STATUS_SYSTEM_INTEGRITY_POLICY_VIOLATION (Core of Light #181, a fresh Windows 11
+// handheld: every start ended within a second, no game log). Usually Smart App Control, which blocks programs that
+// aren't code-signed and that Microsoft hasn't seen often; the games aren't signed and every update is a new exe.
+inline bool ExitCodeIsIntegrityBlock(unsigned long code, bool on_linux) { return !on_linux && code == 0xC0E90002; }
 
 // This build's own processes: Linux or not.
 #if defined(__linux__)

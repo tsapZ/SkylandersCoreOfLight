@@ -640,6 +640,13 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
     dll_line = (german_ ? "Fehlt im Spielordner: " : "Missing in the game's folder: ") + crash_missing_dlls_;
     av_line = german_ ? "Windows-Sicherheit hat sie vielleicht entfernt: Schutzverlauf > Wiederherstellen."
                       : "Windows Security may have taken it: Protection history > Restore.";
+  } else if (coreoflight::ExitCodeIsIntegrityBlock(crash_code_, coreoflight::kLinuxBuild)) {
+    // Windows refused to start the game (0xC0E90002, #181): no game log, so the report alone says little. Where the
+    // usual cause is switched, in Windows' own words (German Windows: "Intelligente App-Steuerung").
+    dll_line = german_ ? "Windows hat das Spiel vor dem Start blockiert, meist die intelligente App-Steuerung."
+                       : "Windows blocked the game before it started, usually Smart App Control.";
+    av_line = german_ ? "Windows-Sicherheit > App- und Browsersteuerung > Intelligente App-Steuerung"
+                      : "Windows Security > App & browser control > Smart App Control";
   } else if (coreoflight::ExitCodeIsBusError(crash_code_, coreoflight::kLinuxBuild)) {
     // Linux, a bus error: older game versions left their memory in /dev/shm after every run, and a full
     // /dev/shm stops the next start at once (#135). The report line stays below it.
