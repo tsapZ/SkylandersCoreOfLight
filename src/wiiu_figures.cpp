@@ -509,6 +509,41 @@ int WiiuFigures::SelfCheck() {
   return failed ? 1 : 0;
 }
 
+#ifndef _WIN32
+// Core of Light #173 (a player's report, 0.6.0-beta.3 on a Steam Deck): SkyP4tcher's tools want the game's Windows
+// name, <game>recompiled.exe, in the game folder. superpatcher stopped with "superchargersrecompiled.exe not found in
+// ...: give the Core of Light SuperChargers folder" although the folder was right. Both tools only read that file, to
+// see whether the build takes its memory slot sizes from the .toml (the Linux binaries do: superpatcher's
+// hero_data_slot_size, imagipatcher's heap marks), and then write the .toml. So while a tool runs, a link with the
+// Windows name points at the Linux binary; it goes afterwards, and only a link this made.
+class WindowsNameLink {
+ public:
+  WindowsNameLink(const fs::path& dir, WiiuFigures::Game game) {
+    const std::string name =
+        game == WiiuFigures::Game::kImaginators ? "imaginatorsrecompiled" : "superchargersrecompiled";
+    std::error_code ec;
+    if (!fs::is_regular_file(dir / name, ec)) return;
+    const fs::path link = dir / (name + ".exe");
+    if (fs::symlink_status(link, ec).type() != fs::file_type::not_found) return;  // something there already: leave it
+    fs::create_symlink(name, link, ec);  // relative, so the folder can move
+    if (ec) {
+      HubWarn("wiiu figures: no " + name + ".exe link for the converter: " + ec.message());
+      return;
+    }
+    link_ = link;
+  }
+  ~WindowsNameLink() {
+    std::error_code ec;
+    if (!link_.empty() && fs::is_symlink(fs::symlink_status(link_, ec))) fs::remove(link_, ec);
+  }
+  WindowsNameLink(const WindowsNameLink&) = delete;
+  WindowsNameLink& operator=(const WindowsNameLink&) = delete;
+
+ private:
+  fs::path link_;
+};
+#endif
+
 void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, const fs::path& exe_dir, bool german) {
   shared_ = std::make_shared<Shared>();
   std::thread([s = shared_, game, wiiu, rom, exe_dir, german] {
@@ -588,6 +623,9 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     }
     SetStep(*s, german ? "Wandle deine Wii-U-Dateien um (ein paar Minuten)" : "Converting your Wii U files (a few minutes)");
     ToolOutput out{*s, tool_from, 0.99f, {}};
+#ifndef _WIN32
+    const WindowsNameLink windows_name(exe_dir, game);
+#endif
     int code = RunPython(args, std::ref(out));
     if (code > 0 && !imported.empty()) {
       // A Wii U game without that language (its files missing): converted as before, with the disc's languages only.
