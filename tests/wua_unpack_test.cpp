@@ -104,6 +104,22 @@ int main() {
   error.clear();
   CHECK(!coreoflight::UnpackWuaArchives(update_only, dir / "out4", {"Bowser.pak"}, nullptr, nullptr, error));
   CHECK(error.find("Bowser.pak") != std::string::npos);
+  // The message says what the archive holds and where the marker is (#187).
+  CHECK(error.find("0005000e10aabb00_v32 (update)") != std::string::npos);
+  CHECK(error.find("is at 0005000e10aabb00_v32/content/archives/Bowser.pak") != std::string::npos);
+  // A game whose marker sits deeper than content/archives: named with its place, nothing unpacked.
+  const fs::path deeper = dir / "deeper.wua";
+  Write(deeper, {{"0005000010aabb00_v0/content/archives/en/BOWSER.PAK", "b"},
+                 {"0005000c10aabb00_v0/content/archives/Dlc.pak", "dlc"}});
+  error.clear();
+  CHECK(!coreoflight::UnpackWuaArchives(deeper, dir / "out7", {"Bowser.pak"}, nullptr, nullptr, error));
+  CHECK(error.find("0005000010aabb00_v0 (game), 0005000c10aabb00_v0 (DLC)") != std::string::npos);
+  CHECK(error.find("is at 0005000010aabb00_v0/content/archives/en/BOWSER.PAK") != std::string::npos);
+  CHECK(!fs::exists(dir / "out7"));
+  // None anywhere.
+  error.clear();
+  CHECK(!coreoflight::UnpackWuaArchives(update_only, dir / "out8", {"Nothing.pak"}, nullptr, nullptr, error));
+  CHECK(error.find("Nothing.pak is nowhere in it") != std::string::npos);
 
   // Folders nested deeper than any game's: a damaged archive, not a crash.
   std::string deep = "0005000010aabb00_v0/content/archives";
