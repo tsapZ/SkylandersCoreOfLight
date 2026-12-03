@@ -55,6 +55,12 @@ int main() {
   CHECK(!coreoflight::IsWuaFile(dir / "folder.wua"));
   CHECK(!coreoflight::IsWuaFile(dir / "game.wud"));
   CHECK(!coreoflight::IsWuaFile(dir / "missing.wua"));
+  // Disc images (SuperChargersRecomp #23): .wux and .wud in any case, files only; a .wua is none.
+  std::ofstream(dir / "Disc.WUX") << "x";
+  CHECK(coreoflight::IsWiiuDiscImage(dir / "Disc.WUX"));
+  CHECK(coreoflight::IsWiiuDiscImage(dir / "game.wud"));
+  CHECK(!coreoflight::IsWiiuDiscImage(dir / "Game.WUA"));
+  CHECK(!coreoflight::IsWiiuDiscImage(dir / "missing.wux"));
 
   // A game without the markers first, the game with them, two updates of it, a DLC, the game's code.
   std::string big(300 * 1024, '\0');
