@@ -129,6 +129,17 @@ All six share one portal and one settings menu:
 
 <br>
 
+## The 3DS games
+
+The launcher also runs the five **3DS** Skylanders, recompiled for Windows: Spyro's Adventure, Giants, SWAP Force,
+Trap Team and SuperChargers Racing ([tsapZ/3dsrecomp](https://github.com/tsapZ/3dsrecomp/releases)).
+
+- **How:** press **3** (keyboard) or **R3** (controller) on the start screen. The 3DS screen installs a game and
+  sets it up from your own dump of the cartridge; nothing of the game comes with it.
+- **Which cartridges:** the European ones for now.
+- **The portal:** the 3DS games' infrared Portal of Power is emulated, with a figure menu like the big games'.
+- **State:** early beta. They play with music and sound at full speed; less tested than the six Xbox 360 games.
+
 ## What the launcher does
 
 ### Your discs in, six games out
@@ -178,9 +189,8 @@ the game.
 - **Wii U figures:** the Nintendo figures of the Wii U SuperChargers and Imaginators, from your own
   Wii U game (extracted, or Cemu's compressed .wua as it is), with SkyP4tcher's converters (launcher
   settings). Your game's own files are kept, and the same button puts them back.
-- **The 3DS games:** the five 3DS Skylanders, recompiled for Windows
-  ([tsapZ/3dsrecomp](https://github.com/tsapZ/3dsrecomp/releases)). 3 or R3 on the start screen;
-  each is installed and set up from your own cartridge dump (the European editions for now).
+- **The 3DS games:** the five 3DS Skylanders on their own screen, 3 or R3 on the start screen (see
+  [The 3DS games](#the-3ds-games)).
 - **Controller, keyboard or mouse:** the button hints at the bottom follow what you use, and can be
   clicked.
 
