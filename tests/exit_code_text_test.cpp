@@ -36,6 +36,11 @@ int main() {
   // Windows: the NTSTATUS words, and no signal names for the same numbers.
   CHECK(Is(ExitCodeKind(0xC0000005, false), ", an access violation"));
   CHECK(Is(ExitCodeKind(0xC0000135, false), ", a DLL missing"));
+  // Windows' code integrity refused the exe (#181): its own words and the crash box's hint, Windows only.
+  CHECK(std::strstr(ExitCodeKind(0xC0E90002, false), "Smart App Control") != nullptr);
+  CHECK(coreoflight::ExitCodeIsIntegrityBlock(0xC0E90002, false));
+  CHECK(!coreoflight::ExitCodeIsIntegrityBlock(0xC0E90002, true));
+  CHECK(!coreoflight::ExitCodeIsIntegrityBlock(0xC0000005, false));
   CHECK(Is(ExitCodeSignal(0x87, false), ""));
   CHECK(Is(ExitCodeKind(0x87, false), ""));
   CHECK(!ExitCodeIsBusError(0x87, false));
