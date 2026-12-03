@@ -98,6 +98,15 @@ int main() {
   CHECK(error.find("APL1.pak") != std::string::npos);
   CHECK(!fs::exists(dir / "out3"));
 
+  // A game whose title folder has no title id (0000000000000000_v0, as a player's .wua of the US SuperChargers, #187).
+  const fs::path zero_id = dir / "zero.wua";
+  Write(zero_id, {{"0000000000000000_v0/content/archives/Bowser.pak", "us bowser"},
+                  {"0000000000000000_v0/content/archives/DonkeyKong.pak", "us dk"}});
+  error.clear();
+  CHECK(coreoflight::UnpackWuaArchives(zero_id, dir / "out9", {"Bowser.pak"}, nullptr, nullptr, error));
+  CHECK(Read(dir / "out9" / "content" / "archives" / "Bowser.pak") == "us bowser");
+  CHECK(Read(dir / "out9" / "content" / "archives" / "DonkeyKong.pak") == "us dk");
+
   // Only an update: no game.
   const fs::path update_only = dir / "update.wua";
   Write(update_only, {{"0005000e10aabb00_v32/content/archives/Bowser.pak", "update"}});

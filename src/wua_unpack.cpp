@@ -140,8 +140,9 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
       error = "not a .wua archive (or a damaged one)";
       return false;
     }
-    // The title folders at the top: the game (00050000, or a name that isn't a title id) whose content/archives has
-    // the markers, and the updates (0005000e) by their lower half.
+    // The title folders at the top: the game (any folder but an update or a DLC: 00050000, a name that isn't a title
+    // id, or one whose id the tool that made the .wua didn't know, 0000000000000000_v0, #187) whose content/archives
+    // has the markers, and the updates (0005000e) by their lower half.
     struct Title {
       std::string name, high, low;
       unsigned version = 0;
@@ -164,7 +165,7 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
     const Title* game = nullptr;
     std::string missing = markers.empty() ? std::string() : markers.front();
     for (const Title& t : titles) {
-      if ((t.parsed && t.high != "00050000") || !has(t, "", true)) continue;
+      if ((t.parsed && (t.high == "0005000e" || t.high == "0005000c")) || !has(t, "", true)) continue;
       const auto lacks = std::find_if(markers.begin(), markers.end(), [&](const std::string& m) { return !has(t, "/" + m, false); });
       if (lacks == markers.end()) {
         game = &t;
