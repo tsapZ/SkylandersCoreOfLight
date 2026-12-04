@@ -3263,7 +3263,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
         // The Wii U game for the Wii U figures (wiiu_figures.h); the note at the bottom right shows how far it is.
         folder_browser_.SetForData(false);
         const bool sc = wiiu == 1;
-        if (!IsWuaFile(chosen) && !WiiuFigures::LooksLikeWiiuGame(chosen)) {
+        if (IsWiiuDiscImage(chosen)) {
+          // A disc image (SuperChargersRecomp #23: a .wux picked, and only "no archives folder" said).
+          ShowToast(german_ ? "Das ist ein Wii-U-Disc-Abbild (.wux/.wud), das der Import nicht lesen kann. Mach daraus "
+                              "in Cemu eine .wua (Titelverwaltung) oder w\xC3\xA4hle das entpackte Spiel."
+                            : "That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it "
+                              "in Cemu (Title Manager), or pick the extracted game.",
+                    12.0);
+        } else if (!IsWuaFile(chosen) && !WiiuFigures::LooksLikeWiiuGame(chosen)) {
           ShowToast(german_ ? "Dort ist kein entpacktes Wii-U-Spiel (kein Ordner archives) und keine .wua."
                             : "That isn't an extracted Wii U game (no archives folder) or a .wua.",
                     10.0);

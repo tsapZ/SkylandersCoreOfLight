@@ -104,6 +104,12 @@ bool IsWuaFile(const fs::path& path) {
   return Lower(PathUtf8(path.extension())) == ".wua" && fs::is_regular_file(path, ec);
 }
 
+bool IsWiiuDiscImage(const fs::path& path) {
+  std::error_code ec;
+  const std::string ext = Lower(PathUtf8(path.extension()));
+  return (ext == ".wux" || ext == ".wud") && fs::is_regular_file(path, ec);
+}
+
 bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::vector<std::string>& markers,
                        std::atomic<float>* progress, std::atomic<uint64_t>* bytes, std::string& error) {
   try {
