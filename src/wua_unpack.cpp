@@ -97,6 +97,34 @@ bool Collect(ZArchiveReader& reader, ZArchiveNodeHandle dir, const std::string& 
   return true;
 }
 
+// The first file named `name` (lower case) anywhere below `dir`, as its path in the archive, or "". A bounded walk (depth
+// and entries) for the error message only (#187: a .wua without the base game's Bowser.pak where the import looks).
+std::string FindAnywhere(ZArchiveReader& reader, const std::string& dir, const std::string& name, int depth,
+                         int& budget) {
+  const ZArchiveNodeHandle node = reader.LookUp(dir, false, true);
+  if (node == ZARCHIVE_INVALID_NODE || depth > 8) return {};
+  const uint32_t count = reader.GetDirEntryCount(node);
+  for (uint32_t i = 0; i < count && budget > 0; ++i, --budget) {
+    ZArchiveReader::DirEntry entry;
+    if (!reader.GetDirEntry(node, i, entry) || !SafeName(entry.name)) continue;
+    const std::string path = dir.empty() ? std::string(entry.name) : dir + "/" + std::string(entry.name);
+    if (entry.isFile && Lower(entry.name) == name) return path;
+    if (entry.isDirectory) {
+      if (std::string found = FindAnywhere(reader, path, name, depth + 1, budget); !found.empty()) return found;
+    }
+  }
+  return {};
+}
+
+// What a title folder is, from its title id's upper half (Wii U: 00050000 game, 0005000e update, 0005000c DLC).
+const char* TitleKind(bool parsed, const std::string& high) {
+  if (!parsed) return "not a title folder";
+  if (high == "00050000") return "game";
+  if (high == "0005000e") return "update";
+  if (high == "0005000c") return "DLC";
+  return "other title";
+}
+
 }  // namespace
 
 bool IsWuaFile(const fs::path& path) {
@@ -118,8 +146,9 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
       error = "not a .wua archive (or a damaged one)";
       return false;
     }
-    // The title folders at the top: the game (00050000, or a name that isn't a title id) whose content/archives has
-    // the markers, and the updates (0005000e) by their lower half.
+    // The title folders at the top: the game (any folder but an update or a DLC: 00050000, a name that isn't a title
+    // id, or one whose id the tool that made the .wua didn't know, 0000000000000000_v0, #187) whose content/archives
+    // has the markers, and the updates (0005000e) by their lower half.
     struct Title {
       std::string name, high, low;
       unsigned version = 0;
@@ -142,7 +171,7 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
     const Title* game = nullptr;
     std::string missing = markers.empty() ? std::string() : markers.front();
     for (const Title& t : titles) {
-      if ((t.parsed && t.high != "00050000") || !has(t, "", true)) continue;
+      if ((t.parsed && (t.high == "0005000e" || t.high == "0005000c")) || !has(t, "", true)) continue;
       const auto lacks = std::find_if(markers.begin(), markers.end(), [&](const std::string& m) { return !has(t, "/" + m, false); });
       if (lacks == markers.end()) {
         game = &t;
@@ -153,6 +182,18 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
     if (!game) {
       error = missing.empty() ? "no Wii U game with a content/archives folder in the archive"
                               : "no game in the archive has " + missing;
+      // What is in it instead (#187), so a report shows the archive's layout: its title folders, and where the
+      // marker is if it is anywhere.
+      std::string inside;
+      for (size_t i = 0; i < titles.size() && i < 8; ++i) {
+        inside += (i ? ", " : "") + titles[i].name + " (" + TitleKind(titles[i].parsed, titles[i].high) + ")";
+      }
+      error += titles.empty() ? " (the archive has no folders at its top)" : " (in the archive: " + inside + ")";
+      if (!missing.empty()) {
+        int budget = 20000;
+        const std::string found = FindAnywhere(*reader, "", Lower(missing), 0, budget);
+        error += found.empty() ? "; " + missing + " is nowhere in it" : "; " + missing + " is at " + found;
+      }
       return false;
     }
     const Title* update = nullptr;
@@ -184,7 +225,7 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
     }
     const fs::space_info room = fs::space(out_dir, ec);
     if (!ec && room.available < total + (uint64_t(1) << 30)) {
-      error = "not enough room on the drive: " + std::to_string(total >> 20) + " MB to unpack, " +
+      error = "not enough room on the drive of " + PathUtf8(target) + ": " + std::to_string(total >> 20) + " MB to unpack, " +
               std::to_string(room.available >> 20) + " MB free";
       return false;
     }

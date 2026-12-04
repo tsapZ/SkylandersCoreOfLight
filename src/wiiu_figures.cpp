@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <functional>
 #include <string_view>
 #include <thread>
@@ -116,10 +117,42 @@ fs::path PackageDir() { return LocalAppDataDir() / "CoreOfLight" / "wiiu-tools" 
 // Where a .wua's content/archives is unpacked for the converter (wua_unpack.h, #166). Gone again before a run's summary
 // shows; one a closed or crashed launcher left behind goes at the next start or take-out. True when it is gone.
 fs::path WuaScratch() { return LocalAppDataDir() / "CoreOfLight" / "wiiu-tools" / ".wua-game"; }
+// A scratch folder beside the .wua (WuaScratchFor) is noted here, so the next start or take-out can remove one that a
+// closed or crashed run left behind; only a folder of exactly that name is ever removed.
+constexpr const char* kBesideName = ".coreoflight-wua-unpack";
+fs::path WuaScratchNote() { return LocalAppDataDir() / "CoreOfLight" / "wiiu-tools" / "wua-scratch.txt"; }
 bool RemoveWuaScratch() {
   std::error_code ec;
   fs::remove_all(WuaScratch(), ec);
-  return !fs::exists(WuaScratch(), ec);
+  bool gone = !fs::exists(WuaScratch(), ec);
+  std::string noted;
+  {
+    std::ifstream note(WuaScratchNote());
+    std::getline(note, noted);
+  }
+  if (!noted.empty()) {
+    const fs::path beside = PathFromUtf8(noted);
+    if (beside.filename() == kBesideName) {
+      fs::remove_all(beside, ec);
+      gone = gone && !fs::exists(beside, ec);
+    }
+  }
+  if (gone) fs::remove(WuaScratchNote(), ec);
+  return gone;
+}
+// Where a .wua is unpacked: beside it when its drive has more free room than the launcher's folder (#191: 19 GB of
+// Imaginators archives, 12 GB free on C:, 225 GB on the .wua's drive), else in the launcher's folder.
+fs::path WuaScratchFor(const fs::path& wua) {
+  std::error_code ec, ec2;
+  const fs::path own = WuaScratch();
+  fs::create_directories(own.parent_path(), ec);
+  const fs::space_info own_room = fs::space(own.parent_path(), ec);
+  const fs::space_info beside_room = fs::space(wua.parent_path(), ec2);
+  if (ec2 || (!ec && beside_room.available <= own_room.available)) return own;
+  const fs::path beside = wua.parent_path() / kBesideName;
+  std::ofstream note(WuaScratchNote(), std::ios::trunc);
+  note << PathUtf8(beside) << "\n";
+  return beside;
 }
 
 // Runs `work` while a second thread moves the progress from `from` by `span` times `part` (0..1) every 200 ms and calls
@@ -560,7 +593,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
                                      PathUtf8(WuaScratch()) + ")."
                                : "An old scratch folder can't be removed (" + PathUtf8(WuaScratch()) + ").");
     }
-    const fs::path scratch = WuaScratch();
+    const fs::path scratch = IsWuaFile(wiiu) ? WuaScratchFor(wiiu) : WuaScratch();
     auto end = [&](std::string summary) {
       RemoveWuaScratch();
       Finish(*s, std::move(summary));
