@@ -12,10 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Linux: the Wii U figures import works (it looked for the Windows game and stopped) (#173).",
-     "Linux: Der Import der Wii-U-Figuren funktioniert (er suchte das Windows-Spiel und brach ab) (#173)."},
-    {"When Windows blocks a game before it starts (Smart App Control), the launcher says so and where to switch it (#181).",
-     "Blockiert Windows ein Spiel schon vor dem Start (intelligente App-Steuerung), sagt der Launcher das und wo man es umstellt (#181)."},
+    {"Wii U figures from a .wua whose game folder has no title id now work, like the US SuperChargers one (#187).",
+     "Wii-U-Figuren aus einer .wua, deren Spielordner keine Titel-ID hat, gehen jetzt, wie bei der US-SuperChargers (#187)."},
+    {"A .wua is unpacked on the drive with room (next to it if needed), not always on the system drive (#191).",
+     "Eine .wua wird auf dem Laufwerk mit Platz entpackt (notfalls daneben), nicht immer auf dem Systemlaufwerk (#191)."},
+    {"Picking a Wii U disc image (.wux or .wud) says to make a .wua of it in Cemu first.",
+     "Ein gew\xC3\xA4hltes Wii-U-Disc-Abbild (.wux oder .wud) sagt jetzt, dass man in Cemu zuerst eine .wua daraus macht."},
 };
 
 }  // namespace coreoflight
