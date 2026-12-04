@@ -209,8 +209,10 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
   $repoDir = Get-RepoDir $Repo
   $logDir = Join-Path $repoDir "out\build\win-amd64-$Build\logs"
   $before = Get-Date
+  # --discord_presence=false: a test run showed "playing with Chop Chop" on the owner's Discord (2026-12-04, he asked
+  # why Spyro was running); before $Extra, so a run that tests the presence can still turn it on.
   $gameArgs = "--user_data_root=$UserData --portal_mode=software --fullscreen=false --resolution=1920x1080 " +
-          "--audio_mute=true --skip_intro=true --input_script=$Script $Extra"
+          "--audio_mute=true --skip_intro=true --discord_presence=false --input_script=$Script $Extra"
   # RULES.md: a setting with an empty value can make the game drop its command line and run on the real data.
   if ($gameArgs -match '(^|\s)--\w+=(\s|$)') { throw "a setting with an empty value: $($Matches[0])" }
   # The shots run alongside the route; once they are done the game keeps going until the route's
