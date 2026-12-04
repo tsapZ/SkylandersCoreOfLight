@@ -219,7 +219,7 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
     }
     const fs::space_info room = fs::space(out_dir, ec);
     if (!ec && room.available < total + (uint64_t(1) << 30)) {
-      error = "not enough room on the drive: " + std::to_string(total >> 20) + " MB to unpack, " +
+      error = "not enough room on the drive of " + PathUtf8(target) + ": " + std::to_string(total >> 20) + " MB to unpack, " +
               std::to_string(room.available >> 20) + " MB free";
       return false;
     }
