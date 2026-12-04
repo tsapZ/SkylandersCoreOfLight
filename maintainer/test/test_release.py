@@ -187,6 +187,24 @@ class Notes(unittest.TestCase):
         self.assertIn("SSARecomp-linux-amd64.tar.gz", notes)
         self.assertNotIn("SSARecomp-linux-arm64.tar.gz", notes)
 
+    def test_add_describes_the_released_files_and_the_new_ones(self):
+        # publish --add: a Windows release gets the Linux tarball; the notes name both.
+        new = sk.Assets([pathlib.Path("SSARecomp-linux-amd64.tar.gz")], {"linux"}, {"amd64"})
+        whole = release.assets_with_released({"SSARecompSetup-1.0.0.exe"}, new)
+        self.assertEqual(whole.platforms, {"windows", "linux"})
+        self.assertEqual(whole.arches, {"amd64"})
+        notes = release.footer("SSARecomp", "1.0.0", whole)
+        self.assertIn("SSARecompSetup-1.0.0.exe", notes)
+        self.assertIn("SSARecomp-linux-amd64.tar.gz", notes)
+
+    def test_add_reads_architectures_from_released_names(self):
+        # An arm64 tarball and an AppImage already on the release count for the notes' architecture list.
+        new = sk.Assets([], {"linux"}, set())
+        whole = release.assets_with_released(
+            {"CoreOfLight-linux-arm64.tar.gz", "CoreOfLight-1.0.0-x86_64.AppImage"}, new)
+        self.assertEqual(whole.arches, {"arm64", "amd64"})
+        self.assertEqual(whole.platforms, {"linux"})
+
 
 class LeakPatterns(unittest.TestCase):
     def test_paths_match_but_prose_does_not(self):

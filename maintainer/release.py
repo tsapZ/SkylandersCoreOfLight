@@ -5,7 +5,7 @@
     python maintainer/release.py version 0.3.0-beta.1 [--repos ...] [--status "<line>"] [--push]
     python maintainer/release.py build [--recipe build-release|package-installer] [--test] [--pgo] [--repos ...]
     python maintainer/release.py check [--history] [--repos ...]
-    python maintainer/release.py publish --notes <folder> [--platforms windows linux|all] [--repos ...] [--dry-run]
+    python maintainer/release.py publish --notes <folder> [--platforms windows linux|all] [--add] [--repos ...] [--dry-run]
 
 --repos takes repository names (SSARecomp ... SkylandersCoreOfLight) or "games" / "all"; the default
 is all seven (bump: the repositories that have the submodule). Commit messages come from a file
@@ -722,9 +722,39 @@ def notes_for(repo, version, folder, assets):
     return "\n\n".join(parts) + "\n"
 
 
+def released_asset_names(repo, version):
+    """(True, names) when v<version> is released (its asset file names), else (False, set())."""
+    code, out = gh("release", "view", f"v{version}", "-R", f"{GH}/{repo}", "--json", "assets",
+                   "--jq", ".assets[].name")
+    return (code == 0, set(out.splitlines()) if code == 0 else set())
+
+
+def assets_with_released(names, assets):
+    """The Assets a release holds once `assets` are added to the files already on it (`names`), for its notes:
+    the platforms and Linux architectures read from the file names."""
+    image_arch = {v: k for k, v in sk.APPIMAGE_ARCH.items()}
+    platforms, arches = set(assets.platforms), set(assets.arches)
+    for n in names:
+        if n.endswith(".exe") or n.endswith(".zip"):
+            platforms.add("windows")
+        for arch in LINUX_ARCH_ORDER:
+            if n.endswith(f"-linux-{arch}.tar.gz"):
+                platforms.add("linux")
+                arches.add(arch)
+        if n.endswith(".AppImage"):
+            arch = image_arch.get(n[:-len(".AppImage")].rsplit("-", 1)[-1])
+            if arch:
+                platforms.add("linux")
+                arches.add(arch)
+    new_names = {p.name for p in assets.files}
+    files = [pathlib.Path(n) for n in sorted(names) if n not in new_names] + list(assets.files)
+    return sk.Assets(files, platforms, arches)
+
+
 def cmd_publish(a):
     folder = pathlib.Path(a.notes).resolve()
     platforms = getattr(a, "platforms", None)
+    add = getattr(a, "add", False)
     plan = []
     for repo in pick_repos(a.repos):
         version = sk.read_version(repo)
@@ -736,23 +766,47 @@ def cmd_publish(a):
         sk.git(repo, "fetch", "-q", "origin")
         if sk.git(repo, "rev-parse", "HEAD") != sk.git(repo, "rev-parse", "@{u}"):
             raise SystemExit(f"{repo}: HEAD isn't what origin has; push first")
-        if gh("release", "view", f"v{version}", "-R", f"{GH}/{repo}")[0] == 0:
-            raise SystemExit(f"{repo}: v{version} is already released")
+        released, names = released_asset_names(repo, version)
+        if released and not add:
+            raise SystemExit(f"{repo}: v{version} is already released (--add uploads the assets it lacks)")
+        if add and not released:
+            raise SystemExit(f"{repo}: v{version} isn't released; --add only adds to a release")
         assets = sk.release_assets(repo, version, platforms)
-        plan.append((repo, version, assets, notes_for(repo, version, folder, assets)))
+        if add:
+            # Nothing new (they went up by hand before --add existed): only the notes are rewritten.
+            new = [p for p in assets.files if p.name not in names]
+            # The notes for everything on the release afterwards: a Windows release with the Linux tarball added
+            # by hand kept notes without the Linux install line (2026-12-04 self-check, five times).
+            whole = assets_with_released(names, sk.Assets(new, assets.platforms, assets.arches))
+            plan.append((repo, version, sk.Assets(new, assets.platforms, assets.arches),
+                         notes_for(repo, version, folder, whole)))
+        else:
+            plan.append((repo, version, assets, notes_for(repo, version, folder, assets)))
     for repo, version, assets, notes in plan:
         notes_file = sk.WORK / "release" / f"notes_{repo}_{version}.md"
         notes_file.parent.mkdir(parents=True, exist_ok=True)
         notes_file.write_text(notes, encoding="utf-8")
-        cmd = ["gh", "release", "create", f"v{version}", *map(str, assets.files), "-R", f"{GH}/{repo}",
-               "--title", sk.release_title(repo, version), "-F", str(notes_file), "--target", "main"]
-        if "-beta" in version:
-            cmd.append("--prerelease")
+        if add:
+            cmds = [["gh", "release", "edit", f"v{version}", "-R", f"{GH}/{repo}", "-F", str(notes_file)]]
+            if assets.files:
+                cmds.insert(0, ["gh", "release", "upload", f"v{version}", *map(str, assets.files), "-R", f"{GH}/{repo}"])
+        else:
+            cmd = ["gh", "release", "create", f"v{version}", *map(str, assets.files), "-R", f"{GH}/{repo}",
+                   "--title", sk.release_title(repo, version), "-F", str(notes_file), "--target", "main"]
+            if "-beta" in version:
+                cmd.append("--prerelease")
+            cmds = [cmd]
         if a.dry_run:
-            print(f"--- {repo} {version}: would run\n  {' '.join(cmd)}\n{notes}")
+            shown = "\n  ".join(" ".join(c) for c in cmds)
+            print(f"--- {repo} {version}: would run\n  {shown}\n{notes}")
             continue
-        code = run(cmd)
-        print(f"{repo}: v{version} {'released' if code == 0 else 'FAILED'}")
+        code = 0
+        for cmd in cmds:
+            code = run(cmd)
+            if code:
+                break
+        done = ("assets added, notes updated" if assets.files else "notes updated") if add else "released"
+        print(f"{repo}: v{version} {done if code == 0 else 'FAILED'}")
         if code:
             raise SystemExit(1)
 
@@ -791,6 +845,9 @@ def main():
     s.add_argument("--platforms", nargs="+", metavar="OS",
                    help="assets to publish: windows, linux, or all (default: this machine's); "
                         "the notes describe only what is really there")
+    s.add_argument("--add", action="store_true",
+                   help="the release exists: upload the assets it lacks (e.g. --platforms linux after the "
+                        "Windows release) and rewrite its notes for everything on it")
     s.add_argument("--dry-run", action="store_true")
     s.add_argument("--repos", nargs="*")
     a = p.parse_args()
