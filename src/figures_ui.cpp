@@ -287,6 +287,13 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
       f.game = std::string(info->game);
       f.category = std::string(info->category);
       f.badge = sp::VersionBadge(*info);
+      // A chase figure's file ("Chrome Spyro.dump", Core of Light #195): its data is its base's (the same id and
+      // variant), the name, category and "Chase" badge its own; picture, element and lists stay the base's.
+      if (const sp::SkylanderInfo* twin = sp::ChaseTwinOfFile(it->path(), f.id, f.variant)) {
+        f.name = sp::DisplayName(twin->name);
+        f.category = std::string(twin->category);
+        f.badge = sp::VersionBadge(*twin);
+      }
       f.element = sp::FigureElement(*info);
       f.character = sp::FavouriteName(*info);
     } else {
