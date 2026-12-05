@@ -751,6 +751,20 @@ def assets_with_released(names, assets):
     return sk.Assets(files, platforms, arches)
 
 
+RELEASE_GAP_HOURS = 12  # RULES.md: at most one release every 12 hours per game (the owner, 2026-11-28)
+
+
+def last_release_age_hours(repo):
+    """Hours since the repo's newest GitHub release was published, or None without one (or when gh fails)."""
+    code, out = gh("release", "list", "-R", f"{GH}/{repo}", "--limit", "1", "--json", "publishedAt",
+                   "--jq", ".[0].publishedAt")
+    stamp = out.strip() if code == 0 else ""
+    if not stamp or stamp == "null":
+        return None
+    when = datetime.datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    return (datetime.datetime.now(datetime.timezone.utc) - when).total_seconds() / 3600
+
+
 def cmd_publish(a):
     folder = pathlib.Path(a.notes).resolve()
     platforms = getattr(a, "platforms", None)
@@ -771,6 +785,15 @@ def cmd_publish(a):
             raise SystemExit(f"{repo}: v{version} is already released (--add uploads the assets it lacks)")
         if add and not released:
             raise SystemExit(f"{repo}: v{version} isn't released; --add only adds to a release")
+        if not add and not getattr(a, "early", None):
+            # Checked before anything goes up, so a refused repo stops the whole publish (2026-12-05: next38 went out
+            # 11 h 40 min after Imaginators' previous release, nothing looked).
+            age = last_release_age_hours(repo)
+            if age is not None and age < RELEASE_GAP_HOURS:
+                left = RELEASE_GAP_HOURS - age
+                raise SystemExit(f"{repo}: its last release is {age:.1f} h old, at most one every {RELEASE_GAP_HOURS} h "
+                                 f"(RULES.md): wait {int(left)} h {int(left % 1 * 60) + 1} min, or --early \"<why>\" "
+                                 "for a crash fix or a broken setup")
         assets = sk.release_assets(repo, version, platforms)
         if add:
             # Nothing new (they went up by hand before --add existed): only the notes are rewritten.
@@ -848,6 +871,8 @@ def main():
     s.add_argument("--add", action="store_true",
                    help="the release exists: upload the assets it lacks (e.g. --platforms linux after the "
                         "Windows release) and rewrite its notes for everything on it")
+    s.add_argument("--early", metavar="WHY",
+                   help="publish although a repo's last release is under 12 hours old (a crash fix, a broken setup)")
     s.add_argument("--dry-run", action="store_true")
     s.add_argument("--repos", nargs="*")
     a = p.parse_args()
