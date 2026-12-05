@@ -12,6 +12,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 struct ImFont;
 
@@ -35,9 +36,13 @@ class CoopScreen {
   void Draw(float width, float height);
 
  private:
-  enum class Mode { kChoose, kHost, kJoin };
+  // kFigure: join's first step, which of the guest's own figures plays on the host's portal (or none).
+  enum class Mode { kChoose, kFigure, kHost, kJoin };
   struct Addon;  // the running add-on: its process, its output lines (coop_ui.cpp)
-  void StartAddon(bool host);
+  // `figure`: join only, the guest's figure file for the add-on's --figure= (empty: the host gives one).
+  void StartAddon(bool host, const std::filesystem::path& figure = {});
+  void ListGuestFigures();
+  void DrawFigureChoice(float width, float height, float u, bool back);
   void StopAddon();
   void Message(const std::string& text);
 
@@ -51,6 +56,16 @@ class CoopScreen {
   std::function<bool()> start_game_;
   Mode mode_ = Mode::kChoose;
   int choice_ = 0;  // on kChoose: 0 host, 1 join
+  // kFigure: the figure files of this game and the earlier ones (they play in later games), by game, then name;
+  // row 0 of the list is "none".
+  struct GuestFigure {
+    std::filesystem::path file;
+    std::string name;   // the file's name without its extension
+    std::string game;   // the folder's game
+  };
+  std::vector<GuestFigure> figures_;
+  int figure_choice_ = 0;  // 0 none, i + 1 figures_[i]
+  float figure_scroll_ = 0;
   bool game_started_ = false;  // host: the game went up once the friend was connected
   std::unique_ptr<Addon> addon_;
   std::string message_;

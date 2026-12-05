@@ -12,6 +12,7 @@
 #include "imgui.h"
 #include "nxe_art.h"
 #include "platform.h"
+#include "portal/figure_file.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -223,7 +224,91 @@ void CoopScreen::Message(const std::string& text) {
   message_until_ = ImGui::GetTime() + 5.0;
 }
 
-void CoopScreen::StartAddon(bool host) {
+// The guest's figure files that can play in this game, under the profile's figure folder (FiguresDir, searched as
+// CountFigures does): those in the folder of this game or an earlier one (their figures play in the later games) and in
+// folders of no game's name; not those of a later game's folder (this game wouldn't know them). By folder, then name.
+void CoopScreen::ListGuestFigures() {
+  figures_.clear();
+  figure_choice_ = 0;
+  figure_scroll_ = 0;
+  const std::filesystem::path root = FiguresDir();
+  const auto& games = AllGames();
+  std::error_code ec;
+  for (std::filesystem::recursive_directory_iterator it(root, ec), end; it != end; it.increment(ec)) {
+    if (ec) break;
+    if (!it->is_regular_file(ec) || !skylanders::portal::IsFigureFileName(it->path())) continue;
+    const std::filesystem::path relative = it->path().lexically_relative(root);
+    std::string folder;
+    if (std::distance(relative.begin(), relative.end()) > 1) {
+      const std::u8string first = relative.begin()->u8string();
+      folder.assign(first.begin(), first.end());
+    }
+    bool later = false;
+    for (size_t g = game_ + 1; g < games.size(); ++g) later = later || folder == games[g].name_en;
+    if (later) continue;
+    const std::u8string stem = it->path().stem().u8string();
+    figures_.push_back({it->path(), std::string(stem.begin(), stem.end()), folder});
+  }
+  std::sort(figures_.begin(), figures_.end(), [](const GuestFigure& a, const GuestFigure& b) {
+    return a.game != b.game ? a.game < b.game : a.name < b.name;
+  });
+}
+
+// Join's first step: which figure of the guest's plays on the host's portal. Row 0 is none (the host's portal menu
+// gives player 2 one, as before); a figure goes over as a copy and the game's writes come back into the guest's file
+// (the add-on keeps the file as it was in <file>.before-coop).
+void CoopScreen::DrawFigureChoice(float width, float height, float u, bool back) {
+  const ImGuiIO& io = ImGui::GetIO();
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  const float left = 48 * u, top = 140 * u, panel_w = std::min(width - 96 * u, 900 * u);
+  Text(dl, regular_, 20 * u, {left, top - 34 * u}, kDim,
+       german_ ? "Welche deiner Figuren spielt beim Gastgeber mit? Das Spiel schreibt in deine Datei zur\xC3\xBC" "ck."
+               : "Which of your figures plays on the host's portal? The game writes back into your file.",
+       width - 96 * u);
+  const int rows = int(figures_.size()) + 1;
+  if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp) || ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
+    figure_choice_ = std::max(0, figure_choice_ - 1);
+  }
+  if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown) || ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
+    figure_choice_ = std::min(rows - 1, figure_choice_ + 1);
+  }
+  const float row_h = 48 * u, list_h = std::max(row_h, height - top - 110 * u);
+  const int visible = std::max(1, int(list_h / row_h));
+  // The chosen row stays in view; the mouse wheel scrolls.
+  figure_scroll_ -= io.MouseWheel * 3;
+  figure_scroll_ = std::clamp(figure_scroll_, float(std::max(0, figure_choice_ - visible + 1)), float(figure_choice_));
+  figure_scroll_ = std::clamp(figure_scroll_, 0.0f, float(std::max(0, rows - visible)));
+  const int first = int(figure_scroll_);
+  bool go = Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter);
+  for (int i = first; i < rows && i < first + visible; ++i) {
+    const ImVec2 a{left, top + (i - first) * row_h}, b{left + panel_w, top + (i - first) * row_h + row_h - 6 * u};
+    if (Inside(io, a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) figure_choice_ = i;
+    if (Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+      figure_choice_ = i;
+      go = true;
+    }
+    const bool chosen = figure_choice_ == i;
+    dl->AddRectFilled(a, b, chosen ? kChosen : kPanel, 12 * u);
+    if (chosen) dl->AddRect(a, b, kGold, 12 * u, 0, 2.5f * u);
+    if (i == 0) {
+      Text(dl, bold_, 22 * u, {a.x + 16 * u, a.y + 9 * u}, kWhite,
+           german_ ? "Keine: der Gastgeber gibt mir einen Skylander" : "None: the host gives me a Skylander");
+    } else {
+      const GuestFigure& f = figures_[size_t(i - 1)];
+      Text(dl, bold_, 22 * u, {a.x + 16 * u, a.y + 9 * u}, kWhite, f.name);
+      if (!f.game.empty()) Text(dl, regular_, 18 * u, {a.x + panel_w * 0.6f, a.y + 12 * u}, kDim, f.game);
+    }
+  }
+  if (rows == 1) {
+    Text(dl, regular_, 18 * u, {left, top + row_h + 8 * u}, kDim,
+         german_ ? "In deinem Figurenordner ist keine Figur f\xC3\xBCr dieses Spiel." : "Your figure folder has no figure for this game.",
+         panel_w);
+  }
+  if (go) StartAddon(false, figure_choice_ > 0 ? figures_[size_t(figure_choice_ - 1)].file : std::filesystem::path());
+  if (back) mode_ = Mode::kChoose;
+}
+
+void CoopScreen::StartAddon(bool host, const std::filesystem::path& figure) {
   const std::filesystem::path addon = CoopAddonPath();
   if (addon.empty()) {
     Message(german_ ? "Das Koop-Programm fehlt" : "The co-op add-on is missing");
@@ -234,6 +319,8 @@ void CoopScreen::StartAddon(bool host) {
   game_started_ = false;
   addon_ = std::make_unique<Addon>();
   std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
+  // The whole argument quoted: a figure's path has spaces ("Chop Chop.dump"); a file path never ends in a backslash.
+  if (!host && !figure.empty()) args += L" \"--figure=" + figure.wstring() + L"\"";
   if (!addon_->Start(addon, args)) {
     addon_.reset();
     Message(german_ ? "Das Koop-Programm lie\xC3\x9F sich nicht starten" : "Could not start the co-op add-on");
@@ -299,8 +386,14 @@ void CoopScreen::Draw(float width, float height) {
       Text(dl, regular_, 20 * u, {a.x + 20 * u, a.y + 52 * u}, kDim, german_ ? kChoices[i].text_de : kChoices[i].text_en,
            panel_w - 40 * u);
     }
-    if (go) StartAddon(choice_ == 0);
+    if (go && choice_ == 0) StartAddon(true);
+    if (go && choice_ == 1) {
+      ListGuestFigures();
+      mode_ = Mode::kFigure;
+    }
     if (back) open_ = false;
+  } else if (mode_ == Mode::kFigure) {
+    DrawFigureChoice(width, height, u, back);
   } else if (addon_) {
     std::string code, ended, error;
     bool waiting, connected, given, check_slow;
@@ -408,7 +501,7 @@ void CoopScreen::Draw(float width, float height) {
   // Hints.
   const float hs = 20 * u, hy = height - 52 * u;
   float hx = left;
-  if (mode_ == Mode::kChoose) {
+  if (mode_ == Mode::kChoose || mode_ == Mode::kFigure) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(90, 190, 90), german_ ? "W\xC3\xA4hlen" : "Choose");
   } else if (addon_) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(90, 190, 90), german_ ? "Code kopieren" : "Copy code");
