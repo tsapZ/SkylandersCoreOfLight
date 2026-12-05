@@ -9,6 +9,7 @@
 
 #include "games.h"
 #include "hints.h"
+#include "hub_log.h"
 #include "imgui.h"
 #include "nxe_art.h"
 #include "platform.h"
@@ -217,6 +218,7 @@ void CoopScreen::Open(size_t game, const std::filesystem::path& exe, std::filesy
     addon_.reset();
     mode_ = Mode::kChoose;
   }
+  HubLog(std::string("coop: Play together, ") + AllGames()[game].name_en);
 }
 
 void CoopScreen::Message(const std::string& text) {
@@ -252,6 +254,7 @@ void CoopScreen::ListGuestFigures() {
   std::sort(figures_.begin(), figures_.end(), [](const GuestFigure& a, const GuestFigure& b) {
     return a.game != b.game ? a.game < b.game : a.name < b.name;
   });
+  HubLog("coop: figure choice, " + std::to_string(figures_.size()) + " figure file(s)");
 }
 
 // Join's first step: which figure of the guest's plays on the host's portal. Row 0 is none (the host's portal menu
@@ -327,6 +330,8 @@ void CoopScreen::StartAddon(bool host, const std::filesystem::path& figure) {
     return;
   }
   mode_ = host ? Mode::kHost : Mode::kJoin;
+  // No file name: logs go into public reports.
+  HubLog(std::string("coop: add-on started, ") + (host ? "host" : figure.empty() ? "join" : "join with a figure"));
 }
 
 void CoopScreen::StopAddon() {
