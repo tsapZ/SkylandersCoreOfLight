@@ -65,6 +65,25 @@ def run(cmd, cwd=None, log=None, path_first=None):
     return subprocess.run(cmd, cwd=cwd, env=env).returncode
 
 
+STALE_PCH = "has been modified since the precompiled header"
+
+
+def run_build(cmd, cwd, log, path_first, build_dir):
+    """run() for a build step, once more after a stale precompiled header. Codegen runs inside the build and rewrites
+    the generated <game>_pch.h when the SDK's template changed, but the header isn't one of the codegen step's declared
+    outputs, so ninja had already judged the old .pch current and every recompiled file failed (next41, 2026-12-06:
+    all six games and the sibling at once). The header is new by then: without the .pch the second run makes it anew."""
+    code = run(cmd, cwd=cwd, log=log, path_first=path_first)
+    if code == 0 or not log or STALE_PCH not in log.read_text(encoding="utf-8", errors="replace"):
+        return code
+    stale = [p for pattern in ("CMakeFiles/*/cmake_pch*.pch", "CMakeFiles/*/cmake_pch*.gch")
+             for p in pathlib.Path(build_dir).glob(pattern)]
+    for p in stale:
+        p.unlink()
+    print(f"  stale precompiled header after codegen: {len(stale)} removed in {build_dir}, building again")
+    return run(cmd, cwd=cwd, log=log, path_first=path_first)
+
+
 def gh(*args):
     r = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.returncode, r.stdout.strip()
@@ -362,7 +381,7 @@ def build_siblings(repo, d, value, logs, preset):
                               ("build", in_vs(f"cmake --build --preset {preset}"))):
             log = logs / f"{repo}_{name}_{step}.log"
             started = datetime.datetime.now()
-            code = run(command, cwd=sib, log=log, path_first=sib / "out" / "build" / preset)
+            code = run_build(command, sib, log, sib / "out" / "build" / preset, sib / "out" / "build" / preset)
             took = (datetime.datetime.now() - started).total_seconds()
             print(f"{repo}: {name} {step} {'ok' if code == 0 else 'FAILED'} in {took:.0f} s ({log})")
             if code:
@@ -438,7 +457,7 @@ def cmd_build(a):
             log = logs / f"{repo}_{name}.log"
             started = datetime.datetime.now()
             # A codegen run starts the SDK's rexglue, which needs its shared/runtime libraries in PATH.
-            code = run(command, cwd=d, log=log, path_first=None if linux else build_dir)
+            code = run_build(command, d, log, None if linux else build_dir, build_dir)
             took = (datetime.datetime.now() - started).total_seconds()
             print(f"{repo}: {name} {'ok' if code == 0 else 'FAILED'} in {took:.0f} s ({log})")
             if code:
