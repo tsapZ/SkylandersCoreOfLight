@@ -542,9 +542,12 @@ def check_repo(repo, history=False):
         problems.append(f"commits with a non-noreply e-mail: {sorted(private)}")
     # The launcher's "What's new" (src/whats_new.h) is rewritten for each release; 0.6.0-beta.1 first shipped with the
     # last release's lines (2026-11-29). Unchanged since the newest version tag: the old text would show as new.
+    # The tag of the checkout's own version doesn't count: `publish --add` (the Linux files after the Windows ones)
+    # checks a release whose tag is already there (0.6.0-beta.6's Linux upload was refused, 2026-12-06).
     whats_new = d / "src" / "whats_new.h"
     if whats_new.exists():
-        tags = sk.git(repo, "tag", "--list", "v*", "--sort=-v:refname").split()
+        own = f"v{sk.read_version(repo)}"
+        tags = [t for t in sk.git(repo, "tag", "--list", "v*", "--sort=-v:refname").split() if t != own]
         if tags and not sk.git(repo, "diff", "--name-only", tags[0], "HEAD", "--", "src/whats_new.h").strip():
             problems.append(f"src/whats_new.h is unchanged since {tags[0]}: rewrite it for this release")
     scan_roots = [d / "installer" / "staging"]
