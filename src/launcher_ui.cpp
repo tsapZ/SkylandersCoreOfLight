@@ -1313,7 +1313,8 @@ bool LauncherUi::LanguageLabel() {
 }
 
 bool LauncherUi::WiiuLabel() {
-#ifdef _WIN32
+  // On every system with the converter (Linux too since #173; it was Windows-only, and the Deck kept showing "Add"
+  // after the figures were in, #173 2026-12-04).
   bool done = true;
   for (const bool sc : {true, false}) {
     const bool ready = sc ? SuperChargersReady() : ImaginatorsReady();
@@ -1329,9 +1330,6 @@ bool LauncherUi::WiiuLabel() {
     done = hub_screen_.SetActionLabel(sc ? "sc_wiiu" : "im_wiiu", en, de) && done;
   }
   return done;
-#else
-  return true;
-#endif
 }
 
 void LauncherUi::AskWiiu(bool superchargers) {
