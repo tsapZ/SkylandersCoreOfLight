@@ -12,12 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Wii U figures from a .wua whose game folder has no title id now work, like the US SuperChargers one (#187).",
-     "Wii-U-Figuren aus einer .wua, deren Spielordner keine Titel-ID hat, gehen jetzt, wie bei der US-SuperChargers (#187)."},
-    {"A .wua is unpacked on the drive with room (next to it if needed), not always on the system drive (#191).",
-     "Eine .wua wird auf dem Laufwerk mit Platz entpackt (notfalls daneben), nicht immer auf dem Systemlaufwerk (#191)."},
-    {"Picking a Wii U disc image (.wux or .wud) says to make a .wua of it in Cemu first.",
-     "Ein gew\xC3\xA4hltes Wii-U-Disc-Abbild (.wux oder .wud) sagt jetzt, dass man in Cemu zuerst eine .wua daraus macht."},
+    {"Chase figure files (like Chrome Spyro) show as that figure in Figures, with a Chase badge (#195).",
+     "Dateien seltener Varianten (wie Chrome Spyro) erscheinen unter Figuren als diese Figur, mit ihrem Abzeichen (#195)."},
+    {"On Linux the Wii U figures row says Added after the import too (#173).",
+     "Unter Linux zeigt die Wii-U-Figuren-Zeile nach dem Import jetzt auch Drin (#173)."},
 };
 
 }  // namespace coreoflight
