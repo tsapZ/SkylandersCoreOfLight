@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -22,6 +23,10 @@
 #include "portal/figure_file.h"
 #include "portal/menu_favourites.h"
 #include "textures.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace coreoflight {
 namespace {
@@ -168,6 +173,27 @@ std::string Badge(const std::string& badge, bool german) {
   return badge;
 }
 
+// A figure file's bytes, read so that a game's save renaming over the file at that moment still works: an ifstream
+// opens it on Windows without FILE_SHARE_DELETE, and SaveFigureFileAtomic's rename then fails (code review
+// 2026-12-07, with the library's worker reading at launcher start).
+std::optional<sp::FigureData> ReadFigureShared(const fs::path& path) {
+#ifdef _WIN32
+  const HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                               nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (h == INVALID_HANDLE_VALUE) return std::nullopt;
+  sp::FigureData data{};
+  DWORD got = 0;
+  LARGE_INTEGER size{};
+  const bool ok = GetFileSizeEx(h, &size) && size.QuadPart == LONGLONG(data.size()) &&
+                  ReadFile(h, data.data(), DWORD(data.size()), &got, nullptr) && got == data.size();
+  CloseHandle(h);
+  if (!ok) return std::nullopt;
+  return data;
+#else
+  return sp::LoadFigureFile(path);
+#endif
+}
+
 std::string PlayTime(uint32_t seconds, bool german) {
   char text[48];
   if (seconds >= 3600) {
@@ -253,10 +279,12 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
   // The games' copies of a real toy before they write to it (Figures\real): not a figure file of
   // its own to put on, but the toy is the player's, so it counts as owned (TrapTeamRecomp #22).
   std::map<std::pair<uint16_t, uint16_t>, fs::path> real_toys;
+  std::set<fs::path> seen;  // file_cache_ keeps these
   std::error_code ec;
   for (fs::recursive_directory_iterator it(figures_dir, ec), end; it != end; it.increment(ec)) {
     if (ec) break;
     if (!it->is_regular_file(ec)) continue;
+    seen.insert(it->path());
     if (IsRealToySubpath(it->path())) {
       if (const auto copy = LoadCached(*it)) {
         real_toys.emplace(std::pair{sp::ReadFigureId(*copy), sp::ReadFigureVariant(*copy)}, it->path());
@@ -303,6 +331,14 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     // A chase figure's file owns that figure's card, not its base's (Every Skylander lists both).
     if (!f.twin) have.insert({f.id, f.variant});
     owned_.push_back(std::move(f));
+  }
+  if (!ec) {
+    // Files gone from this folder (deleted, moved, a save's temporary file) leave the cache; other folders' stay.
+    const std::wstring root = figures_dir.wstring();
+    std::lock_guard<std::mutex> lock(cache_mutex_);
+    std::erase_if(file_cache_, [&](const auto& kv) {
+      return kv.first.wstring().starts_with(root) && !seen.contains(kv.first);
+    });
   }
   // The favourites, as the games' portal menu left them (or this screen).
   favourites_ = sp::LoadFavourites(FavouritesFile());
@@ -438,6 +474,11 @@ bool FiguresScreen::Listed(const fs::path& dir, const fs::path& name) {
     return n;
 #endif
   };
+  // While a game runs it writes pictures (StartFigurePictureCache): a listing would miss the new ones.
+  if (game_running_) {
+    std::error_code ec;
+    return fs::exists(dir / name, ec);
+  }
   auto it = listings_.find(dir);
   if (it == listings_.end()) {
     std::set<fs::path> names;
@@ -451,32 +492,55 @@ bool FiguresScreen::Listed(const fs::path& dir, const fs::path& name) {
 }
 
 std::optional<sp::FigureData> FiguresScreen::LoadCached(const fs::directory_entry& entry) {
-  // Size and time come with the directory listing on Windows (no open), from a stat elsewhere.
+  // SaveFigureFileAtomic's temporary file ("figure-<hex>.tmp"), caught in the middle of a save: not a figure.
+  {
+    std::wstring ext = entry.path().extension().wstring();
+    for (wchar_t& c : ext) {
+      if (c >= L'A' && c <= L'Z') c = wchar_t(c - L'A' + L'a');
+    }
+    if (ext == L".tmp") return std::nullopt;
+  }
+  // Size and time come with the directory listing on Windows (no open), from a stat elsewhere; a symlink's are
+  // its own there, so its target's are asked for.
   std::error_code ec;
-  const uintmax_t size = entry.file_size(ec);
-  if (ec) return sp::LoadFigureFile(entry.path());
-  const fs::file_time_type written = entry.last_write_time(ec);
-  if (ec) return sp::LoadFigureFile(entry.path());
+  const bool link = entry.is_symlink(ec);
+  const uintmax_t size = link ? fs::file_size(entry.path(), ec) : entry.file_size(ec);
+  if (ec) return ReadFigureShared(entry.path());
+  const fs::file_time_type written = link ? fs::last_write_time(entry.path(), ec) : entry.last_write_time(ec);
+  if (ec) return ReadFigureShared(entry.path());
   {
     std::lock_guard<std::mutex> lock(cache_mutex_);
     const auto it = file_cache_.find(entry.path());
-    if (it != file_cache_.end() && it->second.size == size && it->second.written == written) return it->second.data;
+    // Trusted only if the file was already 3 s old when read: a second write within the same tick of a coarse
+    // timestamp (2 s on FAT) keeps the time, so a file read right after a write is read again.
+    if (it != file_cache_.end() && it->second.size == size && it->second.written == written &&
+        it->second.written + std::chrono::seconds(3) <= it->second.read) {
+      return it->second.data;
+    }
   }
+  const fs::file_time_type read = fs::file_time_type::clock::now();
   // Another size is no figure file (LoadFigureFile says the same): not opened at all.
-  std::optional<sp::FigureData> data = size == sp::kFigureSize ? sp::LoadFigureFile(entry.path()) : std::nullopt;
+  std::optional<sp::FigureData> data = size == sp::kFigureSize ? ReadFigureShared(entry.path()) : std::nullopt;
   std::lock_guard<std::mutex> lock(cache_mutex_);
-  file_cache_[entry.path()] = CachedFile{written, size, data};
+  file_cache_[entry.path()] = CachedFile{written, read, size, data};
   return data;
 }
 
 void FiguresScreen::Prewarm(const fs::path& figures_dir) {
-  if (prewarm_.joinable()) return;
+  if (prewarm_running_) return;
+  if (prewarm_.joinable()) prewarm_.join();
+  prewarm_running_ = true;
   prewarm_ = std::thread([this, figures_dir] {
-    std::error_code ec;
-    for (fs::recursive_directory_iterator it(figures_dir, ec), end; it != end && !stop_prewarm_; it.increment(ec)) {
-      if (ec) break;
-      if (it->is_regular_file(ec)) LoadCached(*it);
+    try {
+      std::error_code ec;
+      for (fs::recursive_directory_iterator it(figures_dir, ec), end; it != end && !stop_prewarm_; it.increment(ec)) {
+        if (ec) break;
+        if (it->is_regular_file(ec)) LoadCached(*it);
+      }
+    } catch (...) {
+      // Only a read ahead: Open reads the files itself.
     }
+    prewarm_running_ = false;
   });
 }
 

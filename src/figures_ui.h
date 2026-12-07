@@ -39,7 +39,8 @@ class FiguresScreen {
   bool is_open() const { return open_; }
   // Reads every figure file under figures_dir once on a worker, so that the first Open finds them in file_cache_:
   // reading ~500 files on the UI thread stood it still 0.7-1.8 s (Windows looks at each file the first time).
-  // Called once at launcher start; Open reads whatever the worker hasn't reached yet itself.
+  // Called at every Refresh (start, a game's end, a profile switch): a run reads only what changed, and a call while
+  // one still runs does nothing. Open reads whatever the worker hasn't reached yet itself.
   void Prewarm(const std::filesystem::path& figures_dir);
   ~FiguresScreen();
   // A game runs (the launcher's, each frame before Draw): no reset or delete meanwhile, it could
@@ -111,7 +112,8 @@ class FiguresScreen {
   // they were; a game saving to it changes the time. The worker (Prewarm) and Open share it.
   struct CachedFile {
     std::filesystem::file_time_type written{};
-    uintmax_t size = 0;
+    std::filesystem::file_time_type read{};  // when it was read: a file written just before may change again
+    uintmax_t size = 0;                      // within its timestamp's tick (2 s on FAT), so it is read again
     std::optional<skylanders::portal::FigureData> data;
   };
   std::optional<skylanders::portal::FigureData> LoadCached(const std::filesystem::directory_entry& entry);
@@ -119,6 +121,7 @@ class FiguresScreen {
   std::map<std::filesystem::path, CachedFile> file_cache_;
   std::thread prewarm_;
   std::atomic<bool> stop_prewarm_{false};
+  std::atomic<bool> prewarm_running_{false};
   std::map<std::pair<uint16_t, uint16_t>, std::filesystem::path> pictures_;  // empty path: none
   // The hats the games left (Pictures\<game>\hats.txt and hat-<n>.png), the newest game's.
   struct Hat {
