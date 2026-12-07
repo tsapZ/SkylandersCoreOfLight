@@ -12,10 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Chase figure files (like Chrome Spyro) show as that figure in Figures, with a Chase badge (#195).",
-     "Dateien seltener Varianten (wie Chrome Spyro) erscheinen unter Figuren als diese Figur, mit ihrem Abzeichen (#195)."},
-    {"On Linux the Wii U figures row says Added after the import too (#173).",
-     "Unter Linux zeigt die Wii-U-Figuren-Zeile nach dem Import jetzt auch Drin (#173)."},
+    {"Moving between the games no longer stops the screen for a moment; a game's title music starts once it stays chosen (#203).",
+     "Das Wechseln zwischen den Spielen h\xC3\xA4lt den Bildschirm nicht mehr kurz an; die Titelmusik startet, wenn ein Spiel gew\xC3\xA4hlt bleibt (#203)."},
+    {"Every Skylander lists the chase figures after their normal figure (#195).",
+     "Alle Skylander zeigt die seltenen Varianten nach ihrer normalen Figur (#195)."},
 };
 
 }  // namespace coreoflight

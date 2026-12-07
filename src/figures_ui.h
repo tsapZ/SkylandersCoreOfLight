@@ -49,6 +49,9 @@ class FiguresScreen {
     uint16_t id = 0, variant = 0;
     bool owned = false;   // a figure file of it is in the folder, or the owner marked it
     bool marked = false;  // owned only by the owner's mark (no file of it in the folder)
+    // A chase figure (skylanders-portal ChaseTwins / FileNameTwins, Core of Light #195): its data is its base's, so
+    // it is owned only by a file of its name, and takes no "I own it" mark (marks go by id and variant, the base's).
+    const skylanders::portal::SkylanderInfo* twin = nullptr;
     std::optional<skylanders::portal::FigureStats> stats;
     std::optional<skylanders::portal::TrapContents> trap;  // a Trap Team trap: the villain inside
     std::filesystem::path file;

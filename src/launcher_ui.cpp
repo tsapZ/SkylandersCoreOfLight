@@ -1876,8 +1876,7 @@ bool LauncherUi::Draw(float width, float height) {
       if (const std::string v = hub_screen_.EditedValue("music_volume"); !v.empty()) volume = std::atoi(v.c_str());
     }
     music_.SetLoudness(float(std::clamp(volume, 0, 100)) / 100.0f);
-    music_.Play(wanted);
-    music_.Update(ImGui::GetIO().DeltaTime);
+    music_.Play(wanted);  // the player's own thread fades and opens (#203)
   }
   // The animation: the frame's vertices of that window moved and faded (the first 0.32 s): a
   // screen slides in from the left, the start screen rises when it comes back.

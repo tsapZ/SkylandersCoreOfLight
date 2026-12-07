@@ -293,6 +293,7 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
         f.name = sp::DisplayName(twin->name);
         f.category = std::string(twin->category);
         f.badge = sp::VersionBadge(*twin);
+        f.twin = twin;
       }
       f.element = sp::FigureElement(*info);
       f.character = sp::FavouriteName(*info);
@@ -300,7 +301,8 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
       f.name = stem;
       f.category = german_ ? "Unbekannt" : "Unknown";
     }
-    have.insert({f.id, f.variant});
+    // A chase figure's file owns that figure's card, not its base's (Every Skylander lists both).
+    if (!f.twin) have.insert({f.id, f.variant});
     owned_.push_back(std::move(f));
   }
   // The favourites, as the games' portal menu left them (or this screen).
@@ -381,15 +383,44 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     f.owned = have.contains({info.id, info.variant});
     f.marked = !f.owned && marked_.contains({info.id, info.variant});
     f.owned = f.owned || f.marked;
-    // The owner's figure of it, the one played furthest if there are several.
-    for (const Figure& mine : owned_) {
-      if (mine.id != f.id || mine.variant != f.variant) continue;
-      if (!f.stats || (mine.stats && mine.stats->xp > f.stats->xp)) {
-        f.stats = mine.stats;
-        f.file = mine.file;
+    // The owner's figure of it, the one played furthest if there are several (a chase figure's file is its own).
+    auto pick = [&](Figure& card) {
+      for (const Figure& mine : owned_) {
+        if (mine.id != card.id || mine.variant != card.variant || mine.twin != card.twin) continue;
+        if (!card.stats || (mine.stats && mine.stats->xp > card.stats->xp)) {
+          card.stats = mine.stats;
+          card.file = mine.file;
+        }
+      }
+    };
+    pick(f);
+    const Figure base = f;
+    catalog_.push_back(std::move(f));
+    // Its chase figures after it, like the portal menu's versions (Core of Light #195): Spyro's Adventure's always,
+    // the one-off toys known by a file's name only where such a file is.
+    std::vector<const sp::SkylanderInfo*> twins;
+    for (const sp::SkylanderInfo& twin : sp::ChaseTwins()) {
+      if (sp::ChaseTwinBase(twin) == &info) twins.push_back(&twin);
+    }
+    for (const sp::SkylanderInfo& twin : sp::FileNameTwins()) {
+      if (sp::ChaseTwinBase(twin) != &info) continue;
+      if (std::any_of(owned_.begin(), owned_.end(), [&](const Figure& mine) { return mine.twin == &twin; })) {
+        twins.push_back(&twin);
       }
     }
-    catalog_.push_back(std::move(f));
+    for (const sp::SkylanderInfo* twin : twins) {
+      Figure t = base;
+      t.name = sp::DisplayName(twin->name);
+      t.category = std::string(twin->category);
+      t.badge = sp::VersionBadge(*twin);
+      t.twin = twin;
+      t.stats.reset();
+      t.file.clear();
+      t.marked = false;
+      t.owned = std::any_of(owned_.begin(), owned_.end(), [&](const Figure& mine) { return mine.twin == twin; });
+      pick(t);
+      catalog_.push_back(std::move(t));
+    }
   }
 }
 
@@ -417,7 +448,8 @@ void FiguresScreen::ToggleMark(const Figure& f) {
   all_ = all;
   const std::vector<const Figure*> shown = Shown();
   for (size_t i = 0; i < shown.size(); ++i) {
-    if (shown[i]->id == key.first && shown[i]->variant == key.second) selected_ = int(i);
+    // Not a chase card: it has the same id and variant, comes right after, and takes no mark (review).
+    if (shown[i]->id == key.first && shown[i]->variant == key.second && !shown[i]->twin) selected_ = int(i);
   }
 }
 
@@ -841,6 +873,11 @@ void FiguresScreen::Draw(float width, float height) {
       const bool items_tab = kind == kTabItems;
       int have = 0, total = 0;
       for (const Figure& f : catalog_) {
+        // The one-off toys known by a file's name are listed only where such a file is: no part of a total.
+        if (f.twin && std::any_of(sp::FileNameTwins().begin(), sp::FileNameTwins().end(),
+                                  [&](const sp::SkylanderInfo& t) { return &t == f.twin; })) {
+          continue;
+        }
         const bool item = f.category == "Items";
         if (items_tab ? !item : item || (kind >= 0 && f.game != kGames[kind])) continue;
         if (kind == kTabFavourites && !IsFavourite(f)) continue;
@@ -1077,9 +1114,9 @@ void FiguresScreen::Draw(float width, float height) {
       managing_ = true;
     }
   }
-  // Y / C on a figure without a file: "I own it", or not any more. The lists are read again, so
-  // nothing of this frame's is used after it.
-  if (n && marks_enabled_ && shown[selected_]->file.empty() &&
+  // Y / C on a figure without a file: "I own it", or not any more (not a chase figure: its mark would be its
+  // base's). The lists are read again, so nothing of this frame's is used after it.
+  if (n && marks_enabled_ && shown[selected_]->file.empty() && !shown[selected_]->twin &&
       (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceUp, false) || ImGui::IsKeyPressed(ImGuiKey_Y, false) ||
        ImGui::IsKeyPressed(ImGuiKey_C, false))) {
     ToggleMark(*shown[selected_]);
@@ -1267,7 +1304,8 @@ void FiguresScreen::Draw(float width, float height) {
                                  "back.")
            : f.owned ? (german_ ? "Noch nicht gespielt: die Figur hat noch keinen Spielstand."
                                 : "Not played yet: the figure has no progress saved.")
-                     : !marks_enabled_ ? (german_ ? "Nicht in deinem Figurenordner." : "Not in your figure folder.")
+                     : !marks_enabled_ || f.twin ? (german_ ? "Nicht in deinem Figurenordner."
+                                                 : "Not in your figure folder.")
                      : (german_ ? "Nicht in deinem Figurenordner. Hast du ihn trotzdem? Y markiert ihn als "
                                   "\xE2\x80\x9E" "Hab ich\xE2\x80\x9C."
                                 : "Not in your figure folder. Do you have it anyway? Y marks it \"I own it\"."),
@@ -1306,7 +1344,7 @@ void FiguresScreen::Draw(float width, float height) {
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Upgrades" : "Upgrades");
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
             all_ ? (german_ ? "Nur meine" : "Only mine") : (german_ ? "Alle Skylander" : "Every Skylander"));
-  if (n && (marks_enabled_ || !shown[selected_]->file.empty())) {
+  if (n && ((marks_enabled_ && !shown[selected_]->twin) || !shown[selected_]->file.empty())) {
     const Figure& f = *shown[selected_];
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
               !f.file.empty() ? (german_ ? "In anderes Profil kopieren" : "Copy to another profile")
