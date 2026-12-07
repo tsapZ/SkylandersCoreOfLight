@@ -415,6 +415,8 @@ void LauncherUi::Refresh() {
   ApplyReleases();
   LoadProfiles(german_);
   figures_ = CountFigures();
+  // The figure library's files read ahead on a worker, so its first open doesn't stand the UI still.
+  figures_screen_.Prewarm(FiguresDir());
   const std::vector<GameAchievements> before = achievements_;
   CountAchievements();
   // A platinum trophy since the last look (a game ended with its last achievement): shown once.
