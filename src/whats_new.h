@@ -12,10 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Moving between the games no longer stops the screen for a moment; a game's title music starts once it stays chosen (#203).",
-     "Das Wechseln zwischen den Spielen h\xC3\xA4lt den Bildschirm nicht mehr kurz an; die Titelmusik startet, wenn ein Spiel gew\xC3\xA4hlt bleibt (#203)."},
-    {"Every Skylander lists the chase figures after their normal figure (#195).",
-     "Alle Skylander zeigt die seltenen Varianten nach ihrer normalen Figur (#195)."},
+    {"Figures opens at once, even with a few hundred figure files: they're read in the background when the launcher starts.",
+     "Figuren geht sofort auf, auch mit ein paar hundert Figurdateien: Sie werden beim Start im Hintergrund gelesen."},
+    {"The 3DS screen shows where it looks for your cartridge dumps and where the games get installed; a portable setup looks in its own folder first (#213).",
+     "Der 3DS-Bildschirm zeigt, wo er deine Modul-Dumps sucht und wohin er die Spiele installiert; bei einer portablen Einrichtung sucht er zuerst in ihrem Ordner (#213)."},
 };
 
 }  // namespace coreoflight
