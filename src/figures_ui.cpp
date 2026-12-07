@@ -206,6 +206,7 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     pictures_dirs_.push_back(MainFiguresDir().parent_path() / "Pictures");
   }
   pictures_.clear();
+  listings_.clear();
   trees_.clear();
   tree_ = false;
   // The hats: each game's hats.txt, read oldest game first so the newest one's names win (and
@@ -223,12 +224,11 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
         if (number <= 0 || number > 0xFFFF) continue;
         Hat hat{line.substr(tab1 + 1, tab2 - tab1 - 1), line.substr(tab2 + 1), {}};
         const fs::path picture = dir / ("hat-" + std::to_string(number) + ".png");
-        std::error_code exists_ec;
         Hat& known = hats_[uint16_t(number)];
         // A newer game's name, but an older game's picture when the newer one left none:
         // Imaginators names 266 hats and leaves 3 of their pictures, Trap Team 35 of 245, while
         // Swap Force and SuperChargers leave all of theirs.
-        hat.picture = fs::exists(picture, exists_ec) ? picture : known.picture;
+        hat.picture = Listed(dir, picture.filename()) ? picture : known.picture;
         known = std::move(hat);
       }
     }
@@ -243,8 +243,7 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
         std::string name(sp::ElementName(sp::Element(e)));
         for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
         const fs::path picture = dir / ("element-" + name + ".png");
-        std::error_code exists_ec;
-        if (fs::exists(picture, exists_ec)) element_pictures_[e] = picture;
+        if (Listed(dir, picture.filename())) element_pictures_[e] = picture;
       }
     }
   }
@@ -259,12 +258,12 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     if (ec) break;
     if (!it->is_regular_file(ec)) continue;
     if (IsRealToySubpath(it->path())) {
-      if (const auto copy = sp::LoadFigureFile(it->path())) {
+      if (const auto copy = LoadCached(*it)) {
         real_toys.emplace(std::pair{sp::ReadFigureId(*copy), sp::ReadFigureVariant(*copy)}, it->path());
       }
       continue;
     }
-    const auto data = sp::LoadFigureFile(it->path());
+    const auto data = LoadCached(*it);
     if (!data) continue;
     Figure f;
     f.id = sp::ReadFigureId(*data);
@@ -426,6 +425,66 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
 
 fs::path FiguresScreen::MarksFile() const { return figures_dir_.parent_path() / "owned.txt"; }
 
+bool FiguresScreen::Listed(const fs::path& dir, const fs::path& name) {
+  // On Windows a name matches in any case, as fs::exists did there.
+  auto key = [](const fs::path& n) {
+#ifdef _WIN32
+    std::wstring w = n.wstring();
+    for (wchar_t& c : w) {
+      if (c >= L'A' && c <= L'Z') c = wchar_t(c - L'A' + L'a');
+    }
+    return fs::path(w);
+#else
+    return n;
+#endif
+  };
+  auto it = listings_.find(dir);
+  if (it == listings_.end()) {
+    std::set<fs::path> names;
+    std::error_code ec;
+    for (fs::directory_iterator e(dir, ec), end; !ec && e != end; e.increment(ec)) {
+      names.insert(key(e->path().filename()));
+    }
+    it = listings_.emplace(dir, std::move(names)).first;
+  }
+  return it->second.contains(key(name));
+}
+
+std::optional<sp::FigureData> FiguresScreen::LoadCached(const fs::directory_entry& entry) {
+  // Size and time come with the directory listing on Windows (no open), from a stat elsewhere.
+  std::error_code ec;
+  const uintmax_t size = entry.file_size(ec);
+  if (ec) return sp::LoadFigureFile(entry.path());
+  const fs::file_time_type written = entry.last_write_time(ec);
+  if (ec) return sp::LoadFigureFile(entry.path());
+  {
+    std::lock_guard<std::mutex> lock(cache_mutex_);
+    const auto it = file_cache_.find(entry.path());
+    if (it != file_cache_.end() && it->second.size == size && it->second.written == written) return it->second.data;
+  }
+  // Another size is no figure file (LoadFigureFile says the same): not opened at all.
+  std::optional<sp::FigureData> data = size == sp::kFigureSize ? sp::LoadFigureFile(entry.path()) : std::nullopt;
+  std::lock_guard<std::mutex> lock(cache_mutex_);
+  file_cache_[entry.path()] = CachedFile{written, size, data};
+  return data;
+}
+
+void FiguresScreen::Prewarm(const fs::path& figures_dir) {
+  if (prewarm_.joinable()) return;
+  prewarm_ = std::thread([this, figures_dir] {
+    std::error_code ec;
+    for (fs::recursive_directory_iterator it(figures_dir, ec), end; it != end && !stop_prewarm_; it.increment(ec)) {
+      if (ec) break;
+      if (it->is_regular_file(ec)) LoadCached(*it);
+    }
+  });
+}
+
+FiguresScreen::~FiguresScreen() {
+  stop_prewarm_ = true;
+  if (prewarm_.joinable()) prewarm_.join();
+}
+
 void FiguresScreen::ToggleMark(const Figure& f) {
   const auto key = std::make_pair(f.id, f.variant);
   if (!marked_.erase(key)) marked_.insert(key);
@@ -486,7 +545,6 @@ const fs::path* FiguresScreen::Picture(const Figure& f) {
     fs::path found;
     char name[32];
     std::snprintf(name, sizeof(name), "%u-%u.png", unsigned(f.id), unsigned(f.variant));
-    std::error_code ec;
     // The figure's own game first (the owner's wish, 2026-10-22: each figure as its own game shows
     // it, as games.cpp FigurePicture does for the cards), then the newest game, which knows the
     // most characters.
@@ -496,8 +554,8 @@ const fs::path* FiguresScreen::Picture(const Figure& f) {
     for (const std::string_view game : games) {
       for (const fs::path& root : pictures_dirs_) {
         if (!found.empty()) break;
-        const fs::path p = root / fs::path(std::u8string(game.begin(), game.end())) / name;
-        if (fs::exists(p, ec)) found = p;
+        const fs::path dir = root / fs::path(std::u8string(game.begin(), game.end()));
+        if (Listed(dir, name)) found = dir / name;
       }
     }
     it = pictures_.emplace(key, found).first;
