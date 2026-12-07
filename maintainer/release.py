@@ -349,6 +349,14 @@ def sync_sibling(main, sib):
     (fetched from the main checkout's own clones of them: nothing is downloaded)."""
     head = sk.git(main, "rev-parse", "HEAD")
     sk.git(sib, "fetch", "-q", str(main), "HEAD")
+    # The sibling build writes generated files anew (generated/rexglue.cmake with LF endings): `git status` calls them
+    # modified while `git diff` shows nothing, and the checkout below refused to overwrite them (next42, 2026-12-07).
+    # A file whose diff is empty without line endings is put back; any other change still stops the checkout.
+    # (sk.git strips the output, so the first line may have lost the status's leading blank)
+    for line in sk.git(sib, "status", "--porcelain", "--untracked-files=no").splitlines():
+        f = line.split(None, 1)[-1] if line.strip() else ""
+        if f and not sk.git(sib, "diff", "--ignore-cr-at-eol", "HEAD", "--", f):
+            sk.git(sib, "checkout", "HEAD", "--", f)
     sk.git(sib, "checkout", "-q", "--detach", head)
     for path in sk.SUBMODULES:
         want = sk.git(sib, "rev-parse", f"HEAD:{path}")
