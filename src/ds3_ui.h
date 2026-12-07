@@ -53,6 +53,7 @@ class Ds3Screen {
   bool open_ = false;
   bool busy_ = false;
   std::filesystem::path folder_;
+  std::filesystem::path install_folder_;  // <games folder>\3DS, where the packages go (shown on the screen, #213)
   std::vector<Ds3Dump> dumps_;
   std::shared_ptr<Scan> scan_;  // the search running in the background, null when none
   bool report_count_ = false;   // say how many were found when the search ends (after a new folder)
