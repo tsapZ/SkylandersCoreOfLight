@@ -349,6 +349,7 @@ void CoopScreen::ListGuestFigures() {
   figures_.clear();
   figure_choice_ = 0;
   figure_scroll_ = 0;
+  figure_no_save_ = false;
   const std::filesystem::path root = FiguresDir();
   const auto& games = AllGames();
   std::error_code ec;
@@ -382,11 +383,38 @@ void CoopScreen::DrawFigureChoice(float width, float top, float bottom, float u,
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float left = 48 * u;
   Text(dl, bold_, 22 * u, {left, top}, kWhite, german_ ? "Welche Figur nimmst du mit?" : "Which figure do you bring?");
-  Text(dl, regular_, 16 * u, {left, top + 30 * u}, kDim,
-       german_ ? "Sie steht auf dem Portal deines Freundes. Was das Spiel speichert, kommt in deine Datei zur\xC3\xBC" "ck."
-               : "It goes on your friend's portal. What the game saves comes back into your file.",
+  // Whether the figure's own progress (XP, gold, hats, upgrades) comes home: the story is always the host's save (the
+  // owner's choice 2026-12-08, saving to the figure the default). A two-part pill at the title line's right end; Y,
+  // Tab or a click on a part switches. With "No figure" there is nothing to choose: no pill.
+  if (figure_choice_ > 0) {
+    const float ps = 16 * u, ph = 32 * u, seg = 16 * u, py = top - 5 * u;
+    const char* labels[2] = {german_ ? "Auf meine Figur speichern" : "Save to my figure",
+                             german_ ? "Figur nicht \xC3\xA4ndern" : "Leave my figure as is"};
+    const float w0 = TextWidth(bold_, ps, labels[0]) + 2 * seg, w1 = TextWidth(bold_, ps, labels[1]) + 2 * seg;
+    const ImVec2 a{width - left - w0 - w1, py}, m{width - left - w1, py}, b{width - left, py + ph};
+    if (Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_Tab)) figure_no_save_ = !figure_no_save_;
+    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && Inside(io, a, b)) figure_no_save_ = io.MousePos.x >= m.x;
+    dl->AddRectFilled(a, b, kBoxFill, ph * 0.5f);
+    const ImVec2 sa = figure_no_save_ ? ImVec2{m.x, a.y} : a, sb = figure_no_save_ ? b : ImVec2{m.x, b.y};
+    dl->AddRectFilled(sa, sb, figure_no_save_ ? Rgba(110, 84, 24) : Rgba(30, 80, 50), ph * 0.5f);
+    dl->AddRect(a, b, kBoxRim, ph * 0.5f, 0, 1.5f * u);
+    for (int k = 0; k < 2; ++k) {
+      const bool on = (k == 1) == figure_no_save_;
+      Text(dl, bold_, ps, {(k ? m.x : a.x) + seg, py + (ph - ps) * 0.5f}, on ? (k ? kGold : kGreen) : kDim, labels[k]);
+    }
+    const float gw = HintGlyphWidth(bold_, ps, "Y", "Tab");
+    HintGlyph(dl, bold_, ps, {a.x - gw - 10 * u, py + (ph - ps) * 0.5f}, "Y", Rgba(220, 180, 40), "Tab");
+  }
+  const bool no_save = figure_choice_ > 0 && figure_no_save_;
+  Text(dl, regular_, 16 * u, {left, top + 34 * u}, kDim,
+       no_save ? (german_ ? "Die Story speichert das Spiel deines Freundes. Deine Figur bleibt, wie sie ist."
+                         : "Your friend's game saves the story. Your figure stays as it is.")
+              : (german_ ? "Die Story speichert das Spiel deines Freundes. XP, Gold und H\xC3\xBC" "te deiner Figur "
+                           "kommen in deine Datei zur\xC3\xBC" "ck."
+                         : "Your friend's game saves the story. Your figure's XP, gold and hats come back into your "
+                           "file."),
        width - 2 * left);
-  const float grid_top = top + 62 * u, tw = 140 * u, th = 196 * u, gap = 16 * u;
+  const float grid_top = top + 66 * u, tw = 140 * u, th = 196 * u, gap = 16 * u;
   const int cols = std::max(1, int((width - 2 * left + gap) / (tw + gap)));
   const int count = int(figures_.size()) + 1;
   const int rows = (count + cols - 1) / cols;
@@ -469,6 +497,7 @@ void CoopScreen::StartAddon(bool host, const std::filesystem::path& figure) {
   std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
   // The whole argument quoted: a figure's path has spaces ("Chop Chop.dump"); a file path never ends in a backslash.
   if (!host && !figure.empty()) args += L" \"--figure=" + figure.wstring() + L"\"";
+  if (!host && !figure.empty() && figure_no_save_) args += L" --no-figure-save";
   if (!addon_->Start(addon, args)) {
     addon_.reset();
     Message(german_ ? "Das Koop-Programm lie\xC3\x9F sich nicht starten" : "Could not start the co-op add-on");

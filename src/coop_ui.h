@@ -72,6 +72,9 @@ class CoopScreen {
   std::vector<GuestFigure> figures_;
   int figure_choice_ = 0;  // 0 none, i + 1 figures_[i]
   float figure_scroll_ = 0;
+  // "Play without saving" on the figure screen: the add-on's --no-figure-save, the game's writes stay out of the file
+  // (saving is the default, the owner's choice 2026-12-08).
+  bool figure_no_save_ = false;
   bool game_started_ = false;  // host: the game went up once the friend was connected
   std::string copied_;  // our code as it was last copied (the box says "copied" while it is still the code)
   std::string pasted_;  // the friend's code as it was pasted (its box shows it)
