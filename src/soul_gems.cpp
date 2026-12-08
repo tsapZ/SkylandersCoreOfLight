@@ -27,10 +27,14 @@ uint16_t ToyNamed(const std::string& name) {
   return any;
 }
 
-// "Skylanders - Slot 4" -> "Slot 4": the part after the last " - ".
+// The save folder's name as a short label: "Skylanders - Slot 4" (Spyro's Adventure) -> "Slot 4", the
+// part after the last " - "; "Save_Slot_2" (Trap Team) -> "Slot 2".
 std::string ShortLabel(const std::string& label) {
   const size_t dash = label.rfind(" - ");
-  return dash == std::string::npos ? label : label.substr(dash + 3);
+  std::string out = dash == std::string::npos ? label : label.substr(dash + 3);
+  std::replace(out.begin(), out.end(), '_', ' ');
+  if (out.rfind("Save ", 0) == 0) out.erase(0, 5);
+  return out;
 }
 
 }  // namespace
