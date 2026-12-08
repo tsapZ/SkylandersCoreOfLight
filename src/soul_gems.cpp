@@ -97,24 +97,30 @@ SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
       view.number = std::atoi(view.label.c_str() + 5);
     }
     view.found.assign(out.all.size(), 0);
+    // The plain finds first, then the "one of two" lines: a pair whose gem a plain line already has counts no more.
+    for (const std::string& gem : slot.gems) {
+      if (gem.find('|') != std::string::npos) continue;
+      if (const int i = index(gem); i >= 0 && view.found[size_t(i)] == 0) {
+        view.found[size_t(i)] = 1;
+        ++view.count;
+      }
+    }
     for (const std::string& gem : slot.gems) {
       const size_t bar = gem.find('|');
-      if (bar == std::string::npos) {
-        if (const int i = index(gem); i >= 0) {
-          view.found[size_t(i)] = 1;
-          ++view.count;
-        }
-        continue;
-      }
-      // One of two: both maybe, unless the other line already says found.
-      bool any = false;
+      if (bar == std::string::npos) continue;
+      // One of two: both maybe, unless a plain line already says found.
+      bool any = false, known = false;
       for (const std::string& name : {gem.substr(0, bar), gem.substr(bar + 1)}) {
         if (const int i = index(name); i >= 0) {
-          if (view.found[size_t(i)] == 0) view.found[size_t(i)] = 2;
+          if (view.found[size_t(i)] == 1) known = true;
           any = true;
         }
       }
-      if (any) ++view.count;
+      if (!any || known) continue;
+      for (const std::string& name : {gem.substr(0, bar), gem.substr(bar + 1)}) {
+        if (const int i = index(name); i >= 0) view.found[size_t(i)] = 2;
+      }
+      ++view.count;
     }
     out.slots.push_back(std::move(view));
   }

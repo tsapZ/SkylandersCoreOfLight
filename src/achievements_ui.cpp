@@ -442,7 +442,9 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
     } else if (!sky.name.empty()) {
       // No figure picture: Imaginators' ten Creation Crystal class gems ("Sorcerer"), or a figure whose picture isn't
       // there yet. Its first letter instead.
-      const std::string letter = sky.name.substr(0, 1);
+      size_t lead = 1;  // the whole first UTF-8 character
+      while (lead < sky.name.size() && (static_cast<unsigned char>(sky.name[lead]) & 0xC0) == 0x80) ++lead;
+      const std::string letter = sky.name.substr(0, lead);
       const float size = icon * 0.5f;
       Text(dl, bold_, size, {c.x - TextWidth(bold_, size, letter) * 0.5f, c.y - size * 0.55f}, tint, letter);
     }
