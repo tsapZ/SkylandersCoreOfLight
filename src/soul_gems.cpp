@@ -86,6 +86,11 @@ SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
         std::all_of(slot.label.begin() + at + 1, slot.label.end(), [](char c) { return c >= '0' && c <= '9'; })) {
       view.number = std::atoi(slot.label.c_str() + at + 1);
     }
+    // Spyro's Adventure's "Skylanders - Slot 4": short label "Slot 4", the same "Save 4".
+    if (!view.number && view.label.size() > 5 && view.label.size() <= 8 && view.label.rfind("Slot ", 0) == 0 &&
+        std::all_of(view.label.begin() + 5, view.label.end(), [](char c) { return c >= '0' && c <= '9'; })) {
+      view.number = std::atoi(view.label.c_str() + 5);
+    }
     view.found.assign(out.all.size(), 0);
     for (const std::string& gem : slot.gems) {
       const size_t bar = gem.find('|');
