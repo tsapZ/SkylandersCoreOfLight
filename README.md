@@ -19,6 +19,10 @@ Native Windows ports, no emulator, made for a controller.
 
 <br>
 
+> **Made for myself, with AI.** This is a personal project: I wanted to play my own Skylanders on PC, and I share it
+> in case someone else wants that too. Almost all of the code was written by Claude, an AI; I decided what to
+> build, tested it and played. More in [How it was made](#how-it-was-made).
+
 **One launcher for the six recompiled Xbox 360 Skylanders games. It sets them up from your own
 discs, keeps them up to date and holds your figures, saves and achievements in one place.**
 
