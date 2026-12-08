@@ -25,7 +25,7 @@ struct SaveSlot {
   std::filesystem::path header;  // its content header
   uint64_t written = 0;          // its newest file, as a Windows file time
   bool options = false;          // the game's options (..._OPTIONS), not a game
-  int number = 0;                // the number at the end of the name (..._2), 0 if there is none
+  int number = 0;                // the slot as the game's screen counts it (SaveFolderNumber), 0 if none
 };
 
 struct SaveCopy {
@@ -35,6 +35,13 @@ struct SaveCopy {
   bool before_restore = false;   // made by a restore, of the save it replaced
   bool automatic = false;        // made by AutoBackup
 };
+
+// A save folder's slot as the game's own slot screen counts it, from 1: the number after the last '_' (at most
+// three digits), plus one for SuperChargers and Imaginators, whose folders count from 0. 0 when the name has none
+// ("..._OPTIONS"). Seen in a player's folders: SuperChargers' only save SUPERCHARGERS_0, Imaginators _0 and _1,
+// Swap Force SWAPFORCE_1 and _2, Trap Team Save_Slot_1; SuperChargers' code formats the name with '%d' from the
+// save object's index unchanged (0x8299B0xx). `name` may carry more in front ("..._IMAGINATORS_0").
+int SaveFolderNumber(const std::string& name);
 
 // The profile's saves of the game (exe: which game), games first by number, then the options.
 std::vector<SaveSlot> ListSaves(const Profile& p, const std::filesystem::path& exe);

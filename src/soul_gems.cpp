@@ -13,6 +13,7 @@
 #include "portal/figure_catalog.h"
 #include "portal/soul_gem_cache.h"
 #include "profiles.h"
+#include "saves.h"
 
 namespace coreoflight {
 namespace {
@@ -86,11 +87,7 @@ SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
     SoulGemSlot view;
     view.label = ShortLabel(slot.label);
     view.shared = slot.label.find("OPTIONS") != std::string::npos;
-    if (const size_t at = slot.label.rfind('_'); at != std::string::npos && at + 1 < slot.label.size() &&
-        slot.label.size() - at <= 4 &&
-        std::all_of(slot.label.begin() + at + 1, slot.label.end(), [](char c) { return c >= '0' && c <= '9'; })) {
-      view.number = std::atoi(slot.label.c_str() + at + 1);
-    }
+    view.number = SaveFolderNumber(slot.label);  // the saves screen's "Save N" alike (IMAGINATORS_0 is Save 1)
     // Spyro's Adventure's "Skylanders - Slot 4": short label "Slot 4", the same "Save 4".
     if (!view.number && view.label.size() > 5 && view.label.size() <= 8 && view.label.rfind("Slot ", 0) == 0 &&
         std::all_of(view.label.begin() + 5, view.label.end(), [](char c) { return c >= '0' && c <= '9'; })) {
