@@ -439,7 +439,9 @@ bool HasVisibleWindow(DWORD pid) {
 }
 
 // Whether the game still has its window, shown or not: the games draw into an SDL window (class
-// "SDL_app"). Not just a visible one: a hidden or minimized window is still a game that runs.
+// "SDL_app"). Not just a visible one: a hidden or minimized window is still a game that runs. The co-op
+// add-on's guest window (class "SkylandersCoopViewer") counts too, so a guest add-on that hangs after its
+// window closed brings the launcher back like a hung game (review 2026-12-08).
 bool HasGameWindow(DWORD pid) {
   struct Find {
     std::vector<DWORD> ids;
@@ -449,7 +451,8 @@ bool HasGameWindow(DWORD pid) {
       [](HWND w, LPARAM p) -> BOOL {
         auto* f = reinterpret_cast<Find*>(p);
         wchar_t name[32] = L"";
-        if (OwnedByGame(w, f->ids) && GetClassNameW(w, name, 32) && std::wcscmp(name, L"SDL_app") == 0) {
+        if (OwnedByGame(w, f->ids) && GetClassNameW(w, name, 32) &&
+            (std::wcscmp(name, L"SDL_app") == 0 || std::wcscmp(name, L"SkylandersCoopViewer") == 0)) {
           f->found = true;
           return FALSE;
         }
