@@ -19,15 +19,16 @@ namespace {
 
 namespace fs = std::filesystem;
 
-// The plain figure of a Skylander by its catalog name (variant 0 first), for its picture.
-uint16_t ToyNamed(const std::string& name) {
-  uint16_t any = 0;
+// The plain figure of a Skylander by its catalog name (variant 0 first), for its picture. Toy id 0 is a real one
+// (Whirlwind): `has_toy` says whether the name was found (2026-12-08: her picture was left out as "no toy").
+SoulGemSkylander ToyNamed(const std::string& name) {
+  SoulGemSkylander out{name, 0, false};
   for (const skylanders::portal::SkylanderInfo& sky : skylanders::portal::AllSkylanders()) {
     if (sky.name != name) continue;
-    if (sky.variant == 0) return sky.id;
-    if (!any) any = sky.id;
+    if (sky.variant == 0) return {name, sky.id, true};
+    if (!out.has_toy) out = {name, sky.id, true};
   }
-  return any;
+  return out;
 }
 
 // The save folder's name as a short label: "Skylanders - Slot 4" (Spyro's Adventure) -> "Slot 4", the
@@ -69,7 +70,7 @@ SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
   if (!in) return out;
   const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
   const skylanders::portal::SoulGemCache cache = skylanders::portal::ParseSoulGemCache(text);
-  for (const std::string& name : cache.all) out.all.push_back({name, ToyNamed(name)});
+  for (const std::string& name : cache.all) out.all.push_back(ToyNamed(name));
   out.known = !out.all.empty();
   auto index = [&](const std::string& name) -> int {
     for (size_t i = 0; i < out.all.size(); ++i) {

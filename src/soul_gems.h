@@ -16,7 +16,8 @@ struct Profile;
 
 struct SoulGemSkylander {
   std::string name;
-  uint16_t toy = 0;  // its figure's toy id, for the picture; 0 when the catalog doesn't know the name
+  uint16_t toy = 0;      // its figure's toy id, for the picture (Whirlwind's is 0)
+  bool has_toy = false;  // the catalog knows the name
 };
 
 struct SoulGemSlot {

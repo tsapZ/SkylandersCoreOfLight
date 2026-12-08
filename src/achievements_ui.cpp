@@ -401,11 +401,20 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
   dl->AddRectFilled({bar_x, top + 8 * u}, {width - left, top + 22 * u}, Rgba(40, 50, 100), 7 * u);
   dl->AddRectFilled({bar_x, top + 8 * u}, {bar_x + bar_w * done, top + 22 * u}, kGold, 7 * u);
 
-  const float cell_w = 150 * u, cell_h = 148 * u, icon = 92 * u;
-  const int columns = std::max(1, int((width - 2 * left) / cell_w));
+  // As large as lets the game's whole list (28 to 41 Skylanders) fit on one screen, down to 60 %; a found one further
+  // down went unseen at full size (2026-12-08: Spyro's Adventure's only find was in the third row, two rows showed).
+  // Past 60 % it scrolls, with an arrow where more follow.
   const int n = int(gem_list_.all.size());
-  const int rows = (n + columns - 1) / columns;
   const float grid_top = top + 48 * u;
+  float k = 1.0f;
+  for (; k > 0.6f; k -= 0.05f) {
+    const int cols = std::max(1, int((width - 2 * left) / (150 * u * k)));
+    if (float((n + cols - 1) / cols) * 148 * u * k <= bottom - grid_top) break;
+  }
+  const float cell_w = 150 * u * k, cell_h = 148 * u * k, icon = 92 * u * k;
+  const float ku = u * k, font_u = u * std::max(0.8f, k);  // names stay readable
+  const int columns = std::max(1, int((width - 2 * left) / cell_w));
+  const int rows = (n + columns - 1) / columns;
   const int rows_visible = std::max(1, int((bottom - grid_top) / cell_h));
   const int max_scroll = std::max(0, rows - rows_visible);
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
@@ -423,9 +432,9 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
     const int state = size_t(i) < slot.found.size() ? slot.found[size_t(i)] : 0;
     const float x = grid_left + (i % columns) * cell_w;
     const float y = grid_top + (i / columns - scroll_) * cell_h;
-    const ImVec2 c{x + cell_w * 0.5f, y + 8 * u + icon * 0.5f};
+    const ImVec2 c{x + cell_w * 0.5f, y + 8 * ku + icon * 0.5f};
     dl->AddCircleFilled(c, icon * 0.5f, Rgba(18, 18, 22));
-    const std::filesystem::path picture = sky.toy ? FigurePicture(sky.toy, 0) : std::filesystem::path();
+    const std::filesystem::path picture = sky.has_toy ? FigurePicture(sky.toy, 0) : std::filesystem::path();
     const ImU32 tint = state == 1 ? kWhite : state == 2 ? Rgba(255, 255, 255, 150) : Rgba(255, 255, 255, 55);
     if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
       dl->AddImageRounded(texture, {c.x - icon * 0.5f, c.y - icon * 0.5f}, {c.x + icon * 0.5f, c.y + icon * 0.5f},
@@ -434,13 +443,20 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
     if (state == 1) dl->AddCircle(c, icon * 0.5f, kGold, 48, 3.0f * u);
     if (state == 2) dl->AddCircle(c, icon * 0.5f, Rgba(90, 150, 230), 48, 3.0f * u);
     const ImU32 col = state == 1 ? kWhite : state == 2 ? Rgba(170, 200, 240) : Rgba(120, 130, 165);
-    const std::string name = Fit(bold_, 17 * u, sky.name, cell_w - 8 * u);
-    Text(dl, bold_, 17 * u, {x + (cell_w - TextWidth(bold_, 17 * u, name)) * 0.5f, y + 16 * u + icon}, col, name);
+    const std::string name = Fit(bold_, 17 * font_u, sky.name, cell_w - 6 * ku);
+    Text(dl, bold_, 17 * font_u, {x + (cell_w - TextWidth(bold_, 17 * font_u, name)) * 0.5f, y + 14 * ku + icon}, col,
+         name);
     if (state == 2) {
       const char* maybe = german_ ? "einer von zwei" : "one of two";
-      Text(dl, regular_, 14 * u, {x + (cell_w - TextWidth(regular_, 14 * u, maybe)) * 0.5f, y + 38 * u + icon},
+      Text(dl, regular_, 14 * font_u,
+           {x + (cell_w - TextWidth(regular_, 14 * font_u, maybe)) * 0.5f, y + 14 * ku + icon + 20 * font_u},
            Rgba(140, 170, 220), maybe);
     }
+  }
+  // More below: a small arrow under the grid.
+  if (scroll_ < max_scroll) {
+    const float ax = width * 0.5f, ay = grid_top + rows_visible * cell_h + 4 * u;
+    dl->AddTriangleFilled({ax - 12 * u, ay}, {ax + 12 * u, ay}, {ax, ay + 12 * u}, kGold);
   }
 }
 
