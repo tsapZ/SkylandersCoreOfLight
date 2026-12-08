@@ -1,0 +1,85 @@
+#include "soul_gems.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+
+#include "games.h"
+#include "portal/figure_catalog.h"
+#include "portal/soul_gem_cache.h"
+#include "profiles.h"
+
+namespace coreoflight {
+namespace {
+
+namespace fs = std::filesystem;
+
+// The plain figure of a Skylander by its catalog name (variant 0 first), for its picture.
+uint16_t ToyNamed(const std::string& name) {
+  uint16_t any = 0;
+  for (const skylanders::portal::SkylanderInfo& sky : skylanders::portal::AllSkylanders()) {
+    if (sky.name != name) continue;
+    if (sky.variant == 0) return sky.id;
+    if (!any) any = sky.id;
+  }
+  return any;
+}
+
+// "Skylanders - Slot 4" -> "Slot 4": the part after the last " - ".
+std::string ShortLabel(const std::string& label) {
+  const size_t dash = label.rfind(" - ");
+  return dash == std::string::npos ? label : label.substr(dash + 3);
+}
+
+}  // namespace
+
+SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
+  SoulGemList out;
+  char title[16];
+  std::snprintf(title, sizeof(title), "%08X", game.title_id);
+  const fs::path file = profile.root / GameFolderName(fs::path(game.exe)) / "soul_gems" / (std::string(title) + ".txt");
+  std::ifstream in(file, std::ios::binary);
+  if (!in) return out;
+  const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  const skylanders::portal::SoulGemCache cache = skylanders::portal::ParseSoulGemCache(text);
+  for (const std::string& name : cache.all) out.all.push_back({name, ToyNamed(name)});
+  out.known = !out.all.empty();
+  auto index = [&](const std::string& name) -> int {
+    for (size_t i = 0; i < out.all.size(); ++i) {
+      if (out.all[i].name == name) return int(i);
+    }
+    return -1;
+  };
+  for (const skylanders::portal::SoulGemSlot& slot : cache.slots) {
+    SoulGemSlot view;
+    view.label = ShortLabel(slot.label);
+    view.found.assign(out.all.size(), 0);
+    for (const std::string& gem : slot.gems) {
+      const size_t bar = gem.find('|');
+      if (bar == std::string::npos) {
+        if (const int i = index(gem); i >= 0) {
+          view.found[size_t(i)] = 1;
+          ++view.count;
+        }
+        continue;
+      }
+      // One of two: both maybe, unless the other line already says found.
+      bool any = false;
+      for (const std::string& name : {gem.substr(0, bar), gem.substr(bar + 1)}) {
+        if (const int i = index(name); i >= 0) {
+          if (view.found[size_t(i)] == 0) view.found[size_t(i)] = 2;
+          any = true;
+        }
+      }
+      if (any) ++view.count;
+    }
+    out.slots.push_back(std::move(view));
+  }
+  std::sort(out.slots.begin(), out.slots.end(),
+            [](const SoulGemSlot& a, const SoulGemSlot& b) { return a.label < b.label; });
+  return out;
+}
+
+}  // namespace coreoflight
