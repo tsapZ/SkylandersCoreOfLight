@@ -72,6 +72,20 @@ std::string CleanCode(const char* text) {
   return out;
 }
 
+// Whether the cleaned clipboard text is a co-op code at all: "SKJ<digit>." or "SKR<digit>." and base64url after it
+// (SkylandersCoop codes.cpp, Prefix / EncodeCode). Anything else (a copied password, a link) never goes to the add-on
+// or onto the screen (code review 2026-12-08); which kind fits this side the add-on checks itself.
+bool LooksLikeCode(const std::string& text) {
+  if (text.size() < 16 || text.compare(0, 2, "SK") != 0 || (text[2] != 'J' && text[2] != 'R') ||
+      text[3] < '0' || text[3] > '9' || text[4] != '.') {
+    return false;
+  }
+  return std::all_of(text.begin() + 5, text.end(), [](char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' ||
+           c == '=';
+  });
+}
+
 // The look (research/col-coop-ui-rework.md, the owner 2026-12-08): the start screen's frames, title band and bar
 // (launcher_style.h), and one picture of these screens' own, the link between two portals.
 const ImU32 kGameSide = Rgba(255, 225, 90);  // the portal where the game runs: a chosen card's medallion
@@ -150,6 +164,7 @@ void DrawBox(ImDrawList* dl, ImVec2 a, ImVec2 b, bool solid, bool done, bool hov
     return;
   }
   const float total = 2 * (b.x - a.x - 2 * r + b.y - a.y - 2 * r) + 4 * 1.5707963f * r;
+  if (u <= 0) return;  // a 0x0 display (minimized on SDL): the dashes would never advance (code review 2026-12-08)
   for (float d = 0; d + 9 * u <= total; d += 16 * u) {
     dl->AddLine(AlongRoundedRect(a, b, r, d), AlongRoundedRect(a, b, r, d + 9 * u), kBoxRim, 2 * u);
   }
@@ -285,6 +300,8 @@ struct CoopScreen::Addon {
     CloseHandle(child_in);
     CloseHandle(child_out);
     if (!ok) return false;
+    // Its guest window comes to the front once connected (the add-on's Activate): allowed while we are in front.
+    AllowSetForegroundWindow(pi.dwProcessId);
     CloseHandle(pi.hThread);
     process = pi.hProcess;
     reader = std::thread([this] { Read(); });
@@ -371,6 +388,11 @@ void CoopScreen::ListGuestFigures() {
   std::sort(figures_.begin(), figures_.end(), [](const GuestFigure& a, const GuestFigure& b) {
     return a.game != b.game ? a.game < b.game : a.name < b.name;
   });
+  // Two "Spyro" cards would look the same (code review 2026-12-08: the old list named the folder): those cards say
+  // which game's folder they come from.
+  for (auto& f : figures_) {
+    f.twin = std::count_if(figures_.begin(), figures_.end(), [&f](const GuestFigure& g) { return g.name == f.name; }) > 1;
+  }
   HubLog("coop: figure choice, " + std::to_string(figures_.size()) + " figure file(s)");
 }
 
@@ -469,6 +491,9 @@ void CoopScreen::DrawFigureChoice(float width, float top, float bottom, float u,
     if (i == 0) {
       Text(dl, regular_, 13 * u, {pa.x, pb.y + 26 * u}, kDim,
            german_ ? "Der Gastgeber gibt dir eine" : "The host gives you one", pic);
+    } else if (const GuestFigure& f = figures_[size_t(i - 1)]; f.twin) {
+      Text(dl, regular_, 13 * u, {pa.x, pb.y + 26 * u}, kDim,
+           f.game.empty() ? (german_ ? "Figurenordner" : "Figures folder") : f.game, pic);
     }
     dl->PopClipRect();
   }
@@ -491,6 +516,7 @@ void CoopScreen::StartAddon(bool host, const std::filesystem::path& figure) {
   // The host's game starts once the friend is connected (Draw): the launcher hides while a game runs, and the codes
   // have to go back and forth before that. The add-on waits up to 2 minutes for the game's window.
   game_started_ = false;
+  handed_over_ = false;
   copied_.clear();
   pasted_.clear();
   addon_ = std::make_unique<Addon>();
@@ -513,6 +539,28 @@ void CoopScreen::StopAddon() {
   copied_.clear();
   pasted_.clear();
   mode_ = Mode::kChoose;
+}
+
+void* CoopScreen::TakeStartedProcess() {
+#ifdef _WIN32
+  if (!addon_ || handed_over_ || mode_ != Mode::kJoin) return nullptr;
+  {
+    std::lock_guard lock(addon_->mutex);
+    // Not with an error (the add-on may run on without its window, and the launcher would wait hidden for it).
+    if (!addon_->connected || !addon_->ended.empty() || !addon_->error.empty() || !addon_->process) return nullptr;
+  }
+  // A handle of the launcher's own: main.cpp closes the one it waits on, the Addon keeps its own.
+  HANDLE copy = nullptr;
+  if (!DuplicateHandle(GetCurrentProcess(), addon_->process, GetCurrentProcess(), &copy,
+                       SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, 0)) {
+    return nullptr;
+  }
+  handed_over_ = true;
+  HubLog("coop: connected as the guest, the launcher waits hidden for the guest window");
+  return copy;
+#else
+  return nullptr;
+#endif
 }
 
 void CoopScreen::Draw(float width, float height) {
@@ -656,8 +704,10 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   }
   const bool running = error.empty() && ended.empty();
   const bool copied = !code.empty() && copied_ == code;
-  const bool copy_now = !code.empty() && !connected;
-  const bool paste_now = host ? !code.empty() && !given && !connected : !given && !connected;
+  // Not once the add-on has ended (code review 2026-12-08: after its 30 s timeout an ERROR reset 'given' and the paste
+  // box came back over a dead pipe); a wrong code's ERROR alone leaves it waiting for another, so that may paste again.
+  const bool copy_now = !code.empty() && !connected && ended.empty();
+  const bool paste_now = ended.empty() && (host ? !code.empty() && !given && !connected : !given && !connected);
 
   const float pw = std::min(width - 80 * u, 900 * u), px = (width - pw) * 0.5f, pad = 36 * u;
   // As high as its content: the link, two boxes, the status line, and the check's line once connected.
@@ -783,8 +833,11 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
       status = german_ ? "Kopier deinen Code und schick ihn deinem Freund, egal wie: Chat, Discord, Mail."
                        : "Copy your code and send it to your friend any way you like: a chat, Discord, a mail.";
     } else if (copied && !given) {
-      status = german_ ? "F\xC3\xBCg den Antwort-Code ein, den dein Freund dir zur\xC3\xBC" "ckschickt."
-                       : "Paste the reply code your friend sends back.";
+      // Within about 30 s of it showing on the friend's side: the add-on's ICE gives up 39.5 s after it has both
+      // codes (libjuice), the first two-machine test ran out with a text file between the PCs (2026-12-08).
+      status = german_ ? "F\xC3\xBCg den Antwort-Code ein, den dein Freund dir zur\xC3\xBC" "ckschickt: innerhalb von "
+                         "etwa 30 Sekunden, nachdem er ihn bekommen hat."
+                       : "Paste the reply code your friend sends back, within about 30 seconds of them getting it.";
     } else if (given) {
       status = german_ ? "Verbinde ..." : "Connecting ...";
       icon = 1;
@@ -794,8 +847,9 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
       status = german_ ? "Kopier den Code deines Freundes und f\xC3\xBCg ihn hier ein."
                        : "Copy your friend's code and paste it here.";
     } else if (!code.empty() && !copied) {
-      status = german_ ? "Kopier deinen Antwort-Code und schick ihn deinem Freund zur\xC3\xBC" "ck."
-                       : "Copy your reply code and send it back to your friend.";
+      status = german_ ? "Kopier deinen Antwort-Code und schick ihn deinem Freund zur\xC3\xBC" "ck: Er muss ihn in "
+                         "etwa 30 Sekunden einf\xC3\xBCgen."
+                       : "Copy your reply code and send it back to your friend: they have about 30 seconds to paste it.";
     } else if (copied) {
       status = german_ ? "Warte, bis dein Freund ihn eingef\xC3\xBCgt hat ..." : "Waiting for your friend to paste it ...";
       icon = 1;
@@ -821,17 +875,21 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   }
   if (paste_now && (paste || Pressed(ImGuiKey_GamepadFaceLeft, ImGuiKey_V))) {
     const std::string pasted = CleanCode(ImGui::GetClipboardText());
-    if (pasted.size() < 16) {
+    if (!LooksLikeCode(pasted)) {
       Message(german_ ? "In der Zwischenablage ist kein Code" : "There is no code on the clipboard");
     } else if (pasted == code) {
       Message(german_ ? "Das ist dein eigener Code: f\xC3\xBCg den deines Freundes ein"
                       : "That's your own code: paste your friend's");
     } else {
-      addon_->Write(pasted);
+      // 'given' first: the add-on answers a bad code at once, and its ERROR (OnLine: given = false) must not be
+      // overwritten by this (code review 2026-12-08: "Connecting ..." for ever).
+      {
+        std::lock_guard lock(addon_->mutex);
+        addon_->given = true;
+        addon_->error.clear();
+      }
       pasted_ = pasted;
-      std::lock_guard lock(addon_->mutex);
-      addon_->given = true;
-      addon_->error.clear();
+      addon_->Write(pasted);
     }
   }
   // B: back to the choice; a running connection stays (the game or the guest's window goes on), anything else stops.

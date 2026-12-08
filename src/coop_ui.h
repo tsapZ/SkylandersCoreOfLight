@@ -34,6 +34,11 @@ class CoopScreen {
             std::function<bool()> start_game);
   bool is_open() const { return open_; }
   void Draw(float width, float height);
+  // The guest's add-on once it is connected, as a process handle of its own (once per session; nullptr otherwise):
+  // the launcher waits for it as for a game, hidden, so the friend's controller drives the guest window only (the
+  // owner's first two-machine test, 2026-12-08: the launcher stayed in front, read the same presses, and one of them
+  // ended the session). Windows only.
+  void* TakeStartedProcess();
 
  private:
   // kFigure: join's first step, which of the guest's own figures plays on the host's portal (or none).
@@ -68,6 +73,7 @@ class CoopScreen {
     std::string game;   // the folder's game
     std::filesystem::path picture;  // its figure's picture (FigurePicture), looked up when first shown
     bool looked = false;
+    bool twin = false;  // another file has the same name (from another game's folder): its card names the game
   };
   std::vector<GuestFigure> figures_;
   int figure_choice_ = 0;  // 0 none, i + 1 figures_[i]
@@ -76,6 +82,7 @@ class CoopScreen {
   // (saving is the default, the owner's choice 2026-12-08).
   bool figure_no_save_ = false;
   bool game_started_ = false;  // host: the game went up once the friend was connected
+  bool handed_over_ = false;   // guest: the add-on went to the launcher as the running "game" (TakeStartedProcess)
   std::string copied_;  // our code as it was last copied (the box says "copied" while it is still the code)
   std::string pasted_;  // the friend's code as it was pasted (its box shows it)
   std::unique_ptr<Addon> addon_;

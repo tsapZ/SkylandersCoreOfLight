@@ -438,6 +438,14 @@ void LauncherUi::GameExitCode(unsigned long code) {
     HubLog(line);
     return;
   }
+  // The co-op guest's window (no game of ours ran here): its end is no crash report either.
+  if (coop_process_) {
+    coop_process_ = false;
+    char line[64];
+    std::snprintf(line, sizeof(line), "coop: the guest window ended, exit code %lu", code);
+    HubLog(line);
+    return;
+  }
   if (code == 0) return;
   size_t game = AllGames().size();
   for (size_t i = 0; i < AllGames().size(); ++i) {
@@ -600,7 +608,9 @@ void* LauncherUi::TakeStartedProcess() {
 void LauncherUi::Start(size_t index) {
   if (index >= found_.size()) return;
   // A 3DS game from the 3DS screen is starting (its window not up yet) or running: one at a time.
-  if (ds3_process_) return;
+  // Nor while the co-op guest's add-on is handed over (main.cpp waits on its handle; a game started meanwhile
+  // replaced that handle and had its crash report swallowed, review 2026-12-08).
+  if (ds3_process_ || coop_process_) return;
   // A does what the card needs: a game without its disc opens the disc browser, one that isn't
   // installed or has another disc version says so (nothing could run).
   auto say = [&](const char* de, const char* en) {
@@ -1714,7 +1724,7 @@ bool LauncherUi::Draw(float width, float height) {
     std::filesystem::path wanted;
     // None while a game starts or runs: Start's music_.Stop() was undone by the launch screen's next
     // frame, and the music went on behind the game (a colleague's Bazzite, #20).
-    if (hub_.title_music && running_key_.empty() && !ds3_process_ && selected_ < found_.size() &&
+    if (hub_.title_music && running_key_.empty() && !ds3_process_ && !coop_process_ && selected_ < found_.size() &&
         !found_[selected_].exe.empty()) {
       wanted = TitleMusicFile(selected_);
     }
@@ -3231,6 +3241,13 @@ bool LauncherUi::DrawScreens(float width, float height) {
   if (saves_screen_.is_open()) {
     saves_screen_.Draw(width, height);
     return true;
+  }
+  // The guest's add-on, once connected: main.cpp waits for it as for a game (hidden, so the friend's controller reaches
+  // the guest window only); taken also with the co-op screen closed (B keeps a running connection).
+  if (void* p = coop_screen_.TakeStartedProcess()) {
+    started_ = p;
+    coop_process_ = true;
+    music_.Stop();
   }
   if (coop_screen_.is_open()) {
     coop_screen_.Draw(width, height);
