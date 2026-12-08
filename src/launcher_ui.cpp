@@ -267,6 +267,8 @@ void LauncherUi::Refresh() {
   ApplyReleases();
   LoadProfiles(german_);
   figures_ = CountFigures();
+  // The figure library's files read ahead on a worker, so its first open doesn't stand the UI still.
+  figures_screen_.Prewarm(FiguresDir());
   const std::vector<GameAchievements> before = achievements_;
   CountAchievements();
   // A platinum trophy since the last look (a game ended with its last achievement): shown once.
@@ -500,6 +502,13 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
     dll_line = (german_ ? "Fehlt im Spielordner: " : "Missing in the game's folder: ") + crash_missing_dlls_;
     av_line = german_ ? "Windows-Sicherheit hat sie vielleicht entfernt: Schutzverlauf > Wiederherstellen."
                       : "Windows Security may have taken it: Protection history > Restore.";
+  } else if (coreoflight::ExitCodeIsIntegrityBlock(crash_code_, coreoflight::kLinuxBuild)) {
+    // Windows refused to start the game (0xC0E90002, #181): no game log, so the report alone says little. Where the
+    // usual cause is switched, in Windows' own words (German Windows: "Intelligente App-Steuerung").
+    dll_line = german_ ? "Windows hat das Spiel vor dem Start blockiert, meist die intelligente App-Steuerung."
+                       : "Windows blocked the game before it started, usually Smart App Control.";
+    av_line = german_ ? "Windows-Sicherheit > App- und Browsersteuerung > Intelligente App-Steuerung"
+                      : "Windows Security > App & browser control > Smart App Control";
   } else if (coreoflight::ExitCodeIsBusError(crash_code_, coreoflight::kLinuxBuild)) {
     // Linux, a bus error: older game versions left their memory in /dev/shm after every run, and a full
     // /dev/shm stops the next start at once (#135). The report line stays below it.
@@ -1168,7 +1177,8 @@ bool LauncherUi::LanguageLabel() {
 }
 
 bool LauncherUi::WiiuLabel() {
-#ifdef _WIN32
+  // On every system with the converter (Linux too since #173; it was Windows-only, and the Deck kept showing "Add"
+  // after the figures were in, #173 2026-12-04).
   bool done = true;
   for (const bool sc : {true, false}) {
     const bool ready = sc ? SuperChargersReady() : ImaginatorsReady();
@@ -1184,9 +1194,6 @@ bool LauncherUi::WiiuLabel() {
     done = hub_screen_.SetActionLabel(sc ? "sc_wiiu" : "im_wiiu", en, de) && done;
   }
   return done;
-#else
-  return true;
-#endif
 }
 
 void LauncherUi::AskWiiu(bool superchargers) {
@@ -1734,8 +1741,7 @@ bool LauncherUi::Draw(float width, float height) {
       if (const std::string v = hub_screen_.EditedValue("music_volume"); !v.empty()) volume = std::atoi(v.c_str());
     }
     music_.SetLoudness(float(std::clamp(volume, 0, 100)) / 100.0f);
-    music_.Play(wanted);
-    music_.Update(ImGui::GetIO().DeltaTime);
+    music_.Play(wanted);  // the player's own thread fades and opens (#203)
   }
   // The animation: the frame's vertices of that window moved and faded (the first 0.32 s): a
   // screen slides in from the left, the start screen rises when it comes back.
@@ -3119,7 +3125,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
         // The Wii U game for the Wii U figures (wiiu_figures.h); the note at the bottom right shows how far it is.
         folder_browser_.SetForData(false);
         const bool sc = wiiu == 1;
-        if (!IsWuaFile(chosen) && !WiiuFigures::LooksLikeWiiuGame(chosen)) {
+        if (IsWiiuDiscImage(chosen)) {
+          // A disc image (SuperChargersRecomp #23: a .wux picked, and only "no archives folder" said).
+          ShowToast(german_ ? "Das ist ein Wii-U-Disc-Abbild (.wux/.wud), das der Import nicht lesen kann. Mach daraus "
+                              "in Cemu eine .wua (Titelverwaltung) oder w\xC3\xA4hle das entpackte Spiel."
+                            : "That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it "
+                              "in Cemu (Title Manager), or pick the extracted game.",
+                    12.0);
+        } else if (!IsWuaFile(chosen) && !WiiuFigures::LooksLikeWiiuGame(chosen)) {
           ShowToast(german_ ? "Dort ist kein entpacktes Wii-U-Spiel (kein Ordner archives) und keine .wua."
                             : "That isn't an extracted Wii U game (no archives folder) or a .wua.",
                     10.0);

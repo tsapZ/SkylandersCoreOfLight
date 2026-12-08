@@ -19,6 +19,10 @@ namespace coreoflight {
 // Whether `path` is a .wua file: a file (not a folder named so) with that extension, any case.
 bool IsWuaFile(const std::filesystem::path& path);
 
+// Whether `path` is a Wii U disc image (.wux compressed or .wud, any case): the import can't read one (encrypted, the
+// whole disc), so the picker says to make a .wua of it in Cemu instead of "no archives folder" (SuperChargersRecomp #23).
+bool IsWiiuDiscImage(const std::filesystem::path& path);
+
 // Unpacks the game's content/archives from `wua` into `target`/content/archives (`target` made if missing). The game is
 // the title folder whose content/archives has every file in `markers` (the converter's own pick, "Bowser.pak", and one
 // only that game has); none: false before anything is written, with the first marker no game has in `error`. Its

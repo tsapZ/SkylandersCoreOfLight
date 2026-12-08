@@ -11,7 +11,7 @@ endif()
 
 # The launcher's version: the problem report names it, tools/package_installer.ps1 builds the
 # installer with it, and updates from GitHub Releases (#17) will compare against it.
-set(COREOFLIGHT_VERSION "0.5.0-beta.9")
+set(COREOFLIGHT_VERSION "0.6.0-beta.9")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -107,6 +107,7 @@ set(COREOFLIGHT_SOURCES
   src/profiles_ui.cpp
   src/achievements.cpp
   src/achievements_ui.cpp
+  src/soul_gems.cpp
   src/ds3_games.cpp
   src/ds3_ui.cpp
   src/pe_imports.cpp
@@ -269,4 +270,12 @@ if(BUILD_TESTING)
     target_link_libraries(coreoflight_wua_unpack_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
   endif()
   add_test(NAME wua_unpack COMMAND coreoflight_wua_unpack_test)
+  # The Linux game install/update transaction (games.cpp, game_install.h): synthetic packages in a
+  # scratch folder, no game or user data.
+  if(NOT WIN32)
+    add_executable(coreoflight_game_install_test tests/game_install_test.cpp)
+    target_include_directories(coreoflight_game_install_test PRIVATE src)
+    target_compile_features(coreoflight_game_install_test PRIVATE cxx_std_20)
+    add_test(NAME game_install COMMAND coreoflight_game_install_test)
+  endif()
 endif()

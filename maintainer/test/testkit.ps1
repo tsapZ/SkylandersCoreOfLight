@@ -209,8 +209,10 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
   $repoDir = Get-RepoDir $Repo
   $logDir = Join-Path $repoDir "out\build\win-amd64-$Build\logs"
   $before = Get-Date
+  # --discord_presence=false: a test run showed "playing with Chop Chop" on the owner's Discord (2026-12-04, he asked
+  # why Spyro was running); before $Extra, so a run that tests the presence can still turn it on.
   $gameArgs = "--user_data_root=$UserData --portal_mode=software --fullscreen=false --resolution=1920x1080 " +
-          "--audio_mute=true --skip_intro=true --input_script=$Script $Extra"
+          "--audio_mute=true --skip_intro=true --discord_presence=false --input_script=$Script $Extra"
   # RULES.md: a setting with an empty value can make the game drop its command line and run on the real data.
   if ($gameArgs -match '(^|\s)--\w+=(\s|$)') { throw "a setting with an empty value: $($Matches[0])" }
   # The shots run alongside the route; once they are done the game keeps going until the route's
@@ -252,7 +254,18 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
         $file = Get-ChildItem $logDir -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $before } |
           Sort-Object LastWriteTime -Descending | Select-Object -First 1
         if (-not $file) { continue }
-        $stream = [IO.File]::Open($file.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+        # Delete sharing too: the game renames its log when it rotates (5 MB, name.1.log, ...). Without it the rename
+        # failed while this reader held the file, and spdlog truncated the log instead (2026-12-02: a 400-sample CPU
+        # profile kept 37 samples, and the run's start with its Where lines was gone).
+        $livePath = $file.FullName
+        $stream = [IO.File]::Open($livePath, [IO.FileMode]::Open, [IO.FileAccess]::Read,
+                                  [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+        $reader = New-Object IO.StreamReader($stream)
+      } elseif ((Test-Path -LiteralPath $livePath) -and (Get-Item -LiteralPath $livePath).Length -lt $stream.Position) {
+        # Rotated: this handle now reads the renamed part; the name holds the game's new file.
+        $reader.Dispose()
+        $stream = [IO.File]::Open($livePath, [IO.FileMode]::Open, [IO.FileAccess]::Read,
+                                  [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
         $reader = New-Object IO.StreamReader($stream)
       }
       while ($null -ne ($line = $reader.ReadLine())) {
@@ -277,7 +290,25 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if (-not $log) { return $null }
   $copy = Join-Path $Run "game.log"
-  Copy-Item $log.FullName $copy
+  # A long run rotates its log (name.log, then name.1.log, name.2.log, ... older and older): the copy joins the parts,
+  # oldest first, so verdicts and RUN CHECK see the whole run (2026-12-02).
+  $base = [IO.Path]::GetFileNameWithoutExtension($log.Name)
+  # Only parts written during this run: the logs folder is the build's and keeps older runs' parts.
+  $parts = @(Get-ChildItem $logDir -File -Filter "$base.*.log" -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match "^$([regex]::Escape($base))\.(\d+)\.log$" -and $_.LastWriteTime -gt $before } |
+    Sort-Object { [int]($_.Name -replace '^.*\.(\d+)\.log$', '$1') } -Descending)
+  if ($parts.Count) {
+    $all = @($parts | ForEach-Object { $_.FullName }) + @($log.FullName)
+    $out = [IO.File]::Create($copy)
+    try {
+      foreach ($p in $all) {
+        $in = [IO.File]::Open($p, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+        try { $in.CopyTo($out) } finally { $in.Dispose() }
+      }
+    } finally { $out.Dispose() }
+  } else {
+    Copy-Item $log.FullName $copy
+  }
   $copy
 }
 

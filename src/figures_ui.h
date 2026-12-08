@@ -4,18 +4,22 @@
 // with their level, gold and play time, by game, and every Skylander of a game with the ones the
 // owner has marked, without a game running. The figure files are read with skylanders-portal.
 
+#include <atomic>
 #include <cstdint>
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "hints.h"
 #include "portal/figure_info.h"
 #include "portal/figure_stats.h"
+#include "portal/portal_device.h"
 #include "portal/trap_villain.h"
 #include "profiles.h"
 
@@ -33,6 +37,12 @@ class FiguresScreen {
   // Reads the figure folder again and opens the screen.
   void Open(const std::filesystem::path& figures_dir);
   bool is_open() const { return open_; }
+  // Reads every figure file under figures_dir once on a worker, so that the first Open finds them in file_cache_:
+  // reading ~500 files on the UI thread stood it still 0.7-1.8 s (Windows looks at each file the first time).
+  // Called at every Refresh (start, a game's end, a profile switch): a run reads only what changed, and a call while
+  // one still runs does nothing. Open reads whatever the worker hasn't reached yet itself.
+  void Prewarm(const std::filesystem::path& figures_dir);
+  ~FiguresScreen();
   // A game runs (the launcher's, each frame before Draw): no reset or delete meanwhile, it could
   // still write the figure.
   void set_game_running(bool running) { game_running_ = running; }
@@ -49,6 +59,9 @@ class FiguresScreen {
     uint16_t id = 0, variant = 0;
     bool owned = false;   // a figure file of it is in the folder, or the owner marked it
     bool marked = false;  // owned only by the owner's mark (no file of it in the folder)
+    // A chase figure (skylanders-portal ChaseTwins / FileNameTwins, Core of Light #195): its data is its base's, so
+    // it is owned only by a file of its name, and takes no "I own it" mark (marks go by id and variant, the base's).
+    const skylanders::portal::SkylanderInfo* twin = nullptr;
     std::optional<skylanders::portal::FigureStats> stats;
     std::optional<skylanders::portal::TrapContents> trap;  // a Trap Team trap: the villain inside
     std::filesystem::path file;
@@ -90,6 +103,25 @@ class FiguresScreen {
   // Documents\Skylanders\Pictures, one folder per game: the profile's (next to its figure folder),
   // then the main profile's (the discs' pictures are the same for every profile).
   std::vector<std::filesystem::path> pictures_dirs_;
+  // The file names in a picture folder, listed once per Open: one listing instead of an fs::exists for every
+  // hat, element and figure picture (a reopen spent 34-55 ms on the hats alone).
+  bool Listed(const std::filesystem::path& dir, const std::filesystem::path& name);
+  std::map<std::filesystem::path, std::set<std::filesystem::path>> listings_;
+
+  // A figure file's bytes as last read (none: not a figure file), kept while its size and write time stay as
+  // they were; a game saving to it changes the time. The worker (Prewarm) and Open share it.
+  struct CachedFile {
+    std::filesystem::file_time_type written{};
+    std::filesystem::file_time_type read{};  // when it was read: a file written just before may change again
+    uintmax_t size = 0;                      // within its timestamp's tick (2 s on FAT), so it is read again
+    std::optional<skylanders::portal::FigureData> data;
+  };
+  std::optional<skylanders::portal::FigureData> LoadCached(const std::filesystem::directory_entry& entry);
+  std::mutex cache_mutex_;
+  std::map<std::filesystem::path, CachedFile> file_cache_;
+  std::thread prewarm_;
+  std::atomic<bool> stop_prewarm_{false};
+  std::atomic<bool> prewarm_running_{false};
   std::map<std::pair<uint16_t, uint16_t>, std::filesystem::path> pictures_;  // empty path: none
   // The hats the games left (Pictures\<game>\hats.txt and hat-<n>.png), the newest game's.
   struct Hat {

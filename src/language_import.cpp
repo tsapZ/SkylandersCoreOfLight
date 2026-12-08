@@ -1195,6 +1195,11 @@ bool Restore(const fs::path& archives, int* restored, const std::string& only_st
   std::error_code ec;
   *restored = 0;
   if (!fs::is_directory(backup, ec)) return true;
+  // The note goes as the first archive is rewritten: a restore that stops halfway leaves Spanish archives behind,
+  // and a note still saying "en" made the games' menus read them as English (CoL #201 review). Records without a
+  // note are an import of unknown language ("?", ImportedLanguage), so the restore is still offered. A restore that
+  // changes nothing (the game holds the first archive) keeps it.
+  bool note_kept = only_step.empty();
   const fs::path store = backup / kMoviesDir;
   if (only_step.empty() && fs::is_directory(store, ec)) {
     for (const auto& e : fs::directory_iterator(store, ec)) fs::rename(e.path(), archives / e.path().filename(), ec);
@@ -1248,6 +1253,10 @@ bool Restore(const fs::path& archives, int* restored, const std::string& only_st
     {
       std::fstream f(path, std::ios::binary | std::ios::in | std::ios::out);
       if (!f) return false;
+      if (note_kept) {
+        fs::remove(backup / kLanguageNote, ec);
+        note_kept = false;
+      }
       for (const Record& r : records) {
         for (const auto& [offset, hex] : r.entries) {
           if (hex.size() != 32) continue;

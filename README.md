@@ -101,18 +101,20 @@ figures should go too.
 
 ## The six games
 
-| Game | Page | How far it is |
-|---|---|---|
-| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | Chapter 1, played a lot |
-| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | the intro and Chapter 1; real 5.1 sound |
-| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | the tutorial and Woodburrow; swappers, real USB portals |
-| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | Chapter 1 and the Academy, with traps and villains |
-| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | the first level and the ship; all three European discs |
-| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | the first level; English, German or French from your PS3 disc |
+| Game | Page | Story run (2026-12-01) | Played by hand so far |
+|---|---|---|---|
+| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | Chapter 1 a lot; a player reports from the Heroic Challenges with every chapter done |
+| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | the intro and Chapter 1; real 5.1 sound |
+| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | the tutorial and Woodburrow; swappers, real USB portals |
+| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | Chapter 1 and the Academy, with traps and villains |
+| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first level and the ship; all three European discs |
+| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | the first level; English, German or French from your PS3 disc |
 
-None of them has been played to the end yet. Each one runs on its own as well; the launcher just
-makes it easier. Every level of each game gets loaded and played by an automatic test: the
-[test status](TESTING.md) shows how the last runs went.
+The story run is a script: after every bigger change it loads each story level from a copy of a real
+save and plays it for a while. It can't tell whether every quest and boss works to the end, so if
+you get further than the last column and something breaks, please tell me. If you've played far, [your save helps](https://github.com/tsapZ/SkylandersCoreOfLight/discussions/179): the test runs start from real saves. Each game runs on its
+own as well; the launcher just makes it easier. The [roadmap](docs/roadmap.md) says what's next; the
+[test status](TESTING.md) has the older full rounds (every level, every figure, the end credits).
 
 All six share one portal and one settings menu:
 
@@ -126,6 +128,20 @@ All six share one portal and one settings menu:
 - **Discord status:** the game and the Skylander you play, on by default, F4 > Game turns it off
 
 <br>
+
+## The 3DS games
+
+The launcher also runs the five **3DS** Skylanders, recompiled for Windows: Spyro's Adventure, Giants, SWAP Force,
+Trap Team and SuperChargers Racing ([tsapZ/3dsrecomp](https://github.com/tsapZ/3dsrecomp/releases)).
+
+- **How:** press **3** (keyboard) or **R3** (controller) on the start screen. The 3DS screen installs a game and
+  sets it up from your own dump of the cartridge; nothing of the game comes with it.
+- **Folders:** the screen shows where it looks for dumps (your Downloads folder, or the portable folder in a
+  portable setup; **X** picks another) and where the games get installed (a `3DS` folder in the games folder).
+- **Which cartridges:** the European ones for now.
+- **The portal:** the 3DS games' infrared Portal of Power is emulated. The in-game menu's Portal page puts
+  figures on it, from the same figure folder the six games use.
+- **State:** early beta. They play with music and sound at full speed; less tested than the six Xbox 360 games.
 
 ## What the launcher does
 
@@ -176,9 +192,8 @@ the game.
 - **Wii U figures:** the Nintendo figures of the Wii U SuperChargers and Imaginators, from your own
   Wii U game (extracted, or Cemu's compressed .wua as it is), with SkyP4tcher's converters (launcher
   settings). Your game's own files are kept, and the same button puts them back.
-- **The 3DS games:** the five 3DS Skylanders, recompiled for Windows
-  ([tsapZ/3dsrecomp](https://github.com/tsapZ/3dsrecomp/releases)). 3 or R3 on the start screen;
-  each is installed and set up from your own cartridge dump (the European editions for now).
+- **The 3DS games:** the five 3DS Skylanders on their own screen, 3 or R3 on the start screen (see
+  [The 3DS games](#the-3ds-games)).
 - **Controller, keyboard or mouse:** the button hints at the bottom follow what you use, and can be
   clicked.
 
@@ -234,6 +249,13 @@ than x86-64.
 
 **Why do the screenshots look so plain?** The games' artwork belongs to Activision, so the
 pictures here leave it out. The banner at the top is our own drawing.
+
+### Antivirus warnings
+
+Check for the detection and any steps to resolve it in [Known issues](https://github.com/tsapZ/SkylandersCoreOfLight/issues/81).
+
+For a new detection, include the release tag, file name, antivirus name and exact detection label.
+Add the SHA-256 or VirusTotal report link if you have it. [Open an issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose).
 
 <br>
 

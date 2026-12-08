@@ -12,6 +12,7 @@
 #include "imgui.h"
 #include "nxe_art.h"
 #include "platform.h"
+#include "portal/data_folder.h"
 #include "textures.h"
 
 namespace coreoflight {
@@ -86,7 +87,12 @@ void Ds3Screen::Init(ImFont* regular, ImFont* bold, bool german) {
 void Ds3Screen::Open() {
   open_ = true;
   const std::string chosen = LoadHubSettings().ds3_folder;
-  folder_ = chosen.empty() ? UserDownloadsDir() : FolderFromStored(chosen);
+  // Nothing chosen yet: Downloads, or in a portable setup the portable folder (#213: the dumps of a portable setup
+  // belong next to it, not on the PC's own drive).
+  const std::filesystem::path portable = skylanders::PortableFolder();
+  folder_ = !chosen.empty() ? FolderFromStored(chosen) : !portable.empty() ? portable : UserDownloadsDir();
+  // Where the packages go (Ds3PackageFolder's parent), shown under the dump folder (#213).
+  install_folder_ = GamesFolder() / "3DS";
   RefreshInstalled();
   StartScan();
   Ds3LookForUpdates();
@@ -255,12 +261,19 @@ void Ds3Screen::Draw(float width, float height) {
       Text(dl, regular_, 18 * u, {width - 48 * u - TextWidth(regular_, 18 * u, note), 70 * u}, kGreen, note);
     }
   }
-  // Where the dumps are looked for (cut at the front: the folder's own name stays).
+  // Where the dumps are looked for, and where the games get installed (#213); cut at the front: the folder's own name
+  // stays.
   const float left = 48 * u;
   {
-    const std::string label = german_ ? "Ordner: " : "Folder: ";
-    Text(dl, regular_, 19 * u, {left, 132 * u}, kDim,
-         label + FitStart(regular_, 19 * u, PathUtf8(folder_), width - 2 * left - TextWidth(regular_, 19 * u, label)));
+    const std::string dumps = german_ ? "Dumps aus: " : "Dumps from: ";
+    const std::string games = german_ ? "Installiert nach: " : "Installs to: ";
+    const float label_w = std::max(TextWidth(regular_, 18 * u, dumps), TextWidth(regular_, 18 * u, games));
+    const float path_w = width - 2 * left - label_w;
+    Text(dl, regular_, 18 * u, {left, 124 * u}, kDim, dumps);
+    Text(dl, regular_, 18 * u, {left + label_w, 124 * u}, kDim, FitStart(regular_, 18 * u, PathUtf8(folder_), path_w));
+    Text(dl, regular_, 18 * u, {left, 148 * u}, kDim, games);
+    Text(dl, regular_, 18 * u, {left + label_w, 148 * u}, kDim,
+         FitStart(regular_, 18 * u, PathUtf8(install_folder_), path_w));
   }
 
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };

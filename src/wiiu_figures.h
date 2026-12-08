@@ -31,6 +31,13 @@ class WiiuFigures {
   static bool LooksLikeWiiuGame(const std::filesystem::path& folder);
   // Whether the Wii U figures are in the game whose disc folder is `rom` (the tool's backup manifest is in its parent).
   static bool Installed(const std::filesystem::path& rom);
+  // `--wiiu_check` (#173): the package as the button gets it, then both tools' --help through the same runner; a
+  // line per step to stdout, 0 when both answer. Blocks; no window.
+  static int SelfCheck();
+  // Whether this build can convert at all (Windows and x86_64 Linux: the package's platforms), and the package's
+  // download size for the settings' help text.
+  static bool Supported();
+  static const char* PackageSize();
 
   // `wiiu` the player's extracted Wii U game, `rom` the game's disc folder (as the launcher found it), `exe_dir` the
   // folder with the game's exe and .toml: the tools' game folder (they write its rom\archives and keep their backup

@@ -70,7 +70,8 @@ public static class K8 {
 if ($Extra -match '=(\s|$)') { "REFUSED: an empty value in -Extra ($Extra); use e.g. --scene_size=off"; exit 3 }
 $logDir = "$repoDir\out\build\win-amd64-release\logs"
 $logsBefore = @(Get-ChildItem $logDir -File -ErrorAction SilentlyContinue | ForEach-Object Name)
-$gameArgs = @("--fullscreen=false", "--resolution=$Res", "--audio_mute=true", "--portal_mode=software", "`"--user_data_root=$ud`"")
+$gameArgs = @("--fullscreen=false", "--resolution=$Res", "--audio_mute=true", "--portal_mode=software",
+              "--discord_presence=false", "`"--user_data_root=$ud`"")
 if ($Extra) { $gameArgs += $Extra.Split(" ") }
 # -WorkDir: another folder with a rom\ in it (a scratch copy of the disc).
 if (-not $WorkDir) { $WorkDir = $repoDir }

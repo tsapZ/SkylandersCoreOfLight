@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -22,6 +23,10 @@
 #include "portal/figure_file.h"
 #include "portal/menu_favourites.h"
 #include "textures.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace coreoflight {
 namespace {
@@ -67,6 +72,7 @@ ImU32 ElementColor(sp::Element e) {
     case sp::Element::kAir: return Rgba(120, 200, 240);
     case sp::Element::kLight: return Rgba(250, 220, 90);
     case sp::Element::kDark: return Rgba(80, 50, 110);
+    case sp::Element::kKaos: return Rgba(204, 56, 128);  // the portal menu's (Imaginators' Kaos, the Kaos traps)
     default: return Rgba(90, 95, 120);
   }
 }
@@ -83,6 +89,7 @@ const char* ElementDe(sp::Element e) {
     case sp::Element::kAir: return "Luft";
     case sp::Element::kLight: return "Licht";
     case sp::Element::kDark: return "Dunkelheit";
+    case sp::Element::kKaos: return "Kaos";
     default: return "";
   }
 }
@@ -166,6 +173,27 @@ std::string Badge(const std::string& badge, bool german) {
   return badge;
 }
 
+// A figure file's bytes, read so that a game's save renaming over the file at that moment still works: an ifstream
+// opens it on Windows without FILE_SHARE_DELETE, and SaveFigureFileAtomic's rename then fails (code review
+// 2026-12-07, with the library's worker reading at launcher start).
+std::optional<sp::FigureData> ReadFigureShared(const fs::path& path) {
+#ifdef _WIN32
+  const HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                               nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (h == INVALID_HANDLE_VALUE) return std::nullopt;
+  sp::FigureData data{};
+  DWORD got = 0;
+  LARGE_INTEGER size{};
+  const bool ok = GetFileSizeEx(h, &size) && size.QuadPart == LONGLONG(data.size()) &&
+                  ReadFile(h, data.data(), DWORD(data.size()), &got, nullptr) && got == data.size();
+  CloseHandle(h);
+  if (!ok) return std::nullopt;
+  return data;
+#else
+  return sp::LoadFigureFile(path);
+#endif
+}
+
 std::string PlayTime(uint32_t seconds, bool german) {
   char text[48];
   if (seconds >= 3600) {
@@ -204,6 +232,7 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     pictures_dirs_.push_back(MainFiguresDir().parent_path() / "Pictures");
   }
   pictures_.clear();
+  listings_.clear();
   trees_.clear();
   tree_ = false;
   // The hats: each game's hats.txt, read oldest game first so the newest one's names win (and
@@ -221,28 +250,26 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
         if (number <= 0 || number > 0xFFFF) continue;
         Hat hat{line.substr(tab1 + 1, tab2 - tab1 - 1), line.substr(tab2 + 1), {}};
         const fs::path picture = dir / ("hat-" + std::to_string(number) + ".png");
-        std::error_code exists_ec;
         Hat& known = hats_[uint16_t(number)];
         // A newer game's name, but an older game's picture when the newer one left none:
         // Imaginators names 266 hats and leaves 3 of their pictures, Trap Team 35 of 245, while
         // Swap Force and SuperChargers leave all of theirs.
-        hat.picture = fs::exists(picture, exists_ec) ? picture : known.picture;
+        hat.picture = Listed(dir, picture.filename()) ? picture : known.picture;
         known = std::move(hat);
       }
     }
   }
   // The element symbols the same way: the newest game's, an older game's for the ones it has none
-  // of (Light and Dark come only from Trap Team on).
+  // of (Light and Dark come only from Trap Team on, Kaos only from Imaginators).
   element_pictures_.clear();
   for (const std::string_view game : kGames) {
     for (size_t root = pictures_dirs_.size(); root-- > 0;) {
       const fs::path dir = pictures_dirs_[root] / fs::path(std::u8string(game.begin(), game.end()));
-      for (int e = int(sp::Element::kMagic); e <= int(sp::Element::kDark); ++e) {
+      for (int e = int(sp::Element::kMagic); e <= int(sp::Element::kKaos); ++e) {
         std::string name(sp::ElementName(sp::Element(e)));
         for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
         const fs::path picture = dir / ("element-" + name + ".png");
-        std::error_code exists_ec;
-        if (fs::exists(picture, exists_ec)) element_pictures_[e] = picture;
+        if (Listed(dir, picture.filename())) element_pictures_[e] = picture;
       }
     }
   }
@@ -252,17 +279,19 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
   // The games' copies of a real toy before they write to it (Figures\real): not a figure file of
   // its own to put on, but the toy is the player's, so it counts as owned (TrapTeamRecomp #22).
   std::map<std::pair<uint16_t, uint16_t>, fs::path> real_toys;
+  std::set<fs::path> seen;  // file_cache_ keeps these
   std::error_code ec;
   for (fs::recursive_directory_iterator it(figures_dir, ec), end; it != end; it.increment(ec)) {
     if (ec) break;
     if (!it->is_regular_file(ec)) continue;
+    seen.insert(it->path());
     if (IsRealToySubpath(it->path())) {
-      if (const auto copy = sp::LoadFigureFile(it->path())) {
+      if (const auto copy = LoadCached(*it)) {
         real_toys.emplace(std::pair{sp::ReadFigureId(*copy), sp::ReadFigureVariant(*copy)}, it->path());
       }
       continue;
     }
-    const auto data = sp::LoadFigureFile(it->path());
+    const auto data = LoadCached(*it);
     if (!data) continue;
     Figure f;
     f.id = sp::ReadFigureId(*data);
@@ -285,14 +314,31 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
       f.game = std::string(info->game);
       f.category = std::string(info->category);
       f.badge = sp::VersionBadge(*info);
+      // A chase figure's file ("Chrome Spyro.dump", Core of Light #195): its data is its base's (the same id and
+      // variant), the name, category and "Chase" badge its own; picture, element and lists stay the base's.
+      if (const sp::SkylanderInfo* twin = sp::ChaseTwinOfFile(it->path(), f.id, f.variant)) {
+        f.name = sp::DisplayName(twin->name);
+        f.category = std::string(twin->category);
+        f.badge = sp::VersionBadge(*twin);
+        f.twin = twin;
+      }
       f.element = sp::FigureElement(*info);
       f.character = sp::FavouriteName(*info);
     } else {
       f.name = stem;
       f.category = german_ ? "Unbekannt" : "Unknown";
     }
-    have.insert({f.id, f.variant});
+    // A chase figure's file owns that figure's card, not its base's (Every Skylander lists both).
+    if (!f.twin) have.insert({f.id, f.variant});
     owned_.push_back(std::move(f));
+  }
+  if (!ec) {
+    // Files gone from this folder (deleted, moved, a save's temporary file) leave the cache; other folders' stay.
+    const std::wstring root = figures_dir.wstring();
+    std::lock_guard<std::mutex> lock(cache_mutex_);
+    std::erase_if(file_cache_, [&](const auto& kv) {
+      return kv.first.wstring().starts_with(root) && !seen.contains(kv.first);
+    });
   }
   // The favourites, as the games' portal menu left them (or this screen).
   favourites_ = sp::LoadFavourites(FavouritesFile());
@@ -372,19 +418,136 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     f.owned = have.contains({info.id, info.variant});
     f.marked = !f.owned && marked_.contains({info.id, info.variant});
     f.owned = f.owned || f.marked;
-    // The owner's figure of it, the one played furthest if there are several.
-    for (const Figure& mine : owned_) {
-      if (mine.id != f.id || mine.variant != f.variant) continue;
-      if (!f.stats || (mine.stats && mine.stats->xp > f.stats->xp)) {
-        f.stats = mine.stats;
-        f.file = mine.file;
+    // The owner's figure of it, the one played furthest if there are several (a chase figure's file is its own).
+    auto pick = [&](Figure& card) {
+      for (const Figure& mine : owned_) {
+        if (mine.id != card.id || mine.variant != card.variant || mine.twin != card.twin) continue;
+        if (!card.stats || (mine.stats && mine.stats->xp > card.stats->xp)) {
+          card.stats = mine.stats;
+          card.file = mine.file;
+        }
+      }
+    };
+    pick(f);
+    const Figure base = f;
+    catalog_.push_back(std::move(f));
+    // Its chase figures after it, like the portal menu's versions (Core of Light #195): Spyro's Adventure's always,
+    // the one-off toys known by a file's name only where such a file is.
+    std::vector<const sp::SkylanderInfo*> twins;
+    for (const sp::SkylanderInfo& twin : sp::ChaseTwins()) {
+      if (sp::ChaseTwinBase(twin) == &info) twins.push_back(&twin);
+    }
+    for (const sp::SkylanderInfo& twin : sp::FileNameTwins()) {
+      if (sp::ChaseTwinBase(twin) != &info) continue;
+      if (std::any_of(owned_.begin(), owned_.end(), [&](const Figure& mine) { return mine.twin == &twin; })) {
+        twins.push_back(&twin);
       }
     }
-    catalog_.push_back(std::move(f));
+    for (const sp::SkylanderInfo* twin : twins) {
+      Figure t = base;
+      t.name = sp::DisplayName(twin->name);
+      t.category = std::string(twin->category);
+      t.badge = sp::VersionBadge(*twin);
+      t.twin = twin;
+      t.stats.reset();
+      t.file.clear();
+      t.marked = false;
+      t.owned = std::any_of(owned_.begin(), owned_.end(), [&](const Figure& mine) { return mine.twin == twin; });
+      pick(t);
+      catalog_.push_back(std::move(t));
+    }
   }
 }
 
 fs::path FiguresScreen::MarksFile() const { return figures_dir_.parent_path() / "owned.txt"; }
+
+bool FiguresScreen::Listed(const fs::path& dir, const fs::path& name) {
+  // On Windows a name matches in any case, as fs::exists did there.
+  auto key = [](const fs::path& n) {
+#ifdef _WIN32
+    std::wstring w = n.wstring();
+    for (wchar_t& c : w) {
+      if (c >= L'A' && c <= L'Z') c = wchar_t(c - L'A' + L'a');
+    }
+    return fs::path(w);
+#else
+    return n;
+#endif
+  };
+  // While a game runs it writes pictures (StartFigurePictureCache): a listing would miss the new ones.
+  if (game_running_) {
+    std::error_code ec;
+    return fs::exists(dir / name, ec);
+  }
+  auto it = listings_.find(dir);
+  if (it == listings_.end()) {
+    std::set<fs::path> names;
+    std::error_code ec;
+    for (fs::directory_iterator e(dir, ec), end; !ec && e != end; e.increment(ec)) {
+      names.insert(key(e->path().filename()));
+    }
+    it = listings_.emplace(dir, std::move(names)).first;
+  }
+  return it->second.contains(key(name));
+}
+
+std::optional<sp::FigureData> FiguresScreen::LoadCached(const fs::directory_entry& entry) {
+  // SaveFigureFileAtomic's temporary file ("figure-<hex>.tmp"), caught in the middle of a save: not a figure.
+  {
+    std::wstring ext = entry.path().extension().wstring();
+    for (wchar_t& c : ext) {
+      if (c >= L'A' && c <= L'Z') c = wchar_t(c - L'A' + L'a');
+    }
+    if (ext == L".tmp") return std::nullopt;
+  }
+  // Size and time come with the directory listing on Windows (no open), from a stat elsewhere; a symlink's are
+  // its own there, so its target's are asked for.
+  std::error_code ec;
+  const bool link = entry.is_symlink(ec);
+  const uintmax_t size = link ? fs::file_size(entry.path(), ec) : entry.file_size(ec);
+  if (ec) return ReadFigureShared(entry.path());
+  const fs::file_time_type written = link ? fs::last_write_time(entry.path(), ec) : entry.last_write_time(ec);
+  if (ec) return ReadFigureShared(entry.path());
+  {
+    std::lock_guard<std::mutex> lock(cache_mutex_);
+    const auto it = file_cache_.find(entry.path());
+    // Trusted only if the file was already 3 s old when read: a second write within the same tick of a coarse
+    // timestamp (2 s on FAT) keeps the time, so a file read right after a write is read again.
+    if (it != file_cache_.end() && it->second.size == size && it->second.written == written &&
+        it->second.written + std::chrono::seconds(3) <= it->second.read) {
+      return it->second.data;
+    }
+  }
+  const fs::file_time_type read = fs::file_time_type::clock::now();
+  // Another size is no figure file (LoadFigureFile says the same): not opened at all.
+  std::optional<sp::FigureData> data = size == sp::kFigureSize ? ReadFigureShared(entry.path()) : std::nullopt;
+  std::lock_guard<std::mutex> lock(cache_mutex_);
+  file_cache_[entry.path()] = CachedFile{written, read, size, data};
+  return data;
+}
+
+void FiguresScreen::Prewarm(const fs::path& figures_dir) {
+  if (prewarm_running_) return;
+  if (prewarm_.joinable()) prewarm_.join();
+  prewarm_running_ = true;
+  prewarm_ = std::thread([this, figures_dir] {
+    try {
+      std::error_code ec;
+      for (fs::recursive_directory_iterator it(figures_dir, ec), end; it != end && !stop_prewarm_; it.increment(ec)) {
+        if (ec) break;
+        if (it->is_regular_file(ec)) LoadCached(*it);
+      }
+    } catch (...) {
+      // Only a read ahead: Open reads the files itself.
+    }
+    prewarm_running_ = false;
+  });
+}
+
+FiguresScreen::~FiguresScreen() {
+  stop_prewarm_ = true;
+  if (prewarm_.joinable()) prewarm_.join();
+}
 
 void FiguresScreen::ToggleMark(const Figure& f) {
   const auto key = std::make_pair(f.id, f.variant);
@@ -408,7 +571,8 @@ void FiguresScreen::ToggleMark(const Figure& f) {
   all_ = all;
   const std::vector<const Figure*> shown = Shown();
   for (size_t i = 0; i < shown.size(); ++i) {
-    if (shown[i]->id == key.first && shown[i]->variant == key.second) selected_ = int(i);
+    // Not a chase card: it has the same id and variant, comes right after, and takes no mark (review).
+    if (shown[i]->id == key.first && shown[i]->variant == key.second && !shown[i]->twin) selected_ = int(i);
   }
 }
 
@@ -445,7 +609,6 @@ const fs::path* FiguresScreen::Picture(const Figure& f) {
     fs::path found;
     char name[32];
     std::snprintf(name, sizeof(name), "%u-%u.png", unsigned(f.id), unsigned(f.variant));
-    std::error_code ec;
     // The figure's own game first (the owner's wish, 2026-10-22: each figure as its own game shows
     // it, as games.cpp FigurePicture does for the cards), then the newest game, which knows the
     // most characters.
@@ -455,8 +618,8 @@ const fs::path* FiguresScreen::Picture(const Figure& f) {
     for (const std::string_view game : games) {
       for (const fs::path& root : pictures_dirs_) {
         if (!found.empty()) break;
-        const fs::path p = root / fs::path(std::u8string(game.begin(), game.end())) / name;
-        if (fs::exists(p, ec)) found = p;
+        const fs::path dir = root / fs::path(std::u8string(game.begin(), game.end()));
+        if (Listed(dir, name)) found = dir / name;
       }
     }
     it = pictures_.emplace(key, found).first;
@@ -832,6 +995,11 @@ void FiguresScreen::Draw(float width, float height) {
       const bool items_tab = kind == kTabItems;
       int have = 0, total = 0;
       for (const Figure& f : catalog_) {
+        // The one-off toys known by a file's name are listed only where such a file is: no part of a total.
+        if (f.twin && std::any_of(sp::FileNameTwins().begin(), sp::FileNameTwins().end(),
+                                  [&](const sp::SkylanderInfo& t) { return &t == f.twin; })) {
+          continue;
+        }
         const bool item = f.category == "Items";
         if (items_tab ? !item : item || (kind >= 0 && f.game != kGames[kind])) continue;
         if (kind == kTabFavourites && !IsFavourite(f)) continue;
@@ -1068,9 +1236,9 @@ void FiguresScreen::Draw(float width, float height) {
       managing_ = true;
     }
   }
-  // Y / C on a figure without a file: "I own it", or not any more. The lists are read again, so
-  // nothing of this frame's is used after it.
-  if (n && marks_enabled_ && shown[selected_]->file.empty() &&
+  // Y / C on a figure without a file: "I own it", or not any more (not a chase figure: its mark would be its
+  // base's). The lists are read again, so nothing of this frame's is used after it.
+  if (n && marks_enabled_ && shown[selected_]->file.empty() && !shown[selected_]->twin &&
       (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceUp, false) || ImGui::IsKeyPressed(ImGuiKey_Y, false) ||
        ImGui::IsKeyPressed(ImGuiKey_C, false))) {
     ToggleMark(*shown[selected_]);
@@ -1258,7 +1426,8 @@ void FiguresScreen::Draw(float width, float height) {
                                  "back.")
            : f.owned ? (german_ ? "Noch nicht gespielt: die Figur hat noch keinen Spielstand."
                                 : "Not played yet: the figure has no progress saved.")
-                     : !marks_enabled_ ? (german_ ? "Nicht in deinem Figurenordner." : "Not in your figure folder.")
+                     : !marks_enabled_ || f.twin ? (german_ ? "Nicht in deinem Figurenordner."
+                                                 : "Not in your figure folder.")
                      : (german_ ? "Nicht in deinem Figurenordner. Hast du ihn trotzdem? Y markiert ihn als "
                                   "\xE2\x80\x9E" "Hab ich\xE2\x80\x9C."
                                 : "Not in your figure folder. Do you have it anyway? Y marks it \"I own it\"."),
@@ -1297,7 +1466,7 @@ void FiguresScreen::Draw(float width, float height) {
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Upgrades" : "Upgrades");
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
             all_ ? (german_ ? "Nur meine" : "Only mine") : (german_ ? "Alle Skylander" : "Every Skylander"));
-  if (n && (marks_enabled_ || !shown[selected_]->file.empty())) {
+  if (n && ((marks_enabled_ && !shown[selected_]->twin) || !shown[selected_]->file.empty())) {
     const Figure& f = *shown[selected_];
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
               !f.file.empty() ? (german_ ? "In anderes Profil kopieren" : "Copy to another profile")
@@ -1399,7 +1568,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
   }
   if (board_list_ == 6) {
     // Each element's figure with the most XP.
-    for (int e = int(sp::Element::kMagic); e <= int(sp::Element::kDark); ++e) {
+    for (int e = int(sp::Element::kMagic); e <= int(sp::Element::kKaos); ++e) {
       const Figure* best = nullptr;
       for (const Figure* f : mine) {
         if (int(f->element) == e && f->stats->xp && (!best || f->stats->xp > best->stats->xp)) best = f;

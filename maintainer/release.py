@@ -5,7 +5,7 @@
     python maintainer/release.py version 0.3.0-beta.1 [--repos ...] [--status "<line>"] [--push]
     python maintainer/release.py build [--recipe build-release|package-installer] [--test] [--pgo] [--repos ...]
     python maintainer/release.py check [--history] [--repos ...]
-    python maintainer/release.py publish --notes <folder> [--repos ...] [--dry-run]
+    python maintainer/release.py publish --notes <folder> [--platforms windows linux|all] [--add] [--repos ...] [--dry-run]
 
 --repos takes repository names (SSARecomp ... SkylandersCoreOfLight) or "games" / "all"; the default
 is all seven (bump: the repositories that have the submodule). Commit messages come from a file
@@ -14,7 +14,9 @@ is all seven (bump: the repositories that have the submodule). Commit messages c
 publish wants a folder with the release notes: <Repo>.md (what changed in that game) and/or
 common.md (what changed everywhere), in that order; the installing, reporting and disclaimer
 paragraphs are added here. It refuses a repository that fails `check`, isn't pushed, or already
-has the tag.
+has the tag. The Linux tarballs have no version in their name, so `build` writes a `.provenance`
+sidecar (version and SHA-256) next to each and `publish` refuses one that is missing, names another
+version, or whose digest no longer matches.
 """
 import argparse
 import datetime
@@ -61,6 +63,38 @@ def run(cmd, cwd=None, log=None, path_first=None):
         with open(log, "w", encoding="utf-8", errors="replace") as f:
             return subprocess.run(cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT, env=env).returncode
     return subprocess.run(cmd, cwd=cwd, env=env).returncode
+
+
+STALE_PCH = "has been modified since the precompiled header"
+
+
+def run_build(cmd, cwd, log, path_first, build_dir):
+    """run() for a build step, once more after a new generated source list (below) or a stale precompiled header.
+    Codegen runs inside the build and rewrites the generated <game>_pch.h when the SDK's template changed, but the
+    header isn't one of the codegen step's declared outputs, so ninja had already judged the old .pch current and every
+    recompiled file failed (next41, 2026-12-06: all six games and the sibling at once). The header is new by then:
+    without the .pch the second run makes it anew."""
+    started = datetime.datetime.now().timestamp()
+    code = run(cmd, cwd=cwd, log=log, path_first=path_first)
+    if code == 0 or not log:
+        return code
+    text = log.read_text(encoding="utf-8", errors="replace")
+    # A checkout with no generated code yet (a worktree made anew: SuperChargers' sibling after the 2026-12-07 clean-up,
+    # next44) generates it inside its first build, after configure took the old, empty source list: the link then
+    # misses PPCImageConfig and the functions. The new generated/<target>/sources.cmake is a configure input, so the
+    # second run configures again with every file.
+    lists = list(pathlib.Path(cwd).glob("generated/*/sources.cmake"))
+    if "undefined symbol" in text and any(p.stat().st_mtime >= started for p in lists):
+        print(f"  codegen wrote a new source list during the build in {cwd}: building again with it")
+        return run(cmd, cwd=cwd, log=log, path_first=path_first)
+    if STALE_PCH not in text:
+        return code
+    stale = [p for pattern in ("CMakeFiles/*/cmake_pch*.pch", "CMakeFiles/*/cmake_pch*.gch")
+             for p in pathlib.Path(build_dir).glob(pattern)]
+    for p in stale:
+        p.unlink()
+    print(f"  stale precompiled header after codegen: {len(stale)} removed in {build_dir}, building again")
+    return run(cmd, cwd=cwd, log=log, path_first=path_first)
 
 
 def gh(*args):
@@ -212,6 +246,46 @@ def cmd_version(a):
 
 # --- build --------------------------------------------------------------------------------------
 
+# The steps that write an unversioned Linux tarball: the launcher's package_linux.sh and a game's
+# `just package-linux`.
+TARBALL_STEPS = {"package", "package-linux"}
+
+
+def remove_stale_package_output(repo, d, arch):
+    """Drop this architecture's old tarball and sidecar before packaging writes them again.
+
+    A failed or skipped package step then cannot leave last run's file to be published. Tarballs of
+    the other architecture are left alone: they may have been built on another machine, with their
+    own sidecar.
+    """
+    for archive in sk.linux_tarballs(repo, d):
+        if not archive.name.endswith(f"-linux-{arch}.tar.gz"):
+            continue
+        for path in (archive, sk.provenance_path(archive)):
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+
+
+def stamp_package_provenance(repo, d, version=None, arch=None):
+    """Write the version+digest sidecar of the tarball(s) the package step just produced."""
+    version = version or sk.read_version(repo)
+    if not version:
+        raise SystemExit(f"{repo}: no version found; set one before packaging")
+    stamped = []
+    for archive in sk.linux_tarballs(repo, d):
+        if arch is not None and not archive.name.endswith(f"-linux-{arch}.tar.gz"):
+            continue
+        if not archive.is_file():
+            continue
+        sk.write_provenance(archive, version)
+        stamped.append(archive.name)
+    if stamped:
+        print(f"{repo}: version+digest sidecar for {', '.join(stamped)} ({version})")
+    return stamped
+
+
 def vcvars():
     found = sorted(glob.glob(r"C:\Program Files\Microsoft Visual Studio\2022\*\VC\Auxiliary\Build\vcvars64.bat"))
     if not found:
@@ -235,9 +309,25 @@ def host_arch():
     raise SystemExit(f"unsupported Linux architecture: {machine or 'unknown'} (expected x86_64 or aarch64)")
 
 
+def _clang_suffixes():
+    """The plain name first, then each versioned one (clang-19, clang-20, ...) found or expected."""
+    suffixes = [""]
+    versioned = set(range(19, 31))
+    for directory in os.environ.get("PATH", "").split(os.pathsep):
+        try:
+            names = os.listdir(directory)
+        except OSError:
+            continue
+        for name in names:
+            m = re.fullmatch(r"clang\+\+-(\d+)", name)
+            if m:
+                versioned.add(int(m.group(1)))
+    return suffixes + [f"-{v}" for v in sorted(versioned, reverse=True)]
+
+
 def linux_compilers(for_games):
     """Select the compiler pair passed to CMake. Ubuntu installs clang-19 under versioned names."""
-    for suffix in ("", "-19"):
+    for suffix in _clang_suffixes():
         cc = shutil.which("clang" + suffix)
         cxx = shutil.which("clang++" + suffix)
         if not cc or not cxx:
@@ -272,6 +362,14 @@ def sync_sibling(main, sib):
     (fetched from the main checkout's own clones of them: nothing is downloaded)."""
     head = sk.git(main, "rev-parse", "HEAD")
     sk.git(sib, "fetch", "-q", str(main), "HEAD")
+    # The sibling build writes generated files anew (generated/rexglue.cmake with LF endings): `git status` calls them
+    # modified while `git diff` shows nothing, and the checkout below refused to overwrite them (next42, 2026-12-07).
+    # A file whose diff is empty without line endings is put back; any other change still stops the checkout.
+    # (sk.git strips the output, so the first line may have lost the status's leading blank)
+    for line in sk.git(sib, "status", "--porcelain", "--untracked-files=no").splitlines():
+        f = line.split(None, 1)[-1] if line.strip() else ""
+        if f and not sk.git(sib, "diff", "--ignore-cr-at-eol", "HEAD", "--", f):
+            sk.git(sib, "checkout", "HEAD", "--", f)
     sk.git(sib, "checkout", "-q", "--detach", head)
     for path in sk.SUBMODULES:
         want = sk.git(sib, "rev-parse", f"HEAD:{path}")
@@ -304,7 +402,7 @@ def build_siblings(repo, d, value, logs, preset):
                               ("build", in_vs(f"cmake --build --preset {preset}"))):
             log = logs / f"{repo}_{name}_{step}.log"
             started = datetime.datetime.now()
-            code = run(command, cwd=sib, log=log, path_first=sib / "out" / "build" / preset)
+            code = run_build(command, sib, log, sib / "out" / "build" / preset, sib / "out" / "build" / preset)
             took = (datetime.datetime.now() - started).total_seconds()
             print(f"{repo}: {name} {step} {'ok' if code == 0 else 'FAILED'} in {took:.0f} s ({log})")
             if code:
@@ -372,16 +470,23 @@ def cmd_build(a):
                 if a.test:
                     steps.append(("test", in_vs("just test-release")))
         build_dir = d / "out" / "build" / preset
+        packages_tarballs = linux and any(name in TARBALL_STEPS for name, _ in steps)
         for name, command in steps:
+            # Package into fresh files: an unchanged tarball from an earlier run must not be shipped.
+            if packages_tarballs and name in TARBALL_STEPS:
+                remove_stale_package_output(repo, d, host_arch())
             log = logs / f"{repo}_{name}.log"
             started = datetime.datetime.now()
             # A codegen run starts the SDK's rexglue, which needs its shared/runtime libraries in PATH.
-            code = run(command, cwd=d, log=log, path_first=None if linux else build_dir)
+            code = run_build(command, d, log, None if linux else build_dir, build_dir)
             took = (datetime.datetime.now() - started).total_seconds()
             print(f"{repo}: {name} {'ok' if code == 0 else 'FAILED'} in {took:.0f} s ({log})")
             if code:
                 failed.append(repo)
                 break
+        else:
+            if packages_tarballs:
+                stamp_package_provenance(repo, d, arch=host_arch())
     if failed:
         raise SystemExit("failed: " + ", ".join(failed))
 
@@ -393,6 +498,17 @@ FORBIDDEN = re.compile(r"(^rom/(?!README\.md$).+|\.(xex|iso|dump|bin|igz|iga|bk2
 
 MOJIBAKE = re.compile("[\u00c2-\u00f4][\u0080-\u00bf]+")
 MOJIBAKE_EXT = (".cpp", ".h", ".inc", ".md", ".toml", ".example", ".iss", ".txt", ".py", ".ps1", ".sh", ".cmake", ".json")
+
+
+GENERIC_ACCOUNT_NAMES = {"admin", "administrator", "builder", "guest", "root", "runner", "user"}
+
+
+def user_name_patterns(user):
+    """Require a path only for account names that commonly occur in prose."""
+    name = re.escape(user)
+    if user.casefold() in GENERIC_ACCOUNT_NAMES:
+        return [rf"Users[\\/]{name}([\\/]|$)", rf"/home/{name}(/|$)"]
+    return [rf"\b{name}\b"]
 
 
 def check_repo(repo, history=False):
@@ -407,15 +523,21 @@ def check_repo(repo, history=False):
     if bad:
         problems.append("game data or figure files tracked: " + ", ".join(bad[:5]))
     if user:
-        # Vendored third-party files are left out: their credits can carry anyone's first name.
-        hits = sk.git(repo, "grep", "-I", "-i", "-l", "-w", user, "--", ".", ":!thirdparty", check=False)
+        # Vendored source credits may contain a maintainer's name.
+        patterns = user_name_patterns(user)
+        hits = []
+        for pattern in patterns:
+            hits += sk.git(repo, "grep", "-I", "-i", "-l", "-E", "-e", pattern, "--", ".",
+                            ":!thirdparty", check=False).splitlines()
         if hits:
-            problems.append(f"the Windows user name in tracked files: {hits.splitlines()[:5]}")
+            problems.append("the maintainer account name in tracked files: " + ", ".join(sorted(set(hits))[:5]))
         if history:
-            commits = sk.git(repo, "log", "--all", "--format=%h", "-i", f"-G{re.escape(user)}", "--", ".",
-                             ":!thirdparty", check=False)
+            commits = []
+            for pattern in patterns:
+                commits += sk.git(repo, "log", "--all", "--format=%h", "-i", "-G", pattern, "--", ".",
+                                  ":!thirdparty", check=False).split()
             if commits:
-                problems.append(f"the Windows user name in the history: commits {commits.split()[:5]}")
+                problems.append("the maintainer account name in the history: commits " + str(commits[:5]))
     # Double-encoded UTF-8 ("\u00c3\u00bc" for "\u00fc", tools/find_mojibake.py): a German help text went out
     # that way in Core of Light 0.3.0-beta.3.
     garbled = []
@@ -439,6 +561,16 @@ def check_repo(repo, history=False):
     private = [e for e in emails if not e.endswith("users.noreply.github.com") and e != "noreply@github.com"]
     if private:
         problems.append(f"commits with a non-noreply e-mail: {sorted(private)}")
+    # The launcher's "What's new" (src/whats_new.h) is rewritten for each release; 0.6.0-beta.1 first shipped with the
+    # last release's lines (2026-11-29). Unchanged since the newest version tag: the old text would show as new.
+    # The tag of the checkout's own version doesn't count: `publish --add` (the Linux files after the Windows ones)
+    # checks a release whose tag is already there (0.6.0-beta.6's Linux upload was refused, 2026-12-06).
+    whats_new = d / "src" / "whats_new.h"
+    if whats_new.exists():
+        own = f"v{sk.read_version(repo)}"
+        tags = [t for t in sk.git(repo, "tag", "--list", "v*", "--sort=-v:refname").split() if t != own]
+        if tags and not sk.git(repo, "diff", "--name-only", tags[0], "HEAD", "--", "src/whats_new.h").strip():
+            problems.append(f"src/whats_new.h is unchanged since {tags[0]}: rewrite it for this release")
     scan_roots = [d / "installer" / "staging"]
     scan_roots += [p for p in (d / "dist").glob("*-linux-*-release") if p.is_dir()]
     # The other builds' exes (sk.SIBLINGS) in every package: the game names them in its disc check.
@@ -502,76 +634,215 @@ def cmd_check(a):
 
 # --- publish ------------------------------------------------------------------------------------
 
-def footer(repo, version):
-    linux = sys.platform.startswith("linux")
-    if repo == sk.HUB:
-        if linux:
-            return (
-                f"**Install:** download `CoreOfLight-linux-amd64.tar.gz` (x86-64) or "
-                f"`CoreOfLight-linux-arm64.tar.gz` (ARM64) and unpack it (the SDL3 it needs, which "
-                "Ubuntu 24.04 doesn't package, is inside), or take the AppImage: "
-                f"`chmod +x CoreOfLight-{version}-x86_64.AppImage` or "
-                f"`chmod +x CoreOfLight-{version}-aarch64.AppImage`, and run it. The tarball updates itself; an "
-                "AppImage doesn't, so download the new file for a newer version.\n\n"
-                "On first start it asks for your own Xbox 360 discs as ISO files and installs the games for them, "
-                "downloading each game's tarball from its repository. Nothing of the games comes with this project.\n\n"
-                "If FUSE is unavailable, run the AppImage with `--appimage-extract-and-run`.\n\n"
-                "This is a beta: expect bugs. Please report them with Launcher settings (LB / Q) > \"Report a problem\" "
-                f"and a [new issue](https://github.com/{GH}/{repo}/issues/new/choose) (attach the text file it makes).\n\n"
-                "Not affiliated with Activision, Toys for Bob or Vicarious Visions. Skylanders is a trademark of its owners.\n")
-        return (
-            f"**Install:** either download `CoreOfLightSetup-{version}.exe` and run it (no admin rights needed), "
-            "or take the ZIP above. Neither is signed, so Windows may show \"Windows protected your PC\": click "
-            "\"More info\" > \"Run anyway\".\n\n"
-            "On first start it asks for your own Xbox 360 discs as ISO files and installs the games for them, "
-            "downloading each game's setup from its repository. Nothing of the games comes with this project.\n\n"
-            "This is a beta: expect bugs. Please report them with Launcher settings (LB / Q) > \"Report a problem\" "
-            f"and a [new issue](https://github.com/{GH}/{repo}/issues/new/choose) (attach the text file it makes).\n\n"
-            "Not affiliated with Activision, Toys for Bob or Vicarious Visions. Skylanders is a trademark of its owners.\n")
-    g = sk.game(repo)
-    if linux:
-        return (
-            f"**The easy way:** install [Core of Light](https://github.com/{GH}/{sk.HUB}/releases), the launcher. It "
-            "sets this game up from your disc and keeps it up to date by itself.\n\n"
-            f"**On its own:** download `{repo}-linux-amd64.tar.gz` (x86-64) or "
-            f"`{repo}-linux-arm64.tar.gz` (ARM64), unpack it, and run "
-            "`./linux-setup.sh <your ISO>` (an ISO file or an extracted disc folder). It copies the disc into `rom/` "
-            "next to the game and writes the settings file. The README says which disc version it needs.\n\n"
-            "The game's data (graphics, sound, levels, movies) doesn't come with it: the setup takes it from your own "
-            "disc.\n\n"
-            f"Problems: F4 > Game > \"Report a problem\" in the game, then a [new issue](https://github.com/{GH}/{repo}"
-            "/issues/new/choose).\n\n"
-            f"Not affiliated with Activision or {g.maker}. Skylanders is a trademark of its owners.\n")
+ARCH_LABEL = {"amd64": "x86-64", "arm64": "ARM64"}
+LINUX_ARCH_ORDER = ("amd64", "arm64")
+
+
+def _linux_arches(assets):
+    return [a for a in LINUX_ARCH_ORDER if a in assets.arches]
+
+
+def _file_arches(assets, name_for):
+    found = {p.name for p in assets.files}
+    return [a for a in LINUX_ARCH_ORDER if name_for(a) in found]
+
+
+def _hub_linux_install(version, assets, standalone=True):
+    tar_arches = _file_arches(assets, lambda a: f"CoreOfLight-linux-{a}.tar.gz")
+    img_arches = _file_arches(assets, lambda a: f"CoreOfLight-{version}-{sk.APPIMAGE_ARCH[a]}.AppImage")
+    if not tar_arches and not img_arches:
+        return ""
+    lead = "**Install:** " if standalone else "**On Linux:** "
+    parts = []
+    if tar_arches:
+        if len(tar_arches) == 1:
+            a = tar_arches[0]
+            source = f"download `CoreOfLight-linux-{a}.tar.gz` ({ARCH_LABEL[a]}) and unpack it"
+        else:
+            source = ("download `CoreOfLight-linux-amd64.tar.gz` (x86-64) or "
+                      "`CoreOfLight-linux-arm64.tar.gz` (ARM64) and unpack it")
+        parts.append(f"{lead}{source} (the SDL3 it needs, which Ubuntu 24.04 doesn't package, is inside)")
+    if img_arches:
+        if len(img_arches) == 1:
+            a = img_arches[0]
+            images = f"`chmod +x CoreOfLight-{version}-{sk.APPIMAGE_ARCH[a]}.AppImage`"
+        else:
+            images = (f"`chmod +x CoreOfLight-{version}-x86_64.AppImage` or "
+                      f"`chmod +x CoreOfLight-{version}-aarch64.AppImage`")
+        parts.append(("take the AppImage: " if tar_arches else lead) + images)
+    text = "".join([parts[0], *([", or " + p for p in parts[1:]])]) + ", and run it."
+    if tar_arches and img_arches:
+        text += (" The tarball updates itself; an AppImage doesn't, so download the new file for a "
+                 "newer version.")
+    elif img_arches:
+        text += " An AppImage doesn't update itself, so download the new file for a newer version."
+    return text + "\n"
+
+
+def _hub_tail(platforms):
+    if platforms == {"linux"}:
+        download = "tarball"
+    elif platforms == {"windows"}:
+        download = "setup"
+    else:
+        download = "package"
     return (
+        "On first start it asks for your own Xbox 360 discs as ISO files and installs the games for them, "
+        f"downloading each game's {download} from its repository. Nothing of the games comes with this project.")
+
+
+def _game_linux_install(repo, assets, standalone=True):
+    arches = _linux_arches(assets)
+    if len(arches) == 1:
+        a = arches[0]
+        files = f"`{repo}-linux-{a}.tar.gz` ({ARCH_LABEL[a]})"
+    else:
+        files = f"`{repo}-linux-amd64.tar.gz` (x86-64) or `{repo}-linux-arm64.tar.gz` (ARM64)"
+    lead = "**On its own:** " if standalone else "**On Linux:** "
+    return (
+        f"{lead}download {files}, unpack it, and run "
+        "`./linux-setup.sh <your ISO>` (an ISO file or an extracted disc folder). It copies the disc into `rom/` "
+        "next to the game and writes the settings file. The README says which disc version it needs.\n")
+
+
+def footer(repo, version, assets):
+    platforms = set(assets.platforms)
+    if repo == sk.HUB:
+        blocks = []
+        if "windows" in platforms:
+            lead = "**Install:** " if platforms == {"windows"} else "**On Windows:** "
+            blocks.append(
+                f"{lead}either download `CoreOfLightSetup-{version}.exe` and run it (no admin rights "
+                "needed), or take the ZIP above. Neither is signed, so Windows may show \"Windows protected your "
+                "PC\": click \"More info\" > \"Run anyway\".\n")
+        if "linux" in platforms:
+            block = _hub_linux_install(version, assets, standalone=platforms == {"linux"})
+            if block.strip():
+                blocks.append(block)
+        blocks.append(_hub_tail(platforms))
+        if "linux" in platforms and any(str(p).endswith(".AppImage") for p in assets.files):
+            blocks.append("If FUSE is unavailable, run the AppImage with `--appimage-extract-and-run`.\n")
+        blocks += [
+            "This is a beta: expect bugs. Please report them with Launcher settings (LB / Q) > \"Report a problem\" "
+            f"and a [new issue](https://github.com/{GH}/{repo}/issues/new/choose) (attach the text file it makes).\n",
+            "Not affiliated with Activision, Toys for Bob or Vicarious Visions. Skylanders is a trademark of its owners.\n",
+        ]
+        return "\n\n".join(b.strip() for b in blocks)
+    g = sk.game(repo)
+    blocks = [
         f"**The easy way:** install [Core of Light](https://github.com/{GH}/{sk.HUB}/releases), the launcher. It "
-        "sets this game up from your disc and keeps it up to date by itself.\n\n"
-        f"**On its own:** run `{repo}Setup-{version}.exe` and point it at your own Xbox 360 disc (an ISO file or "
-        "an extracted folder). It's not signed, so Windows may show \"Windows protected your PC\": \"More info\" > "
-        "\"Run anyway\". The README says which disc version it needs.\n\n"
+        "sets this game up from your disc and keeps it up to date by itself."]
+    if "windows" in platforms:
+        lead = "**On its own:** " if platforms == {"windows"} else "**On Windows:** "
+        blocks.append(
+            f"{lead}run `{repo}Setup-{version}.exe` and point it at your own Xbox 360 disc (an ISO file "
+            "or an extracted folder). It's not signed, so Windows may show \"Windows protected your PC\": "
+            "\"More info\" > \"Run anyway\". The README says which disc version it needs.")
+    if "linux" in platforms:
+        blocks.append(_game_linux_install(repo, assets, standalone=platforms == {"linux"}).strip())
+    blocks += [
         "The game's data (graphics, sound, levels, movies) doesn't come with it: the setup takes it from your own "
-        "disc.\n\n"
+        "disc.",
         f"Problems: F4 > Game > \"Report a problem\" in the game, then a [new issue](https://github.com/{GH}/{repo}"
-        "/issues/new/choose).\n\n"
-        f"Not affiliated with Activision or {g.maker}. Skylanders is a trademark of its owners.\n")
+        "/issues/new/choose).",
+        f"Not affiliated with Activision or {g.maker}. Skylanders is a trademark of its owners.",
+    ]
+    return "\n\n".join(blocks)
 
 
-def notes_for(repo, version, folder):
+def note_bullets(text):
+    """Each '- ' bullet as (its first words, the set of its words of three letters or more, lower case)."""
+    bullets = []
+    for line in text.splitlines():
+        if re.match(r"\s*-\s+\S", line):
+            words = re.findall(r"[a-z0-9']{3,}", line.lower())
+            bullets.append((" ".join(words[:4]), set(words)))
+    return bullets
+
+
+def same_news(a, b):
+    """Two bullets telling the same thing: most of their words shared (an old and a new wording of one change).
+    Bullets that only share a heading ("Extras page:", "Linux:") share few words: the 139 notes files up to next45
+    reach at most 0.26 between different bullets; the stale copy that prompted this was at 0.38."""
+    if len(a) < 8 or len(b) < 8:
+        return False
+    return len(a & b) / len(a | b) >= 0.33
+
+
+def notes_for(repo, version, folder, assets):
+    # Two near misses on 2026-12-08: a '-draft' folder next to the final one (the final lacked a line), and an old
+    # common.md left in a folder whose <repo>.md had the same bullet newer (it would have gone out twice).
+    if folder.name.endswith("-draft"):
+        raise SystemExit(f"{repo}: {folder} is a draft folder; publish from the final one")
     head = (f"Core of Light, the launcher for the six recompiled Skylanders games. {version}"
             if repo == sk.HUB else f"{sk.game(repo).title}, {version}")
     head += " (test version)." if "-beta" in version else "."
     parts = [head]
+    seen = []  # (file, first words, words) of the bullets so far
     for name in (f"{repo}.md", "common.md"):
         p = folder / name
         if p.exists():
-            parts.append(p.read_text(encoding="utf-8").strip())
+            text = p.read_text(encoding="utf-8").strip()
+            for start, words in note_bullets(text):
+                for other_name, other_start, other_words in seen:
+                    if other_name != name and same_news(words, other_words):
+                        raise SystemExit(f"{repo}: '{start} ...' in {name} tells the same as '{other_start} ...' in "
+                                         f"{other_name} ({folder}): an old copy left in the folder?")
+                seen.append((name, start, words))
+            parts.append(text)
     if len(parts) == 1:
         raise SystemExit(f"{repo}: neither {repo}.md nor common.md in {folder}")
-    parts.append(footer(repo, version).strip())
+    parts.append(footer(repo, version, assets).strip())
     return "\n\n".join(parts) + "\n"
+
+
+def released_asset_names(repo, version):
+    """(True, names) when v<version> is released (its asset file names), else (False, set())."""
+    code, out = gh("release", "view", f"v{version}", "-R", f"{GH}/{repo}", "--json", "assets",
+                   "--jq", ".assets[].name")
+    return (code == 0, set(out.splitlines()) if code == 0 else set())
+
+
+def assets_with_released(names, assets):
+    """The Assets a release holds once `assets` are added to the files already on it (`names`), for its notes:
+    the platforms and Linux architectures read from the file names."""
+    image_arch = {v: k for k, v in sk.APPIMAGE_ARCH.items()}
+    platforms, arches = set(assets.platforms), set(assets.arches)
+    for n in names:
+        if n.endswith(".exe") or n.endswith(".zip"):
+            platforms.add("windows")
+        for arch in LINUX_ARCH_ORDER:
+            if n.endswith(f"-linux-{arch}.tar.gz"):
+                platforms.add("linux")
+                arches.add(arch)
+        if n.endswith(".AppImage"):
+            arch = image_arch.get(n[:-len(".AppImage")].rsplit("-", 1)[-1])
+            if arch:
+                platforms.add("linux")
+                arches.add(arch)
+    new_names = {p.name for p in assets.files}
+    files = [pathlib.Path(n) for n in sorted(names) if n not in new_names] + list(assets.files)
+    return sk.Assets(files, platforms, arches)
+
+
+RELEASE_GAP_HOURS = 12  # RULES.md: at most one release every 12 hours per game (the owner, 2026-11-28)
+
+
+def last_release_age_hours(repo):
+    """Hours since the repo's newest GitHub release was published, or None without one (or when gh fails)."""
+    code, out = gh("release", "list", "-R", f"{GH}/{repo}", "--limit", "1", "--json", "publishedAt",
+                   "--jq", ".[0].publishedAt")
+    stamp = out.strip() if code == 0 else ""
+    if not stamp or stamp == "null":
+        return None
+    when = datetime.datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    return (datetime.datetime.now(datetime.timezone.utc) - when).total_seconds() / 3600
 
 
 def cmd_publish(a):
     folder = pathlib.Path(a.notes).resolve()
+    platforms = getattr(a, "platforms", None)
+    add = getattr(a, "add", False)
     plan = []
     for repo in pick_repos(a.repos):
         version = sk.read_version(repo)
@@ -583,26 +854,56 @@ def cmd_publish(a):
         sk.git(repo, "fetch", "-q", "origin")
         if sk.git(repo, "rev-parse", "HEAD") != sk.git(repo, "rev-parse", "@{u}"):
             raise SystemExit(f"{repo}: HEAD isn't what origin has; push first")
-        if gh("release", "view", f"v{version}", "-R", f"{GH}/{repo}")[0] == 0:
-            raise SystemExit(f"{repo}: v{version} is already released")
-        assets = sk.release_assets(repo, version)
-        missing = [str(p) for p in assets if not p.exists()]
-        if missing:
-            raise SystemExit(f"{repo}: missing {missing}; build with --recipe package-installer")
-        plan.append((repo, version, assets, notes_for(repo, version, folder)))
+        released, names = released_asset_names(repo, version)
+        if released and not add:
+            raise SystemExit(f"{repo}: v{version} is already released (--add uploads the assets it lacks)")
+        if add and not released:
+            raise SystemExit(f"{repo}: v{version} isn't released; --add only adds to a release")
+        if not add and not getattr(a, "early", None):
+            # Checked before anything goes up, so a refused repo stops the whole publish (2026-12-05: next38 went out
+            # 11 h 40 min after Imaginators' previous release, nothing looked).
+            age = last_release_age_hours(repo)
+            if age is not None and age < RELEASE_GAP_HOURS:
+                left = RELEASE_GAP_HOURS - age
+                raise SystemExit(f"{repo}: its last release is {age:.1f} h old, at most one every {RELEASE_GAP_HOURS} h "
+                                 f"(RULES.md): wait {int(left)} h {int(left % 1 * 60) + 1} min, or --early \"<why>\" "
+                                 "for a crash fix or a broken setup")
+        assets = sk.release_assets(repo, version, platforms)
+        if add:
+            # Nothing new (they went up by hand before --add existed): only the notes are rewritten.
+            new = [p for p in assets.files if p.name not in names]
+            # The notes for everything on the release afterwards: a Windows release with the Linux tarball added
+            # by hand kept notes without the Linux install line (2026-12-04 self-check, five times).
+            whole = assets_with_released(names, sk.Assets(new, assets.platforms, assets.arches))
+            plan.append((repo, version, sk.Assets(new, assets.platforms, assets.arches),
+                         notes_for(repo, version, folder, whole)))
+        else:
+            plan.append((repo, version, assets, notes_for(repo, version, folder, assets)))
     for repo, version, assets, notes in plan:
         notes_file = sk.WORK / "release" / f"notes_{repo}_{version}.md"
         notes_file.parent.mkdir(parents=True, exist_ok=True)
         notes_file.write_text(notes, encoding="utf-8")
-        cmd = ["gh", "release", "create", f"v{version}", *map(str, assets), "-R", f"{GH}/{repo}",
-               "--title", sk.release_title(repo, version), "-F", str(notes_file), "--target", "main"]
-        if "-beta" in version:
-            cmd.append("--prerelease")
+        if add:
+            cmds = [["gh", "release", "edit", f"v{version}", "-R", f"{GH}/{repo}", "-F", str(notes_file)]]
+            if assets.files:
+                cmds.insert(0, ["gh", "release", "upload", f"v{version}", *map(str, assets.files), "-R", f"{GH}/{repo}"])
+        else:
+            cmd = ["gh", "release", "create", f"v{version}", *map(str, assets.files), "-R", f"{GH}/{repo}",
+                   "--title", sk.release_title(repo, version), "-F", str(notes_file), "--target", "main"]
+            if "-beta" in version:
+                cmd.append("--prerelease")
+            cmds = [cmd]
         if a.dry_run:
-            print(f"--- {repo} {version}: would run\n  {' '.join(cmd)}\n{notes}")
+            shown = "\n  ".join(" ".join(c) for c in cmds)
+            print(f"--- {repo} {version}: would run\n  {shown}\n{notes}")
             continue
-        code = run(cmd)
-        print(f"{repo}: v{version} {'released' if code == 0 else 'FAILED'}")
+        code = 0
+        for cmd in cmds:
+            code = run(cmd)
+            if code:
+                break
+        done = ("assets added, notes updated" if assets.files else "notes updated") if add else "released"
+        print(f"{repo}: v{version} {done if code == 0 else 'FAILED'}")
         if code:
             raise SystemExit(1)
 
@@ -638,6 +939,14 @@ def main():
     s.add_argument("--repos", nargs="*")
     s = sub.add_parser("publish", help="GitHub releases with the built setups")
     s.add_argument("--notes", required=True, help="folder with <Repo>.md and/or common.md")
+    s.add_argument("--platforms", nargs="+", metavar="OS",
+                   help="assets to publish: windows, linux, or all (default: this machine's); "
+                        "the notes describe only what is really there")
+    s.add_argument("--add", action="store_true",
+                   help="the release exists: upload the assets it lacks (e.g. --platforms linux after the "
+                        "Windows release) and rewrite its notes for everything on it")
+    s.add_argument("--early", metavar="WHY",
+                   help="publish although a repo's last release is under 12 hours old (a crash fix, a broken setup)")
     s.add_argument("--dry-run", action="store_true")
     s.add_argument("--repos", nargs="*")
     a = p.parse_args()

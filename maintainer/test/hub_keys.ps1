@@ -28,6 +28,9 @@ public static class W5 {
   [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint flags);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
 }
@@ -85,6 +88,11 @@ foreach ($k in $Keys.Split(",")) {
   if ($k -match '^rclick:(\d+);(\d+)$') {
     $saved = New-Object W5+POINT; [W5]::GetCursorPos([ref]$saved) | Out-Null
     $pt = New-Object W5+POINT; $pt.X = [int]$Matches[1]; $pt.Y = [int]$Matches[2]; [W5]::ClientToScreen($h, [ref]$pt) | Out-Null
+    # Only onto the launcher: a real click lands in whatever window is at that point (an off-screen window, -X, or
+    # another one in front would take it). Brought to the front once, else the click is left out (2026-11-29).
+    $under = [W5]::GetAncestor([W5]::WindowFromPoint($pt), 2)
+    if ($under -ne $h) { [W5]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400; $under = [W5]::GetAncestor([W5]::WindowFromPoint($pt), 2) }
+    if ($under -ne $h) { "rclick $($Matches[1]);$($Matches[2]) left out: the launcher isn't the window at that point"; continue }
     [W5]::SetCursorPos($pt.X, $pt.Y) | Out-Null; Start-Sleep -Milliseconds 150
     [W5]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 80; [W5]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
     Start-Sleep -Milliseconds 250; [W5]::SetCursorPos($saved.X, $saved.Y) | Out-Null

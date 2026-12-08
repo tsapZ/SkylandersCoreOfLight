@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <fstream>
 
 #include "games.h"
@@ -82,6 +84,23 @@ fs::path BackupsDir(const Profile& p, const Game& game) {
   return SkylandersDir() / "Backups" / game.key / (p.id.empty() ? fs::path("main") : Utf8Path(p.id));
 }
 
+int SaveFolderNumber(const std::string& name) {
+  const size_t at = name.rfind('_');
+  if (at == std::string::npos || at + 1 >= name.size() || name.size() - at > 4) return 0;
+  if (!std::all_of(name.begin() + at + 1, name.end(), [](char c) { return c >= '0' && c <= '9'; })) return 0;
+  const int number = std::atoi(name.c_str() + at + 1);
+  auto game_is = [&](const char* game) {
+    const size_t length = std::strlen(game);
+    if (at < length) return false;
+    for (size_t i = 0; i < length; ++i) {
+      const char c = name[at - length + i];
+      if ((c >= 'a' && c <= 'z' ? char(c - 'a' + 'A') : c) != game[i]) return false;
+    }
+    return true;
+  };
+  return game_is("SUPERCHARGERS") || game_is("IMAGINATORS") ? number + 1 : number;
+}
+
 std::vector<SaveSlot> ListSaves(const Profile& p, const fs::path& exe) {
   std::vector<SaveSlot> slots;
   std::error_code ec;
@@ -99,11 +118,7 @@ std::vector<SaveSlot> ListSaves(const Profile& p, const fs::path& exe) {
       s.header = title->path() / "Headers" / "00000001" / WithPathSuffix(s.folder.filename(), ".header");
       s.written = NewestFile(s.folder);
       s.options = s.name.size() >= 7 && s.name.compare(s.name.size() - 7, 7, "OPTIONS") == 0;
-      const size_t at = s.name.rfind('_');
-      if (at != std::string::npos && at + 1 < s.name.size() &&
-          std::all_of(s.name.begin() + at + 1, s.name.end(), [](char c) { return c >= '0' && c <= '9'; })) {
-        s.number = std::atoi(s.name.c_str() + at + 1);
-      }
+      s.number = SaveFolderNumber(s.name);
       if (s.written) slots.push_back(std::move(s));
     }
   }
