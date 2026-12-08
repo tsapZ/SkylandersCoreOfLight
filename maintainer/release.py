@@ -750,15 +750,46 @@ def footer(repo, version, assets):
     return "\n\n".join(blocks)
 
 
+def note_bullets(text):
+    """Each '- ' bullet as (its first words, the set of its words of three letters or more, lower case)."""
+    bullets = []
+    for line in text.splitlines():
+        if re.match(r"\s*-\s+\S", line):
+            words = re.findall(r"[a-z0-9']{3,}", line.lower())
+            bullets.append((" ".join(words[:4]), set(words)))
+    return bullets
+
+
+def same_news(a, b):
+    """Two bullets telling the same thing: most of their words shared (an old and a new wording of one change).
+    Bullets that only share a heading ("Extras page:", "Linux:") share few words: the 139 notes files up to next45
+    reach at most 0.26 between different bullets; the stale copy that prompted this was at 0.38."""
+    if len(a) < 8 or len(b) < 8:
+        return False
+    return len(a & b) / len(a | b) >= 0.33
+
+
 def notes_for(repo, version, folder, assets):
+    # Two near misses on 2026-12-08: a '-draft' folder next to the final one (the final lacked a line), and an old
+    # common.md left in a folder whose <repo>.md had the same bullet newer (it would have gone out twice).
+    if folder.name.endswith("-draft"):
+        raise SystemExit(f"{repo}: {folder} is a draft folder; publish from the final one")
     head = (f"Core of Light, the launcher for the six recompiled Skylanders games. {version}"
             if repo == sk.HUB else f"{sk.game(repo).title}, {version}")
     head += " (test version)." if "-beta" in version else "."
     parts = [head]
+    seen = []  # (file, first words, words) of the bullets so far
     for name in (f"{repo}.md", "common.md"):
         p = folder / name
         if p.exists():
-            parts.append(p.read_text(encoding="utf-8").strip())
+            text = p.read_text(encoding="utf-8").strip()
+            for start, words in note_bullets(text):
+                for other_name, other_start, other_words in seen:
+                    if other_name != name and same_news(words, other_words):
+                        raise SystemExit(f"{repo}: '{start} ...' in {name} tells the same as '{other_start} ...' in "
+                                         f"{other_name} ({folder}): an old copy left in the folder?")
+                seen.append((name, start, words))
+            parts.append(text)
     if len(parts) == 1:
         raise SystemExit(f"{repo}: neither {repo}.md nor common.md in {folder}")
     parts.append(footer(repo, version, assets).strip())
