@@ -17,6 +17,7 @@ struct Profile;
 struct SoulGemSkylander {
   std::string name;
   uint16_t toy = 0;      // its figure's toy id, for the picture (Whirlwind's is 0)
+  uint16_t variant = 0;  // and variant: SuperChargers' and Imaginators' figures have none 0 (Spitfire 3412-16640)
   bool has_toy = false;  // the catalog knows the name
 };
 

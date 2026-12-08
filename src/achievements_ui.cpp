@@ -434,11 +434,17 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
     const float y = grid_top + (i / columns - scroll_) * cell_h;
     const ImVec2 c{x + cell_w * 0.5f, y + 8 * ku + icon * 0.5f};
     dl->AddCircleFilled(c, icon * 0.5f, Rgba(18, 18, 22));
-    const std::filesystem::path picture = sky.has_toy ? FigurePicture(sky.toy, 0) : std::filesystem::path();
+    const std::filesystem::path picture = sky.has_toy ? FigurePicture(sky.toy, sky.variant) : std::filesystem::path();
     const ImU32 tint = state == 1 ? kWhite : state == 2 ? Rgba(255, 255, 255, 150) : Rgba(255, 255, 255, 55);
     if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
       dl->AddImageRounded(texture, {c.x - icon * 0.5f, c.y - icon * 0.5f}, {c.x + icon * 0.5f, c.y + icon * 0.5f},
                           {0, 0}, {1, 1}, tint, icon * 0.5f);
+    } else if (!sky.name.empty()) {
+      // No figure picture: Imaginators' ten Creation Crystal class gems ("Sorcerer"), or a figure whose picture isn't
+      // there yet. Its first letter instead.
+      const std::string letter = sky.name.substr(0, 1);
+      const float size = icon * 0.5f;
+      Text(dl, bold_, size, {c.x - TextWidth(bold_, size, letter) * 0.5f, c.y - size * 0.55f}, tint, letter);
     }
     if (state == 1) dl->AddCircle(c, icon * 0.5f, kGold, 48, 3.0f * u);
     if (state == 2) dl->AddCircle(c, icon * 0.5f, Rgba(90, 150, 230), 48, 3.0f * u);

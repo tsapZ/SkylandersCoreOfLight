@@ -21,12 +21,16 @@ namespace fs = std::filesystem;
 
 // The plain figure of a Skylander by its catalog name (variant 0 first), for its picture. Toy id 0 is a real one
 // (Whirlwind): `has_toy` says whether the name was found (2026-12-08: her picture was left out as "no toy").
+// Swap Force's swappers are two figures in the catalog ("Boom Jet Top", "Boom Jet Bottom"): the top half's picture.
 SoulGemSkylander ToyNamed(const std::string& name) {
-  SoulGemSkylander out{name, 0, false};
-  for (const skylanders::portal::SkylanderInfo& sky : skylanders::portal::AllSkylanders()) {
-    if (sky.name != name) continue;
-    if (sky.variant == 0) return {name, sky.id, true};
-    if (!out.has_toy) out = {name, sky.id, true};
+  SoulGemSkylander out{name, 0, 0, false};
+  for (const std::string& look : {name, name + " Top"}) {
+    for (const skylanders::portal::SkylanderInfo& sky : skylanders::portal::AllSkylanders()) {
+      if (sky.name != look) continue;
+      if (sky.variant == 0) return {name, sky.id, 0, true};
+      if (!out.has_toy) out = {name, sky.id, sky.variant, true};
+    }
+    if (out.has_toy) return out;
   }
   return out;
 }
