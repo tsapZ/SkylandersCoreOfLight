@@ -386,10 +386,14 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
   const SoulGemSlot& slot = gem_list_.slots[gem_slot_];
   // The game's own count: a level with two gems is two, its "one of two" one found.
   const size_t total = gem_list_.all.size();
+  // Named as on the saves screen (saves_ui.cpp SlotName): "Save 2", else the folder's short name.
+  const std::string name = slot.shared   ? (german_ ? "Alle Spielst\xC3\xA4nde" : "All saves")
+                           : slot.number ? (german_ ? "Spielstand " : "Save ") + std::to_string(slot.number)
+                                         : slot.label;
   char summary[160];
   std::snprintf(summary, sizeof(summary),
                 german_ ? "%s  \xC2\xB7  %d von %zu Seelensteinen" : "%s  \xC2\xB7  %d of %zu Soul Gems",
-                slot.shared ? (german_ ? "Alle Spielst\xC3\xA4nde" : "All saves") : slot.label.c_str(), slot.count, total);
+                name.c_str(), slot.count, total);
   Text(dl, bold_, 24 * u, {left, top}, kWhite, summary);
   const float bar_w = std::min(420 * u, width - 2 * left);
   const float bar_x = width - left - bar_w;

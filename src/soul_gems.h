@@ -22,6 +22,8 @@ struct SoulGemSkylander {
 struct SoulGemSlot {
   std::string label;       // "Slot 4" (the save folder's name without the game's prefix)
   bool shared = false;     // the game's options file, which keeps the Soul Gems for every slot (SuperChargers)
+  int number = 0;          // the number after the folder name's last '_' ("SWAPFORCE_2"), 0 if none: "Save 2" as on
+                           // the saves screen (saves.cpp ListSaves)
   std::vector<int> found;  // per Skylander of the list: 0 not found, 1 found, 2 one of two (below)
   int count = 0;           // Soul Gems found; a level's "one of two" counts once
 };

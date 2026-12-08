@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -80,6 +81,11 @@ SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
     SoulGemSlot view;
     view.label = ShortLabel(slot.label);
     view.shared = slot.label.find("OPTIONS") != std::string::npos;
+    if (const size_t at = slot.label.rfind('_'); at != std::string::npos && at + 1 < slot.label.size() &&
+        slot.label.size() - at <= 4 &&
+        std::all_of(slot.label.begin() + at + 1, slot.label.end(), [](char c) { return c >= '0' && c <= '9'; })) {
+      view.number = std::atoi(slot.label.c_str() + at + 1);
+    }
     view.found.assign(out.all.size(), 0);
     for (const std::string& gem : slot.gems) {
       const size_t bar = gem.find('|');
