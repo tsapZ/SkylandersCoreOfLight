@@ -42,7 +42,11 @@ class CoopScreen {
   // `figure`: join only, the guest's figure file for the add-on's --figure= (empty: the host gives one).
   void StartAddon(bool host, const std::filesystem::path& figure = {});
   void ListGuestFigures();
-  void DrawFigureChoice(float width, float height, float u, bool back);
+  // The figure pick between the title and the bar (`top`, `bottom`): a grid of framed figure cards.
+  void DrawFigureChoice(float width, float top, float bottom, float u, bool back);
+  // The code screen (kHost / kJoin): the link between the two portals as the progress, the two codes' boxes, what to
+  // do next or how it went.
+  void DrawCodes(float width, float top, float bottom, float u, bool back);
   void StopAddon();
   void Message(const std::string& text);
 
@@ -62,11 +66,15 @@ class CoopScreen {
     std::filesystem::path file;
     std::string name;   // the file's name without its extension
     std::string game;   // the folder's game
+    std::filesystem::path picture;  // its figure's picture (FigurePicture), looked up when first shown
+    bool looked = false;
   };
   std::vector<GuestFigure> figures_;
   int figure_choice_ = 0;  // 0 none, i + 1 figures_[i]
   float figure_scroll_ = 0;
   bool game_started_ = false;  // host: the game went up once the friend was connected
+  std::string copied_;  // our code as it was last copied (the box says "copied" while it is still the code)
+  std::string pasted_;  // the friend's code as it was pasted (its box shows it)
   std::unique_ptr<Addon> addon_;
   std::string message_;
   double message_until_ = 0;

@@ -98,6 +98,7 @@ set(COREOFLIGHT_SOURCES
   src/key_names.cpp
   src/setup_ui.cpp
   src/launcher_ui.cpp
+  src/launcher_style.cpp
   src/hints.cpp
   src/hub_log.cpp
   src/updates.cpp
