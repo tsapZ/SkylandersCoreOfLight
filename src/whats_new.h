@@ -12,10 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Figures opens at once, even with a few hundred figure files: they're read in the background when the launcher starts.",
-     "Figuren geht sofort auf, auch mit ein paar hundert Figurdateien: Sie werden beim Start im Hintergrund gelesen."},
-    {"The 3DS screen shows where it looks for your cartridge dumps and where the games get installed; a portable setup looks in its own folder first (#213).",
-     "Der 3DS-Bildschirm zeigt, wo er deine Modul-Dumps sucht und wohin er die Spiele installiert; bei einer portablen Einrichtung sucht er zuerst in ihrem Ordner (#213)."},
+    {"Soul Gems: Y on the achievements screen (RB / E) shows each game's Soul Gem Skylanders, the ones a save has found in gold; X goes to the next save. Start each game once with its newest update so it fills them in (#214).",
+     "Seelensteine: Y auf dem Erfolge-Bildschirm (RB / E) zeigt die Seelenstein-Skylander jedes Spiels, die von einem Spielstand gefundenen in Gold; X geht zum n\xC3\xA4" "chsten Spielstand. Starte jedes Spiel einmal mit seinem neuesten Update, damit es sie eintr\xC3\xA4" "gt (#214)."},
+    {"A figure's upgrade tree shows its upgrades as the games read them, Creation Crystals their class and XP, and chase vehicles count as vehicles. Thanks Cheeenxiii.",
+     "Der Upgrade-Baum einer Figur zeigt ihre Upgrades so, wie die Spiele sie lesen, Kreationskristalle ihre Klasse und EP, und seltene Fahrzeug-Varianten z\xC3\xA4" "hlen als Fahrzeuge. Danke Cheeenxiii."},
 };
 
 }  // namespace coreoflight
