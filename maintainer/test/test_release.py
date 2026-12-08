@@ -238,6 +238,40 @@ class Compilers(unittest.TestCase):
         self.assertIn("/usr/bin/clang++-20", flags[1])
 
 
+class BuildRetry(unittest.TestCase):
+    """run_build builds once more when codegen wrote a new source list during a build that then missed symbols."""
+
+    def build(self, writes_list, log_text):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            log = root / "build.log"
+            sources = root / "generated" / "default" / "sources.cmake"
+            touch(sources, mtime=1_000_000)  # from long ago
+            calls = []
+
+            def run(cmd, cwd, log, path_first):
+                calls.append(cmd)
+                if len(calls) > 1:
+                    return 0
+                if writes_list:
+                    touch(sources)  # now: written during this build
+                log.write_text(log_text, encoding="utf-8")
+                return 1
+
+            with mock.patch.object(release, "run", side_effect=run):
+                code = release.run_build("build", root, log, None, root / "out")
+            return code, len(calls)
+
+    def test_new_source_list_and_missing_symbols_build_again(self):
+        self.assertEqual(self.build(True, "lld-link: error: undefined symbol: PPCImageConfig\n"), (0, 2))
+
+    def test_old_source_list_is_a_real_failure(self):
+        self.assertEqual(self.build(False, "lld-link: error: undefined symbol: PPCImageConfig\n"), (1, 1))
+
+    def test_other_errors_are_not_retried(self):
+        self.assertEqual(self.build(True, "error: expected ';' after expression\n"), (1, 1))
+
+
 class DiscCheckArch(unittest.TestCase):
     def load(self):
         path = MAINT.parent / "tests" / "check_discs.py"

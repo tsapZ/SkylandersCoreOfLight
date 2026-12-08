@@ -69,12 +69,25 @@ STALE_PCH = "has been modified since the precompiled header"
 
 
 def run_build(cmd, cwd, log, path_first, build_dir):
-    """run() for a build step, once more after a stale precompiled header. Codegen runs inside the build and rewrites
-    the generated <game>_pch.h when the SDK's template changed, but the header isn't one of the codegen step's declared
-    outputs, so ninja had already judged the old .pch current and every recompiled file failed (next41, 2026-12-06:
-    all six games and the sibling at once). The header is new by then: without the .pch the second run makes it anew."""
+    """run() for a build step, once more after a new generated source list (below) or a stale precompiled header.
+    Codegen runs inside the build and rewrites the generated <game>_pch.h when the SDK's template changed, but the
+    header isn't one of the codegen step's declared outputs, so ninja had already judged the old .pch current and every
+    recompiled file failed (next41, 2026-12-06: all six games and the sibling at once). The header is new by then:
+    without the .pch the second run makes it anew."""
+    started = datetime.datetime.now().timestamp()
     code = run(cmd, cwd=cwd, log=log, path_first=path_first)
-    if code == 0 or not log or STALE_PCH not in log.read_text(encoding="utf-8", errors="replace"):
+    if code == 0 or not log:
+        return code
+    text = log.read_text(encoding="utf-8", errors="replace")
+    # A checkout with no generated code yet (a worktree made anew: SuperChargers' sibling after the 2026-12-07 clean-up,
+    # next44) generates it inside its first build, after configure took the old, empty source list: the link then
+    # misses PPCImageConfig and the functions. The new generated/<target>/sources.cmake is a configure input, so the
+    # second run configures again with every file.
+    lists = list(pathlib.Path(cwd).glob("generated/*/sources.cmake"))
+    if "undefined symbol" in text and any(p.stat().st_mtime >= started for p in lists):
+        print(f"  codegen wrote a new source list during the build in {cwd}: building again with it")
+        return run(cmd, cwd=cwd, log=log, path_first=path_first)
+    if STALE_PCH not in text:
         return code
     stale = [p for pattern in ("CMakeFiles/*/cmake_pch*.pch", "CMakeFiles/*/cmake_pch*.gch")
              for p in pathlib.Path(build_dir).glob(pattern)]
