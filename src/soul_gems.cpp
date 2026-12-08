@@ -5,6 +5,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <string>
+#include <utility>
 
 #include "games.h"
 #include "portal/figure_catalog.h"
@@ -37,6 +39,24 @@ std::string ShortLabel(const std::string& label) {
   return out;
 }
 
+// Slots in their order: "Slot 2" before "Slot 10" (by the trailing number when the rest is the same), the shared
+// options entry first.
+bool SlotBefore(const SoulGemSlot& a, const SoulGemSlot& b) {
+  if (a.shared != b.shared) return a.shared;
+  auto split = [](const std::string& s) {
+    size_t digits = s.size();
+    while (digits > 0 && s[digits - 1] >= '0' && s[digits - 1] <= '9') --digits;
+    const std::string number = s.substr(digits);
+    return std::pair<std::string, unsigned long long>(
+        s.substr(0, digits), number.empty() || number.size() > 18 ? 0 : std::stoull(number));
+  };
+  const auto [pa, na] = split(a.label);
+  const auto [pb, nb] = split(b.label);
+  if (pa != pb) return pa < pb;
+  if (na != nb) return na < nb;
+  return a.label < b.label;
+}
+
 }  // namespace
 
 SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
@@ -59,6 +79,7 @@ SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
   for (const skylanders::portal::SoulGemSlot& slot : cache.slots) {
     SoulGemSlot view;
     view.label = ShortLabel(slot.label);
+    view.shared = slot.label.find("OPTIONS") != std::string::npos;
     view.found.assign(out.all.size(), 0);
     for (const std::string& gem : slot.gems) {
       const size_t bar = gem.find('|');
@@ -81,8 +102,7 @@ SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
     }
     out.slots.push_back(std::move(view));
   }
-  std::sort(out.slots.begin(), out.slots.end(),
-            [](const SoulGemSlot& a, const SoulGemSlot& b) { return a.label < b.label; });
+  std::sort(out.slots.begin(), out.slots.end(), SlotBefore);
   return out;
 }
 
