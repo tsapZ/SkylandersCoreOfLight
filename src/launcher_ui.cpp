@@ -430,7 +430,7 @@ std::string GameErrorMessage(const Found& found) {
 
 }  // namespace
 
-void LauncherUi::GameExitCode(unsigned long code) {
+void LauncherUi::GameExitCode(unsigned long code, bool still_running) {
   starting_ = false;
   // A 3DS game (the 3DS screen): its own runtime, no crash report for an Xbox 360 game.
   if (ds3_process_) {
@@ -443,8 +443,12 @@ void LauncherUi::GameExitCode(unsigned long code) {
   // The co-op guest's window (no game of ours ran here): its end is no crash report either.
   if (coop_process_) {
     coop_process_ = false;
-    char line[64];
-    std::snprintf(line, sizeof(line), "coop: the guest window ended, exit code %lu", code);
+    char line[80];
+    if (still_running) {
+      std::snprintf(line, sizeof(line), "coop: the guest window closed, the add-on still runs");
+    } else {
+      std::snprintf(line, sizeof(line), "coop: the guest window ended, exit code %lu", code);
+    }
     HubLog(line);
     return;
   }

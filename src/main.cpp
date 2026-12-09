@@ -785,6 +785,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
       // no SDL window at all, shown or not, after one was there: a colleague's Bazzite got the
       // launcher back while the game still ran (2026-10-24), when only a visible window counted.
       DWORD code = 0;
+      bool still_running = false;
       if (WaitForSingleObject(game, 250) == WAIT_TIMEOUT) {
         static ULONGLONG gone_since = 0;
         if (HasGameWindow(GetProcessId(game))) {
@@ -804,6 +805,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
           continue;
         }
         gone_since = 0;
+        still_running = true;
         coreoflight::HubLog("game: its window is gone, its process still runs after 5 s: back to the launcher");
       } else {
         GetExitCodeProcess(game, &code);
@@ -817,7 +819,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
       g_game_running = false;
       g_focus_log_until = GetTickCount64() + 30000;
       ui.GameEnded();
-      ui.GameExitCode(code);
+      ui.GameExitCode(code, still_running);
       ui.Refresh();
       ShowWindow(hwnd, SW_SHOW);
       if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);

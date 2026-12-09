@@ -61,8 +61,9 @@ class LauncherUi {
   // While the game runs (main.cpp, about four times a second): its saves' automatic copy every
   // 60 minutes (saves.h AutoBackup, hub setting auto_backup).
   void GameRunning();
-  // How the game ended: a message when it wasn't the usual way (exit code 0).
-  void GameExitCode(unsigned long code);
+  // How the game ended: a message when it wasn't the usual way (exit code 0). still_running: its window
+  // went away while its process stayed (main.cpp's 5 s fallback), so `code` is no exit code.
+  void GameExitCode(unsigned long code, bool still_running = false);
   // Fullscreen (hub setting, F11 / Alt+Enter): what main.cpp should show, and a switch that
   // saves the setting.
   bool fullscreen() const { return hub_.fullscreen || fullscreen_forced_; }
