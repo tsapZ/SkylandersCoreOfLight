@@ -12,10 +12,8 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Soul Gems: Y on the achievements screen (RB / E) shows each game's Soul Gem Skylanders, the ones a save has found in gold; X goes to the next save. Start each game once with its newest update so it fills them in (#214).",
-     "Seelensteine: Y auf dem Erfolge-Bildschirm (RB / E) zeigt die Seelenstein-Skylander jedes Spiels, die von einem Spielstand gefundenen in Gold; X geht zum n\xC3\xA4" "chsten Spielstand. Starte jedes Spiel einmal mit seinem neuesten Update, damit es sie eintr\xC3\xA4" "gt (#214)."},
-    {"A figure's upgrade tree shows its upgrades as the games read them, Creation Crystals their class and XP, and chase vehicles count as vehicles. Thanks Cheeenxiii.",
-     "Der Upgrade-Baum einer Figur zeigt ihre Upgrades so, wie die Spiele sie lesen, Kreationskristalle ihre Klasse und EP, und seltene Fahrzeug-Varianten z\xC3\xA4" "hlen als Fahrzeuge. Danke Cheeenxiii."},
+    {"Figures: Reset (and the fresh copies for a new profile) starts a Spyro's Adventure chase figure like Red Drill Sergeant at level 5 with 2100 gold again, as the toy starts (#215).",
+     "Figuren: Zur\xC3\xBC" "cksetzen (und die neuen Kopien f\xC3\xBC" "r ein neues Profil) l\xC3\xA4" "sst eine seltene Spyro's-Adventure-Variante wie Red Drill Sergeant wieder auf Stufe 5 mit 2100 Gold beginnen, wie die echte Figur (#215)."},
 };
 
 }  // namespace coreoflight
