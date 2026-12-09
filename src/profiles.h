@@ -72,9 +72,10 @@ int CopyFigures(const Profile& from, const Profile& to, bool as_new);
 // so a blank one is turned down: it keeps the signed blocks and the sector trailers, the rest
 // emptied, which the game's own check takes. For "Start over" copies and Reset in the library (#75).
 // With the figure's `file`: a Spyro's Adventure chase figure comes out of its pack at level 5 with 2100
-// gold (#215); its data is the base figure's, so only the file's name tells it (as in the portal menu).
+// gold (#215); its data is the base figure's, so only the file's name tells it (as in the portal menu). No
+// default for `file`: a caller that left it out would bring #215 back without a word.
 skylanders::portal::FigureData StartedOver(const skylanders::portal::FigureData& data, bool new_serial,
-                                           const std::filesystem::path& file = {});
+                                           const std::filesystem::path& file);
 
 // Arguments the launcher adds for the active profile when it starts a game: nothing
 // for the main profile.

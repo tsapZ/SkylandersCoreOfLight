@@ -7,6 +7,7 @@
 #include <map>
 
 #include "games.h"
+#include "hub_log.h"
 #include "platform.h"
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
@@ -289,9 +290,14 @@ sp::FigureData StartedOver(const sp::FigureData& data, bool new_serial, const fs
   if (IsImaginatorsToy(id, variant)) return EmptiedKeepingSignature(data);
   sp::FigureData out = new_serial ? sp::CreateBlankFigure(id, variant)
                                   : sp::CreateBlankFigure(id, variant, {data[0], data[1], data[2], data[3]});
+  // Asked with the catalog's variant, as the library's list asks (figures_ui.cpp), so a chase-named file with a
+  // variant the catalog doesn't know (an emulator's own) gets what the Reset dialog promised for it.
+  const sp::SkylanderInfo* info = sp::FindSkylander(id, variant);
+  const sp::SkylanderInfo* twin = sp::ChaseTwinOfFile(file, id, info ? info->variant : variant);
   // A failed save area leaves the blank figure: still a good fresh start, as before #215.
-  if (!file.empty() && sp::IsMadeChaseTwin(sp::ChaseTwinOfFile(file, id, variant))) {
-    sp::CreateFigureSaveArea(out, sp::kChaseStartGold, sp::kChaseStartXp);
+  if (sp::IsMadeChaseTwin(twin) && !sp::CreateFigureSaveArea(out, sp::kChaseStartGold, sp::kChaseStartXp)) {
+    HubLog("figures: " + PathUtf8(file.filename()) +
+           ": the chase figure's start (level 5, 2100 gold) could not be written, it starts at level 1");
   }
   return out;
 }
