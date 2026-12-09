@@ -1734,12 +1734,12 @@ bool FiguresScreen::CanReset(const Figure& f) {
 
 // Zurücksetzen (#75): the file backed up first (nothing changes if that fails), then the figure as it
 // comes out of the box written over it (StartedOver: the same toy, variant and serial; an Imaginators
-// toy keeps its signed blocks).
+// toy keeps its signed blocks; a chase figure gets its level 5 and 2100 gold again, #215).
 static bool ResetFigureFile(const fs::path& file, const fs::path& figures_dir) {
   const std::optional<sp::FigureData> old = sp::LoadFigureFile(file);
   if (!old) return false;
   if (sp::BackUpFigureFile(file, sp::FigureBackupDir(file, figures_dir)).empty()) return false;
-  return sp::SaveFigureFileAtomic(file, StartedOver(*old, false));
+  return sp::SaveFigureFileAtomic(file, StartedOver(*old, false, file));
 }
 
 void FiguresScreen::DrawManage(float width, float height, float u) {
@@ -1792,8 +1792,19 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
       "Datei, wie sie jetzt ist, bleibt in Backups\\Figures, und das Portal-Men\xC3\xBC im Spiel kann sie "
       "zur\xC3\xBC" "ckholen (Sicherungen).",
       "Die Datei kommt in den Papierkorb (von dort l\xC3\xA4sst sie sich wiederherstellen)."};
+  // A Spyro's Adventure chase variant comes out of its pack at level 5 with 2100 gold, and Reset gives it that (#215).
+  static constexpr const char* kChaseResetEn =
+      "Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The "
+      "file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).";
+  static constexpr const char* kChaseResetDe =
+      "Zur\xC3\xBC" "ck wie ein neues Spielzeug: Diese seltene Variante beginnt auf Stufe 5 mit 2100 Gold, keine "
+      "Upgrades, kein Hut, kein Spitzname. Die Datei, wie sie jetzt ist, bleibt in Backups\\Figures, und das "
+      "Portal-Men\xC3\xBC im Spiel kann sie zur\xC3\xBC" "ckholen (Sicherungen).";
+  const bool chase_reset = manage_choice_ == 1 && sp::IsMadeChaseTwin(f.twin);
   Text(dl, regular_, 20 * u, {x, a.y + 72 * u}, kWhite,
-       german_ ? kWhatDe[manage_choice_] : kWhatEn[manage_choice_], w);
+       chase_reset ? (german_ ? kChaseResetDe : kChaseResetEn)
+                   : (german_ ? kWhatDe[manage_choice_] : kWhatEn[manage_choice_]),
+       w);
   for (int k = 0; k < count; ++k) {
     const int b = buttons[size_t(k)];
     const bool on = k == at;

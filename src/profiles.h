@@ -71,7 +71,10 @@ int CopyFigures(const Profile& from, const Profile& to, bool as_new);
 // or a new one (`new_serial`, for a new profile's copies). An Imaginators toy is signed by its maker,
 // so a blank one is turned down: it keeps the signed blocks and the sector trailers, the rest
 // emptied, which the game's own check takes. For "Start over" copies and Reset in the library (#75).
-skylanders::portal::FigureData StartedOver(const skylanders::portal::FigureData& data, bool new_serial);
+// With the figure's `file`: a Spyro's Adventure chase figure comes out of its pack at level 5 with 2100
+// gold (#215); its data is the base figure's, so only the file's name tells it (as in the portal menu).
+skylanders::portal::FigureData StartedOver(const skylanders::portal::FigureData& data, bool new_serial,
+                                           const std::filesystem::path& file = {});
 
 // Arguments the launcher adds for the active profile when it starts a game: nothing
 // for the main profile.

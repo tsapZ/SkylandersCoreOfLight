@@ -11,6 +11,7 @@
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
+#include "portal/figure_stats.h"
 
 namespace coreoflight {
 namespace {
@@ -283,11 +284,16 @@ sp::FigureData EmptiedKeepingSignature(const sp::FigureData& data) {
 
 }  // namespace
 
-sp::FigureData StartedOver(const sp::FigureData& data, bool new_serial) {
+sp::FigureData StartedOver(const sp::FigureData& data, bool new_serial, const fs::path& file) {
   const uint16_t id = sp::ReadFigureId(data), variant = sp::ReadFigureVariant(data);
   if (IsImaginatorsToy(id, variant)) return EmptiedKeepingSignature(data);
-  if (new_serial) return sp::CreateBlankFigure(id, variant);
-  return sp::CreateBlankFigure(id, variant, {data[0], data[1], data[2], data[3]});
+  sp::FigureData out = new_serial ? sp::CreateBlankFigure(id, variant)
+                                  : sp::CreateBlankFigure(id, variant, {data[0], data[1], data[2], data[3]});
+  // A failed save area leaves the blank figure: still a good fresh start, as before #215.
+  if (!file.empty() && sp::IsMadeChaseTwin(sp::ChaseTwinOfFile(file, id, variant))) {
+    sp::CreateFigureSaveArea(out, sp::kChaseStartGold, sp::kChaseStartXp);
+  }
+  return out;
 }
 
 int CopyFigures(const Profile& from, const Profile& to, bool as_new) {
@@ -306,7 +312,7 @@ int CopyFigures(const Profile& from, const Profile& to, bool as_new) {
     const auto data = sp::LoadFigureFile(it->path());
     if (!data) continue;
     fs::create_directories(dest.parent_path(), rel_ec);
-    const sp::FigureData out = as_new ? StartedOver(*data, true) : *data;
+    const sp::FigureData out = as_new ? StartedOver(*data, true, it->path()) : *data;
     if (sp::SaveFigureFileAtomic(dest, out)) ++copied;
   }
   return copied;
