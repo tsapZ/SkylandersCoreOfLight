@@ -3,7 +3,7 @@
 <img src=".github/images/banner.png" alt="Skylanders: Core of Light" width="100%">
 
 <p>
-For Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers and Imaginators.<br>
+For Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers and Imaginators, and the five 3DS games.<br>
 Native Windows ports, no emulator, made for a controller.
 </p>
 
@@ -23,8 +23,8 @@ Native Windows ports, no emulator, made for a controller.
 > in case someone else wants that too. Almost all of the code was written by Claude, an AI; I decided what to
 > build, tested it and played. More in [How it was made](#how-it-was-made).
 
-**One launcher for the six recompiled Xbox 360 Skylanders games. It sets them up from your own
-discs, keeps them up to date and holds your figures, saves and achievements in one place.**
+**One launcher for the six recompiled Xbox 360 Skylanders games, plus the five 3DS ones. It sets them up from
+your own discs, keeps them up to date and holds your figures, saves and achievements in one place.**
 
 It's made for a controller, like a console's dashboard: pick a game, press **A**, and when the game
 asks for a Skylander, the portal menu opens by itself.
