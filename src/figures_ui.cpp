@@ -279,6 +279,9 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
   // The games' copies of a real toy before they write to it (Figures\real): not a figure file of
   // its own to put on, but the toy is the player's, so it counts as owned (TrapTeamRecomp #22).
   std::map<std::pair<uint16_t, uint16_t>, fs::path> real_toys;
+  // A real Spyro's Adventure chase toy's copy renamed to its chase name ("Red Drill Sergeant <uid>.dump", Core of
+  // Light #219; the games then keep that copy and name): owns the chase figure's card, not its base's.
+  std::map<const sp::SkylanderInfo*, fs::path> real_twins;
   std::set<fs::path> seen;  // file_cache_ keeps these
   std::error_code ec;
   for (fs::recursive_directory_iterator it(figures_dir, ec), end; it != end; it.increment(ec)) {
@@ -287,7 +290,15 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     seen.insert(it->path());
     if (IsRealToySubpath(it->path())) {
       if (const auto copy = LoadCached(*it)) {
-        real_toys.emplace(std::pair{sp::ReadFigureId(*copy), sp::ReadFigureVariant(*copy)}, it->path());
+        // Asked as the games' real portal bridge asks (real_portal_bridge.cpp Place): the toy's own id and
+        // variant, a chase twin only, so this card is the one the game shows for that toy.
+        const uint16_t id = sp::ReadFigureId(*copy), variant = sp::ReadFigureVariant(*copy);
+        const sp::SkylanderInfo* twin = sp::ChaseTwinOfFile(it->path(), id, variant);
+        if (sp::IsMadeChaseTwin(twin)) {
+          real_twins.emplace(twin, it->path());
+        } else {
+          real_toys.emplace(std::pair{id, variant}, it->path());
+        }
       }
       continue;
     }
@@ -392,6 +403,26 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     f.element = sp::FigureElement(*info);
     f.character = sp::FavouriteName(*info);
     have.insert(plain);
+    owned_.push_back(std::move(f));
+  }
+  for (const auto& [twin, copy] : real_twins) {
+    // A figure file of it already owns its card (as `have` does for the plain figures above).
+    if (std::any_of(owned_.begin(), owned_.end(), [&](const Figure& mine) { return mine.twin == twin; })) continue;
+    const sp::SkylanderInfo* info = sp::ChaseTwinBase(*twin);
+    const auto data = info ? sp::LoadFigureFile(copy) : std::nullopt;
+    if (!data) continue;
+    Figure f;
+    f.id = info->id;
+    f.variant = info->variant;
+    f.owned = true;
+    f.stats = sp::ParseFigureStats(*data);
+    f.name = sp::DisplayName(twin->name);
+    f.game = std::string(info->game);
+    f.category = std::string(twin->category);
+    f.badge = sp::VersionBadge(*twin);
+    f.twin = twin;
+    f.element = sp::FigureElement(*info);
+    f.character = sp::FavouriteName(*info);
     owned_.push_back(std::move(f));
   }
   // In release order, then by kind of figure as the catalog orders them, then by name.
