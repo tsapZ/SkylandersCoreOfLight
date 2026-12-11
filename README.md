@@ -12,6 +12,14 @@ Native Windows ports, no emulator, made for a controller.
 </p>
 
 <p>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/releases"><img src="https://img.shields.io/github/downloads/tsapZ/SkylandersCoreOfLight/total?label=downloads&labelColor=22315e&color=f2c14e" alt="Downloads"></a>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/releases"><img src="https://img.shields.io/github/v/release/tsapZ/SkylandersCoreOfLight?include_prereleases&label=version&labelColor=22315e&color=f2c14e" alt="Latest version"></a>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues"><img src="https://img.shields.io/github/issues-raw/tsapZ/SkylandersCoreOfLight?label=open%20issues&labelColor=22315e&color=f2c14e" alt="Open issues"></a>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues?q=is%3Aissue%20state%3Aclosed"><img src="https://img.shields.io/github/issues-closed-raw/tsapZ/SkylandersCoreOfLight?label=closed%20issues&labelColor=22315e&color=f2c14e" alt="Closed issues"></a>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/commits/main"><img src="https://img.shields.io/github/commit-activity/m/tsapZ/SkylandersCoreOfLight?label=commits&labelColor=22315e&color=f2c14e" alt="Commits per month"></a>
+</p>
+
+<p>
 <sub><a href="#screenshots">Screenshots</a> · <a href="#getting-started">Getting started</a> · <a href="#the-six-games">The games</a> · <a href="#controls">Controls</a> · <a href="#help">Help</a> · <a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose">Report a problem</a></sub>
 </p>
 
