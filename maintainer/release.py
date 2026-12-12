@@ -189,6 +189,14 @@ def cmd_bump(a):
             slug, branch = sk.SUBMODULES[p]
             sub = d / p
             sk.git(sub, "fetch", "-q", f"https://github.com/{slug}.git", branch)
+            # A bundle's lib/SDK commit reaches its fork branch only at tomain: until then the other games' clones
+            # don't have it (next55, 2026-12-12: "git checkout --detach 7c6ccc75: does not take a path argument").
+            # It comes from the shared checkout's clone then (Spyro's Adventure's thirdparty/, RULES.md), by full hash.
+            shared = sk.repo_dir(sk.GAMES[0].repo) / p
+            if (sk.git(sub, "cat-file", "-t", f"{wanted[p]}^{{commit}}", check=False) != "commit"
+                    and shared.resolve() != sub.resolve()):
+                full = sk.git(shared, "rev-parse", "--verify", f"{wanted[p]}^{{commit}}")
+                sk.git(sub, "fetch", "-q", str(shared), full)
             sk.git(sub, "checkout", "-q", "--detach", wanted[p])
             sk.git(repo, "add", p)
         changed = sk.git(repo, "diff", "--cached", "--name-only")
