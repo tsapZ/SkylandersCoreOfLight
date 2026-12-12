@@ -1660,7 +1660,12 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
   }
   if (!drawn) {
     dl->AddCircleFilled(c, radius, Rgba(60, 70, 140));
-    const std::string initial = p.name.empty() ? std::string("?") : p.name.substr(0, 1);
+    // The whole first letter, as profiles_ui.cpp takes it: one byte of a UTF-8 letter ("Élodie", a Cyrillic name)
+    // drew a "?".
+    std::string initial = p.name.empty() ? std::string("?") : p.name.substr(0, 1);
+    while (initial.size() < p.name.size() && (static_cast<unsigned char>(p.name[initial.size()]) & 0xC0) == 0x80) {
+      initial += p.name[initial.size()];
+    }
     Text(dl, bold_, 30 * u, {c.x - TextWidth(bold_, 30 * u, initial.c_str()) * 0.5f, c.y - 17 * u}, kWhite,
          initial.c_str());
   }
