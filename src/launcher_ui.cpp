@@ -2671,6 +2671,15 @@ void LauncherUi::ApplyReleases() {
 
 bool LauncherUi::Downloading() const { return work_ && work_->download.load() == 1; }
 
+// The setup screen is drawn before UpdateDownload in a frame. A download that has just ended (2 or
+// 3) is not Downloading() any more, but its install has not started either: without this the setup
+// took the game for failed ("Installation stopped") and its next game's download replaced the one
+// that had just ended (seen on a Steam Deck, where every setup is downloaded first).
+bool LauncherUi::InstallPending() const {
+  if (install_process_ || Downloading()) return true;
+  return work_ && !work_->hub && work_->download.load() != 0;
+}
+
 bool LauncherUi::DownloadingFor(size_t game) const { return Downloading() && !work_->hub && work_->game == game; }
 
 float LauncherUi::DownloadProgress() const { return work_ ? work_->progress.load() : 0.0f; }
@@ -3309,7 +3318,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       }
       return true;
     }
-    setup_.Draw(width, height, {&found_, &setups_, install_process_ != nullptr || Downloading(), &import_});
+    setup_.Draw(width, height, {&found_, &setups_, InstallPending(), &import_});
     // It says what comes next; the launcher's own install and disc import do it.
     const SetupScreen::Job job = setup_.TakeJob();
     if (job.kind == SetupScreen::Job::Kind::kInstall && !install_process_ && job.game < setups_.size()) {
