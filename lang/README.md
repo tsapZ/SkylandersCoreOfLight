@@ -50,8 +50,11 @@ msgstr[1] "%d sauvegardes"
   the template.
 
 A translation whose printf placeholders (`%d`, `%zu`, `%s`, ...) differ from the English text, in
-number, kind or order, is not used. `%%` is a percent sign. Every plural form keeps the
-placeholder, also the one for 1: in some languages that form is used for 21 or 0 too.
+number, kind or order, is not used. `%%` is a percent sign, and a translation keeps as many as the
+English text has; any other `%` (a lone one, `%n`, `%S`, `%I64d`, `%1$s`) makes it unusable too.
+Every plural form keeps the placeholder, also the one for 1: in some languages that form is used
+for 21 or 0 too. A counted text's forms are used only while its `msgid_plural` is the code's
+English plural: after the code changes it, `lang_check.py update` brings the file up to date.
 
 ## Style
 

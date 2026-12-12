@@ -70,6 +70,14 @@ int main() {
     const LanguageEntry& first = file.entries.front();
     CHECK(std::string(Tr(first.english.c_str(), "-")) == first.forms.front());
     CHECK(std::string(Tr("A text no file has", "-")) == "A text no file has");
+    // A counted text: its forms for the plural it was written for, the English for any other plural.
+    for (const LanguageEntry& e : file.entries) {
+      if (e.english_plural.empty()) continue;
+      const size_t index = size_t(PluralIndex(file.language.plural, 1));
+      CHECK(std::string(TrN(1, e.english.c_str(), e.english_plural.c_str(), "-", "-")) == e.forms[index]);
+      CHECK(std::string(TrN(1, e.english.c_str(), "%d stale plural", "-", "-")) == e.english);
+      break;
+    }
   }
   CHECK(MenuLanguages().size() == kLangFileCount + 2);
 
@@ -121,6 +129,25 @@ int main() {
   CHECK(ParseLanguageFile(Po("msgid \"%d of %s\"\nmsgstr \"%s : %d\"\n\nmsgid \"100%% %d\"\nmsgstr \"%d 100%%\"\n"), f,
                           error, &skipped));
   CHECK(f.entries.size() == 1 && skipped.size() == 1);
+  // Read as printf reads them: a '%' that starts no known conversion, or a "%%" that went missing,
+  // is never handed to snprintf.
+  for (const char* bad : {"50 % n %d", "%d %n", "%d 100%", "%S", "%C", "%I64d", "%1$d", "%d %y"}) {
+    skipped.clear();
+    CHECK(ParseLanguageFile(Po(std::string("msgid \"%d\"\nmsgstr \"") + bad + "\"\n"), f, error, &skipped));
+    CHECK(f.entries.empty() && skipped.size() == 1);
+  }
+  skipped.clear();
+  CHECK(ParseLanguageFile(Po("msgid \"%d%%\"\nmsgstr \"%d\"\n\nmsgid \"%d%%\"\nmsgstr \"%d %%\"\n"), f, error, &skipped));
+  CHECK(f.entries.size() == 1 && skipped.size() == 1);  // the first one lost its "%%"
+  std::vector<std::string> conversions;
+  int percent_signs = 0;
+  CHECK(FormatPlaceholders("%-5.2f %% %lld %hhu %*d %.*s", conversions, &percent_signs) && percent_signs == 1);
+  CHECK((conversions == std::vector<std::string>{"%-5.2f", "%lld", "%hhu", "%*d", "%.*s"}));
+  CHECK(!FormatPlaceholders("%", conversions) && !FormatPlaceholders("%lllf", conversions));
+
+  // A counted text's forms are used only for the plural they were checked against.
+  CHECK(Parses(Po("msgid \"%d file\"\nmsgid_plural \"%d files\"\nmsgstr[0] \"%d f\"\nmsgstr[1] \"%d ff\"\n"), f));
+  CHECK(f.entries.size() == 1 && f.entries[0].english_plural == "%d files");
   // Mistakes.
   CHECK(!Parses(Po("msgid \"A\"\n"), f));                                          // msgstr missing
   CHECK(!Parses(Po("msgid \"A\"\nmsgstr \"B\"\n\nmsgid \"A\"\nmsgstr \"C\"\n"), f));  // twice

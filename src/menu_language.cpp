@@ -5,6 +5,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <map>
 #include <unordered_map>
 
@@ -18,11 +19,24 @@
 namespace coreoflight {
 namespace {
 
+// A file's translation of one English text: its msgid_plural (empty for an ordinary text) and forms.
+struct Translation {
+  std::string english_plural;
+  std::vector<std::string> forms;
+};
+
+// Looks a table up by the caller's const char* without building a std::string each call.
+struct TextHash {
+  using is_transparent = void;
+  size_t operator()(std::string_view s) const noexcept { return std::hash<std::string_view>{}(s); }
+};
+using Table = std::unordered_map<std::string, Translation, TextHash, std::equal_to<>>;
+
 struct Loaded {
   std::vector<MenuLanguage> languages;  // [0] English, [1] German, then the files
-  // One table per language (empty for English and German), English -> its forms; never changed after
-  // the first use, so the strings Tr returns stay put.
-  std::vector<std::unordered_map<std::string, std::vector<std::string>>> tables;
+  // One table per language (empty for English and German), English -> its translation; never
+  // changed after the first use, so the strings Tr returns stay put.
+  std::vector<Table> tables;
 };
 
 const Loaded& Languages() {
@@ -43,7 +57,9 @@ const Loaded& Languages() {
       }
       l.languages.push_back(file.language);
       auto& table = l.tables.emplace_back();
-      for (LanguageEntry& e : file.entries) table.emplace(std::move(e.english), std::move(e.forms));
+      for (LanguageEntry& e : file.entries) {
+        table.emplace(std::move(e.english), Translation{std::move(e.english_plural), std::move(e.forms)});
+      }
     }
     return l;
   }();
@@ -75,12 +91,12 @@ size_t IndexFor(const std::string& setting) {
   return 0;
 }
 
-// The current file language's forms of an English text, or null.
-const std::vector<std::string>* Lookup(const char* en) {
+// The current file language's translation of an English text, or null.
+const Translation* Lookup(const char* en) {
   const size_t index = g_current.load(std::memory_order_relaxed);
   if (index < 2) return nullptr;
-  const auto& table = Languages().tables[index];
-  const auto it = table.find(en);
+  const Table& table = Languages().tables[index];
+  const auto it = table.find(std::string_view(en));
   return it == table.end() ? nullptr : &it->second;
 }
 
@@ -277,31 +293,60 @@ bool ReadHeader(const std::string& text, MenuLanguage& language, std::string& er
   return true;
 }
 
+// What printf takes from a text: its conversions in order and how many "%%" it prints.
+struct FormatShape {
+  std::vector<std::string> conversions;
+  int percent_signs = 0;
+  bool valid = false;
+
+  explicit FormatShape(std::string_view text) { valid = FormatPlaceholders(text, conversions, &percent_signs); }
+  // A translation may move a "%%" ("50 %" / "%50"): it takes no argument. Everything else stays.
+  bool Fits(const FormatShape& english) const {
+    return valid && english.valid && conversions == english.conversions && percent_signs == english.percent_signs;
+  }
+};
+
 }  // namespace
 
-std::vector<std::string> FormatPlaceholders(std::string_view text) {
-  std::vector<std::string> out;
+bool FormatPlaceholders(std::string_view text, std::vector<std::string>& conversions, int* percent_signs) {
+  conversions.clear();
+  if (percent_signs) *percent_signs = 0;
+  // The character at k, or '\0' past the end (which no set below contains).
+  const auto at = [&](size_t k) { return k < text.size() ? text[k] : '\0'; };
+  const auto in = [](char c, const char* set) { return c != '\0' && std::strchr(set, c) != nullptr; };
+  // A width or a precision: '*' or digits.
+  const auto skip_count = [&](size_t& k) {
+    if (at(k) == '*') {
+      ++k;
+      return;
+    }
+    while (std::isdigit(static_cast<unsigned char>(at(k)))) ++k;
+  };
   for (size_t i = 0; i < text.size(); ++i) {
     if (text[i] != '%') continue;
-    if (i + 1 < text.size() && text[i + 1] == '%') {
-      ++i;
+    size_t j = i + 1;
+    if (at(j) == '%') {
+      if (percent_signs) ++*percent_signs;
+      i = j;
       continue;
     }
-    size_t j = i + 1;
-    while (j < text.size() && std::strchr("-+ #0", text[j])) ++j;
-    while (j < text.size() && (std::isdigit(static_cast<unsigned char>(text[j])) || text[j] == '*')) ++j;
-    if (j < text.size() && text[j] == '.') {
+    // printf's grammar: %[flags][width][.precision][length]conversion
+    while (in(at(j), "-+ #0")) ++j;
+    skip_count(j);
+    if (at(j) == '$') return false;  // positional (%1$s): MSVC's printf doesn't take it
+    if (at(j) == '.') skip_count(++j);
+    // length: hh, h, ll, l, L, z, j, t (not MSVC's I, I32, I64 or w)
+    if ((at(j) == 'h' || at(j) == 'l') && at(j + 1) == at(j)) {
+      j += 2;
+    } else if (in(at(j), "hlLzjt")) {
       ++j;
-      while (j < text.size() && (std::isdigit(static_cast<unsigned char>(text[j])) || text[j] == '*')) ++j;
     }
-    while (j < text.size() && std::strchr("hlLzjt", text[j])) ++j;
-    if (j < text.size() && std::strchr("diouxXeEfFgGaAcsp", text[j])) {
-      out.emplace_back(text.substr(i, j - i + 1));
-      i = j;
-    }
-    // anything else is a plain '%' ("100 %"), not a placeholder
+    // no %n (it writes to memory), no %S / %C (wide on Windows), nothing unknown, no '%' at the end
+    if (!in(at(j), "diouxXeEfFgGaAcsp")) return false;
+    conversions.emplace_back(text.substr(i, j - i + 1));
+    i = j;
   }
-  return out;
+  return true;
 }
 
 int PluralIndex(std::string_view expression, unsigned long long n) {
@@ -365,11 +410,12 @@ bool ParseLanguageFile(std::string_view text, LanguageFile& out, std::string& er
     for (const std::string& f : result.forms) {
       if (f.empty()) return true;
     }
-    // Every form keeps the English text's placeholders (a counted text: the singular's or the plural's).
-    const auto one = FormatPlaceholders(e.id), many = FormatPlaceholders(e.has_plural ? e.id_plural : e.id);
+    // Every form reads as printf reads the English text it replaces (a counted text: the singular or
+    // the plural); anything else would reach snprintf with arguments it doesn't expect.
+    const FormatShape one(e.id), many(e.has_plural ? e.id_plural : e.id);
     for (const std::string& f : result.forms) {
-      const auto p = FormatPlaceholders(f);
-      if (p != many && p != one) {
+      const FormatShape form(f);
+      if (!form.Fits(one) && !form.Fits(many)) {
         if (skipped) skipped->push_back("line " + std::to_string(e.line) + ": placeholders differ from \"" + e.id + "\"");
         return true;
       }
@@ -457,17 +503,20 @@ bool MenuGerman() { return g_current.load(std::memory_order_relaxed) == 1; }
 
 const char* Tr(const char* en, const char* de) {
   if (MenuGerman()) return de;
-  const auto* forms = Lookup(en);
-  return forms ? forms->front().c_str() : en;
+  const Translation* t = Lookup(en);
+  return t && t->english_plural.empty() ? t->forms.front().c_str() : en;
 }
 
 std::string Tr(const std::string& en, const std::string& de) { return MenuGerman() ? de : std::string(Tr(en.c_str(), "")); }
 
 const char* TrN(unsigned long long n, const char* one_en, const char* many_en, const char* one_de, const char* many_de) {
   if (MenuGerman()) return n == 1 ? one_de : many_de;
-  if (const auto* forms = Lookup(one_en)) {
+  // The forms were checked against the file's msgid_plural: use them only when that is this call's
+  // plural, so a file older than the code can't hand snprintf a form made for other placeholders.
+  const Translation* t = Lookup(one_en);
+  if (t && t->english_plural == many_en) {
     const int index = PluralIndex(CurrentMenuLanguage().plural, n);
-    if (index >= 0 && size_t(index) < forms->size()) return (*forms)[size_t(index)].c_str();
+    if (index >= 0 && size_t(index) < t->forms.size()) return t->forms[size_t(index)].c_str();
   }
   return n == 1 ? one_en : many_en;
 }

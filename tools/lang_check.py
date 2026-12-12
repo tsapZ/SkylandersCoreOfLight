@@ -276,11 +276,30 @@ def unquote(s):
     return "".join(out)
 
 
-PLACEHOLDER = re.compile(r"%%|%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?[hlLzjt]*[diouxXeEfFgGaAcsp]")
+# printf's grammar, as src/menu_language.cpp's FormatPlaceholders reads it: every '%' starts one of
+# these tokens, or the text is broken (a lone or trailing '%', %n, %S, %I64d, positional %1$s, ...).
+FORMAT_TOKEN = re.compile(r"%(?:%|[-+ #0]*(?:\*|[0-9]*)(?:\.(?:\*|[0-9]*))?(?:hh|ll|[hlLzjt])?[diouxXeEfFgGaAcsp])")
 
 
-def placeholders(s):
-    return [p for p in PLACEHOLDER.findall(s) if p != "%%"]
+def format_shape(s):
+    """(conversions in order, number of "%%"), or None when a '%' starts anything else."""
+    conversions, percent_signs, i = [], 0, s.find("%")
+    while i >= 0:
+        m = FORMAT_TOKEN.match(s, i)
+        if not m:
+            return None
+        if m.group() == "%%":
+            percent_signs += 1
+        else:
+            conversions.append(m.group())
+        i = s.find("%", m.end())
+    return conversions, percent_signs
+
+
+def shape_text(shape):
+    """A format_shape for a problem line: '%d %s, 1 %%'."""
+    conversions, percent_signs = shape
+    return " ".join(conversions or ["none"]) + (f", {percent_signs} %%" if percent_signs else "")
 
 
 class Entry:
@@ -364,10 +383,17 @@ def read_po(path):
         forms = [e.str.get(i, "") for i in range(nplurals if e.plural is not None else 1)]
         if e.plural is not None and len(e.str) != nplurals:
             problems.append(f"line {e.line}: {len(e.str)} msgstr forms, Plural-Forms says {nplurals}: {quote(e.id)}")
-        one, many = placeholders(e.id), placeholders(e.plural if e.plural is not None else e.id)
+        one, many = format_shape(e.id), format_shape(e.plural if e.plural is not None else e.id)
+        if one is None or many is None:
+            problems.append(f"line {e.line}: the English text has a '%' printf can't read: {quote(e.id)}")
+            continue
         for f in forms:
-            if f and placeholders(f) not in (one, many):
-                problems.append(f"line {e.line}: placeholders {placeholders(f)} instead of {many}: {quote(e.id)}")
+            shape = format_shape(f) if f else None
+            if f and shape is None:
+                problems.append(f"line {e.line}: a '%' printf can't read (write %% for a percent sign): {quote(f)}")
+            elif f and shape not in (one, many):
+                problems.append(f"line {e.line}: placeholders {shape_text(shape)} instead of {shape_text(many)}: "
+                                f"{quote(e.id)}")
     return comments, header, entries, nplurals, problems
 
 
@@ -389,7 +415,8 @@ def entry_lines(t, e, nplurals):
     out.append("#. German: " + german.replace("\n", "\\n"))
     out.append("#: " + " ".join(t.where[:6]))
     keep = e is not None and (e.plural is None) == (t.en_plural is None)
-    if keep and e.fuzzy:
+    # forms written for another English plural need a look before the launcher uses them again
+    if keep and (e.fuzzy or e.plural != t.en_plural):
         out.append("#, fuzzy")
     out.append("msgid " + quote(t.en))
     if t.en_plural is None:
@@ -445,6 +472,11 @@ def main(argv):
     known = {t.en for t in texts}
     for path in files:
         _, _, entries, _, problems = read_po(path)
+        for t in texts:
+            e = entries.get(t.en)
+            if translated(e) and t.en_plural is not None and e.plural != t.en_plural:
+                problems.append(f"line {e.line}: msgid_plural {quote(e.plural or '')} is not the code's "
+                                f"{quote(t.en_plural)} (run update): {quote(t.en)}")
         done = sum(1 for t in texts if translated(entries.get(t.en)))
         unused = [k for k, e in entries.items() if k not in known and translated(e)]
         print(f"{path.name}: {done} of {len(texts)} translated, {len(unused)} unused, {len(problems)} problems")

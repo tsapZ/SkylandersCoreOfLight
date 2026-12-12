@@ -10,6 +10,14 @@
 #include <string_view>
 #include <vector>
 
+// Tr's result is a format string made from its English argument: clang and GCC check a literal
+// passed to Tr against the arguments of the printf-style call it ends up in (ImGui::Text, snprintf).
+#if defined(__clang__) || defined(__GNUC__)
+#define COL_FORMAT_ARG(index) __attribute__((format_arg(index)))
+#else
+#define COL_FORMAT_ARG(index)
+#endif
+
 namespace coreoflight {
 
 struct MenuLanguage {
@@ -35,7 +43,7 @@ bool MenuGerman();
 
 // The text in the menu language. The const char* overload returns the argument itself or a
 // translation that lives as long as the program.
-const char* Tr(const char* en, const char* de);
+const char* Tr(const char* en, const char* de) COL_FORMAT_ARG(1);
 std::string Tr(const std::string& en, const std::string& de);
 #ifdef _WIN32
 // The same for Windows' own dialogs (UTF-16).
@@ -43,8 +51,9 @@ std::wstring TrW(const char* en, const char* de);
 #endif
 // A counted text's form for n in the menu language, still with its placeholders:
 // TrN(n, "%d figure", "%d figures", "%d Figur", "%d Figuren"). English and German: one or many.
+// A file's forms are used only when its msgid and msgid_plural are this call's two English texts.
 const char* TrN(unsigned long long n, const char* one_en, const char* many_en, const char* one_de,
-                const char* many_de);
+                const char* many_de) COL_FORMAT_ARG(2);
 
 namespace menu_language_detail {
 inline const char* Arg(const std::string& s) { return s.c_str(); }
@@ -88,8 +97,12 @@ struct LanguageFile {
 };
 bool ParseLanguageFile(std::string_view text, LanguageFile& out, std::string& error,
                        std::vector<std::string>* skipped = nullptr);
-// The printf conversions of a text in order ("%s", "%d", "%.1f", "%llu" ...), "%%" left out.
-std::vector<std::string> FormatPlaceholders(std::string_view text);
+// A text read as printf reads it: every '%' starts a token. `conversions` gets the conversions in
+// order ("%s", "%d", "%.1f", "%llu" ...), `percent_signs` counts the "%%". False when a '%' starts
+// anything else: a lone or trailing '%' ("50 % n" reads as "% n"), %n, %S, %C, %I64d, positional
+// %1$s, or a conversion this list doesn't know. Such a translation is never used.
+bool FormatPlaceholders(std::string_view text, std::vector<std::string>& conversions,
+                        int* percent_signs = nullptr);
 // gettext's plural expression (Plural-Forms' "plural=") for n: the form's index, or -1 when the
 // expression is broken.
 int PluralIndex(std::string_view expression, unsigned long long n);

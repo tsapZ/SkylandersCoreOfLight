@@ -3,6 +3,13 @@
 # Run as: cmake -DLANG_DIR=<dir> -DOUT=<file> -P embed_lang.cmake
 
 file(GLOB files RELATIVE "${LANG_DIR}" "${LANG_DIR}/*.po")
+# Only plain names ("fr.po", "pt_br.po"): a name goes into the .cpp as a string literal, and a stray
+# file ("fr (copy).po", "fr.po~") should stop the build rather than ship as a second language.
+foreach(name IN LISTS files)
+  if(NOT name MATCHES "^[a-z_]+\\.po$")
+    message(FATAL_ERROR "lang/${name}: a language file is named like fr.po or pt_br.po ([a-z_]+.po)")
+  endif()
+endforeach()
 list(SORT files)
 set(body "// Written by cmake/embed_lang.cmake from lang/*.po; do not edit.\n#include \"lang_files.h\"\n\nnamespace coreoflight {\nnamespace {\n\n")
 set(table "")
