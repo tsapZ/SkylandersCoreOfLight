@@ -19,6 +19,7 @@
 #include "nxe_art.h"
 #include "platform.h"
 #include "portal/data_folder.h"
+#include "menu_language.h"
 
 namespace coreoflight {
 namespace {
@@ -111,8 +112,8 @@ void FileBrowser::ListSearch() {
     const FoundDisc& d = search_->found[listed_found_];
     if (d.game < 0) continue;  // another disc or version: counted, not offered
     const Game& g = AllGames()[size_t(d.game)];
-    const std::string name = std::string(german_ ? g.name_de : g.name_en) +
-                             (d.languages ? (german_ ? " (PS3-Disc, f\xC3\xBCr die Sprache)" : " (PS3 disc, for its languages)") : "");
+    const std::string name = std::string(Tr(g.name_en, g.name_de)) +
+                             (d.languages ? Tr(" (PS3 disc, for its languages)", " (PS3-Disc, f\xC3\xBCr die Sprache)") : "");
     entries_.push_back({Entry::Kind::kFound, name + "  \xC2\xB7  " + Utf8(d.disc), d.disc});
   }
 }
@@ -148,8 +149,7 @@ void FileBrowser::List(const fs::path& folder) {
     // The disc search first, then the usual places, then every drive.
     if (!folders_only_ && !for_backup_) {
       entries_.push_back({Entry::Kind::kSearch,
-                          german_ ? "Discs suchen (Downloads, Desktop, Dokumente und die Laufwerke)"
-                                  : "Find my discs (Downloads, Desktop, Documents and the drives)",
+                          Tr("Find my discs (Downloads, Desktop, Documents and the drives)", "Discs suchen (Downloads, Desktop, Dokumente und die Laufwerke)"),
                           {}});
     }
 #ifdef _WIN32
@@ -162,15 +162,14 @@ void FileBrowser::List(const fs::path& folder) {
       if (!path.empty()) path = RealFolder(fs::path(path)).wstring();  // Z:\var\home rather than the /home link
       std::error_code ec;
       if (!path.empty() && fs::is_directory(path, ec)) {
-        entries_.push_back({Entry::Kind::kPlace, german_ ? "Linux: Pers\xC3\xB6nlicher Ordner  " + Utf8(fs::path(path))
-                                                         : "Linux: home folder  " + Utf8(fs::path(path)),
+        entries_.push_back({Entry::Kind::kPlace, TrF("Linux: home folder  %s", "Linux: Pers\xC3\xB6nlicher Ordner  %s", Utf8(fs::path(path))),
                             fs::path(path)});
       }
     }
     const std::pair<fs::path, const char*> places[] = {
-        {UserDownloadsDir(), german_ ? "Downloads" : "Downloads"},
-        {DesktopDir(), german_ ? "Desktop" : "Desktop"},
-        {skylanders::DocumentsFolder(), german_ ? "Dokumente" : "Documents"},
+        {UserDownloadsDir(), Tr("Downloads", "Downloads")},
+        {DesktopDir(), Tr("Desktop", "Desktop")},
+        {skylanders::DocumentsFolder(), Tr("Documents", "Dokumente")},
     };
     for (const auto& [p, name] : places) {
       if (!p.empty()) entries_.push_back({Entry::Kind::kPlace, name, p});
@@ -195,11 +194,11 @@ void FileBrowser::List(const fs::path& folder) {
     };
     const std::string home = EnvVarUtf8("HOME");
     if (!home.empty()) {
-      add_place(german_ ? "Pers\xC3\xB6nlicher Ordner  " + home : "Home  " + home, PathFromUtf8(home));
+      add_place(TrF("Home  %s", "Pers\xC3\xB6nlicher Ordner  %s", home), PathFromUtf8(home));
     }
     add_place("Downloads", UserDownloadsDir());
     add_place("Desktop", DesktopDir());
-    add_place(german_ ? "Dokumente" : "Documents", skylanders::DocumentsFolder());
+    add_place(Tr("Documents", "Dokumente"), skylanders::DocumentsFolder());
     for (const fs::path& mount_root : {fs::path("/run/media"), fs::path("/media"), fs::path("/mnt")}) {
       std::error_code outer_ec;
       for (fs::directory_iterator it(mount_root, fs::directory_options::skip_permission_denied, outer_ec), end;
@@ -222,24 +221,21 @@ void FileBrowser::List(const fs::path& folder) {
 #endif
     return;
   }
-  entries_.push_back({Entry::Kind::kUp, german_ ? ".. (eine Ebene h\xC3\xB6her)" : ".. (one level up)", {}});
+  entries_.push_back({Entry::Kind::kUp, Tr(".. (one level up)", ".. (eine Ebene h\xC3\xB6her)"), {}});
   // Choosing the games folder: this one, as the second entry in every folder.
   if (folders_only_) {
     entries_.push_back({Entry::Kind::kThisFolder,
-                        for_wiiu_      ? (german_ ? "Dieses Wii-U-Spiel umwandeln" : "Convert this Wii U game")
-                        : for_3ds_ ? (german_ ? "Diesen Ordner f\xC3\xBCr die 3DS-Spiele nehmen"
-                                            : "Use this folder for the 3DS games")
-                        : for_figures_ ? (german_ ? "Diesen Ordner pr\xC3\xBC" "fen und importieren"
-                                                : "Check and import this folder")
-                        : for_data_  ? (german_ ? "Hier den Ordner Skylanders f\xC3\xBCr die Spieldaten nehmen"
-                                                : "Put the Skylanders data folder here")
-                                     : (german_ ? "Diesen Ordner f\xC3\xBCr die Spiele nehmen" : "Use this folder for the games"),
+                        for_wiiu_      ? Tr("Convert this Wii U game", "Dieses Wii-U-Spiel umwandeln")
+                        : for_3ds_ ? Tr("Use this folder for the 3DS games", "Diesen Ordner f\xC3\xBCr die 3DS-Spiele nehmen")
+                        : for_figures_ ? Tr("Check and import this folder", "Diesen Ordner pr\xC3\xBC" "fen und importieren")
+                        : for_data_  ? Tr("Put the Skylanders data folder here", "Hier den Ordner Skylanders f\xC3\xBCr die Spieldaten nehmen")
+                                     : Tr("Use this folder for the games", "Diesen Ordner f\xC3\xBCr die Spiele nehmen"),
                         folder});
   }
   // A folder with an unpacked disc can be taken as it is.
   if (!folders_only_ && !for_backup_ && IsFile(folder / "default.xex")) {
     entries_.push_back({Entry::Kind::kThisFolder,
-                        german_ ? "Diesen Ordner einlesen (entpackte Disc)" : "Take this folder (an unpacked disc)",
+                        Tr("Take this folder (an unpacked disc)", "Diesen Ordner einlesen (entpackte Disc)"),
                         folder});
   }
   std::vector<std::pair<std::string, fs::path>> folders, isos;
@@ -322,34 +318,32 @@ void FileBrowser::Draw(float width, float height) {
   DrawBackdrop(dl, width, height, {}, true);
   if (folders_only_) {
     Text(dl, bold_, 22 * u, {48 * u, 34 * u}, kDim,
-         for_wiiu_ == 1 ? (german_ ? "SUPERCHARGERS: WII-U-FIGUREN" : "SUPERCHARGERS: WII U FIGURES")
-         : for_wiiu_    ? (german_ ? "IMAGINATORS: WII-U-FIGUREN" : "IMAGINATORS: WII U FIGURES")
-         : for_3ds_ ? (german_ ? "3DS-ORDNER" : "3DS FOLDER")
-         : for_figures_ ? (german_ ? "IMAGINATORS-FIGUREN" : "IMAGINATORS FIGURES")
-         : for_data_  ? (german_ ? "SPIELDATEN-ORDNER" : "DATA FOLDER")
-                      : (german_ ? "SPIELE-ORDNER" : "GAMES FOLDER"));
+         for_wiiu_ == 1 ? Tr("SUPERCHARGERS: WII U FIGURES", "SUPERCHARGERS: WII-U-FIGUREN")
+         : for_wiiu_    ? Tr("IMAGINATORS: WII U FIGURES", "IMAGINATORS: WII-U-FIGUREN")
+         : for_3ds_ ? Tr("3DS FOLDER", "3DS-ORDNER")
+         : for_figures_ ? Tr("IMAGINATORS FIGURES", "IMAGINATORS-FIGUREN")
+         : for_data_  ? Tr("DATA FOLDER", "SPIELDATEN-ORDNER")
+                      : Tr("GAMES FOLDER", "SPIELE-ORDNER"));
     Text(dl, bold_, 40 * u, {46 * u, 56 * u}, kGold,
-         for_wiiu_      ? (german_ ? "Wo liegt deine Wii-U-Version des Spiels?" : "Where is your Wii U copy of the game?")
-         : for_3ds_ ? (german_ ? "Wo liegen deine 3DS-Dumps?" : "Where are your 3DS dumps?")
-         : for_figures_ ? (german_ ? "Welcher Ordner hat die Figurendateien?" : "Which folder has the figure files?")
-         : for_data_  ? (german_ ? "Wohin mit Spielst\xC3\xA4nden und Figuren?" : "Where should saves and figures go?")
-                      : (german_ ? "Wo liegen deine Spiele?" : "Where are your games?"));
+         for_wiiu_      ? Tr("Where is your Wii U copy of the game?", "Wo liegt deine Wii-U-Version des Spiels?")
+         : for_3ds_ ? Tr("Where are your 3DS dumps?", "Wo liegen deine 3DS-Dumps?")
+         : for_figures_ ? Tr("Which folder has the figure files?", "Welcher Ordner hat die Figurendateien?")
+         : for_data_  ? Tr("Where should saves and figures go?", "Wohin mit Spielst\xC3\xA4nden und Figuren?")
+                      : Tr("Where are your games?", "Wo liegen deine Spiele?"));
   } else {
     Text(dl, bold_, 22 * u, {48 * u, 34 * u}, kDim,
-         for_backup_     ? (german_ ? "MEINE DATEN IMPORTIEREN" : "IMPORT MY DATA")
-         : for_sc_language_ ? (german_ ? "SUPERCHARGERS-SPRACHE" : "SUPERCHARGERS LANGUAGE")
-         : for_language_ ? (german_ ? "IMAGINATORS-SPRACHE" : "IMAGINATORS LANGUAGE")
-                         : (german_ ? "DISC EINLESEN" : "ADD A DISC"));
+         for_backup_     ? Tr("IMPORT MY DATA", "MEINE DATEN IMPORTIEREN")
+         : for_sc_language_ ? Tr("SUPERCHARGERS LANGUAGE", "SUPERCHARGERS-SPRACHE")
+         : for_language_ ? Tr("IMAGINATORS LANGUAGE", "IMAGINATORS-SPRACHE")
+                         : Tr("ADD A DISC", "DISC EINLESEN"));
     Text(dl, bold_, 40 * u, {46 * u, 56 * u}, kGold,
-         for_backup_     ? (german_ ? "W\xC3\xA4hle die Datei deines Exports" : "Choose the file you exported")
-         : for_sc_language_ ? (german_ ? "W\xC3\xA4hle eine Xbox-360-Disc von SuperChargers mit der Sprache"
-                                       : "Choose an Xbox 360 disc of SuperChargers with the language")
-         : for_language_ ? (german_ ? "W\xC3\xA4hle deine PS3-Disc von Imaginators" : "Choose your PS3 disc of Imaginators")
-                         : (german_ ? "W\xC3\xA4hle deine Disc (ISO oder entpackter Ordner)"
-                                    : "Choose your disc (ISO or unpacked folder)"));
+         for_backup_     ? Tr("Choose the file you exported", "W\xC3\xA4hle die Datei deines Exports")
+         : for_sc_language_ ? Tr("Choose an Xbox 360 disc of SuperChargers with the language", "W\xC3\xA4hle eine Xbox-360-Disc von SuperChargers mit der Sprache")
+         : for_language_ ? Tr("Choose your PS3 disc of Imaginators", "W\xC3\xA4hle deine PS3-Disc von Imaginators")
+                         : Tr("Choose your disc (ISO or unpacked folder)", "W\xC3\xA4hle deine Disc (ISO oder entpackter Ordner)"));
   }
   const float left = 48 * u, top = 128 * u;
-  std::string where = folder_.empty() ? (german_ ? "Dieser PC" : "This PC") : Utf8(folder_);
+  std::string where = folder_.empty() ? Tr("This PC", "Dieser PC") : Utf8(folder_);
   if (searching_view_ && search_) {
     ListSearch();
     const int folders = search_->folders.load(), isos = search_->isos.load(),
@@ -357,28 +351,22 @@ void FileBrowser::Draw(float width, float height) {
     const int discs = int(entries_.size());
     char status[260];
     // "1 Ordner", "2 ISO-Dateien": the right word for the number, no "Disc(s)".
-    auto count = [](int n, const char* one, const char* many) {
-      return n == 1 ? std::string("1 ") + one : std::to_string(n) + " " + many;
-    };
+    const std::string iso_files = TrNF(isos, "%d ISO file", "%d ISO files", "%d ISO-Datei", "%d ISO-Dateien", isos);
+    const std::string unpacked_discs = TrNF(unpacked, "%d unpacked disc", "%d unpacked discs", "%d entpackte Disc",
+                                            "%d entpackte Discs", unpacked);
     if (!search_->done) {
       std::snprintf(status, sizeof(status),
-                    german_ ? "Suche nach Discs ... %d Ordner, %s und %s durchsucht"
-                            : "Looking for discs ... %d folders, %s and %s searched",
-                    folders,
-                    (german_ ? count(isos, "ISO-Datei", "ISO-Dateien") : count(isos, "ISO file", "ISO files")).c_str(),
-                    (german_ ? count(unpacked, "entpackte Disc", "entpackte Discs")
-                             : count(unpacked, "unpacked disc", "unpacked discs"))
-                        .c_str());
+                    Tr("Looking for discs ... %d folders, %s and %s searched", "Suche nach Discs ... %d Ordner, %s und %s durchsucht"),
+                    folders, iso_files.c_str(), unpacked_discs.c_str());
     } else {
-      const std::string found = german_ ? (discs ? count(discs, "Skylanders-Disc", "Skylanders-Discs") : "keine Skylanders-Disc")
-                                        : (discs ? count(discs, "Skylanders disc", "Skylanders discs") : "no Skylanders disc");
-      const std::string seen = german_ ? count(isos, "ISO-Datei", "ISO-Dateien") + " und " +
-                                            count(unpacked, "entpackte Disc", "entpackte Discs") + " in " +
-                                            count(folders, "Ordner", "Ordnern")
-                                      : count(isos, "ISO file", "ISO files") + " and " +
-                                            count(unpacked, "unpacked disc", "unpacked discs") + " in " +
-                                            count(folders, "folder", "folders");
-      std::snprintf(status, sizeof(status), german_ ? "Fertig: %s gefunden, %s durchsucht" : "Done: found %s, searched %s",
+      const std::string found =
+          discs ? TrNF(discs, "%d Skylanders disc", "%d Skylanders discs", "%d Skylanders-Disc", "%d Skylanders-Discs",
+                       discs)
+                : std::string(Tr("no Skylanders disc", "keine Skylanders-Disc"));
+      const std::string seen =
+          TrF("%s and %s in %s", "%s und %s in %s", iso_files, unpacked_discs,
+              TrNF(folders, "%d folder", "%d folders", "%d Ordner", "%d Ordnern", folders));
+      std::snprintf(status, sizeof(status), Tr("Done: found %s, searched %s", "Fertig: %s gefunden, %s durchsucht"),
                     found.c_str(), seen.c_str());
     }
     where = status;
@@ -440,13 +428,12 @@ void FileBrowser::Draw(float width, float height) {
   if (searching_view_ && n == 0) {
     Text(dl, regular_, 19 * u, {left, list_top + row_h * 0.4f}, kDim,
          search_ && search_->done
-             ? (german_ ? "Keine Skylanders-Disc gefunden. B: selbst einen Ordner w\xC3\xA4hlen."
-                        : "No Skylanders disc found. B: choose a folder yourself.")
-             : (german_ ? "Einen Moment ..." : "One moment ..."));
+             ? Tr("No Skylanders disc found. B: choose a folder yourself.", "Keine Skylanders-Disc gefunden. B: selbst einen Ordner w\xC3\xA4hlen.")
+             : Tr("One moment ...", "Einen Moment ..."));
   } else if (n <= (folders_only_ ? 2 : 1) && !folder_.empty()) {
     Text(dl, regular_, 19 * u, {left, list_top + row_h * (folders_only_ ? 2.2f : 1.2f)}, kDim,
-         folders_only_ ? (german_ ? "Hier sind keine Ordner." : "No folders here.")
-                       : (german_ ? "Hier sind keine ISO-Dateien und keine Ordner." : "No ISO files and no folders here."));
+         folders_only_ ? Tr("No folders here.", "Hier sind keine Ordner.")
+                       : Tr("No ISO files and no folders here.", "Hier sind keine ISO-Dateien und keine Ordner."));
   }
   if (n && (clicked >= 0 || once(ImGuiKey_Enter) || once(ImGuiKey_GamepadFaceDown))) {
     Choose(entries_[clicked >= 0 ? clicked : selected_]);
@@ -472,36 +459,27 @@ void FileBrowser::Draw(float width, float height) {
   float hx = left;
   const float hy = height - 52 * u;
   if (folders_only_) {
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x96" "ffnen / nehmen" : "Open / use");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
+    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), Tr("Open / use", "\xC3\x96" "ffnen / nehmen"));
+    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), Tr("Back", "Zur\xC3\xBC" "ck"));
+    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), Tr("Page", "Seite"));
     Text(dl, regular_, 18 * u, {hx, hy + 2 * u}, kDim,
          // Core of Light #173: a player took this for the Xbox 360 game's folder; say which copy it wants.
-         for_wiiu_ ? (german_ ? "Die Wii-U-Version, nicht die von der Xbox 360: Cemus .wua oder der Ordner mit content\\archives."
-                              : "The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.")
-         : for_3ds_ ? (german_ ? "Dumps deiner Module (.cci, .3ds) hier und zwei Ordner tiefer werden gefunden."
-                             : "Dumps of your cartridges (.cci, .3ds) here and two folders down are found.")
-         : for_figures_ ? (german_ ? "Unterordner z\xC3\xA4hlen mit. Imaginators pr\xC3\xBC" "ft jede Datei selbst; nur echte kommen dazu."
-                                 : "Subfolders count too. Imaginators checks every file itself; only real ones come in.")
-         : for_data_ ? (german_ ? "Darin kommt ein Ordner Skylanders mit allem: Spielst\xC3\xA4nde, Figuren, Profile."
-                              : "A Skylanders folder goes in it with everything: saves, figures, profiles.")
-         : german_ ? "Spiele in diesem Ordner und seinen Unterordnern werden gefunden, mit ihrer Disc; neue kommen hierher."
-                   : "Games in this folder and its subfolders are found, with their disc; new ones go here.");
+         for_wiiu_ ? Tr("The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.", "Die Wii-U-Version, nicht die von der Xbox 360: Cemus .wua oder der Ordner mit content\\archives.")
+         : for_3ds_ ? Tr("Dumps of your cartridges (.cci, .3ds) here and two folders down are found.", "Dumps deiner Module (.cci, .3ds) hier und zwei Ordner tiefer werden gefunden.")
+         : for_figures_ ? Tr("Subfolders count too. Imaginators checks every file itself; only real ones come in.", "Unterordner z\xC3\xA4hlen mit. Imaginators pr\xC3\xBC" "ft jede Datei selbst; nur echte kommen dazu.")
+         : for_data_ ? Tr("A Skylanders folder goes in it with everything: saves, figures, profiles.", "Darin kommt ein Ordner Skylanders mit allem: Spielst\xC3\xA4nde, Figuren, Profile.")
+         : Tr("Games in this folder and its subfolders are found, with their disc; new ones go here.", "Spiele in diesem Ordner und seinen Unterordnern werden gefunden, mit ihrer Disc; neue kommen hierher."));
   } else {
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x96" "ffnen / einlesen" : "Open / add");
-    if (!for_backup_) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Discs suchen" : "Find my discs");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
+    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), Tr("Open / add", "\xC3\x96" "ffnen / einlesen"));
+    if (!for_backup_) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40), Tr("Find my discs", "Discs suchen"));
+    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), Tr("Back", "Zur\xC3\xBC" "ck"));
+    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), Tr("Page", "Seite"));
     Text(dl, regular_, 18 * u, {hx, hy + 2 * u}, kDim,
-         for_backup_ ? (german_ ? "Die .zip aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C oder \xE2\x80\x9E"
-                                  "Spielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C."
-                                : "The .zip from \"Export my data\" or \"Share one game's saves\".")
-         : for_sc_language_ ? (german_ ? "Ihre .iso oder ihr entpackter Ordner, auch ein anderer Build; sie selbst bleibt, wie sie ist."
-                                      : "Its .iso or unpacked folder, another build too; the disc itself stays as it is.")
-         : for_language_ ? (german_ ? "Eine entschl\xC3\xBCsselte .iso oder ihr entpackter Ordner; sie selbst bleibt, wie sie ist."
-                                  : "A decrypted .iso or its unpacked folder; the disc itself stays as it is.")
-         : german_ ? "Die ISO wird in den rom-Ordner entpackt, ein Ordner dorthin kopiert."
-                   : "An ISO is unpacked into the game's rom folder, a folder copied there.");
+         for_backup_ ? Tr("The .zip from \"Export my data\" or \"Share one game's saves\".", "Die .zip aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C oder \xE2\x80\x9E"
+                                  "Spielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C.")
+         : for_sc_language_ ? Tr("Its .iso or unpacked folder, another build too; the disc itself stays as it is.", "Ihre .iso oder ihr entpackter Ordner, auch ein anderer Build; sie selbst bleibt, wie sie ist.")
+         : for_language_ ? Tr("A decrypted .iso or its unpacked folder; the disc itself stays as it is.", "Eine entschl\xC3\xBCsselte .iso oder ihr entpackter Ordner; sie selbst bleibt, wie sie ist.")
+         : Tr("An ISO is unpacked into the game's rom folder, a folder copied there.", "Die ISO wird in den rom-Ordner entpackt, ein Ordner dorthin kopiert."));
   }
   ImGui::End();
 }

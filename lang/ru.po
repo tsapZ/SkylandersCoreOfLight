@@ -1,0 +1,4076 @@
+# Russian menu texts for Core of Light. gettext; format and style: lang/README.md.
+msgid ""
+msgstr ""
+"Project-Id-Version: Core of Light\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2);\n"
+"X-Menu-Setting: russian\n"
+"X-Menu-Name: Русский\n"
+"X-Menu-Locales: ru\n"
+"X-Menu-Decimal: ,\n"
+"X-Menu-Date: dd.mm.yyyy\n"
+
+#. German: SEELENSTEINE
+#: achievements_ui.cpp:132
+msgid "SOUL GEMS"
+msgstr "КАМНИ ДУШ"
+
+#. German: ERFOLGE
+#: achievements_ui.cpp:132
+msgid "ACHIEVEMENTS"
+msgstr "ДОСТИЖЕНИЯ"
+
+#. German: Profil 
+#: achievements_ui.cpp:134 figures_ui.cpp:1001
+msgid "Profile "
+msgstr "Профиль "
+
+#. German: Noch keine Erfolgsliste: das Spiel legt seine Erfolge mit Bildern ab, wenn es einmal etwa eine halbe Minute lief.
+#: achievements_ui.cpp:185
+msgid "No list yet: the game leaves its achievements with their pictures once it ran for about half a minute."
+msgstr "Списка пока нет: игра сохраняет свои достижения с картинками, когда проработает около полуминуты."
+
+#. German: %d von %zu Erfolgen  ·  %u / %u G
+#: achievements_ui.cpp:192
+msgid "%d of %zu achievements  ·  %u / %u G"
+msgstr "Достижения: %d из %zu  ·  %u / %u G"
+
+#. German: PLATIN-TROPHÄE
+#: achievements_ui.cpp:202
+msgid "PLATINUM TROPHY"
+msgstr "ПЛАТИНОВЫЙ ТРОФЕЙ"
+
+#. German: Freigeschaltet am 
+#: achievements_ui.cpp:279 achievements_ui.cpp:354
+msgid "Unlocked on "
+msgstr "Получено "
+
+#. German: Erfolge
+#: achievements_ui.cpp:296 launcher_ui.cpp:3815
+msgid "Achievements"
+msgstr "Достижения"
+
+#. German: Seelensteine
+#: achievements_ui.cpp:296
+msgid "Soul Gems"
+msgstr "Камни Душ"
+
+#. German: Nächster Spielstand
+#: achievements_ui.cpp:300
+msgid "Next save"
+msgstr "След. сохранение"
+
+#. German: Spiel davor
+#: achievements_ui.cpp:302
+msgid "Previous game"
+msgstr "Предыдущая игра"
+
+#. German: Nächstes Spiel
+#: achievements_ui.cpp:303
+msgid "Next game"
+msgstr "Следующая игра"
+
+#. German: Zurück
+#: achievements_ui.cpp:304 ds3_ui.cpp:398 figures_ui.cpp:902 figures_ui.cpp:1550 figures_ui.cpp:1789 file_browser.cpp:463
+msgid "Back"
+msgstr "Назад"
+
+#. German: Vor dem Freischalten: 
+#: achievements_ui.cpp:325
+msgid "Before it is unlocked: "
+msgstr "До получения: "
+
+#. German: Freigeschaltet
+#: achievements_ui.cpp:353
+msgid "Unlocked"
+msgstr "Получено"
+
+#. German:  um 
+#: achievements_ui.cpp:355
+msgid " at "
+msgstr " в "
+
+#. German: Noch nicht freigeschaltet
+#: achievements_ui.cpp:357
+msgid "Not unlocked yet"
+msgstr "Ещё не получено"
+
+#. German: %d von %zu Erfolgen dieses Spiels
+#: achievements_ui.cpp:361
+msgid "%d of this game's %zu achievements"
+msgstr "%d из %zu достижений этой игры"
+
+#. German: Schließen
+#: achievements_ui.cpp:364 launcher_ui.cpp:695
+msgid "Close"
+msgstr "Закрыть"
+
+#. German: Noch keine Seelenstein-Liste: das Spiel legt sie ab, wenn es seine Spielstände liest. Starte es einmal mit diesem Profil.
+#: achievements_ui.cpp:377
+msgid "No Soul Gem list yet: the game leaves it when it reads its saves. Start it once with this profile."
+msgstr "Списка Камней Душ пока нет: игра создаёт его, когда читает сохранения. Запусти её один раз с этим профилем."
+
+#. German: Noch kein Spielstand in diesem Spiel.
+#: achievements_ui.cpp:380
+msgid "No save in this game yet."
+msgstr "В этой игре пока нет сохранений."
+
+#. German: Alle Spielstände
+#: achievements_ui.cpp:389
+msgid "All saves"
+msgstr "Все сохранения"
+
+#. German: Spielstand 
+#: achievements_ui.cpp:390 saves_ui.cpp:77
+msgid "Save "
+msgstr "Сохранение "
+
+#. German: %s  ·  %d von %zu Seelensteinen
+#: achievements_ui.cpp:394
+msgid "%s  ·  %d of %zu Soul Gems"
+msgstr "%s  ·  Камни Душ: %d из %zu"
+
+#. German: einer von zwei
+#: achievements_ui.cpp:457
+msgid "one of two"
+msgstr "один из двух"
+
+#. German: Der Export hat nicht geklappt (der Desktop ist nicht beschreibbar?).
+#: data_transfer.cpp:262 data_transfer.cpp:347
+msgid "The export didn't work (can't write to the desktop?)."
+msgstr "Экспорт не удался (нельзя записать на рабочий стол?)."
+
+#. German: Auf dem Desktop: %s (%zu Figuren, %zu Spielstände und mehr, %zu Spiel-Einstellungen).
+#: data_transfer.cpp:269
+msgid "On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings)."
+msgstr "На рабочем столе: %s (фигурок: %zu, сохранений и прочего: %zu, настроек игр: %zu)."
+
+#. German:  hat noch keine Spielstände.
+#: data_transfer.cpp:345
+msgid " has no saves yet."
+msgstr " — сохранений пока нет."
+
+#. German: Auf dem Desktop: %s (%zu Spielstände%s).
+#: data_transfer.cpp:355
+msgid "On the desktop: %s (%zu saves%s)."
+msgstr "На рабочем столе: %s (сохранений: %zu%s)."
+
+#. German:  und deine Figuren
+#: data_transfer.cpp:357
+msgid " and your figures"
+msgstr " и твои фигурки"
+
+#. German: Die Datei lässt sich nicht lesen.
+#: data_transfer.cpp:380
+msgid "Can't read the file."
+msgstr "Не удаётся прочитать файл."
+
+#. German: Das ist kein Export von „Meine Daten exportieren“.
+#: data_transfer.cpp:393
+msgid "That isn't a file from \"Export my data\"."
+msgstr "Это не файл, созданный через «Экспорт моих данных»."
+
+#. German: Die Datei wurde neu gepackt; nimm bitte die Datei, wie der Export sie gemacht hat.
+#: data_transfer.cpp:450
+msgid "The file was packed again; please take it as the export made it."
+msgstr "Файл был перепакован; возьми его в том виде, в каком его создал экспорт."
+
+#. German: Richte zuerst 
+#: data_transfer.cpp:494
+msgid "Set up "
+msgstr "Сначала настрой "
+
+#. German:  ein, dann importiere seine Spielstände.
+#: data_transfer.cpp:495
+msgid " first, then import its saves."
+msgstr " — потом импортируй сохранения."
+
+#. German: In der Datei ist kein Spielstand.
+#: data_transfer.cpp:517
+msgid "There's no save in the file."
+msgstr "В файле нет сохранений."
+
+#. German: Nichts importiert: Die Datei ist beschädigt.
+#: data_transfer.cpp:591
+msgid "Nothing imported: the file is damaged."
+msgstr "Ничего не импортировано: файл повреждён."
+
+#. German: Nichts importiert: Deine Spielstände ließen sich nicht erst sichern. Läuft das Spiel? Schließe es und versuch es noch einmal.
+#: data_transfer.cpp:598
+msgid "Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again."
+msgstr "Ничего не импортировано: не удалось сначала скопировать твои сохранения. Игра запущена? Закрой её и попробуй снова."
+
+#. German: Nichts importiert: Die Spielstände ließen sich nicht schreiben (Platte voll?).
+#: data_transfer.cpp:631
+msgid "Nothing imported: the saves couldn't be written (is the disk full?)."
+msgstr "Ничего не импортировано: не удалось записать сохранения (диск заполнен?)."
+
+#. German: Nichts importiert: Die Spielstände sind in Benutzung. Schließe das Spiel und versuch es noch einmal.
+#: data_transfer.cpp:669
+msgid "Nothing imported: the game's saves are in use. Close the game and try again."
+msgstr "Ничего не импортировано: сохранения игры заняты. Закрой игру и попробуй снова."
+
+#. German: %s: Die Spielstände aus der Datei sind drin (%zu).
+#: data_transfer.cpp:743
+msgid "%s: the file's saves are in (%zu)."
+msgstr "%s: сохранения из файла перенесены (%zu)."
+
+#. German:  Deine bisherigen sind in den Kopien (%zu, RT auf der Karte).
+#: data_transfer.cpp:748
+msgid " Yours are in the copies (%zu, RT on its card)."
+msgstr " Твои прежние — в копиях (%zu, RT на карточке)."
+
+#. German:  Figuren: %zu neu, %zu schon da.
+#: data_transfer.cpp:753
+msgid " Figures: %zu new, %zu there already."
+msgstr " Фигурки: новых %zu, уже были %zu."
+
+#. German: Import: %zu neu, %zu schon da.
+#: data_transfer.cpp:758
+msgid "Import: %zu new, %zu there already."
+msgstr "Импорт: новых %zu, уже были %zu."
+
+#. German:  Einstellungen von 1 Spiel ersetzt.
+#: data_transfer.cpp:764
+msgid " One game's settings replaced."
+msgstr " Настройки одной игры заменены."
+
+#. German:  Einstellungen von %zu Spielen ersetzt.
+#: data_transfer.cpp:766
+msgid " %zu games' settings replaced."
+msgstr " Заменены настройки игр: %zu."
+
+#. German:  Behalten (deins ist anders): 
+#: data_transfer.cpp:772
+msgid " Kept (yours differ): "
+msgstr " Оставлены (твои отличаются): "
+
+#. German:  Einstellungen nicht eingerichteter Spiele warten, bis sie eingerichtet sind: dann noch einmal importieren.
+#: data_transfer.cpp:778
+msgid " Settings of games not set up yet wait until they are: then import again."
+msgstr " Настройки игр, которые ещё не настроены, подождут: настрой их и импортируй снова."
+
+#. German:  Nicht lesbar: 
+#: data_transfer.cpp:781
+msgid " Couldn't read: "
+msgstr " Нечитаемых файлов: "
+
+#. German:  Dateien.
+#: data_transfer.cpp:783
+msgid " files."
+msgstr " шт."
+
+#. German: Xbox-360-Disc (ISO)
+#: disc_import.cpp:152 disc_import.cpp:178
+msgid "Xbox 360 disc (ISO)"
+msgstr "Диск Xbox 360 (ISO)"
+
+#. German: Alle Dateien
+#: disc_import.cpp:153 disc_import.cpp:179
+msgid "All files"
+msgstr "Все файлы"
+
+#. German: Eigene Skylanders-Disc (Xbox 360, ISO) wählen
+#: disc_import.cpp:156
+msgid "Choose your own Skylanders disc (Xbox 360, ISO)"
+msgstr "Выбери свой диск Skylanders (Xbox 360, ISO)"
+
+#. German: Ordner mit der entpackten Disc (mit default.xex) wählen
+#: disc_import.cpp:197
+msgid "Choose the folder with the unpacked disc (with default.xex)"
+msgstr "Выбери папку с распакованным диском (с default.xex)"
+
+#. German: In dem Ordner ist kein default.xex (die entpackte Disc fehlt).
+#: disc_import.cpp:274
+msgid "That folder has no default.xex (the unpacked disc is missing)."
+msgstr "В этой папке нет default.xex (распакованного диска нет)."
+
+#. German: Das ist eine PS3-Disc. Die Spiele brauchen ihre Xbox-360-Disc; eine PS3-Disc hilft nur Imaginators, für seine Sprachen (Einstellungen von Core of Light > Imaginators-Sprache).
+#: disc_import.cpp:281
+msgid "That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its languages (Launcher settings > Imaginators language)."
+msgstr "Это диск PS3. Играм нужен их диск Xbox 360; диск PS3 помогает только Imaginators — для языков (Настройки Core of Light > Язык Imaginators)."
+
+#. German: Das ist keine Xbox-360-Disc (ISO).
+#: disc_import.cpp:288
+msgid "That isn't an Xbox 360 disc (ISO)."
+msgstr "Это не диск Xbox 360 (ISO)."
+
+#. German: Auf der Disc ist kein default.xex.
+#: disc_import.cpp:293
+msgid "The disc has no default.xex."
+msgstr "На диске нет default.xex."
+
+#. German: Diese SuperChargers-Disc ist ein anderer Build und läuft so nicht. Ihre Sprachen gehen aber: Einstellungen von Core of Light > SuperChargers-Sprache (SuperChargers zuerst von einer passenden Disc einrichten).
+#: disc_import.cpp:309
+msgid "This SuperChargers disc is another build and can't run as it is, but its languages can: Launcher settings > SuperChargers language (set SuperChargers up from a matching disc first)."
+msgstr "Этот диск SuperChargers — другая сборка и так не запустится, но его языки подойдут: Настройки Core of Light > Язык SuperChargers (сначала настрой SuperChargers с подходящего диска)."
+
+#. German: : Das ist ein anderer Build (Version %s, Region %s), nicht die Disc, für die der Port gemacht ist. Sein Code unterscheidet sich; das Spiel kann ihn nicht ausführen, deshalb wird er nicht eingerichtet. Nimm die Disc, die auf der Seite des Spiels steht.
+#: disc_import.cpp:326
+msgid ": this is another build (version %s, region %s), not the disc the port is made for. Its code differs, so the game can't run it and it isn't set up. Use the disc named on the game's page."
+msgstr ": это другая сборка (версия %s, регион %s), а не диск, под который сделан порт. Её код отличается, поэтому игра не может её запустить, и диск не настроен. Возьми диск, указанный на странице игры."
+
+#. German: Diese Disc kennt Core of Light nicht: ein anderes Spiel oder ein anderer Build (jedes Spiel ist für den Code einer Disc gemacht, meist der europäischen; siehe die Seite des Spiels). Was für eine Disc es ist, steht in Problem melden.
+#: disc_import.cpp:335
+msgid "Core of Light doesn't know this disc: another game or another build (each game is made for one disc's code, mostly the European one's; see the game's page). Report a problem says which disc it is."
+msgstr "Core of Light не знает этот диск: другая игра или другая сборка (каждая игра сделана под код одного диска, обычно европейского; см. страницу игры). Какой это диск, покажет «Сообщить о проблеме»."
+
+#. German: : das Spiel ist noch nicht installiert (erst das Spiel, dann die Disc).
+#: disc_import.cpp:346
+msgid ": the game isn't installed yet (the game first, then its disc)."
+msgstr ": игра ещё не установлена (сначала игра, потом диск)."
+
+#. German: : der Ordner ist keine vollständige Kopie der Disc, es fehlt %s (* ist ein Sprachordner wie eng). Manche Entpack-Programme lassen die Ordner in den Ordnern der Disc weg; nimm stattdessen die ISO.
+#: disc_import.cpp:355
+msgid ": the folder isn't a complete copy of the disc, %s is missing (* is a language folder such as eng). Some extract tools leave out the folders inside the disc's folders; pick the ISO instead."
+msgstr ": папка — не полная копия диска, нет %s (* — папка языка, например eng). Некоторые программы распаковки пропускают папки внутри папок диска; выбери лучше ISO."
+
+#. German: : die Disc ist schon eingerichtet.
+#: disc_import.cpp:373
+msgid ": the disc is set up already."
+msgstr ": диск уже настроен."
+
+#. German: : nicht genug Platz auf dem Laufwerk (%s frei, %s nötig).
+#: disc_import.cpp:399
+msgid ": not enough room on the drive (%s free, %s needed)."
+msgstr ": на накопителе мало места (свободно %s, нужно %s)."
+
+#. German: : die Disc wird in den rom-Ordner des Spiels kopiert ...
+#: disc_import.cpp:413
+msgid ": copying the disc into the game's rom folder ..."
+msgstr ": диск копируется в папку rom игры ..."
+
+#. German: kann nicht kopieren: 
+#: disc_import.cpp:424
+msgid "cannot copy: "
+msgstr "не удаётся скопировать: "
+
+#. German: : die Disc wird in den rom-Ordner des Spiels entpackt ...
+#: disc_import.cpp:432
+msgid ": unpacking the disc into the game's rom folder ..."
+msgstr ": диск распаковывается в папку rom игры ..."
+
+#. German: : Einlesen abgebrochen, die Disc ist nicht eingerichtet.
+#: disc_import.cpp:444
+msgid ": stopped, the disc isn't set up."
+msgstr ": прервано, диск не настроен."
+
+#. German: : Entpacken fehlgeschlagen (
+#: disc_import.cpp:447
+msgid ": unpacking failed ("
+msgstr ": ошибка распаковки ("
+
+#. German: : Disc eingerichtet, bereit zum Spielen.
+#: disc_import.cpp:464
+msgid ": disc set up, ready to play."
+msgstr ": диск настроен, можно играть."
+
+#. German: Europa
+#: ds3_games.cpp:130
+msgid "Europe"
+msgstr "Европа"
+
+#. German: Australien
+#: ds3_games.cpp:134
+msgid "Australia"
+msgstr "Австралия"
+
+#. German: Die 3DS-Spiele gibt es bisher nur für Windows.
+#: ds3_games.cpp:265
+msgid "The 3DS games are Windows-only so far."
+msgstr "Игры 3DS пока есть только для Windows."
+
+#. German: Offline: nichts heruntergeladen.
+#: ds3_games.cpp:273
+msgid "Offline: nothing downloaded."
+msgstr "Офлайн: ничего не загружено."
+
+#. German: Keine Verbindung zu GitHub, oder dort gibt es das Spiel noch nicht.
+#: ds3_games.cpp:277
+msgid "No connection to GitHub, or the game isn't there yet."
+msgstr "Нет связи с GitHub, или игры там ещё нет."
+
+#. German: Der Download hat nicht geklappt.
+#: ds3_games.cpp:284
+msgid "The download didn't work."
+msgstr "Загрузка не удалась."
+
+#. German: Das Paket ist anders aufgebaut als erwartet.
+#: ds3_games.cpp:290
+msgid "The package isn't laid out as expected."
+msgstr "Пакет устроен не так, как ожидалось."
+
+#. German: Konnte nicht schreiben: 
+#: ds3_games.cpp:320 ds3_games.cpp:327
+msgid "Couldn't write: "
+msgstr "Не удалось записать: "
+
+#. German: Die Spieldateien ließen sich nicht verschieben (läuft das Spiel noch?).
+#: ds3_games.cpp:345
+msgid "The game files couldn't be moved (is the game still running?)."
+msgstr "Не удалось переместить файлы игры (игра ещё запущена?)."
+
+#. German: Der alte Ordner ließ sich nicht ersetzen (läuft das Spiel noch?).
+#: ds3_games.cpp:353
+msgid "The old folder couldn't be replaced (is the game still running?)."
+msgstr "Не удалось заменить старую папку (игра ещё запущена?)."
+
+#. German: Der neue Ordner ließ sich nicht an seinen Platz bringen.
+#: ds3_games.cpp:365
+msgid "The new folder couldn't be put in place."
+msgstr "Не удалось поставить новую папку на место."
+
+#. German: Dieser Dump ist nicht die europäische Fassung, für die das Spiel gemacht ist.
+#: ds3_games.cpp:374
+msgid "This dump isn't the European edition the game was made for."
+msgstr "Этот дамп — не европейское издание, под которое сделана игра."
+
+#. German: Die Einrichtung ließ sich nicht starten.
+#: ds3_games.cpp:379
+msgid "The setup couldn't be started."
+msgstr "Не удалось запустить настройку."
+
+#. German: Abgebrochen.
+#: ds3_games.cpp:384
+msgid "Cancelled."
+msgstr "Отменено."
+
+#. German: Die Einrichtung hat nicht geklappt: der Dump ist verschlüsselt, lege boot9.bin deiner Konsole daneben.
+#: ds3_games.cpp:391
+msgid "The setup didn't work: the dump is encrypted, put your console's boot9.bin next to it."
+msgstr "Настройка не удалась: дамп зашифрован, положи рядом с ним boot9.bin своей консоли."
+
+#. German: Die Einrichtung hat nicht geklappt.
+#: ds3_games.cpp:394
+msgid "The setup didn't work."
+msgstr "Настройка не удалась."
+
+#. German:  ist bereit.
+#: ds3_games.cpp:399
+msgid " is ready."
+msgstr " — готово."
+
+#. German: Das Spiel ist noch nicht installiert (Y).
+#: ds3_games.cpp:443
+msgid "The game isn't installed yet (Y)."
+msgstr "Игра ещё не установлена (Y)."
+
+#. German: Das Spiel ist noch nicht eingerichtet.
+#: ds3_games.cpp:447
+msgid "The game isn't set up yet."
+msgstr "Игра ещё не настроена."
+
+#. German: Das Spiel ließ sich nicht starten.
+#: ds3_games.cpp:454
+msgid "The game couldn't be started."
+msgstr "Не удалось запустить игру."
+
+#. German: Einen Moment, erst wird das Spiel fertig eingerichtet.
+#: ds3_ui.cpp:151
+msgid "One moment, the game is being set up first."
+msgstr "Минутку, сначала игра будет настроена."
+
+#. German: Bisher läuft nur die europäische Fassung dieses Spiels.
+#: ds3_ui.cpp:157 ds3_ui.cpp:183
+msgid "Only the European edition of this game runs so far."
+msgstr "Пока работает только европейское издание этой игры."
+
+#. German: Das Spiel startet ...
+#: ds3_ui.cpp:173 ds3_ui.cpp:239
+msgid "The game is starting ..."
+msgstr "Игра запускается ..."
+
+#. German: %d Spiel(e) gefunden.
+#: ds3_ui.cpp:219
+msgid "%d game(s) found."
+msgstr "Найдено игр: %d."
+
+#. German: Noch nicht installiert
+#: ds3_ui.cpp:255
+msgid "Not installed yet"
+msgstr "Ещё не установлено"
+
+#. German: Version 
+#: ds3_ui.cpp:256
+msgid "Version "
+msgstr "Версия "
+
+#. German: %s ist da (Y)
+#: ds3_ui.cpp:259
+msgid "%s is out (Y)"
+msgstr "Вышла версия %s (Y)"
+
+#. German: Dumps aus: 
+#: ds3_ui.cpp:267
+msgid "Dumps from: "
+msgstr "Дампы из: "
+
+#. German: Installiert nach: 
+#: ds3_ui.cpp:268
+msgid "Installs to: "
+msgstr "Установка в: "
+
+#. German: Suche die 3DS-Spiele ...
+#: ds3_ui.cpp:300
+msgid "Looking for the 3DS games ..."
+msgstr "Поиск игр 3DS ..."
+
+#. German: Hier sind noch keine 3DS-Spiele.
+#: ds3_ui.cpp:303
+msgid "No 3DS games here yet."
+msgstr "Здесь пока нет игр 3DS."
+
+#. German: Lege Dumps deiner eigenen Module (.cci oder .3ds, die europäische Fassung) in diesen Ordner, oder wähle mit X einen anderen. Gesucht wird auch zwei Ordner tief.
+#: ds3_ui.cpp:305
+msgid "Put dumps of your own cartridges (.cci or .3ds, the European edition) in this folder, or pick another one with X. Folders two levels down count too."
+msgstr "Положи в эту папку дампы своих картриджей (.cci или .3ds, европейское издание) или выбери другую кнопкой X. Поиск идёт и на две папки вглубь."
+
+#. German: Wird eingerichtet ...
+#: ds3_ui.cpp:356
+msgid "Setting up ..."
+msgstr "Настройка ..."
+
+#. German: Wird geladen ...
+#: ds3_ui.cpp:357
+msgid "Downloading ..."
+msgstr "Загрузка ..."
+
+#. German: Nur EU-Fassung
+#: ds3_ui.cpp:358
+msgid "Europe only"
+msgstr "Только Европа"
+
+#. German: Installieren (A)
+#: ds3_ui.cpp:359
+msgid "Install (A)"
+msgstr "Установить (A)"
+
+#. German: Einrichten (A)
+#: ds3_ui.cpp:360
+msgid "Set up (A)"
+msgstr "Настроить (A)"
+
+#. German: Bereit
+#: ds3_ui.cpp:361 launcher_ui.cpp:1131
+msgid "Ready"
+msgstr "Готово"
+
+#. German: %s: die Spieldateien werden aus deinem Dump gemacht ...
+#: ds3_ui.cpp:377
+msgid "%s: making the game files from your dump ..."
+msgstr "%s: файлы игры создаются из твоего дампа ..."
+
+#. German: %s wird geladen ... %d %%
+#: ds3_ui.cpp:380
+msgid "Getting %s ... %d %%"
+msgstr "Загрузка: %s ... %d %%"
+
+#. German: Starten
+#: ds3_ui.cpp:392 launcher_ui.cpp:3811
+msgid "Play"
+msgstr "Играть"
+
+#. German: Aktualisieren
+#: ds3_ui.cpp:395 launcher_ui.cpp:2318
+msgid "Update"
+msgstr "Обновить"
+
+#. German: Neu installieren
+#: ds3_ui.cpp:395
+msgid "Reinstall"
+msgstr "Переустановить"
+
+#. German: Ordner wählen
+#: ds3_ui.cpp:397
+msgid "Pick folder"
+msgstr "Выбрать папку"
+
+#. German: Imaginators ist nicht installiert: die Prüfung braucht das Spiel.
+#: figure_import.cpp:71
+msgid "Imaginators isn't installed: the check needs the game."
+msgstr "Imaginators не установлена: для проверки нужна игра."
+
+#. German: keine 1024 Bytes
+#: figure_import.cpp:97
+msgid "not 1024 bytes"
+msgstr "не 1024 байта"
+
+#. German: Kopf-Prüfsumme falsch
+#: figure_import.cpp:104
+msgid "header checksum wrong"
+msgstr "неверная контрольная сумма заголовка"
+
+#. German: aus %s (macht das Portal-Menü selbst)
+#: figure_import.cpp:110
+msgid "from %s (the portal menu makes those)"
+msgstr "из %s (такие создаёт меню портала)"
+
+#. German: unbekanntes Spielzeug
+#: figure_import.cpp:111
+msgid "unknown toy"
+msgstr "неизвестная игрушка"
+
+#. German: Keine Imaginators-Figuren gefunden (%zu übersprungen).
+#: figure_import.cpp:132
+msgid "No Imaginators figures found (%zu skipped)."
+msgstr "Фигурки Imaginators не найдены (пропущено: %zu)."
+
+#. German: Keine Imaginators-Figuren gefunden.
+#: figure_import.cpp:134
+msgid "No Imaginators figures found."
+msgstr "Фигурки Imaginators не найдены."
+
+#. German: Diese Imaginators-Version kann die Figuren noch nicht prüfen: bitte aktualisieren.
+#: figure_import.cpp:148
+msgid "This Imaginators version can't check figures yet: please update it."
+msgstr "Эта версия Imaginators пока не умеет проверять фигурки: обнови её."
+
+#. German: Imaginators hat die Figuren nicht geprüft (siehe Problem melden).
+#: figure_import.cpp:169
+msgid "Imaginators didn't check the figures (see Report a problem)."
+msgstr "Imaginators не проверила фигурки (см. «Сообщить о проблеме»)."
+
+#. German: vom Spiel abgelehnt
+#: figure_import.cpp:185
+msgid "refused by the game"
+msgstr "отклонено игрой"
+
+#. German: konnte nicht schreiben
+#: figure_import.cpp:197
+msgid "couldn't write"
+msgstr "не удалось записать"
+
+#. German: %zu neu, %zu schon da
+#: figure_import.cpp:206
+msgid "%zu new, %zu already there"
+msgstr "новых: %zu, уже были: %zu"
+
+#. German: , %zu übersprungen (%s)
+#: figure_import.cpp:208
+msgid ", %zu skipped (%s)"
+msgstr ", пропущено: %zu (%s)"
+
+#. German: Magie
+#: figures_ui.cpp:85
+msgid "Magic"
+msgstr "Магия"
+
+#. German: Erde
+#: figures_ui.cpp:86
+msgid "Earth"
+msgstr "Земля"
+
+#. German: Wasser
+#: figures_ui.cpp:87
+msgid "Water"
+msgstr "Вода"
+
+#. German: Feuer
+#: figures_ui.cpp:88
+msgid "Fire"
+msgstr "Огонь"
+
+#. German: Technik
+#: figures_ui.cpp:89
+msgid "Tech"
+msgstr "Техника"
+
+#. German: Untot
+#: figures_ui.cpp:90
+msgid "Undead"
+msgstr "Нежить"
+
+#. German: Leben
+#: figures_ui.cpp:91
+msgid "Life"
+msgstr "Жизнь"
+
+#. German: Luft
+#: figures_ui.cpp:92
+msgid "Air"
+msgstr "Воздух"
+
+#. German: Licht
+#: figures_ui.cpp:93
+msgid "Light"
+msgstr "Свет"
+
+#. German: Dunkelheit
+#: figures_ui.cpp:94
+msgid "Dark"
+msgstr "Тьма"
+
+#. German: Kaos
+#: figures_ui.cpp:95
+msgid "Kaos"
+msgstr "Каос"
+
+#. German: Skylander
+#: figures_ui.cpp:146
+msgid "Skylanders"
+msgstr "Skylanders"
+
+#. German: Varianten
+#: figures_ui.cpp:149
+msgid "Variants"
+msgstr "Варианты"
+
+#. German: Seltene Varianten
+#: figures_ui.cpp:149
+msgid "Chase Variants"
+msgstr "Редкие варианты"
+
+#. German: Magische Objekte
+#: figures_ui.cpp:150
+msgid "Items"
+msgstr "Магические предметы"
+
+#. German: Sidekicks
+#: figures_ui.cpp:150
+msgid "Sidekicks"
+msgstr "Помощники"
+
+#. German: LightCore
+#: figures_ui.cpp:150
+msgid "LightCores"
+msgstr "LightCore"
+
+#. German: Giants
+#: figures_ui.cpp:151
+msgid "Giants"
+msgstr "Giants"
+
+#. German: Swapper
+#: figures_ui.cpp:151
+msgid "Swappers"
+msgstr "Swappers"
+
+#. German: Fallen-Meister
+#: figures_ui.cpp:151
+msgid "Trap Masters"
+msgstr "Мастера ловушек"
+
+#. German: Fallen
+#: figures_ui.cpp:152 figures_ui.cpp:1131
+msgid "Traps"
+msgstr "Ловушки"
+
+#. German: Minis
+#: figures_ui.cpp:152
+msgid "Minis"
+msgstr "Мини"
+
+#. German: Eons Elite
+#: figures_ui.cpp:152
+msgid "Eon's Elite"
+msgstr "Элита Эона"
+
+#. German: Fahrzeuge
+#: figures_ui.cpp:153 figures_ui.cpp:1132
+msgid "Vehicles"
+msgstr "Транспорт"
+
+#. German: Fahrzeug-Varianten
+#: figures_ui.cpp:153
+msgid "Vehicle Variants"
+msgstr "Варианты транспорта"
+
+#. German: SuperChargers
+#: figures_ui.cpp:154
+msgid "SuperChargers"
+msgstr "SuperChargers"
+
+#. German: Sensei
+#: figures_ui.cpp:154
+msgid "Senseis"
+msgstr "Сенсеи"
+
+#. German: Sensei-Varianten
+#: figures_ui.cpp:154
+msgid "Sensei Variants"
+msgstr "Варианты сенсеев"
+
+#. German: Schurken-Sensei
+#: figures_ui.cpp:155
+msgid "Villain Senseis"
+msgstr "Сенсеи-злодеи"
+
+#. German: Schurken-Varianten
+#: figures_ui.cpp:155
+msgid "Villain Variants"
+msgstr "Варианты злодеев"
+
+#. German: Kreationskristalle
+#: figures_ui.cpp:156
+msgid "Creation Crystals"
+msgstr "Кристаллы созидания"
+
+#. German: Serie 
+#: figures_ui.cpp:166
+msgid "Series "
+msgstr "Серия "
+
+#. German: Variante
+#: figures_ui.cpp:169
+msgid "Variant"
+msgstr "Вариант"
+
+#. German: Seltene Variante
+#: figures_ui.cpp:169
+msgid "Chase"
+msgstr "Редкий вариант"
+
+#. German: Fahrzeug
+#: figures_ui.cpp:169
+msgid "Vehicle"
+msgstr "Транспорт"
+
+#. German: Falle
+#: figures_ui.cpp:169
+msgid "Trap"
+msgstr "Ловушка"
+
+#. German: Fallen-Meister
+#: figures_ui.cpp:170
+msgid "Trap Master"
+msgstr "Мастер ловушек"
+
+#. German: Mini-Skylander
+#: figures_ui.cpp:171
+msgid "Mini"
+msgstr "Мини"
+
+#. German: Kreationskristall
+#: figures_ui.cpp:171
+msgid "Creation Crystal"
+msgstr "Кристалл созидания"
+
+#. German: Schurken-Sensei
+#: figures_ui.cpp:171
+msgid "Villain Sensei"
+msgstr "Сенсей-злодей"
+
+#. German: %u Std. %u Min.
+#: figures_ui.cpp:203
+msgid "%u h %u min"
+msgstr "%u ч %u мин"
+
+#. German: %u Min.
+#: figures_ui.cpp:205
+msgid "%u min"
+msgstr "%u мин"
+
+#. German: Unbekannt
+#: figures_ui.cpp:365
+msgid "Unknown"
+msgstr "Неизвестно"
+
+#. German: Die Favoriten ließen sich nicht speichern.
+#: figures_ui.cpp:666
+msgid "Could not save the favourites."
+msgstr "Не удалось сохранить избранное."
+
+#. German: %s ist jetzt ein Favorit.
+#: figures_ui.cpp:668
+msgid "%s is a favourite now."
+msgstr "%s теперь в избранном."
+
+#. German: %s ist kein Favorit mehr.
+#: figures_ui.cpp:669
+msgid "%s is no favourite any more."
+msgstr "%s больше не в избранном."
+
+#. German: Angriffe
+#: figures_ui.cpp:806
+msgid "Attacks"
+msgstr "Атаки"
+
+#. German: Grund-Upgrades
+#: figures_ui.cpp:807
+msgid "Basic upgrades"
+msgstr "Базовые улучшения"
+
+#. German: Seelenstein
+#: figures_ui.cpp:808
+msgid "Soul Gem"
+msgstr "Камень Души"
+
+#. German: Pfad
+#: figures_ui.cpp:810 figures_ui.cpp:1412
+msgid "Path"
+msgstr "Путь"
+
+#. German: Gekauft
+#: figures_ui.cpp:895
+msgid "Bought"
+msgstr "Куплено"
+
+#. German: Noch nicht gekauft
+#: figures_ui.cpp:895
+msgid "Not bought yet"
+msgstr "Ещё не куплено"
+
+#. German: UPGRADES
+#: figures_ui.cpp:989
+msgid "UPGRADES"
+msgstr "УЛУЧШЕНИЯ"
+
+#. German: FIGUREN
+#: figures_ui.cpp:989 figures_ui.cpp:990
+msgid "FIGURES"
+msgstr "ФИГУРКИ"
+
+#. German: Rangliste
+#: figures_ui.cpp:993 figures_ui.cpp:1549
+msgid "Leaderboard"
+msgstr "Рейтинг"
+
+#. German: Alle Magischen Objekte
+#: figures_ui.cpp:995
+msgid "Every magic item"
+msgstr "Все магические предметы"
+
+#. German: Meine Magischen Objekte
+#: figures_ui.cpp:996
+msgid "My magic items"
+msgstr "Мои магические предметы"
+
+#. German: Alle Favoriten
+#: figures_ui.cpp:998
+msgid "Every favourite"
+msgstr "Всё избранное"
+
+#. German: Meine Favoriten
+#: figures_ui.cpp:998
+msgid "My favourites"
+msgstr "Моё избранное"
+
+#. German: Alle Skylander
+#: figures_ui.cpp:999 figures_ui.cpp:1528
+msgid "Every Skylander"
+msgstr "Все Skylanders"
+
+#. German: Meine Skylander
+#: figures_ui.cpp:999
+msgid "My Skylanders"
+msgstr "Мои Skylanders"
+
+#. German: Alle Spiele
+#: figures_ui.cpp:1058
+msgid "Every game"
+msgstr "Все игры"
+
+#. German: Favoriten
+#: figures_ui.cpp:1059
+msgid "Favourites"
+msgstr "Избранное"
+
+#. German: Magische Objekte
+#: figures_ui.cpp:1060
+msgid "Magic items"
+msgstr "Магические предметы"
+
+#. German: Alle
+#: figures_ui.cpp:1130
+msgid "All"
+msgstr "Все"
+
+#. German: Kristalle
+#: figures_ui.cpp:1133
+msgid "Crystals"
+msgstr "Кристаллы"
+
+#. German: Von deinen Favoriten ist keine Figur da (X: alle Skylander).
+#: figures_ui.cpp:1199
+msgid "None of your favourites is among your figures (X: every Skylander)."
+msgstr "Ни одной фигурки из избранного у тебя нет (X: все Skylanders)."
+
+#. German: Keine Skylander.
+#: figures_ui.cpp:1200
+msgid "No Skylanders."
+msgstr "Нет Skylanders."
+
+#. German: Hier sind noch keine Figuren (Ordner Dokumente\Skylanders\Figures).
+#: figures_ui.cpp:1201
+msgid "No figures here yet (folder Documents\\Skylanders\\Figures)."
+msgstr "Здесь пока нет фигурок (папка Documents\\Skylanders\\Figures)."
+
+#. German: noch nie gespielt
+#: figures_ui.cpp:1252
+msgid "never played"
+msgstr "ни разу не играли"
+
+#. German: Stufe %u  ·  %u Gold
+#: figures_ui.cpp:1255
+msgid "Level %u  ·  %u gold"
+msgstr "Уровень %u  ·  %u золота"
+
+#. German: nicht dabei
+#: figures_ui.cpp:1259
+msgid "not owned"
+msgstr "нет у меня"
+
+#. German: hab ich (ohne Datei)
+#: figures_ui.cpp:1261
+msgid "I own it (no file)"
+msgstr "есть у меня (без файла)"
+
+#. German: noch nicht gespielt
+#: figures_ui.cpp:1263
+msgid "not played yet"
+msgstr "ещё не играли"
+
+#. German: Es gibt kein anderes Profil (Profile: Back im Startbildschirm).
+#: figures_ui.cpp:1283
+msgid "There is no other profile (Profiles: Back on the start screen)."
+msgstr "Другого профиля нет (Профили: Back на начальном экране)."
+
+#. German: Erst das Spiel beenden: Es könnte die Figur noch schreiben.
+#: figures_ui.cpp:1295
+msgid "Close the game first: it could still write this figure."
+msgstr "Сначала закрой игру: она ещё может записывать эту фигурку."
+
+#. German: Noch kein Upgrade-Baum: Das Spiel legt ihn ab, wenn die Figur einmal darin war.
+#: figures_ui.cpp:1322
+msgid "No upgrade tree yet: the game leaves it once the figure has been in it."
+msgstr "Дерева улучшений пока нет: игра создаёт его, когда фигурка в ней побывает."
+
+#. German: Leere Falle
+#: figures_ui.cpp:1377
+msgid "Empty trap"
+msgstr "Пустая ловушка"
+
+#. German: Gefangen: 
+#: figures_ui.cpp:1379
+msgid "Caught: "
+msgstr "Поймано: "
+
+#. German:  (entwickelt)
+#: figures_ui.cpp:1380
+msgid " (evolved)"
+msgstr " (развитый)"
+
+#. German: Stufe %u
+#: figures_ui.cpp:1388
+msgid "Level %u"
+msgstr "Уровень %u"
+
+#. German: Spielzeit
+#: figures_ui.cpp:1408 figures_ui.cpp:1573
+msgid "Play time"
+msgstr "Время игры"
+
+#. German: Upgrades
+#: figures_ui.cpp:1410 figures_ui.cpp:1526 figures_ui.cpp:1574
+msgid "Upgrades"
+msgstr "Улучшения"
+
+#. German: erster
+#: figures_ui.cpp:1412
+msgid "first"
+msgstr "первый"
+
+#. German: zweiter
+#: figures_ui.cpp:1412
+msgid "second"
+msgstr "второй"
+
+#. German: Imaginator
+#: figures_ui.cpp:1415
+msgid "Imaginator"
+msgstr "Imaginator"
+
+#. German: Spitzname
+#: figures_ui.cpp:1416
+msgid "Nickname"
+msgstr "Прозвище"
+
+#. German: Ritter
+#: figures_ui.cpp:1424
+msgid "Knight"
+msgstr "Рыцарь"
+
+#. German: Säbelrassler
+#: figures_ui.cpp:1424
+msgid "Swashbuckler"
+msgstr "Фехтовальщик"
+
+#. German: Boxer
+#: figures_ui.cpp:1424
+msgid "Brawler"
+msgstr "Боец"
+
+#. German: Wächter
+#: figures_ui.cpp:1425
+msgid "Sentinel"
+msgstr "Страж"
+
+#. German: Schnellschütze
+#: figures_ui.cpp:1425
+msgid "Quickshot"
+msgstr "Стрелок"
+
+#. German: Bogenkämpfer
+#: figures_ui.cpp:1426
+msgid "Bowslinger"
+msgstr "Лучник"
+
+#. German: Panzerbrecher
+#: figures_ui.cpp:1426
+msgid "Bazooker"
+msgstr "Базукер"
+
+#. German: Zauberer
+#: figures_ui.cpp:1426
+msgid "Sorcerer"
+msgstr "Чародей"
+
+#. German: Schmetterer
+#: figures_ui.cpp:1427
+msgid "Smasher"
+msgstr "Громила"
+
+#. German: Ninja
+#: figures_ui.cpp:1427
+msgid "Ninja"
+msgstr "Ниндзя"
+
+#. German: Klasse
+#: figures_ui.cpp:1429
+msgid "Class"
+msgstr "Класс"
+
+#. German: Nr. 
+#: figures_ui.cpp:1435
+msgid "No. "
+msgstr "Номер "
+
+#. German: Hut
+#: figures_ui.cpp:1436
+msgid "Hat"
+msgstr "Шляпа"
+
+#. German: Heldenpunkte
+#: figures_ui.cpp:1443 figures_ui.cpp:1575
+msgid "Hero points"
+msgstr "Очки героя"
+
+#. German: War auf
+#: figures_ui.cpp:1451
+msgid "Played on"
+msgstr "Платформы"
+
+#. German: Zuletzt gespielt
+#: figures_ui.cpp:1456 figures_ui.cpp:1575
+msgid "Last played"
+msgstr "Последняя игра"
+
+#. German: Als „Hab ich“ markiert; im Figurenordner ist keine Datei von ihm. Y nimmt die Markierung zurück.
+#: figures_ui.cpp:1487
+msgid "Marked \"I own it\"; there is no file of it in the figure folder. Y takes the mark back."
+msgstr "Отмечена «Есть у меня»; в папке фигурок нет её файла. Y снимает отметку."
+
+#. German: Noch nicht gespielt: die Figur hat noch keinen Spielstand.
+#: figures_ui.cpp:1490
+msgid "Not played yet: the figure has no progress saved."
+msgstr "Ещё не играли: у фигурки нет сохранённого прогресса."
+
+#. German: Nicht in deinem Figurenordner.
+#: figures_ui.cpp:1491
+msgid "Not in your figure folder."
+msgstr "Нет в твоей папке фигурок."
+
+#. German: Nicht in deinem Figurenordner. Hast du ihn trotzdem? Y markiert ihn als „Hab ich“.
+#: figures_ui.cpp:1492
+msgid "Not in your figure folder. Do you have it anyway? Y marks it \"I own it\"."
+msgstr "Нет в твоей папке фигурок. Она всё-таки у тебя есть? Y отмечает её «Есть у меня»."
+
+#. German: %d von %d dabei
+#: figures_ui.cpp:1507
+msgid "%d of %d owned"
+msgstr "Есть %d из %d"
+
+#. German: %d Figur  ·  %d gespielt / %d Figuren  ·  %d gespielt
+#: figures_ui.cpp:1511
+msgid "%d figure  ·  %d played"
+msgid_plural "%d figures  ·  %d played"
+msgstr[0] "%d фигурка  ·  сыграно: %d"
+msgstr[1] "%d фигурки  ·  сыграно: %d"
+msgstr[2] "%d фигурок  ·  сыграно: %d"
+
+#. German: Spiel
+#: figures_ui.cpp:1524
+msgid "Game"
+msgstr "Игра"
+
+#. German: Nur meine
+#: figures_ui.cpp:1528
+msgid "Only mine"
+msgstr "Только мои"
+
+#. German: In anderes Profil kopieren
+#: figures_ui.cpp:1532
+msgid "Copy to another profile"
+msgstr "Копировать в другой профиль"
+
+#. German: Hab ich nicht
+#: figures_ui.cpp:1533
+msgid "I don't own it"
+msgstr "Нет у меня"
+
+#. German: Hab ich
+#: figures_ui.cpp:1534
+msgid "I own it"
+msgstr "Есть у меня"
+
+#. German: Kein Favorit
+#: figures_ui.cpp:1538
+msgid "Unfavourite"
+msgstr "Убрать из избранного"
+
+#. German: Favorit
+#: figures_ui.cpp:1539
+msgid "Favourite"
+msgstr "В избранное"
+
+#. German: Zurücksetzen / Löschen
+#: figures_ui.cpp:1545
+msgid "Reset / delete"
+msgstr "Сбросить / удалить"
+
+#. German: Löschen
+#: figures_ui.cpp:1546 figures_ui.cpp:1877 profiles_ui.cpp:322 profiles_ui.cpp:386 profiles_ui.cpp:612 profiles_ui.cpp:694
+msgid "Delete"
+msgstr "Удалить"
+
+#. German: Gold
+#: figures_ui.cpp:1573
+msgid "Gold"
+msgstr "Золото"
+
+#. German: Level
+#: figures_ui.cpp:1574
+msgid "Level"
+msgstr "Уровень"
+
+#. German: Bester pro Element
+#: figures_ui.cpp:1576
+msgid "Best of each element"
+msgstr "Лучший в стихии"
+
+#. German: Titel
+#: figures_ui.cpp:1576
+msgid "Titles"
+msgstr "Титулы"
+
+#. German: Stufe %u  ·  %u XP
+#: figures_ui.cpp:1606 figures_ui.cpp:1638 figures_ui.cpp:1683
+msgid "Level %u  ·  %u XP"
+msgstr "Уровень %u  ·  %u опыта"
+
+#. German: Der Veteran
+#: figures_ui.cpp:1653
+msgid "The Veteran"
+msgstr "Ветеран"
+
+#. German: Der Meister
+#: figures_ui.cpp:1654
+msgid "The Master"
+msgstr "Мастер"
+
+#. German: Der Schatzjäger
+#: figures_ui.cpp:1655
+msgid "The Treasure Hunter"
+msgstr "Охотник за сокровищами"
+
+#. German: Der Tüftler
+#: figures_ui.cpp:1656
+msgid "The Tinkerer"
+msgstr "Умелец"
+
+#. German: Der Held
+#: figures_ui.cpp:1657
+msgid "The Hero"
+msgstr "Герой"
+
+#. German: Der Weltenbummler
+#: figures_ui.cpp:1659
+msgid "The Globetrotter"
+msgstr "Путешественник"
+
+#. German: Der Neuling
+#: figures_ui.cpp:1665
+msgid "The Rookie"
+msgstr "Новичок"
+
+#. German: %u Heldenpunkte
+#: figures_ui.cpp:1688
+msgid "%u hero points"
+msgstr "Очки героя: %u"
+
+#. German: auf %d Konsolen
+#: figures_ui.cpp:1690
+msgid "on %d consoles"
+msgstr "консолей: %d"
+
+#. German: Gesamt: 
+#: figures_ui.cpp:1715
+msgid "In all: "
+msgstr "Всего: "
+
+#. German: Lieblingselement: 
+#: figures_ui.cpp:1717
+msgid "Favourite element: "
+msgstr "Любимая стихия: "
+
+#. German: Noch keine Figur mit Fortschritt: einmal spielen, dann steht sie hier.
+#: figures_ui.cpp:1748
+msgid "No figure with progress yet: play one, then it shows here."
+msgstr "Пока нет фигурок с прогрессом: сыграй одной, и она появится здесь."
+
+#. German: Liste
+#: figures_ui.cpp:1788
+msgid "List"
+msgstr "Список"
+
+#. German: Zurücksetzen oder löschen: 
+#: figures_ui.cpp:1830
+msgid "Reset or delete: "
+msgstr "Сбросить или удалить: "
+
+#. German: Löschen: 
+#: figures_ui.cpp:1831
+msgid "Delete: "
+msgstr "Удалить: "
+
+#. German: Behalten
+#: figures_ui.cpp:1875 figures_ui.cpp:1916 profiles_ui.cpp:694 profiles_ui.cpp:715
+msgid "Keep it"
+msgstr "Оставить"
+
+#. German: Zurücksetzen
+#: figures_ui.cpp:1876
+msgid "Reset"
+msgstr "Сбросить"
+
+#. German: Zurückgesetzt: 
+#: figures_ui.cpp:1888
+msgid "Reset: "
+msgstr "Сброшено: "
+
+#. German:  (die alte Datei liegt in Backups\Figures)
+#: figures_ui.cpp:1889
+msgid " (the old file is in Backups\\Figures)"
+msgstr " (старый файл в Backups\\Figures)"
+
+#. German: Die Figur ließ sich nicht zurücksetzen.
+#: figures_ui.cpp:1890
+msgid "Could not reset the figure."
+msgstr "Не удалось сбросить фигурку."
+
+#. German: Gelöscht: 
+#: figures_ui.cpp:1891
+msgid "Deleted: "
+msgstr "Удалено: "
+
+#. German:  (im Papierkorb)
+#: figures_ui.cpp:1892
+msgid " (in the recycle bin)"
+msgstr " (в корзине)"
+
+#. German: Die Figur ließ sich nicht löschen.
+#: figures_ui.cpp:1893
+msgid "Could not delete the figure."
+msgstr "Не удалось удалить фигурку."
+
+#. German: Wählen
+#: figures_ui.cpp:1915 hub_settings.cpp:392 hub_settings.cpp:413 launcher_ui.cpp:1565 launcher_ui.cpp:2138 profiles_ui.cpp:714
+msgid "Choose"
+msgstr "Выбрать"
+
+#. German: Kopieren: 
+#: figures_ui.cpp:1936
+msgid "Copy: "
+msgstr "Копировать: "
+
+#. German: In welches Profil? Die Figur bleibt auch hier, wie sie ist.
+#: figures_ui.cpp:1938
+msgid "Into which profile? The figure stays here as well, as it is."
+msgstr "В какой профиль? Фигурка останется и здесь, как есть."
+
+#. German: Kopiert ins Profil 
+#: figures_ui.cpp:1958
+msgid "Copied to the profile "
+msgstr "Скопировано в профиль "
+
+#. German: Konnte nicht kopieren
+#: figures_ui.cpp:1959
+msgid "Could not copy"
+msgstr "Не удалось скопировать"
+
+#. German: Kopieren
+#: figures_ui.cpp:1967
+msgid "Copy"
+msgstr "Копировать"
+
+#. German: Abbrechen
+#: figures_ui.cpp:1968 launcher_ui.cpp:2208 profiles_ui.cpp:616 saves_ui.cpp:346
+msgid "Cancel"
+msgstr "Отмена"
+
+#. German:  (PS3-Disc, für die Sprache)
+#: file_browser.cpp:116
+msgid " (PS3 disc, for its languages)"
+msgstr " (диск PS3, для языков)"
+
+#. German: Discs suchen (Downloads, Desktop, Dokumente und die Laufwerke)
+#: file_browser.cpp:152
+msgid "Find my discs (Downloads, Desktop, Documents and the drives)"
+msgstr "Найти мои диски (Загрузки, Рабочий стол, Документы и накопители)"
+
+#. German: Linux: Persönlicher Ordner  %s
+#: file_browser.cpp:165
+msgid "Linux: home folder  %s"
+msgstr "Linux: домашняя папка  %s"
+
+#. German: Downloads
+#: file_browser.cpp:170
+msgid "Downloads"
+msgstr "Загрузки"
+
+#. German: Desktop
+#: file_browser.cpp:171
+msgid "Desktop"
+msgstr "Рабочий стол"
+
+#. German: Dokumente
+#: file_browser.cpp:172 file_browser.cpp:201
+msgid "Documents"
+msgstr "Документы"
+
+#. German: Persönlicher Ordner  %s
+#: file_browser.cpp:197
+msgid "Home  %s"
+msgstr "Домашняя папка  %s"
+
+#. German: .. (eine Ebene höher)
+#: file_browser.cpp:224
+msgid ".. (one level up)"
+msgstr ".. (на уровень выше)"
+
+#. German: Dieses Wii-U-Spiel umwandeln
+#: file_browser.cpp:228
+msgid "Convert this Wii U game"
+msgstr "Преобразовать эту игру Wii U"
+
+#. German: Diesen Ordner für die 3DS-Spiele nehmen
+#: file_browser.cpp:229
+msgid "Use this folder for the 3DS games"
+msgstr "Взять эту папку для игр 3DS"
+
+#. German: Diesen Ordner prüfen und importieren
+#: file_browser.cpp:230
+msgid "Check and import this folder"
+msgstr "Проверить и импортировать эту папку"
+
+#. German: Hier den Ordner Skylanders für die Spieldaten nehmen
+#: file_browser.cpp:231
+msgid "Put the Skylanders data folder here"
+msgstr "Поместить сюда папку данных Skylanders"
+
+#. German: Diesen Ordner für die Spiele nehmen
+#: file_browser.cpp:232
+msgid "Use this folder for the games"
+msgstr "Взять эту папку для игр"
+
+#. German: Diesen Ordner einlesen (entpackte Disc)
+#: file_browser.cpp:238
+msgid "Take this folder (an unpacked disc)"
+msgstr "Взять эту папку (распакованный диск)"
+
+#. German: SUPERCHARGERS: WII-U-FIGUREN
+#: file_browser.cpp:321
+msgid "SUPERCHARGERS: WII U FIGURES"
+msgstr "SUPERCHARGERS: ФИГУРКИ WII U"
+
+#. German: IMAGINATORS: WII-U-FIGUREN
+#: file_browser.cpp:322
+msgid "IMAGINATORS: WII U FIGURES"
+msgstr "IMAGINATORS: ФИГУРКИ WII U"
+
+#. German: 3DS-ORDNER
+#: file_browser.cpp:323
+msgid "3DS FOLDER"
+msgstr "ПАПКА 3DS"
+
+#. German: IMAGINATORS-FIGUREN
+#: file_browser.cpp:324
+msgid "IMAGINATORS FIGURES"
+msgstr "ФИГУРКИ IMAGINATORS"
+
+#. German: SPIELDATEN-ORDNER
+#: file_browser.cpp:325
+msgid "DATA FOLDER"
+msgstr "ПАПКА ДАННЫХ"
+
+#. German: SPIELE-ORDNER
+#: file_browser.cpp:326
+msgid "GAMES FOLDER"
+msgstr "ПАПКА ИГР"
+
+#. German: Wo liegt deine Wii-U-Version des Spiels?
+#: file_browser.cpp:328
+msgid "Where is your Wii U copy of the game?"
+msgstr "Где твоя версия игры для Wii U?"
+
+#. German: Wo liegen deine 3DS-Dumps?
+#: file_browser.cpp:329
+msgid "Where are your 3DS dumps?"
+msgstr "Где твои дампы 3DS?"
+
+#. German: Welcher Ordner hat die Figurendateien?
+#: file_browser.cpp:330
+msgid "Which folder has the figure files?"
+msgstr "В какой папке файлы фигурок?"
+
+#. German: Wohin mit Spielständen und Figuren?
+#: file_browser.cpp:331
+msgid "Where should saves and figures go?"
+msgstr "Куда класть сохранения и фигурки?"
+
+#. German: Wo liegen deine Spiele?
+#: file_browser.cpp:332
+msgid "Where are your games?"
+msgstr "Где твои игры?"
+
+#. German: MEINE DATEN IMPORTIEREN
+#: file_browser.cpp:335
+msgid "IMPORT MY DATA"
+msgstr "ИМПОРТ МОИХ ДАННЫХ"
+
+#. German: SUPERCHARGERS-SPRACHE
+#: file_browser.cpp:336
+msgid "SUPERCHARGERS LANGUAGE"
+msgstr "ЯЗЫК SUPERCHARGERS"
+
+#. German: IMAGINATORS-SPRACHE
+#: file_browser.cpp:337
+msgid "IMAGINATORS LANGUAGE"
+msgstr "ЯЗЫК IMAGINATORS"
+
+#. German: DISC EINLESEN
+#: file_browser.cpp:338
+msgid "ADD A DISC"
+msgstr "ДОБАВИТЬ ДИСК"
+
+#. German: Wähle die Datei deines Exports
+#: file_browser.cpp:340
+msgid "Choose the file you exported"
+msgstr "Выбери экспортированный файл"
+
+#. German: Wähle eine Xbox-360-Disc von SuperChargers mit der Sprache
+#: file_browser.cpp:341
+msgid "Choose an Xbox 360 disc of SuperChargers with the language"
+msgstr "Выбери диск SuperChargers для Xbox 360 с нужным языком"
+
+#. German: Wähle deine PS3-Disc von Imaginators
+#: file_browser.cpp:342
+msgid "Choose your PS3 disc of Imaginators"
+msgstr "Выбери свой диск Imaginators для PS3"
+
+#. German: Wähle deine Disc (ISO oder entpackter Ordner)
+#: file_browser.cpp:343
+msgid "Choose your disc (ISO or unpacked folder)"
+msgstr "Выбери свой диск (ISO или распакованная папка)"
+
+#. German: Dieser PC
+#: file_browser.cpp:346
+msgid "This PC"
+msgstr "Этот компьютер"
+
+#. German: %d ISO-Datei / %d ISO-Dateien
+#: file_browser.cpp:354
+msgid "%d ISO file"
+msgid_plural "%d ISO files"
+msgstr[0] "%d ISO-файл"
+msgstr[1] "%d ISO-файла"
+msgstr[2] "%d ISO-файлов"
+
+#. German: %d entpackte Disc / %d entpackte Discs
+#: file_browser.cpp:355
+msgid "%d unpacked disc"
+msgid_plural "%d unpacked discs"
+msgstr[0] "%d распакованный диск"
+msgstr[1] "%d распакованных диска"
+msgstr[2] "%d распакованных дисков"
+
+#. German: Suche nach Discs ... %d Ordner, %s und %s durchsucht
+#: file_browser.cpp:359
+msgid "Looking for discs ... %d folders, %s and %s searched"
+msgstr "Поиск дисков ... просмотрено папок: %d, %s и %s"
+
+#. German: %d Skylanders-Disc / %d Skylanders-Discs
+#: file_browser.cpp:363
+msgid "%d Skylanders disc"
+msgid_plural "%d Skylanders discs"
+msgstr[0] "%d диск Skylanders"
+msgstr[1] "%d диска Skylanders"
+msgstr[2] "%d дисков Skylanders"
+
+#. German: keine Skylanders-Disc
+#: file_browser.cpp:365
+msgid "no Skylanders disc"
+msgstr "0 дисков Skylanders"
+
+#. German: %s und %s in %s
+#: file_browser.cpp:367
+msgid "%s and %s in %s"
+msgstr "%s и %s в %s"
+
+#. German: %d Ordner / %d Ordnern
+#: file_browser.cpp:368
+msgid "%d folder"
+msgid_plural "%d folders"
+msgstr[0] "%d папке"
+msgstr[1] "%d папках"
+msgstr[2] "%d папках"
+
+#. German: Fertig: %s gefunden, %s durchsucht
+#: file_browser.cpp:369
+msgid "Done: found %s, searched %s"
+msgstr "Готово: найдено %s, просмотрено %s"
+
+#. German: Keine Skylanders-Disc gefunden. B: selbst einen Ordner wählen.
+#: file_browser.cpp:431
+msgid "No Skylanders disc found. B: choose a folder yourself."
+msgstr "Диск Skylanders не найден. B: выбрать папку самому."
+
+#. German: Einen Moment ...
+#: file_browser.cpp:432
+msgid "One moment ..."
+msgstr "Минутку ..."
+
+#. German: Hier sind keine Ordner.
+#: file_browser.cpp:435
+msgid "No folders here."
+msgstr "Здесь нет папок."
+
+#. German: Hier sind keine ISO-Dateien und keine Ordner.
+#: file_browser.cpp:436
+msgid "No ISO files and no folders here."
+msgstr "Здесь нет ни ISO-файлов, ни папок."
+
+#. German: Öffnen / nehmen
+#: file_browser.cpp:462
+msgid "Open / use"
+msgstr "Открыть / взять"
+
+#. German: Seite
+#: file_browser.cpp:464 file_browser.cpp:476 settings_ui.cpp:566
+msgid "Page"
+msgstr "Страница"
+
+#. German: Die Wii-U-Version, nicht die von der Xbox 360: Cemus .wua oder der Ordner mit content\archives.
+#: file_browser.cpp:467
+msgid "The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives."
+msgstr "Версия для Wii U, не для Xbox 360: .wua из Cemu или папка с content\\archives."
+
+#. German: Dumps deiner Module (.cci, .3ds) hier und zwei Ordner tiefer werden gefunden.
+#: file_browser.cpp:468
+msgid "Dumps of your cartridges (.cci, .3ds) here and two folders down are found."
+msgstr "Находятся дампы твоих картриджей (.cci, .3ds) здесь и на две папки глубже."
+
+#. German: Unterordner zählen mit. Imaginators prüft jede Datei selbst; nur echte kommen dazu.
+#: file_browser.cpp:469
+msgid "Subfolders count too. Imaginators checks every file itself; only real ones come in."
+msgstr "Вложенные папки тоже считаются. Imaginators сама проверяет каждый файл; добавляются только настоящие."
+
+#. German: Darin kommt ein Ordner Skylanders mit allem: Spielstände, Figuren, Profile.
+#: file_browser.cpp:470
+msgid "A Skylanders folder goes in it with everything: saves, figures, profiles."
+msgstr "В неё попадёт папка Skylanders со всем: сохранения, фигурки, профили."
+
+#. German: Spiele in diesem Ordner und seinen Unterordnern werden gefunden, mit ihrer Disc; neue kommen hierher.
+#: file_browser.cpp:471
+msgid "Games in this folder and its subfolders are found, with their disc; new ones go here."
+msgstr "Игры в этой папке и её вложенных папках находятся вместе с дисками; новые ставятся сюда."
+
+#. German: Öffnen / einlesen
+#: file_browser.cpp:473
+msgid "Open / add"
+msgstr "Открыть / добавить"
+
+#. German: Discs suchen
+#: file_browser.cpp:474
+msgid "Find my discs"
+msgstr "Найти мои диски"
+
+#. German: Die .zip aus „Meine Daten exportieren“ oder „Spielstände eines Spiels teilen“.
+#: file_browser.cpp:478
+msgid "The .zip from \"Export my data\" or \"Share one game's saves\"."
+msgstr "Файл .zip из «Экспорт моих данных» или «Поделиться сохранениями игры»."
+
+#. German: Ihre .iso oder ihr entpackter Ordner, auch ein anderer Build; sie selbst bleibt, wie sie ist.
+#: file_browser.cpp:480
+msgid "Its .iso or unpacked folder, another build too; the disc itself stays as it is."
+msgstr "Её .iso или распакованная папка, можно и другую сборку; сам диск не меняется."
+
+#. German: Eine entschlüsselte .iso oder ihr entpackter Ordner; sie selbst bleibt, wie sie ist.
+#: file_browser.cpp:481
+msgid "A decrypted .iso or its unpacked folder; the disc itself stays as it is."
+msgstr "Расшифрованный .iso или его распакованная папка; сам диск не меняется."
+
+#. German: Die ISO wird in den rom-Ordner entpackt, ein Ordner dorthin kopiert.
+#: file_browser.cpp:482
+msgid "An ISO is unpacked into the game's rom folder, a folder copied there."
+msgstr "ISO распаковывается в папку rom игры, папка копируется туда."
+
+#. German: Shader-Cache
+#: game_settings.cpp:270
+msgid "Shader cache"
+msgstr "Кэш шейдеров"
+
+#. German: Löscht die Shader, die das Spiel von früheren Starts aufbewahrt. Der nächste Start baut sie neu (am Anfang ruckelt es kurz). Einen Versuch wert, wenn das Bild nach einem Update oder einer geänderten Grafikeinstellung Fehler zeigt.
+#: game_settings.cpp:272
+msgid "Deletes the shaders this game has kept from earlier starts. The next start builds them again (it stutters a little at first). Worth a try when the picture shows errors after an update or a change of the graphics settings."
+msgstr "Удаляет шейдеры, которые игра сохранила с прошлых запусков. Следующий запуск соберёт их заново (сначала немного подтормаживает). Стоит попробовать, если после обновления или смены настроек графики в картинке появились ошибки."
+
+#. German: Leeren
+#: game_settings.cpp:279
+msgid "Empty it"
+msgstr "Очистить"
+
+#. German: Spieldateien prüfen
+#: game_settings.cpp:286
+msgid "Check game files"
+msgstr "Проверить файлы игры"
+
+#. German: Prüft, ob die Dateien der Disc alle da und vollständig sind (Namen und Größen, mit der Liste, die Core of Light beim Einrichten der Disc angelegt hat). Fehlt etwas, sagt er was, und bietet an, die Disc noch einmal einzulesen.
+#: game_settings.cpp:288
+msgid "Checks that the game's disc files are all there and whole (names and sizes, against the list the launcher kept when the disc was set up). If something is missing, it says what and offers to take the disc again."
+msgstr "Проверяет, что все файлы диска игры на месте и целы (имена и размеры, по списку, который Core of Light сохранил при настройке диска). Если чего-то не хватает, скажет чего и предложит добавить диск заново."
+
+#. German: Prüfen
+#: game_settings.cpp:295
+msgid "Check"
+msgstr "Проверить"
+
+#. German: Aus
+#: hub_settings.cpp:124 hub_settings.cpp:224 launcher_ui.cpp:2127 settings_ui.cpp:144
+msgid "Off"
+msgstr "Выкл."
+
+#. German: An: 
+#: hub_settings.cpp:130
+msgid "On: "
+msgstr "Вкл.: "
+
+#. German: Core of Light
+#: hub_settings.cpp:138
+msgid "Core of Light"
+msgstr "Core of Light"
+
+#. German: Sprache
+#: hub_settings.cpp:141 setup_ui.cpp:326
+msgid "Language"
+msgstr "Язык"
+
+#. German: Die Sprache der Menüs in Core of Light. Automatisch folgt Windows. Die Sprache jedes Spiels steht auf seiner Karte (Y).
+#: hub_settings.cpp:143
+msgid "The language of the launcher's menus. Automatic follows Windows. Each game's own language is on its card (Y)."
+msgstr "Язык меню Core of Light. «Автоматически» следует за Windows. Язык каждой игры — на её карточке (Y)."
+
+#. German: Automatisch
+#: hub_settings.cpp:151 hub_settings.cpp:224
+msgid "Automatic"
+msgstr "Автоматически"
+
+#. German: Figuren: nur meine
+#: hub_settings.cpp:154
+msgid "Figures: only mine"
+msgstr "Фигурки: только мои"
+
+#. German: An: Die Figuren-Bibliothek öffnet mit deinen Figuren. Aus: mit allen Skylandern, deine hervorgehoben. X wechselt auch in der Bibliothek.
+#: hub_settings.cpp:154
+msgid "On: the figure library opens on your figures. Off: on every Skylander, yours highlighted. X switches in the library too."
+msgstr "Вкл.: библиотека фигурок открывается на твоих фигурках. Выкл.: на всех Skylanders, твои подсвечены. X переключает и в библиотеке."
+
+#. German: „Hab ich“-Markierungen
+#: hub_settings.cpp:161
+msgid "\"I own it\" marks"
+msgstr "Отметки «Есть у меня»"
+
+#. German: An: Y markiert einen Skylander, von dem du keine Datei hast (Figur im Regal), als deinen. Aus: Nur Figurendateien zählen, Markierungen bleiben weg.
+#: hub_settings.cpp:161
+msgid "On: Y marks a Skylander you have no file of (a figure on the shelf) as yours. Off: only figure files count, and marks are left out."
+msgstr "Вкл.: Y отмечает своим Skylander, от которого у тебя нет файла (фигурка на полке). Выкл.: считаются только файлы фигурок, отметки не учитываются."
+
+#. German: Figuren: Sammlungsstand
+#: hub_settings.cpp:168
+msgid "Figures: collection progress"
+msgstr "Фигурки: прогресс коллекции"
+
+#. German: Für Sammler: Jeder Reiter der Figuren-Bibliothek zeigt, wie viele seiner Figuren du hast, z. B. 84/120, und die Bibliothek zeigt alle Figuren, die fehlenden ausgegraut.
+#: hub_settings.cpp:168
+msgid "For collectors: each tab of the figure library says how many of its figures you have, e.g. 84/120, and the library shows every figure, the ones you don't have yet greyed."
+msgstr "Для коллекционеров: каждая вкладка библиотеки фигурок показывает, сколько её фигурок у тебя есть, например 84/120, а библиотека показывает все фигурки, недостающие — серыми."
+
+#. German: Titelmusik
+#: hub_settings.cpp:175
+msgid "Title music"
+msgstr "Музыка заставки"
+
+#. German: Die Titelmusik eines Spiels, solange seine Karte gewählt ist, direkt von der Disc des Spiels.
+#: hub_settings.cpp:175
+msgid "A game's title music while its card is chosen, straight from the game's disc."
+msgstr "Музыка заставки игры, пока выбрана её карточка, прямо с диска игры."
+
+#. German: Musik-Lautstärke
+#: hub_settings.cpp:184
+msgid "Music volume"
+msgstr "Громкость музыки"
+
+#. German: Wie laut die Titelmusik in Core of Light spielt, schon beim Verstellen zu hören: links / rechts (gehalten schneller) oder den Balken ziehen. Die Lautstärke der Spiele steht in ihren Einstellungen.
+#: hub_settings.cpp:186
+msgid "How loud the title music plays in the launcher, heard while you change it: left / right (faster when held) or drag the bar. The games' own volume is in their settings."
+msgstr "Насколько громко музыка заставки играет в Core of Light, слышно сразу при изменении: влево / вправо (при удержании быстрее) или тяни полоску. Громкость самих игр — в их настройках."
+
+#. German: Animationen
+#: hub_settings.cpp:200
+msgid "Animations"
+msgstr "Анимации"
+
+#. German: Bildschirme gleiten und blenden ein; Lichtfunken laufen um die gewählte Spielkarte und das Profilbild.
+#: hub_settings.cpp:200
+msgid "Screens slide and fade in; sparks of light run round the chosen game's card and the profile picture."
+msgstr "Экраны выезжают и проявляются; искры света бегут вокруг карточки выбранной игры и картинки профиля."
+
+#. German: Handheld-Modus
+#: hub_settings.cpp:210
+msgid "Handheld mode"
+msgstr "Портативный режим"
+
+#. German: Für Handheld-PCs (ROG Ally, Legion Go, Steam Deck mit Windows): Die Bildschirme von Core of Light werden größer gezeichnet, und ein hier eingerichtetes Spiel startet mit Auflösungsskala 1x, das schont den Akku. Automatisch: an, wenn der Bildschirm klein ist oder der Chip einer für Handhelds ist. Deine Einstellungen eines Spiels bleiben, wie sie sind.
+#: hub_settings.cpp:212
+msgid "For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are drawn bigger, and a game set up here starts with resolution scale 1x, easier on the battery. Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've made stay as they are."
+msgstr "Для портативных ПК (ROG Ally, Legion Go, Steam Deck с Windows): экраны Core of Light рисуются крупнее, а игра, настроенная здесь, запускается с масштабом разрешения 1x, что бережёт батарею. «Автоматически»: включён, если экран маленький или чип от портативного ПК. Твои настройки игры остаются как есть."
+
+#. German: An
+#: hub_settings.cpp:224 launcher_ui.cpp:2127 settings_ui.cpp:144
+msgid "On"
+msgstr "Вкл."
+
+#. German: Vollbild (auch beim Start)
+#: hub_settings.cpp:227
+msgid "Fullscreen (also at start)"
+msgstr "Полный экран (и при запуске)"
+
+#. German: Core of Light füllt den Bildschirm und startet auch so, für den Fernseher oder einen Handheld. F11 oder Alt+Enter schalten auch um; --fullscreen in seiner Befehlszeile (Steams Startoptionen) startet ihn immer im Vollbild.
+#: hub_settings.cpp:227
+msgid "The launcher fills the screen and starts that way, for the TV or a handheld. F11 or Alt+Enter switch it too; --fullscreen on its command line (Steam's launch options) starts it in fullscreen whatever this says."
+msgstr "Core of Light заполняет экран и так и запускается — для телевизора или портативного ПК. F11 или Alt+Enter тоже переключают; --fullscreen в командной строке (параметры запуска Steam) всегда запускает его в полноэкранном режиме."
+
+#. German: Spielstände sichern
+#: hub_settings.cpp:235
+msgid "Back up saves"
+msgstr "Копии сохранений"
+
+#. German: Beim Start und Ende eines Spiels und alle 60 Minuten während es läuft eine Kopie jedes Spielstands, der sich geändert hat (je etwa 100 KB; die neuesten 10 bleiben). RT auf einer Karte zeigt sie und holt einen zurück.
+#: hub_settings.cpp:235
+msgid "When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back."
+msgstr "При запуске и закрытии игры и каждые 60 минут, пока она работает, — копия каждого изменившегося сохранения (около 100 КБ каждая; остаются 10 новейших). RT на карточке показывает их и возвращает одну."
+
+#. German: Spiele-Ordner
+#: hub_settings.cpp:248 setup_ui.cpp:476
+msgid "Games folder"
+msgstr "Папка игр"
+
+#. German: Wo deine Spiele liegen und wohin neue kommen. Core of Light findet die Spiele in diesem Ordner und seinen Unterordnern, mit ihrer Disc, auch von einem anderen PC dorthin kopierte (ein anderes Laufwerk, ein Netzlaufwerk, ein Linux-Ordner, wenn er mit Proton läuft). Ein woanders installiertes Spiel bleibt, wo es ist.
+#: hub_settings.cpp:250
+msgid "Where your games are and where new ones go. The launcher finds the games in this folder and in its subfolders, with their disc, also ones copied there from another PC (another drive, a network drive, a Linux folder when it runs with Proton). A game installed somewhere else stays where it is."
+msgstr "Где лежат твои игры и куда ставятся новые. Core of Light находит игры в этой папке и её вложенных папках вместе с дисками, в том числе скопированные сюда с другого ПК (другой диск, сетевой диск, папка Linux при запуске через Proton). Игра, установленная в другом месте, остаётся там."
+
+#. German: Spieldaten-Ordner
+#: hub_settings.cpp:269
+msgid "Data folder"
+msgstr "Папка данных"
+
+#. German: Wo die Spiele deine Spielstände, Erfolge und Figuren ablegen und Core of Light seine Profile und Einstellungen: ein Ordner für alle sechs Spiele. Ein anderer Ordner nimmt alles mit; der alte wird erst gelöscht, wenn du es sagst.
+#: hub_settings.cpp:271
+msgid "Where the games keep your saves, achievements and figures, and where the launcher keeps its profiles and settings: one folder for all six games. Picking another one moves everything there; the old folder is deleted only when you say so."
+msgstr "Где игры хранят твои сохранения, достижения и фигурки, а Core of Light — свои профили и настройки: одна папка для всех шести игр. При выборе другой всё переносится туда; старая папка удаляется, только когда ты скажешь."
+
+#. German: Spieldaten mitnehmen (USB-Stick)
+#: hub_settings.cpp:289
+msgid "Portable data (USB stick)"
+msgstr "Данные с собой (USB-флешка)"
+
+#. German: Für einen Stick oder ein Laufwerk, das von PC zu PC geht: Spielstände, Erfolge, Figuren, Profile und Einstellungen ziehen in einen Ordner Skylanders neben Core of Light, neue Spiele kommen in einen Ordner Games daneben. Jeder PC, jeder Laufwerksbuchstabe. Woanders eingerichtete Spiele bleiben, wo sie sind: Kopier ihre Ordner nach Games, um sie mitzunehmen. Aus holt die Daten zurück nach Dokumente\Skylanders.
+#: hub_settings.cpp:291
+msgid "For a stick or a drive that goes from PC to PC: your saves, achievements, figures, profiles and settings move into a Skylanders folder next to Core of Light, and new games go into a Games folder there. Any PC, any drive letter. Games already set up somewhere else stay there: copy their folders into Games to take them along. Off moves your data back to Documents\\Skylanders."
+msgstr "Для флешки или диска, который переходит от ПК к ПК: сохранения, достижения, фигурки, профили и настройки переезжают в папку Skylanders рядом с Core of Light, а новые игры — в папку Games там же. Любой ПК, любая буква диска. Игры, уже настроенные в другом месте, остаются там: скопируй их папки в Games, чтобы взять с собой. Выкл. возвращает данные в Documents\\Skylanders."
+
+#. German: Meine Daten exportieren
+#: hub_settings.cpp:313
+msgid "Export my data"
+msgstr "Экспорт моих данных"
+
+#. German: Für einen neuen PC: deine Figuren, Spielstände (mit ihren Kopien), Erfolge, Profile, die Einstellungen von Core of Light und jedes Spiels in einer Datei auf dem Desktop. Nicht drin: die Spiele (richte sie wieder von deinen Discs ein) und die Bilder und HD-Pakete (die kommen wieder).
+#: hub_settings.cpp:315
+msgid "For a new PC: your figures, saves (with their copies), achievements, profiles, the launcher's settings and each game's settings in one file on the desktop. Not in it: the games (set them up from your discs again) and the pictures and HD packs (they come again)."
+msgstr "Для нового ПК: твои фигурки, сохранения (с копиями), достижения, профили, настройки Core of Light и каждой игры — в одном файле на рабочем столе. Не входят: игры (настрой их снова со своих дисков), картинки и HD-пакеты (они появятся снова)."
+
+#. German: Auf den Desktop
+#: hub_settings.cpp:323
+msgid "To the desktop"
+msgstr "На рабочий стол"
+
+#. German: Spielstände eines Spiels teilen
+#: hub_settings.cpp:329 launcher_ui.cpp:2095
+msgid "Share one game's saves"
+msgstr "Поделиться сохранениями игры"
+
+#. German: Die Spielstände eines Spiels in einer Datei auf dem Desktop, für einen Freund oder deinen anderen PC. Du wählst gleich das Spiel und ob deine Figuren mitkommen. „Meine Daten importieren“ nimmt die Datei: Dort werden die Spielstände des Spiels erst gesichert und dann ersetzt.
+#: hub_settings.cpp:331
+msgid "One game's saves in a file on the desktop, for a friend or your other PC. You pick the game next, and whether your figures come along. \"Import my data\" takes the file: there that game's saves are copied into the backups first and then replaced."
+msgstr "Сохранения одной игры в файле на рабочем столе — для друга или другого твоего ПК. Дальше выберешь игру и то, брать ли фигурки. «Импорт моих данных» принимает файл: там сохранения этой игры сначала копируются в резервные копии, а потом заменяются."
+
+#. German: Spiel wählen
+#: hub_settings.cpp:339
+msgid "Choose the game"
+msgstr "Выбрать игру"
+
+#. German: Meine Daten importieren
+#: hub_settings.cpp:343
+msgid "Import my data"
+msgstr "Импорт моих данных"
+
+#. German: Wähle die Datei aus „Meine Daten exportieren“. Was schon da ist, bleibt: Nichts wird überschrieben. Nur wenn ein Spiel hier schon eigene Einstellungen hat, wirst du gefragt, ob die aus der Datei sie ersetzen. Eine Datei aus „Spielstände eines Spiels teilen“ ersetzt die Spielstände dieses Spiels, wenn du es sagst; deine werden vorher gesichert.
+#: hub_settings.cpp:345
+msgid "Pick the file from \"Export my data\". What's already here stays: nothing is overwritten. Only when a game has settings of its own here already, you're asked whether the file's replace them. A file from \"Share one game's saves\" replaces that game's saves, after you say so; yours are copied into the backups first."
+msgstr "Выбери файл из «Экспорт моих данных». Всё, что уже есть, остаётся: ничего не перезаписывается. Только если у игры здесь уже есть свои настройки, тебя спросят, заменить ли их настройками из файла. Файл из «Поделиться сохранениями игры» заменяет сохранения этой игры, когда ты скажешь; твои сначала копируются в резервные копии."
+
+#. German: Datei wählen
+#: hub_settings.cpp:355
+msgid "Choose the file"
+msgstr "Выбрать файл"
+
+#. German: Imaginators-Figuren importieren
+#: hub_settings.cpp:360
+msgid "Import Imaginators figures"
+msgstr "Импорт фигурок Imaginators"
+
+#. German: Die eigenen Spielzeuge von Imaginators (Sensei, Kristalle, Truhen) lassen sich nicht erstellen, nur von echten Figuren kopieren. Wähle einen Ordner mit solchen Figurendateien (Unterordner zählen mit): Imaginators prüft jede selbst, und nur die, die es annimmt, kommen zu deinen Figuren (mit ihrem Dateinamen). Eine Figur, die du schon hast, bleibt, wie sie ist.
+#: hub_settings.cpp:362
+msgid "Imaginators' own toys (senseis, creation crystals, chests) can't be made, only copied from real figures. Pick a folder with such figure files (subfolders count too): Imaginators checks each one itself, and only the ones it accepts are added to your figures (with their file names). A figure you have already stays as it is."
+msgstr "Собственные игрушки Imaginators (сенсеи, Кристаллы созидания, сундуки) нельзя создать, только скопировать с настоящих фигурок. Выбери папку с такими файлами фигурок (вложенные папки тоже считаются): Imaginators сама проверяет каждый, и к твоим фигуркам добавляются только принятые (со своими именами файлов). Фигурка, которая у тебя уже есть, остаётся как есть."
+
+#. German: Ordner wählen
+#: hub_settings.cpp:372
+msgid "Choose a folder"
+msgstr "Выбрать папку"
+
+#. German: Imaginators-Sprache
+#: hub_settings.cpp:378
+msgid "Imaginators language"
+msgstr "Язык Imaginators"
+
+#. German: Die europäischen Xbox-360-Discs von Imaginators sprechen je zwei Sprachen: Spanisch und Italienisch oder Französisch und Niederländisch. Deine PS3-Disc des Spiels hat mehr: wähle Englisch, Deutsch oder Französisch, dann die PS3-Disc (eine entschlüsselte .iso oder ihren entpackten Ordner), und Core of Light bringt Texte, Stimmen und Filme dieser Sprache in dein Imaginators. Etwa eine Minute; Spielstände bleiben. Hier kommen auch die Sprachen der Disc zurück.
+#: hub_settings.cpp:380
+msgid "The European Xbox 360 discs of Imaginators speak two languages each: Spanish and Italian, or French and Dutch. Your PS3 disc of the game has more: pick English, German or French, then the PS3 disc (a decrypted .iso or its unpacked folder), and the launcher puts that language's texts, voices and movies into your Imaginators. About a minute; your saves stay. The disc's own languages come back here too."
+msgstr "Европейские диски Imaginators для Xbox 360 говорят на двух языках каждый: испанском и итальянском или французском и нидерландском. На твоём диске игры для PS3 их больше: выбери английский, немецкий или французский, затем диск PS3 (расшифрованный .iso или его распакованную папку), и Core of Light добавит тексты, голоса и видео этого языка в твою Imaginators. Около минуты; сохранения останутся. Здесь же можно вернуть языки диска."
+
+#. German: SuperChargers-Sprache
+#: hub_settings.cpp:398
+msgid "SuperChargers language"
+msgstr "Язык SuperChargers"
+
+#. German: Jede europäische Disc von SuperChargers spricht zwei seiner sechs Sprachen. Eine andere Xbox-360-Disc des Spiels hat andere, auch eine, die hier selbst nicht läuft (ein anderer Build): wähle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und Core of Light bringt Texte, Stimmen und Filme in dein SuperChargers, anstelle einer seiner zwei Sprachen. Ein paar Minuten und etwa 2,5 GB für eine Kopie der Filme deiner Disc; Spielstände bleiben. Hier kommen auch die Sprachen der Disc zurück.
+#: hub_settings.cpp:400
+msgid "Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of the game has others, also one that can't run here itself (another build): pick the language, then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB for a copy of your disc's own movies; your saves stay. The disc's own languages come back here too."
+msgstr "Каждый европейский диск SuperChargers говорит на двух из шести её языков. На другом диске игры для Xbox 360 есть другие, даже на том, что сам здесь не запускается (другая сборка): выбери язык, затем этот диск (его .iso или распакованную папку), и Core of Light добавит его тексты, голоса и видео в твою SuperChargers вместо одного из двух языков. Несколько минут и около 2,5 ГБ на копию видео твоего диска; сохранения останутся. Здесь же можно вернуть языки диска."
+
+#. German: Hinzufügen
+#: hub_settings.cpp:439
+msgid "Add"
+msgstr "Добавить"
+
+#. German: Spiele automatisch aktualisieren
+#: hub_settings.cpp:443
+msgid "Update games by themselves"
+msgstr "Обновлять игры автоматически"
+
+#. German: An: Die neue Version eines Spiels, gefunden bei der täglichen Suche, wird gleich installiert, ein Spiel nach dem anderen (ein laufendes erst nach dem Beenden).\nAus: Das Update wartet auf der Karte des Spiels, bis du es wählst.
+#: hub_settings.cpp:443
+msgid "On: a game's new version, found by the daily check, is installed right away, one game after the other (a running game first ends).\nOff: the update waits on the game's card until you pick it."
+msgstr "Вкл.: новая версия игры, найденная ежедневной проверкой, сразу устанавливается, игра за игрой (запущенная — после закрытия).\nВыкл.: обновление ждёт на карточке игры, пока ты его не выберешь."
+
+#. German: Nach Updates suchen
+#: hub_settings.cpp:454
+msgid "Check for updates"
+msgstr "Проверить обновления"
+
+#. German: Fragt bei GitHub nach neuen Versionen von Core of Light und aller Spiele (das passiert auch von selbst einmal am Tag). Ein neueres Core of Light bietet an, sich zu aktualisieren; das Update eines Spiels steht auf seiner Karte.
+#: hub_settings.cpp:456
+msgid "Asks GitHub for new versions of Core of Light and of every game (it does so by itself once a day). A newer Core of Light offers to update itself; a game's update shows on its card."
+msgstr "Спрашивает GitHub о новых версиях Core of Light и всех игр (и сама делает это раз в день). Новая версия Core of Light предложит обновиться; обновление игры появится на её карточке."
+
+#. German: Jetzt suchen
+#: hub_settings.cpp:462
+msgid "Check now"
+msgstr "Проверить сейчас"
+
+#. German: Problem melden
+#: hub_settings.cpp:467
+msgid "Report a problem"
+msgstr "Сообщить о проблеме"
+
+#. German: Packt die letzten Logs und Einstellungen aller Spiele, ihrer Setups und von Core of Light sowie ein paar Angaben zum PC (Windows, Prozessor, Arbeitsspeicher, Grafikkarte) in eine Textdatei auf dem Desktop. Dein Windows-Benutzername und der Name des PCs werden entfernt. Schick sie mit und schreib dazu, was passiert ist.
+#: hub_settings.cpp:469
+msgid "Packs the latest logs and settings of every game, of their setups and of the launcher, and a few facts about this PC (Windows, processor, memory, graphics card), into one text file on the desktop. Your Windows user name and the computer's name are taken out. Send it along with what happened."
+msgstr "Упаковывает последние логи и настройки всех игр, их установщиков и Core of Light, а также немного сведений о ПК (Windows, процессор, память, видеокарта) в один текстовый файл на рабочем столе. Имя пользователя Windows и имя компьютера удаляются. Отправь его вместе с описанием того, что случилось."
+
+#. German: Bericht erstellen
+#: hub_settings.cpp:478
+msgid "Make the report"
+msgstr "Создать отчёт"
+
+#. German: Controller
+#: hub_settings.cpp:483
+msgid "Controller"
+msgstr "Контроллер"
+
+#. German: Wie stark der Controller dieses Spielers in allen Spielen vibriert (wie F4 > Controller im Spiel). Bei jeder Änderung vibriert er kurz, so spürst du die neue Stärke; Speichern trägt sie in alle deine Spiele ein.
+#: hub_settings.cpp:489
+msgid "How strongly this player's controller vibrates in every game (the same as F4 > Controller in a game). The controller buzzes briefly at each change, so you feel the new strength; saving writes it into all your games."
+msgstr "Насколько сильно контроллер этого игрока вибрирует во всех играх (то же, что F4 > Controller в игре). При каждом изменении контроллер коротко вибрирует, чтобы ты почувствовал новую силу; сохранение записывает её во все твои игры."
+
+#. German: Tastatur
+#: hub_settings.cpp:508
+msgid "Keyboard"
+msgstr "Клавиатура"
+
+#. German: Die Taste, die diese Controller-Taste spielt, in allen deinen Spielen (F4 > Tastatur im Spiel ist dieselbe Einstellung, für eigene Tasten eines Spiels).\n\nA (oder ein Klick), dann die gewünschte Taste. Esc lässt die alte, Entf holt die Standardtaste. Speichern trägt sie in jedes Spiel ein.
+#: hub_settings.cpp:514
+msgid "The key that plays this controller button, in all your games (each game's F4 > Keyboard is the same setting, for keys of its own).\n\nA (or a click), then the key you want. Esc keeps the old one, Delete puts the default back. Saving writes it into every game."
+msgstr "Клавиша, которая заменяет эту кнопку контроллера во всех твоих играх (F4 > Keyboard в каждой игре — та же настройка, для её собственных клавиш).\n\nA (или щелчок), затем нужная клавиша. Esc оставляет старую, Delete возвращает стандартную. Сохранение записывает её в каждую игру."
+
+#. German: A-Taste
+#: key_names.cpp:21
+msgid "A button"
+msgstr "Кнопка A"
+
+#. German: B-Taste
+#: key_names.cpp:22
+msgid "B button"
+msgstr "Кнопка B"
+
+#. German: X-Taste
+#: key_names.cpp:23
+msgid "X button"
+msgstr "Кнопка X"
+
+#. German: Y-Taste
+#: key_names.cpp:24
+msgid "Y button"
+msgstr "Кнопка Y"
+
+#. German: Laufen: hoch
+#: key_names.cpp:25
+msgid "Move up"
+msgstr "Движение: вверх"
+
+#. German: Laufen: runter
+#: key_names.cpp:26
+msgid "Move down"
+msgstr "Движение: вниз"
+
+#. German: Laufen: links
+#: key_names.cpp:27
+msgid "Move left"
+msgstr "Движение: влево"
+
+#. German: Laufen: rechts
+#: key_names.cpp:28
+msgid "Move right"
+msgstr "Движение: вправо"
+
+#. German: Kamera: hoch
+#: key_names.cpp:29
+msgid "Camera up"
+msgstr "Камера: вверх"
+
+#. German: Kamera: runter
+#: key_names.cpp:30
+msgid "Camera down"
+msgstr "Камера: вниз"
+
+#. German: Kamera: links
+#: key_names.cpp:31
+msgid "Camera left"
+msgstr "Камера: влево"
+
+#. German: Kamera: rechts
+#: key_names.cpp:32
+msgid "Camera right"
+msgstr "Камера: вправо"
+
+#. German: Linker Trigger (LT)
+#: key_names.cpp:33
+msgid "Left trigger (LT)"
+msgstr "Левый триггер (LT)"
+
+#. German: Rechter Trigger (RT)
+#: key_names.cpp:34
+msgid "Right trigger (RT)"
+msgstr "Правый триггер (RT)"
+
+#. German: Linke Schultertaste (LB)
+#: key_names.cpp:35
+msgid "Left shoulder (LB)"
+msgstr "Левый бампер (LB)"
+
+#. German: Rechte Schultertaste (RB)
+#: key_names.cpp:36
+msgid "Right shoulder (RB)"
+msgstr "Правый бампер (RB)"
+
+#. German: Linken Stick drücken (L3)
+#: key_names.cpp:37
+msgid "Left stick press (L3)"
+msgstr "Нажатие левого стика (L3)"
+
+#. German: Rechten Stick drücken (R3)
+#: key_names.cpp:38
+msgid "Right stick press (R3)"
+msgstr "Нажатие правого стика (R3)"
+
+#. German: Steuerkreuz hoch
+#: key_names.cpp:39
+msgid "D-pad up"
+msgstr "Крестовина вверх"
+
+#. German: Steuerkreuz runter
+#: key_names.cpp:40
+msgid "D-pad down"
+msgstr "Крестовина вниз"
+
+#. German: Steuerkreuz links
+#: key_names.cpp:41
+msgid "D-pad left"
+msgstr "Крестовина влево"
+
+#. German: Steuerkreuz rechts
+#: key_names.cpp:42
+msgid "D-pad right"
+msgstr "Крестовина вправо"
+
+#. German: Start
+#: key_names.cpp:44
+msgid "Start"
+msgstr "Start"
+
+#. German: Leertaste
+#: key_names.cpp:155 profiles_ui.cpp:613
+msgid "Space"
+msgstr "Пробел"
+
+#. German: Rücktaste
+#: key_names.cpp:157
+msgid "Backspace"
+msgstr "Backspace"
+
+#. German: Pfeil hoch
+#: key_names.cpp:158
+msgid "Up"
+msgstr "Вверх"
+
+#. German: Pfeil runter
+#: key_names.cpp:159
+msgid "Down"
+msgstr "Вниз"
+
+#. German: Pfeil links
+#: key_names.cpp:160
+msgid "Left"
+msgstr "Влево"
+
+#. German: Pfeil rechts
+#: key_names.cpp:161
+msgid "Right"
+msgstr "Вправо"
+
+#. German: Strg
+#: key_names.cpp:162
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#. German: Umschalt
+#: key_names.cpp:163
+msgid "Shift"
+msgstr "Shift"
+
+#. German: keine
+#: key_names.cpp:188
+msgid "none"
+msgstr "нет"
+
+#. German: Englisch
+#: language_import.cpp:78 language_import.cpp:107
+msgid "English"
+msgstr "Английский"
+
+#. German: Deutsch
+#: language_import.cpp:79 language_import.cpp:108
+msgid "German"
+msgstr "Немецкий"
+
+#. German: Französisch
+#: language_import.cpp:80 language_import.cpp:111
+msgid "French"
+msgstr "Французский"
+
+#. German: Spanisch
+#: language_import.cpp:109
+msgid "Spanish"
+msgstr "Испанский"
+
+#. German: Italienisch
+#: language_import.cpp:110
+msgid "Italian"
+msgstr "Итальянский"
+
+#. German: Niederländisch
+#: language_import.cpp:112
+msgid "Dutch"
+msgstr "Нидерландский"
+
+#. German: Filme 
+#: language_import.cpp:1047 language_import.cpp:1149
+msgid "movies "
+msgstr "видео "
+
+#. German: zurücksetzen
+#: language_import.cpp:1464
+msgid "restoring"
+msgstr "восстановление"
+
+#. German: %s spricht wieder die Sprachen der Disc (%zu Archive zurückgesetzt).
+#: language_import.cpp:1469
+msgid "%s speaks its disc's languages again (%zu archives restored)."
+msgstr "%s снова говорит на языках своего диска (восстановлено архивов: %zu)."
+
+#. German: Zurücksetzen ging nicht ganz (läuft %s?).
+#: language_import.cpp:1472
+msgid "Couldn't restore everything (is %s running?)."
+msgstr "Не удалось всё восстановить (%s запущена?)."
+
+#. German: Imaginators hat noch keine Disc: zuerst die Xbox-360-Disc einlesen.
+#: language_import.cpp:1501
+msgid "Imaginators has no disc yet: set its Xbox 360 disc up first."
+msgstr "У Imaginators ещё нет диска: сначала добавь её диск Xbox 360."
+
+#. German: Das ist keine PS3-Disc von Imaginators.
+#: language_import.cpp:1504 launcher_ui.cpp:1471
+msgid "That isn't a PS3 disc of Imaginators."
+msgstr "Это не диск Imaginators для PS3."
+
+#. German: Diese PS3-Disc ist noch verschlüsselt: nimm ein entschlüsseltes Abbild (.dec.iso) oder den entpackten Ordner.
+#: language_import.cpp:1512
+msgid "This PS3 disc image is still encrypted: use a decrypted one (.dec.iso) or the unpacked folder."
+msgstr "Этот образ диска PS3 ещё зашифрован: возьми расшифрованный (.dec.iso) или распакованную папку."
+
+#. German: Imaginators hat diese Sprache schon.
+#: language_import.cpp:1524
+msgid "Imaginators has that language already."
+msgstr "В Imaginators уже есть этот язык."
+
+#. German: Die Sprachen dieser Installation sind unbekannt.
+#: language_import.cpp:1532 language_import.cpp:1672
+msgid "This install's languages are unknown."
+msgstr "Языки этой установки неизвестны."
+
+#. German: die vorige Sprache wird zurückgesetzt
+#: language_import.cpp:1537 language_import.cpp:1683
+msgid "undoing the previous language"
+msgstr "откат предыдущего языка"
+
+#. German: Die vorige Sprache ließ sich nicht zurücksetzen (läuft Imaginators?).
+#: language_import.cpp:1540
+msgid "Couldn't undo the previous language (is Imaginators running?)."
+msgstr "Не удалось откатить предыдущий язык (Imaginators запущена?)."
+
+#. German: Texte werden gesucht
+#: language_import.cpp:1548 language_import.cpp:1695
+msgid "looking for the texts"
+msgstr "поиск текстов"
+
+#. German: Texte 
+#: language_import.cpp:1560 language_import.cpp:1707
+msgid "texts "
+msgstr "тексты "
+
+#. German: Stimmen 
+#: language_import.cpp:1573 language_import.cpp:1719
+msgid "voices "
+msgstr "голоса "
+
+#. German: Imaginators spricht jetzt %s (%d Texte, %d Stimmen, %d Filme). Im Spiel unter F4 > Spiel > Sprache alles außer Italienisch.
+#: language_import.cpp:1602
+msgid "Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language, anything but Italian."
+msgstr "Язык Imaginators теперь: %s (текстов: %d, голосов: %d, видео: %d). В игре: F4 > Game > Language — любой, кроме итальянского."
+
+#. German: Imaginators spricht jetzt %s (%d Texte, %d Stimmen; die Filme bleiben). Im Spiel unter F4 > Spiel > Sprache %s wählen.
+#: language_import.cpp:1611
+msgid "Imaginators speaks %s now (%d texts, %d voices; the movies stay). In the game's F4 > Game > Language, choose %s."
+msgstr "Язык Imaginators теперь: %s (текстов: %d, голосов: %d; видео прежние). В игре выбери F4 > Game > Language: %s."
+
+#. German: Keine Texte gefunden: passt die Disc zu diesem Imaginators?
+#: language_import.cpp:1624
+msgid "No texts found: does the disc match this Imaginators?"
+msgstr "Тексты не найдены: подходит ли диск к этой Imaginators?"
+
+#. German:  Bowser und Donkey Kong bekommen sie, wenn die Wii-U-Figuren noch einmal umgewandelt werden.
+#: language_import.cpp:1628
+msgid " Bowser and Donkey Kong get it once the Wii U figures are converted again."
+msgstr " Bowser и Donkey Kong получат его, когда фигурки Wii U будут преобразованы снова."
+
+#. German: SuperChargers hat noch keine Disc: zuerst seine Xbox-360-Disc einlesen.
+#: language_import.cpp:1659
+msgid "SuperChargers has no disc yet: set its Xbox 360 disc up first."
+msgstr "У SuperChargers ещё нет диска: сначала добавь её диск Xbox 360."
+
+#. German: SuperChargers hat diese Sprache schon.
+#: language_import.cpp:1668
+msgid "SuperChargers has that language already."
+msgstr "В SuperChargers уже есть этот язык."
+
+#. German: Das ist keine Xbox-360-Disc von SuperChargers.
+#: language_import.cpp:1676 launcher_ui.cpp:1457
+msgid "That isn't an Xbox 360 disc of SuperChargers."
+msgstr "Это не диск SuperChargers для Xbox 360."
+
+#. German: Diese Disc hat die Sprache nicht.
+#: language_import.cpp:1679 launcher_ui.cpp:1461
+msgid "That disc doesn't have the language."
+msgstr "На этом диске нет этого языка."
+
+#. German: Die vorige Sprache ließ sich nicht zurücksetzen (läuft SuperChargers?).
+#: language_import.cpp:1686
+msgid "Couldn't undo the previous language (is SuperChargers running?)."
+msgstr "Не удалось откатить предыдущий язык (SuperChargers запущена?)."
+
+#. German: Keine Texte gefunden: passt die Disc zu diesem SuperChargers?
+#: language_import.cpp:1742
+msgid "No texts found: does the disc match this SuperChargers?"
+msgstr "Тексты не найдены: подходит ли диск к этой SuperChargers?"
+
+#. German: SuperChargers spricht jetzt %s (%d Texte, %d Stimmen, %d Filme). Im Spiel unter F4 > Spiel > Sprache: %s.
+#: language_import.cpp:1751
+msgid "SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language: %s."
+msgstr "Язык SuperChargers теперь: %s (текстов: %d, голосов: %d, видео: %d). В игре: F4 > Game > Language: %s."
+
+#. German:  wurde aktualisiert (
+#: launcher_ui.cpp:523
+msgid " was updated ("
+msgstr " — обновлено ("
+
+#. German:  ist installiert. A: die Disc einlesen
+#: launcher_ui.cpp:525
+msgid " is installed. A: add the disc"
+msgstr " — установлено. A: добавить диск"
+
+#. German: %s: Installation abgebrochen (Code %lld)%s%s
+#: launcher_ui.cpp:534
+msgid "%s: installation stopped (code %lld)%s%s"
+msgstr "%s: установка прервана (код %lld)%s%s"
+
+#. German: Fehlt im Spielordner: 
+#: launcher_ui.cpp:645
+msgid "Missing in the game's folder: "
+msgstr "Нет в папке игры: "
+
+#. German: Windows-Sicherheit hat sie vielleicht entfernt: Schutzverlauf > Wiederherstellen.
+#: launcher_ui.cpp:646
+msgid "Windows Security may have taken it: Protection history > Restore."
+msgstr "Возможно, её удалила Безопасность Windows: Журнал защиты > Восстановить."
+
+#. German: Windows hat das Spiel vor dem Start blockiert, meist die intelligente App-Steuerung.
+#: launcher_ui.cpp:650
+msgid "Windows blocked the game before it started, usually Smart App Control."
+msgstr "Windows заблокировала игру до запуска, обычно это Интеллектуальное управление приложениями."
+
+#. German: Windows-Sicherheit > App- und Browsersteuerung > Intelligente App-Steuerung
+#: launcher_ui.cpp:651
+msgid "Windows Security > App & browser control > Smart App Control"
+msgstr "Безопасность Windows > Управление приложениями и браузером > Интеллектуальное управление приложениями"
+
+#. German: Oft ist /dev/shm voll: Ein Neustart des Rechners leert es.
+#: launcher_ui.cpp:655
+msgid "Often /dev/shm is full: restarting the computer empties it."
+msgstr "Часто переполнен /dev/shm: перезагрузка компьютера его очищает."
+
+#. German: Problem melden legt die Logs als Textdatei ab, ohne deinen Benutzernamen.
+#: launcher_ui.cpp:656
+msgid "Report a problem saves the logs as a text file, without your user name."
+msgstr "«Сообщить о проблеме» сохранит логи в текстовый файл, без твоего имени пользователя."
+
+#. German: Das Spiel
+#: launcher_ui.cpp:666
+msgid "The game"
+msgstr "Игра"
+
+#. German:  wurde unerwartet beendet
+#: launcher_ui.cpp:667
+msgid " ended unexpectedly"
+msgstr " — неожиданное завершение"
+
+#. German: Fehlercode 0x%08lX%s
+#: launcher_ui.cpp:673
+msgid "Error code 0x%08lX%s"
+msgstr "Код ошибки 0x%08lX%s"
+
+#. German: Problem melden legt die Logs als Textdatei auf den Desktop, ohne deinen Benutzernamen.
+#: launcher_ui.cpp:676
+msgid "Report a problem puts the logs on the desktop as a text file, without your user name."
+msgstr "«Сообщить о проблеме» положит логи на рабочий стол текстовым файлом, без твоего имени пользователя."
+
+#. German: Problem melden
+#: launcher_ui.cpp:694
+msgid "Report it"
+msgstr "Сообщить о проблеме"
+
+#. German: Auf dem Desktop: 
+#: launcher_ui.cpp:704 launcher_ui.cpp:3491
+msgid "On the desktop: "
+msgstr "На рабочем столе: "
+
+#. German: Ein Spiel wird gerade installiert
+#: launcher_ui.cpp:768
+msgid "A game is being installed"
+msgstr "Сейчас устанавливается игра"
+
+#. German: Ein Spiel wird gerade heruntergeladen
+#: launcher_ui.cpp:772
+msgid "A game is being downloaded"
+msgstr "Сейчас скачивается игра"
+
+#. German: Der Installer ließ sich nicht starten
+#: launcher_ui.cpp:776 launcher_ui.cpp:2324
+msgid "Could not start the installer"
+msgstr "Не удалось запустить установщик"
+
+#. German: Dieses Spiel ist nicht installiert (sein Installer aus seinem Projekt)
+#: launcher_ui.cpp:779
+msgid "This game isn't installed (its installer from its project)"
+msgstr "Эта игра не установлена (её установщик из её проекта)"
+
+#. German: Dieses Spiel wird gerade aktualisiert
+#: launcher_ui.cpp:785
+msgid "This game is being updated"
+msgstr "Эта игра сейчас обновляется"
+
+#. German: Eine Sprache wird gerade eingespielt
+#: launcher_ui.cpp:789
+msgid "A language is being put in"
+msgstr "Сейчас добавляется язык"
+
+#. German: Die Wii-U-Figuren werden gerade eingebaut
+#: launcher_ui.cpp:793
+msgid "The Wii U figures are being put in"
+msgstr "Сейчас добавляются фигурки Wii U"
+
+#. German: Diese Disc-Version unterstützt das Spiel nicht (X: eine andere Disc einlesen)
+#: launcher_ui.cpp:808
+msgid "The game doesn't support this disc version (X: set up another disc)"
+msgstr "Игра не поддерживает эту версию диска (X: добавить другой диск)"
+
+#. German: Die Disc wird noch geprüft
+#: launcher_ui.cpp:812
+msgid "The disc is still being checked"
+msgstr "Диск ещё проверяется"
+
+#. German: Konnte nicht starten: 
+#: launcher_ui.cpp:832
+msgid "Could not start: "
+msgstr "Не удалось запустить: "
+
+#. German: Erfolge %d / %zu
+#: launcher_ui.cpp:1065
+msgid "Achievements %d / %zu"
+msgstr "Достижения %d / %zu"
+
+#. German: Noch nicht gespielt
+#: launcher_ui.cpp:1072
+msgid "Not played yet"
+msgstr "Ещё не играли"
+
+#. German: Gespielt %llu Std. %llu Min.
+#: launcher_ui.cpp:1077
+msgid "Played %llu h %llu min"
+msgstr "Сыграно %llu ч %llu мин"
+
+#. German: Gespielt %llu Min.
+#: launcher_ui.cpp:1080
+msgid "Played %llu min"
+msgstr "Сыграно %llu мин"
+
+#. German: Gespielt < 1 Min.
+#: launcher_ui.cpp:1082
+msgid "Played < 1 min"
+msgstr "Сыграно < 1 мин"
+
+#. German: Bilder werden vorbereitet ...
+#: launcher_ui.cpp:1088
+msgid "Getting its pictures ..."
+msgstr "Готовим картинки ..."
+
+#. German: Lädt herunter ... %d %%
+#: launcher_ui.cpp:1115
+msgid "Downloading ... %d %%"
+msgstr "Загрузка ... %d %%"
+
+#. German: Wird installiert ...
+#: launcher_ui.cpp:1119 setup_ui.cpp:639
+msgid "Installing ..."
+msgstr "Установка ..."
+
+#. German: Nicht installiert
+#: launcher_ui.cpp:1120
+msgid "Not installed"
+msgstr "Не установлено"
+
+#. German: Wird aktualisiert ...
+#: launcher_ui.cpp:1124
+msgid "Updating ..."
+msgstr "Обновление ..."
+
+#. German: Update wartet ...
+#: launcher_ui.cpp:1125
+msgid "Update waiting ..."
+msgstr "Обновление ждёт ..."
+
+#. German: Bereit  ·  Update verfügbar
+#: launcher_ui.cpp:1130
+msgid "Ready  ·  update available"
+msgstr "Готово  ·  есть обновление"
+
+#. German: Andere Disc-Version
+#: launcher_ui.cpp:1135
+msgid "Another disc version"
+msgstr "Другая версия диска"
+
+#. German: Disc fehlt (rom\default.xex)
+#: launcher_ui.cpp:1139
+msgid "Disc missing (rom\\default.xex)"
+msgstr "Нет диска (rom\\default.xex)"
+
+#. German: Disc wird geprüft ...
+#: launcher_ui.cpp:1143
+msgid "Checking the disc ..."
+msgstr "Проверка диска ..."
+
+#. German: Zuletzt gespeichert 
+#: launcher_ui.cpp:1153
+msgid "Last saved "
+msgstr "Сохранено "
+
+#. German: Installieren
+#: launcher_ui.cpp:1176
+msgid "Install"
+msgstr "Установить"
+
+#. German: Disc einlesen
+#: launcher_ui.cpp:1176 launcher_ui.cpp:2254
+msgid "Add the disc"
+msgstr "Добавить диск"
+
+#. German: Einstellungen von Core of Light
+#: launcher_ui.cpp:1221
+msgid "Launcher settings"
+msgstr "Настройки Core of Light"
+
+#. German: Imaginators ist nicht eingerichtet
+#: launcher_ui.cpp:1254
+msgid "Imaginators isn't set up"
+msgstr "Imaginators не настроена"
+
+#. German: SuperChargers ist nicht eingerichtet
+#: launcher_ui.cpp:1283
+msgid "SuperChargers isn't set up"
+msgstr "SuperChargers не настроена"
+
+#. German: Wie die Disc (
+#: launcher_ui.cpp:1298
+msgid "The disc's own ("
+msgstr "Как на диске ("
+
+#. German: Geändert (mit einem Werkzeug)
+#: launcher_ui.cpp:1302
+msgid "Changed (by a tool)"
+msgstr "Изменено (инструментом)"
+
+#. German: Drin (drücken zum Herausnehmen)
+#: launcher_ui.cpp:1323
+msgid "Added (press to take them out)"
+msgstr "Добавлены (нажми, чтобы убрать)"
+
+#. German: Aus meinem Wii-U-Spiel hinzufügen
+#: launcher_ui.cpp:1326
+msgid "Add from my Wii U game"
+msgstr "Добавить из моей игры Wii U"
+
+#. German: %s braucht zuerst seine Xbox-360-Disc.
+#: launcher_ui.cpp:1338
+msgid "%s needs its Xbox 360 disc first."
+msgstr "Для %s сначала нужен её диск Xbox 360."
+
+#. German: Warte, bis das Einspielen oder Aktualisieren fertig ist.
+#: launcher_ui.cpp:1347
+msgid "Wait until the import or update is done."
+msgstr "Подожди, пока закончится импорт или обновление."
+
+#. German: Wii-U-Figuren aus %s nehmen?
+#: launcher_ui.cpp:1379
+msgid "Take the Wii U figures out of %s?"
+msgstr "Убрать фигурки Wii U из %s?"
+
+#. German: Die Originaldateien des Spiels kommen zurück; Spielstände bleiben.
+#: launcher_ui.cpp:1381
+msgid "The game's original files come back; your saves stay."
+msgstr "Оригинальные файлы игры вернутся; сохранения останутся."
+
+#. German: Herausnehmen
+#: launcher_ui.cpp:1392
+msgid "Take out"
+msgstr "Убрать"
+
+#. German: Behalten
+#: launcher_ui.cpp:1393
+msgid "Keep"
+msgstr "Оставить"
+
+#. German: Nimm erst die Wii-U-Figuren heraus (Einstellungen), dann lässt sich die Sprache ändern.
+#: launcher_ui.cpp:1415
+msgid "Take the Wii U figures out first (settings), then the language can change."
+msgstr "Сначала убери фигурки Wii U (настройки), потом можно сменить язык."
+
+#. German: SuperChargers braucht zuerst seine Xbox-360-Disc, dann die Disc mit der Sprache.
+#: launcher_ui.cpp:1425
+msgid "SuperChargers needs its Xbox 360 disc first, then the disc with the language."
+msgstr "Для SuperChargers сначала нужен её диск Xbox 360, потом диск с языком."
+
+#. German: Imaginators braucht zuerst seine Xbox-360-Disc, dann die PS3-Disc für die Sprache.
+#: launcher_ui.cpp:1438
+msgid "Imaginators needs its Xbox 360 disc first, then the PS3 disc for the language."
+msgstr "Для Imaginators сначала нужен её диск Xbox 360, потом диск PS3 для языка."
+
+#. German: SuperChargers: Sprache
+#: launcher_ui.cpp:1524
+msgid "SuperChargers: language"
+msgstr "SuperChargers: язык"
+
+#. German: Imaginators: Sprache
+#: launcher_ui.cpp:1525
+msgid "Imaginators: language"
+msgstr "Imaginators: язык"
+
+#. German: Welche Sprache soll SuperChargers sprechen? Danach wählst du eine Xbox-360-Disc des Spiels, die sie hat (.iso oder entpackter Ordner; auch ein anderer Build geht).
+#: launcher_ui.cpp:1528
+msgid "Which language should SuperChargers speak? Then you pick an Xbox 360 disc of the game that has it (.iso or unpacked folder; another build is fine)."
+msgstr "На каком языке будет говорить SuperChargers? Затем выбери диск этой игры для Xbox 360, где он есть (.iso или распакованная папка; другая сборка тоже подойдёт)."
+
+#. German: Welche Sprache soll Imaginators sprechen? Danach wählst du deine PS3-Disc des Spiels (.iso oder entpackter Ordner).
+#: launcher_ui.cpp:1532
+msgid "Which language should Imaginators speak? Then you pick your PS3 disc of the game (.iso or unpacked folder)."
+msgstr "На каком языке будет говорить Imaginators? Затем выбери свой диск этой игры для PS3 (.iso или распакованная папка)."
+
+#. German: Deine PS3-Disc von Imaginators hat Texte, Stimmen und Filme in mehr Sprachen. Welche soll Imaginators sprechen?
+#: launcher_ui.cpp:1535
+msgid "Your PS3 disc of Imaginators has texts, voices and movies in more languages. Which one should Imaginators speak?"
+msgstr "На твоём диске Imaginators для PS3 есть тексты, голоса и видео на других языках. На каком будет говорить Imaginators?"
+
+#. German:  (wie die Disc)
+#: launcher_ui.cpp:1550
+msgid " (the disc's own)"
+msgstr " (как на диске)"
+
+#. German: jetzt
+#: launcher_ui.cpp:1554
+msgid "now"
+msgstr "сейчас"
+
+#. German: Ein paar Minuten; Spielstände bleiben. Zurück geht es hier jederzeit.
+#: launcher_ui.cpp:1560
+msgid "A few minutes; your saves stay. You can go back here any time."
+msgstr "Несколько минут; сохранения останутся. Вернуть всё можно здесь в любой момент."
+
+#. German: Etwa eine Minute. Spielstände bleiben; zurück geht es jederzeit unter Einstellungen von Core of Light > Imaginators-Sprache.
+#: launcher_ui.cpp:1561
+msgid "About a minute. Your saves stay; you can go back any time in Launcher settings > Imaginators language."
+msgstr "Около минуты. Сохранения останутся; вернуть можно в любой момент: Настройки Core of Light > Язык Imaginators."
+
+#. German: %s spricht schon %s.
+#: launcher_ui.cpp:1595
+msgid "%s speaks %s already."
+msgstr "%s уже говорит на языке: %s."
+
+#. German: Profil
+#: launcher_ui.cpp:1620
+msgid "Profile"
+msgstr "Профиль"
+
+#. German: Xbox-360-Portal am USB (noch nicht getestet). 
+#: launcher_ui.cpp:1752
+msgid "Xbox 360 portal on USB (not tested yet). "
+msgstr "Портал Xbox 360 по USB (ещё не проверен). "
+
+#. German: Echtes Portal am USB (PS3 / Wii / Wii U). 
+#: launcher_ui.cpp:1753
+msgid "Real portal on USB (PS3 / Wii / Wii U). "
+msgstr "Настоящий портал по USB (PS3 / Wii / Wii U). "
+
+#. German: %s benutzt es.
+#: launcher_ui.cpp:1755
+msgid "%s uses it."
+msgstr "%s его использует."
+
+#. German: %s spielt mit dem virtuellen Portal. Zum Benutzen: Einstellungen des Spiels (Y / Tab) > Portal > "Automatisch" oder "Nur echtes USB-Portal".
+#: launcher_ui.cpp:1757
+msgid "%s plays with the virtual portal. To use it: the game's settings (Y / Tab) > Portal > \"Automatic\" or \"Real USB portal only\"."
+msgstr "%s использует виртуальный портал. Чтобы включить настоящий: настройки игры (Y / Tab) > Portal > «Automatic» или «Real USB portal only»."
+
+#. German: Imaginators-Figuren: 
+#: launcher_ui.cpp:1806
+msgid "Imaginators figures: "
+msgstr "Фигурки Imaginators: "
+
+#. German: %s startet ...
+#: launcher_ui.cpp:1973
+msgid "%s is starting ..."
+msgstr "%s запускается ..."
+
+#. German: Core of Light beenden?
+#: launcher_ui.cpp:2005
+msgid "Quit Core of Light?"
+msgstr "Выйти из Core of Light?"
+
+#. German: Beenden
+#: launcher_ui.cpp:2017 launcher_ui.cpp:3821
+msgid "Quit"
+msgstr "Выход"
+
+#. German: Einstellungen ersetzen?
+#: launcher_ui.cpp:2043
+msgid "Replace the settings?"
+msgstr "Заменить настройки?"
+
+#. German: Schon mit eigenen Einstellungen auf diesem PC: 
+#: launcher_ui.cpp:2048
+msgid "Already with settings of their own on this PC: "
+msgstr "Уже есть свои настройки на этом ПК: "
+
+#. German: . Durch die aus der Datei ersetzen? Die jetzigen bleiben als Kopie daneben. Alles andere kommt so oder so dazu, ohne etwas zu überschreiben.
+#: launcher_ui.cpp:2049
+msgid ". Replace them with the ones from the file? The ones there now stay as a copy beside them. Everything else comes in either way, without overwriting anything."
+msgstr ". Заменить их настройками из файла? Нынешние останутся рядом как копия. Всё остальное добавится в любом случае, ничего не перезаписывая."
+
+#. German: Ersetzen
+#: launcher_ui.cpp:2062 launcher_ui.cpp:2207
+msgid "Replace"
+msgstr "Заменить"
+
+#. German: Meine behalten
+#: launcher_ui.cpp:2063
+msgid "Keep mine"
+msgstr "Оставить мои"
+
+#. German: Welches Spiel? Seine Spielstände kommen in eine Datei auf dem Desktop, ohne die Einstellungen des Spiels.
+#: launcher_ui.cpp:2097
+msgid "Which game? Its saves go into a file on the desktop, without the game's settings."
+msgstr "Какой игры? Её сохранения попадут в файл на рабочем столе, без настроек игры."
+
+#. German: nicht eingerichtet
+#: launcher_ui.cpp:2117
+msgid "not set up"
+msgstr "не настроена"
+
+#. German: keine Spielstände
+#: launcher_ui.cpp:2119
+msgid "no saves"
+msgstr "нет сохранений"
+
+#. German: läuft gerade
+#: launcher_ui.cpp:2121
+msgid "running"
+msgstr "запущена"
+
+#. German: %d Spielstand / %d Spielstände
+#: launcher_ui.cpp:2123
+msgid "%d save"
+msgid_plural "%d saves"
+msgstr[0] "%d сохранение"
+msgstr[1] "%d сохранения"
+msgstr[2] "%d сохранений"
+
+#. German: Meine Figuren auch
+#: launcher_ui.cpp:2126
+msgid "My figures too"
+msgstr "И мои фигурки"
+
+#. German: Wer die Datei importiert, bekommt diese Spielstände statt seiner; seine werden vorher gesichert.
+#: launcher_ui.cpp:2134
+msgid "Whoever imports the file gets these saves instead of theirs; theirs are backed up first."
+msgstr "Кто импортирует файл, получит эти сохранения вместо своих; свои у него сначала будут скопированы."
+
+#. German: Exportiere ...
+#: launcher_ui.cpp:2166 launcher_ui.cpp:3463
+msgid "Exporting ..."
+msgstr "Экспорт ..."
+
+#. German: : Spielstände ersetzen?
+#: launcher_ui.cpp:2188
+msgid ": replace the saves?"
+msgstr ": заменить сохранения?"
+
+#. German: In der Datei: %zu Spielstände. Sie ersetzen deine %zu; deine kommen vorher in die Kopien (RT auf der Karte holt einen zurück). Figuren aus der Datei kommen dazu, ohne etwas zu überschreiben.
+#: launcher_ui.cpp:2192
+msgid "In the file: %zu saves. They replace your %zu; yours go into the copies first (RT on the card puts one back). Figures in the file come in without overwriting anything."
+msgstr "В файле сохранений: %zu. Они заменят твои (%zu); твои сначала попадут в копии (RT на карточке вернёт одну). Фигурки из файла добавятся, ничего не перезаписывая."
+
+#. German: Schließe zuerst 
+#: launcher_ui.cpp:2214
+msgid "Close "
+msgstr "Закрой "
+
+#. German: .
+#: launcher_ui.cpp:2215
+msgid " first."
+msgstr " сначала."
+
+#. German: Spieldateien fehlen
+#: launcher_ui.cpp:2240
+msgid "Game files are missing"
+msgstr "Не хватает файлов игры"
+
+#. German: . Die Disc noch einmal einlesen? Spielstände und Einstellungen bleiben.
+#: launcher_ui.cpp:2243
+msgid ". Take the disc again? Saves and settings stay."
+msgstr ". Добавить диск заново? Сохранения и настройки останутся."
+
+#. German: Später
+#: launcher_ui.cpp:2255 launcher_ui.cpp:2606 launcher_ui.cpp:3197
+msgid "Later"
+msgstr "Позже"
+
+#. German: Update für 
+#: launcher_ui.cpp:2298
+msgid "Update for "
+msgstr "Обновление для "
+
+#. German: unbekannt (kopiert)
+#: launcher_ui.cpp:2301
+msgid "unknown (copied)"
+msgstr "неизвестно (скопировано)"
+
+#. German: Installiert: 
+#: launcher_ui.cpp:2302
+msgid "Installed: "
+msgstr "Установлена: "
+
+#. German:    ·   Neu: 
+#: launcher_ui.cpp:2303
+msgid "   ·   New: "
+msgstr "   ·   Новая: "
+
+#. German: Spielstände, Figuren, Disc und Einstellungen bleiben.
+#: launcher_ui.cpp:2307
+msgid "Saves, figures, the disc and the settings stay."
+msgstr "Сохранения, фигурки, диск и настройки останутся."
+
+#. German: Erst spielen
+#: launcher_ui.cpp:2319
+msgid "Play first"
+msgstr "Сначала играть"
+
+#. German: Offline gestartet (--offline): keine Updates
+#: launcher_ui.cpp:2387
+msgid "Started offline (--offline): no updates"
+msgstr "Запущено офлайн (--offline): без обновлений"
+
+#. German: Keine Verbindung zu GitHub: Updates lassen sich gerade nicht prüfen
+#: launcher_ui.cpp:2443
+msgid "No connection to GitHub: updates can't be checked right now"
+msgstr "Нет связи с GitHub: сейчас нельзя проверить обновления"
+
+#. German: Für %s gibt es noch keine Veröffentlichung
+#: launcher_ui.cpp:2450
+msgid "There is no %s release yet"
+msgstr "Для %s ещё нет релиза"
+
+#. German: Neue Version von Core of Light: 
+#: launcher_ui.cpp:2486
+msgid "New Core of Light version: "
+msgstr "Новая версия Core of Light: "
+
+#. German: Kein neues Update: alles ist auf dem neuesten Stand (Core of Light %s)
+#: launcher_ui.cpp:2490
+msgid "No new update: everything is up to date (Core of Light %s)"
+msgstr "Новых обновлений нет: всё актуально (Core of Light %s)"
+
+#. German: Suche nach Updates ...
+#: launcher_ui.cpp:2509
+msgid "Looking for updates ..."
+msgstr "Поиск обновлений ..."
+
+#. German: Aktualisiere %zu von %zu: %s
+#: launcher_ui.cpp:2515 launcher_ui.cpp:2736
+msgid "Updating %zu of %zu: %s"
+msgstr "Обновление %zu из %zu: %s"
+
+#. German: Imaginators prüft die Figuren ...
+#: launcher_ui.cpp:2521
+msgid "Imaginators is checking the figures ..."
+msgstr "Imaginators проверяет фигурки ..."
+
+#. German: Wii-U-Figuren: 
+#: launcher_ui.cpp:2525
+msgid "Wii U figures: "
+msgstr "Фигурки Wii U: "
+
+#. German: Imaginators-Sprache: 
+#: launcher_ui.cpp:2530
+msgid "Imaginators language: "
+msgstr "Язык Imaginators: "
+
+#. German: kopiert
+#: launcher_ui.cpp:2579
+msgid "copied"
+msgstr "скопировано"
+
+#. German: Updates gefunden
+#: launcher_ui.cpp:2587
+msgid "Updates found"
+msgstr "Найдены обновления"
+
+#. German: Spielstände, Figuren, Discs und Einstellungen bleiben.
+#: launcher_ui.cpp:2594
+msgid "Saves, figures, the discs and the settings stay."
+msgstr "Сохранения, фигурки, диски и настройки останутся."
+
+#. German: Herunterladen
+#: launcher_ui.cpp:2605
+msgid "Download"
+msgstr "Скачать"
+
+#. German: Spiele werden aktualisiert: 
+#: launcher_ui.cpp:2680
+msgid "Updating games: "
+msgstr "Обновление игр: "
+
+#. German: Alle Spiele sind auf dem neuesten Stand
+#: launcher_ui.cpp:2708
+msgid "All games are up to date"
+msgstr "Все игры обновлены"
+
+#. German: Nicht aktualisiert: 
+#: launcher_ui.cpp:2710
+msgid "Not updated: "
+msgstr "Не обновлены: "
+
+#. German: Alle aktualisieren (
+#: launcher_ui.cpp:2741
+msgid "Update all ("
+msgstr "Обновить все ("
+
+#. German: Kein Spiel in diesem Ordner gefunden
+#: launcher_ui.cpp:2788
+msgid "No game found in this folder"
+msgstr "В этой папке игры не найдены"
+
+#. German: %zu Spiel in diesem Ordner gefunden / %zu Spiele in diesem Ordner gefunden
+#: launcher_ui.cpp:2791
+msgid "%zu game found in this folder"
+msgid_plural "%zu games found in this folder"
+msgstr[0] "В этой папке найдена %zu игра"
+msgstr[1] "В этой папке найдено %zu игры"
+msgstr[2] "В этой папке найдено %zu игр"
+
+#. German: Das ist schon der Spieldaten-Ordner
+#: launcher_ui.cpp:2816
+msgid "That is the data folder already"
+msgstr "Это уже папка данных"
+
+#. German: Der neue Ordner kann nicht im alten liegen
+#: launcher_ui.cpp:2818
+msgid "The new folder can't be inside the old one"
+msgstr "Новая папка не может быть внутри старой"
+
+#. German: Geht nicht: 
+#: launcher_ui.cpp:2826 launcher_ui.cpp:2868
+msgid "Not possible: "
+msgstr "Невозможно: "
+
+#. German: %s liegt in %s: dort löschen
+#: launcher_ui.cpp:2842
+msgid "%s is in %s: delete it there"
+msgstr "%s лежит в %s: удали его там"
+
+#. German: Der Ordner von vorher heißt jetzt %s
+#: launcher_ui.cpp:2859
+msgid "The folder from before is now called %s"
+msgstr "Прежняя папка теперь называется %s"
+
+#. German: Verschieben fehlgeschlagen: 
+#: launcher_ui.cpp:2907
+msgid "The move failed: "
+msgstr "Перенос не удался: "
+
+#. German: Kopiert, aber die Spiele ließen sich nicht umstellen
+#: launcher_ui.cpp:2910
+msgid "Copied, but the games couldn't be told"
+msgstr "Скопировано, но играм не удалось об этом сообщить"
+
+#. German: Spieldaten jetzt in 
+#: launcher_ui.cpp:2938
+msgid "Game data now in "
+msgstr "Данные игр теперь в "
+
+#. German: Spieldaten werden verschoben ...
+#: launcher_ui.cpp:2965
+msgid "Moving the game data ..."
+msgstr "Перенос данных игр ..."
+
+#. German: Spielstände, Figuren, Profile und Einstellungen. Der alte Ordner bleibt, bis du ihn löschst.
+#: launcher_ui.cpp:2967
+msgid "Saves, figures, profiles and settings. The old folder stays until you delete it."
+msgstr "Сохранения, фигурки, профили и настройки. Старая папка останется, пока ты её не удалишь."
+
+#. German: %zu Dateien kopiert
+#: launcher_ui.cpp:2970
+msgid "%zu files copied"
+msgstr "Скопировано файлов: %zu"
+
+#. German: Spieldaten umgezogen
+#: launcher_ui.cpp:3000
+msgid "Game data moved"
+msgstr "Данные игр перенесены"
+
+#. German: Spielstände und Figuren aller Spiele liegen jetzt in 
+#: launcher_ui.cpp:3003
+msgid "Every game's saves and figures are now in "
+msgstr "Сохранения и фигурки всех игр теперь в "
+
+#. German: Die alten Ordner sind noch da, alles darin ist am neuen Ort: 
+#: launcher_ui.cpp:3004
+msgid "The old folders are still there, everything in them is in the new place: "
+msgstr "Старые папки ещё на месте, всё их содержимое уже в новом месте: "
+
+#. German: Dokumente\
+#: launcher_ui.cpp:3005
+msgid "Documents\\"
+msgstr "Documents\\"
+
+#. German: Alte löschen
+#: launcher_ui.cpp:3017
+msgid "Delete old ones"
+msgstr "Удалить старые"
+
+#. German: Behalten
+#: launcher_ui.cpp:3018
+msgid "Keep them"
+msgstr "Оставить"
+
+#. German: %d alter Ordner gelöscht / %d alte Ordner gelöscht
+#: launcher_ui.cpp:3024
+msgid "%d old folder deleted"
+msgid_plural "%d old folders deleted"
+msgstr[0] "Удалена %d старая папка"
+msgstr[1] "Удалено %d старые папки"
+msgstr[2] "Удалено %d старых папок"
+
+#. German: : Der Download ist fehlgeschlagen
+#: launcher_ui.cpp:3096
+msgid ": the download failed"
+msgstr ": загрузка не удалась"
+
+#. German: Installiert: %s   ·   Neu: %s
+#: launcher_ui.cpp:3123
+msgid "Installed: %s   ·   New: %s"
+msgstr "Установлена: %s   ·   Новая: %s"
+
+#. German: Installiert: %s   ·   Download: %.1f MB
+#: launcher_ui.cpp:3126
+msgid "Installed: %s   ·   Download: %.1f MB"
+msgstr "Установлена: %s   ·   Загрузка: %.1f МБ"
+
+#. German: Diese AppImage aktualisiert sich nicht selbst: lade die neue Datei von der Release-Seite.
+#: launcher_ui.cpp:3137
+msgid "This AppImage doesn't update itself: download the new file from the release page."
+msgstr "Этот AppImage не обновляется сам: скачай новый файл со страницы релиза."
+
+#. German: Core of Light lädt sie, tauscht seine Dateien aus und startet neu. Spiele und Spielstände bleiben.
+#: launcher_ui.cpp:3139
+msgid "The launcher downloads it, swaps its files and starts again. Games and saves stay."
+msgstr "Core of Light скачает её, заменит свои файлы и перезапустится. Игры и сохранения останутся."
+
+#. German: Core of Light lädt sie, installiert sie und startet neu. Spiele und Spielstände bleiben.
+#: launcher_ui.cpp:3140
+msgid "The launcher downloads it, installs it and starts again. Games and saves stay."
+msgstr "Core of Light скачает её, установит и перезапустится. Игры и сохранения останутся."
+
+#. German: Das neue Core of Light ließ sich nicht starten; starte es bitte selbst.
+#: launcher_ui.cpp:3157
+msgid "Couldn't start the new launcher; please start it yourself."
+msgstr "Не удалось запустить новый Core of Light; запусти его сам."
+
+#. German: Das Update ließ sich nicht starten
+#: launcher_ui.cpp:3174
+msgid "Could not start the update"
+msgstr "Не удалось запустить обновление"
+
+#. German: Der Download des Updates ist fehlgeschlagen
+#: launcher_ui.cpp:3179
+msgid "The update's download failed"
+msgstr "Не удалось скачать обновление"
+
+#. German: Release-Seite
+#: launcher_ui.cpp:3195
+msgid "Release page"
+msgstr "Страница релиза"
+
+#. German: Jetzt aktualisieren
+#: launcher_ui.cpp:3196
+msgid "Update now"
+msgstr "Обновить сейчас"
+
+#. German: Das ist ein Wii-U-Disc-Abbild (.wux/.wud), das der Import nicht lesen kann. Mach daraus in Cemu eine .wua (Titelverwaltung) oder wähle das entpackte Spiel.
+#: launcher_ui.cpp:3242
+msgid "That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it in Cemu (Title Manager), or pick the extracted game."
+msgstr "Это образ диска Wii U (.wux/.wud), который импорт не читает. Сделай из него .wua в Cemu (Title Manager) или выбери распакованную игру."
+
+#. German: Dort ist kein entpacktes Wii-U-Spiel (kein Ordner archives) und keine .wua.
+#: launcher_ui.cpp:3247
+msgid "That isn't an extracted Wii U game (no archives folder) or a .wua."
+msgstr "Это не распакованная игра Wii U (нет папки archives) и не .wua."
+
+#. German: Alles da (%zu Dateien)
+#: launcher_ui.cpp:3518
+msgid "Everything's there (%zu files)"
+msgstr "Всё на месте (файлов: %zu)"
+
+#. German: %zu Datei fehlt / %zu Dateien fehlen
+#: launcher_ui.cpp:3528
+msgid "%zu file is missing"
+msgid_plural "%zu files are missing"
+msgstr[0] "Отсутствует %zu файл"
+msgstr[1] "Отсутствуют %zu файла"
+msgstr[2] "Отсутствуют %zu файлов"
+
+#. German: %zu Datei ist nicht vollständig / %zu Dateien sind nicht vollständig
+#: launcher_ui.cpp:3532
+msgid "%zu file isn't whole"
+msgid_plural "%zu files aren't whole"
+msgstr[0] "%zu файл повреждён"
+msgstr[1] "%zu файла повреждены"
+msgstr[2] "%zu файлов повреждены"
+
+#. German: Shader-Cache geleert: der nächste Start baut ihn neu
+#: launcher_ui.cpp:3548
+msgid "Shader cache emptied: the next start builds it again"
+msgstr "Кэш шейдеров очищен: при следующем запуске он соберётся заново"
+
+#. German: Der Shader-Cache ist schon leer
+#: launcher_ui.cpp:3549
+msgid "The shader cache is empty already"
+msgstr "Кэш шейдеров уже пуст"
+
+#. German: Noch keine Disc eingelesen  ·  X: Disc einlesen (ISO oder Ordner)
+#: launcher_ui.cpp:3726
+msgid "No disc set up yet  ·  X: add a disc (ISO or folder)"
+msgstr "Диск ещё не добавлен  ·  X: добавить диск (ISO или папка)"
+
+#. German: Dokumente\Skylanders\Figures
+#: launcher_ui.cpp:3755
+msgid "Documents\\Skylanders\\Figures"
+msgstr "Documents\\Skylanders\\Figures"
+
+#. German: %d Figuren im Ordner %s
+#: launcher_ui.cpp:3765
+msgid "%d figures in %s"
+msgstr "Фигурок: %d, папка %s"
+
+#. German: %d Figuren im Profil %s
+#: launcher_ui.cpp:3768
+msgid "%d figures in the profile %s"
+msgstr "Фигурок: %d, профиль %s"
+
+#. German: %s: Bilder werden von der Disc gelesen. Läuft im Hintergrund und endet von selbst.
+#: launcher_ui.cpp:3789
+msgid "%s: reading its pictures from the disc. Runs in the background and ends by itself."
+msgstr "%s: картинки читаются с диска. Идёт в фоне и закончится само."
+
+#. German: Einstellungen
+#: launcher_ui.cpp:3812
+msgid "Settings"
+msgstr "Настройки"
+
+#. German: Disc einlesen
+#: launcher_ui.cpp:3813
+msgid "Add a disc"
+msgstr "Добавить диск"
+
+#. German: Figuren
+#: launcher_ui.cpp:3814
+msgid "Figures"
+msgstr "Фигурки"
+
+#. German: Spielstände
+#: launcher_ui.cpp:3816
+msgid "Saves"
+msgstr "Сохранения"
+
+#. German: Profile
+#: launcher_ui.cpp:3817
+msgid "Profiles"
+msgstr "Профили"
+
+#. German: Einlesen abbrechen
+#: launcher_ui.cpp:3821 setup_ui.cpp:692
+msgid "Stop"
+msgstr "Прервать"
+
+#. German: Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet).
+#: launcher_ui.cpp:3829
+msgid "B again: stop setting up the disc (it isn't set up then)."
+msgstr "Ещё раз B: прервать настройку диска (тогда он не будет настроен)."
+
+#. German: PLATIN-TROPHÄE!
+#: launcher_ui.cpp:3854
+msgid "PLATINUM TROPHY!"
+msgstr "ПЛАТИНОВЫЙ ТРОФЕЙ!"
+
+#. German: : alle Erfolge freigeschaltet
+#: launcher_ui.cpp:3856
+msgid ": every achievement unlocked"
+msgstr ": все достижения получены"
+
+#. German: Das heruntergeladene Update ist beschädigt.
+#: portable.cpp:56 portable.cpp:148
+msgid "The downloaded update is damaged."
+msgstr "Скачанное обновление повреждено."
+
+#. German: Das Update ist kein portabler Core of Light.
+#: portable.cpp:291
+msgid "The update isn't a portable Core of Light."
+msgstr "Обновление — не портативная версия Core of Light."
+
+#. German: In den Ordner von Core of Light lässt sich nicht schreiben.
+#: portable.cpp:295
+msgid "Can't write to the launcher's folder."
+msgstr "Нельзя записать в папку Core of Light."
+
+#. German: Das Update ist zu groß.
+#: portable.cpp:301
+msgid "The update is too large."
+msgstr "Обновление слишком большое."
+
+#. German: Das Update schreibt außerhalb des Ordners von Core of Light.
+#: portable.cpp:332
+msgid "The update would write outside the launcher's folder."
+msgstr "Обновление записало бы файлы вне папки Core of Light."
+
+#. German: Konnte den Problembericht nicht schreiben
+#: problem_report.cpp:360
+msgid "Could not write the problem report"
+msgstr "Не удалось записать отчёт о проблеме"
+
+#. German: Hauptprofil
+#: profiles.cpp:107
+msgid "Main profile"
+msgstr "Основной профиль"
+
+#. German: Noch keine Bilder: jedes Spiel legt die Bilder seiner Figuren ab, wenn es einmal ein paar Minuten lief.
+#: profiles_ui.cpp:183
+msgid "No pictures yet: each game leaves its figures' pictures once it ran for a few minutes."
+msgstr "Картинок пока нет: каждая игра сохраняет картинки своих фигурок, когда проработает несколько минут."
+
+#. German: Neues Profil
+#: profiles_ui.cpp:211
+msgid "New profile"
+msgstr "Новый профиль"
+
+#. German: Eigene Spielstände und Figuren, deine bisherigen bleiben, wie sie sind.
+#: profiles_ui.cpp:213
+msgid "Its own saves and figures; your current ones stay as they are."
+msgstr "Свои сохранения и фигурки; твои нынешние останутся как есть."
+
+#. German: Deine Daten wie die Spiele sie kennen
+#: profiles_ui.cpp:223
+msgid "Your data as the games keep it"
+msgstr "Твои данные так, как их хранят игры"
+
+#. German: %d Figuren  ·  %u G
+#: profiles_ui.cpp:226
+msgid "%d figures  ·  %u G"
+msgstr "Фигурок: %d  ·  %u G"
+
+#. German: Noch keine Spielstände
+#: profiles_ui.cpp:235
+msgid "No saves yet"
+msgstr "Сохранений пока нет"
+
+#. German: Spielstände: 
+#: profiles_ui.cpp:236
+msgid "Saves: "
+msgstr "Сохранения: "
+
+#. German: Aktiv
+#: profiles_ui.cpp:239
+msgid "Active"
+msgstr "Активен"
+
+#. German: PROFILE
+#: profiles_ui.cpp:260
+msgid "PROFILES"
+msgstr "ПРОФИЛИ"
+
+#. German: Bild
+#: profiles_ui.cpp:319 profiles_ui.cpp:383
+msgid "Picture"
+msgstr "Картинка"
+
+#. German: Name
+#: profiles_ui.cpp:320 profiles_ui.cpp:384
+msgid "Name"
+msgstr "Имя"
+
+#. German: Erstellen
+#: profiles_ui.cpp:325
+msgid "Create"
+msgstr "Создать"
+
+#. German: Profil %zu
+#: profiles_ui.cpp:350
+msgid "Profile %zu"
+msgstr "Профиль %zu"
+
+#. German: Das Profil ließ sich nicht anlegen (Dokumente\Skylanders\Profiles).
+#: profiles_ui.cpp:353
+msgid "Could not make the profile (Documents\\Skylanders\\Profiles)."
+msgstr "Не удалось создать профиль (Documents\\Skylanders\\Profiles)."
+
+#. German: Mit diesem Profil spielen
+#: profiles_ui.cpp:380
+msgid "Play with this profile"
+msgstr "Играть с этим профилем"
+
+#. German: Anlegen
+#: profiles_ui.cpp:381
+msgid "Create it"
+msgstr "Создать"
+
+#. German: Figuren für 
+#: profiles_ui.cpp:398
+msgid "Figures for "
+msgstr "Фигурки для "
+
+#. German: Aus dem Profil 
+#: profiles_ui.cpp:400
+msgid "From the profile "
+msgstr "Из профиля "
+
+#. German: Neu anfangen (wie frisch gekauft)
+#: profiles_ui.cpp:405
+msgid "Start over (as if just bought)"
+msgstr "Начать заново (как новые)"
+
+#. German: Kopien, wie sie sind
+#: profiles_ui.cpp:408
+msgid "Copies as they are"
+msgstr "Копии как есть"
+
+#. German: Ohne Figuren
+#: profiles_ui.cpp:410
+msgid "No figures"
+msgstr "Без фигурок"
+
+#. German: Abbrechen (kein neues Profil)
+#: profiles_ui.cpp:413
+msgid "Cancel (no new profile)"
+msgstr "Отмена (без нового профиля)"
+
+#. German: %d Figuren neu angelegt
+#: profiles_ui.cpp:428
+msgid "%d figures made new"
+msgstr "Фигурок создано заново: %d"
+
+#. German: %d Figuren kopiert
+#: profiles_ui.cpp:429
+msgid "%d figures copied"
+msgstr "Фигурок скопировано: %d"
+
+#. German: Name des Profils
+#: profiles_ui.cpp:545
+msgid "The profile's name"
+msgstr "Имя профиля"
+
+#. German: Tippen
+#: profiles_ui.cpp:611
+msgid "Type"
+msgstr "Ввод"
+
+#. German: Groß / klein
+#: profiles_ui.cpp:614
+msgid "Caps"
+msgstr "Регистр"
+
+#. German: Fertig
+#: profiles_ui.cpp:615
+msgid "Done"
+msgstr "Готово"
+
+#. German: Bild des Profils
+#: profiles_ui.cpp:628
+msgid "The profile's picture"
+msgstr "Картинка профиля"
+
+#. German: Nehmen
+#: profiles_ui.cpp:666
+msgid "Take it"
+msgstr "Взять"
+
+#. German: Kein Bild
+#: profiles_ui.cpp:667
+msgid "No picture"
+msgstr "Без картинки"
+
+#. German: Profil löschen: 
+#: profiles_ui.cpp:676
+msgid "Delete the profile: "
+msgstr "Удалить профиль: "
+
+#. German: Seine Spielstände, Erfolge und Figuren kommen in den Papierkorb (von dort lassen sie sich wiederherstellen).
+#: profiles_ui.cpp:678
+msgid "Its saves, achievements and figures go to the recycle bin (they can be restored from there)."
+msgstr "Его сохранения, достижения и фигурки попадут в корзину (оттуда их можно восстановить)."
+
+#. German: Profil gelöscht (im Papierkorb)
+#: profiles_ui.cpp:703
+msgid "Profile deleted (in the recycle bin)"
+msgstr "Профиль удалён (в корзине)"
+
+#. German: Das Profil ließ sich nicht löschen (läuft ein Spiel damit?)
+#: profiles_ui.cpp:707
+msgid "Could not delete the profile (is a game running with it?)"
+msgstr "Не удалось удалить профиль (с ним запущена игра?)"
+
+#. German: heute, 
+#: saves_ui.cpp:70
+msgid "today, "
+msgstr "сегодня, "
+
+#. German: gestern, 
+#: saves_ui.cpp:71
+msgid "yesterday, "
+msgstr "вчера, "
+
+#. German: Einstellungen des Spiels
+#: saves_ui.cpp:76
+msgid "The game's settings"
+msgstr "Настройки игры"
+
+#. German: Vom Spiel: der Stand vor dem letzten Speichern
+#: saves_ui.cpp:84
+msgid "From the game: the save before its last save"
+msgstr "От игры: состояние до последнего сохранения"
+
+#. German: Dein Stand, bevor eine ältere Version zurückgeholt wurde
+#: saves_ui.cpp:87
+msgid "Your save before an older version was brought back"
+msgstr "Твоё сохранение до возврата старой версии"
+
+#. German: Automatisch von Core of Light gesichert
+#: saves_ui.cpp:89
+msgid "Backed up by the launcher"
+msgstr "Резервная копия Core of Light"
+
+#. German: Von dir gesichert
+#: saves_ui.cpp:90
+msgid "Backed up by you"
+msgstr "Твоя резервная копия"
+
+#. German: %zu ältere Version / %zu ältere Versionen
+#: saves_ui.cpp:97
+msgid "%zu older version"
+msgid_plural "%zu older versions"
+msgstr[0] "%zu старая версия"
+msgstr[1] "%zu старые версии"
+msgstr[2] "%zu старых версий"
+
+#. German: SPIELSTÄNDE
+#: saves_ui.cpp:157
+msgid "SAVES"
+msgstr "СОХРАНЕНИЯ"
+
+#. German: Profil: 
+#: saves_ui.cpp:159
+msgid "Profile: "
+msgstr "Профиль: "
+
+#. German: Hier sicherst du deine Spielstände und holst bei Bedarf eine ältere Version zurück.
+#: saves_ui.cpp:163
+msgid "Back up your saves here, or bring back an older version when you need it."
+msgstr "Здесь можно сделать копию сохранений или вернуть старую версию, если нужно."
+
+#. German: Deine Spielstände
+#: saves_ui.cpp:218
+msgid "Your saves"
+msgstr "Твои сохранения"
+
+#. German: Noch kein Spielstand: Das Spiel legt ihn beim ersten Speichern an.
+#: saves_ui.cpp:223
+msgid "No save yet: the game makes one when it first saves."
+msgstr "Сохранения пока нет: игра создаст его при первом сохранении."
+
+#. German: Zuletzt gespeichert: 
+#: saves_ui.cpp:244
+msgid "Last saved: "
+msgstr "Последнее сохранение: "
+
+#. German: Ältere Versionen von %s
+#: saves_ui.cpp:261
+msgid "Older versions of %s"
+msgstr "Старые версии: %s"
+
+#. German: Jetzt sichern
+#: saves_ui.cpp:269 saves_ui.cpp:320 saves_ui.cpp:325
+msgid "Back up now"
+msgstr "Сделать копию"
+
+#. German: Legt eine Kopie des jetzigen Stands an.
+#: saves_ui.cpp:272
+msgid "Keeps a copy of the save as it is now."
+msgstr "Сохраняет копию текущего состояния."
+
+#. German: Noch keine älteren Versionen. Das Spiel legt beim nächsten Speichern eine an, oder du sicherst jetzt mit X.
+#: saves_ui.cpp:278
+msgid "No older versions yet. The game keeps one at its next save, or back it up now with X."
+msgstr "Старых версий пока нет. Игра сделает одну при следующем сохранении, или сделай копию сейчас кнопкой X."
+
+#. German: Stand von 
+#: saves_ui.cpp:296
+msgid "As of "
+msgstr "Состояние на "
+
+#. German:  gesichert
+#: saves_ui.cpp:308
+msgid " backed up"
+msgstr " — копия сделана"
+
+#. German: Konnte nicht sichern: 
+#: saves_ui.cpp:309
+msgid "Could not back it up: "
+msgstr "Не удалось сделать копию: "
+
+#. German: Ältere Versionen
+#: saves_ui.cpp:318
+msgid "Older versions"
+msgstr "Старые версии"
+
+#. German: Ordner öffnen
+#: saves_ui.cpp:321
+msgid "Open the folder"
+msgstr "Открыть папку"
+
+#. German: Diese Version zurückholen
+#: saves_ui.cpp:324
+msgid "Bring this one back"
+msgstr "Вернуть эту версию"
+
+#. German: Zu den Spielständen
+#: saves_ui.cpp:326
+msgid "To the saves"
+msgstr "К сохранениям"
+
+#. German: Ältere Version zurückholen?
+#: saves_ui.cpp:337
+msgid "Bring back the older version?"
+msgstr "Вернуть старую версию?"
+
+#. German: %s wird durch den Stand von %s ersetzt.
+#: saves_ui.cpp:338
+msgid "%s is replaced with the save as of %s."
+msgstr "%s: будет заменено сохранением от %s."
+
+#. German: Dein jetziger Stand wird vorher gesichert, du kannst also jederzeit zurück.
+#: saves_ui.cpp:342
+msgid "Your save as it is now is kept first, so you can always go back."
+msgstr "Текущее сохранение сначала копируется, так что вернуться можно всегда."
+
+#. German: Zurückholen
+#: saves_ui.cpp:345
+msgid "Bring it back"
+msgstr "Вернуть"
+
+#. German:  zurückgeholt
+#: saves_ui.cpp:352
+msgid " brought back"
+msgstr " — возвращено"
+
+#. German: Konnte nicht zurückholen: 
+#: saves_ui.cpp:353
+msgid "Could not bring it back: "
+msgstr "Не удалось вернуть: "
+
+#. German: Taste drücken ...
+#: settings_ui.cpp:137
+msgid "Press a key ..."
+msgstr "Нажми клавишу ..."
+
+#. German: je Spiel anders
+#: settings_ui.cpp:138
+msgid "differs per game"
+msgstr "своё в каждой игре"
+
+#. German: Eigene Einstellung
+#: settings_ui.cpp:146
+msgid "Custom"
+msgstr "Своя настройка"
+
+#. German: Konnte die Einstellungsdatei nicht schreiben
+#: settings_ui.cpp:304
+msgid "Could not write the settings file"
+msgstr "Не удалось записать файл настроек"
+
+#. German: %zu Einstellung gespeichert / %zu Einstellungen gespeichert
+#: settings_ui.cpp:307
+msgid "%zu setting saved"
+msgid_plural "%zu settings saved"
+msgstr[0] "Сохранена %zu настройка"
+msgstr[1] "Сохранено %zu настройки"
+msgstr[2] "Сохранено %zu настроек"
+
+#. German: Nichts geändert
+#: settings_ui.cpp:311
+msgid "Nothing changed"
+msgstr "Ничего не изменено"
+
+#. German: EINSTELLUNGEN
+#: settings_ui.cpp:338
+msgid "SETTINGS"
+msgstr "НАСТРОЙКИ"
+
+#. German: Die Einstellungen des Spiels werden gelesen ...
+#: settings_ui.cpp:352
+msgid "Reading the game's settings ..."
+msgstr "Чтение настроек игры ..."
+
+#. German: Das Spiel hat seine Einstellungen nicht genannt (ältere Version? Neu bauen hilft).
+#: settings_ui.cpp:353
+msgid "The game didn't tell its settings (an older build? Rebuilding helps)."
+msgstr "Игра не сообщила свои настройки (старая сборка? Поможет пересборка)."
+
+#. German: Nur mit „%s“ an. 
+#: settings_ui.cpp:529
+msgid "Only with \"%s\" on. "
+msgstr "Только при включённом «%s». "
+
+#. German: Die gewünschte Taste drücken. Esc: die alte behalten, Entf: Standard.
+#: settings_ui.cpp:564
+msgid "Press the key you want. Esc: keep the old one, Delete: the default."
+msgstr "Нажми нужную клавишу. Esc: оставить старую, Delete: по умолчанию."
+
+#. German: Ändern
+#: settings_ui.cpp:567
+msgid "Change"
+msgstr "Изменить"
+
+#. German: Speichern
+#: settings_ui.cpp:568 settings_ui.cpp:598
+msgid "Save"
+msgstr "Сохранить"
+
+#. German: Änderungen speichern?
+#: settings_ui.cpp:584
+msgid "Save changes?"
+msgstr "Сохранить изменения?"
+
+#. German: Du hast %zu Einstellung geändert und noch nicht gespeichert. / Du hast %zu Einstellungen geändert und noch nicht gespeichert.
+#: settings_ui.cpp:590
+msgid "You changed %zu setting and haven't saved it yet."
+msgid_plural "You changed %zu settings and haven't saved them yet."
+msgstr[0] "У тебя %zu изменённая настройка, ещё не сохранённая."
+msgstr[1] "У тебя %zu изменённые настройки, ещё не сохранённые."
+msgstr[2] "У тебя %zu изменённых настроек, ещё не сохранённых."
+
+#. German: Verwerfen
+#: settings_ui.cpp:599
+msgid "Discard"
+msgstr "Отбросить"
+
+#. German: Weiter bearbeiten
+#: settings_ui.cpp:600
+msgid "Keep editing"
+msgstr "Продолжить"
+
+#. German: Das ist keine Xbox-360-Disc (ISO oder entpackter Ordner).
+#: setup_ui.cpp:210
+msgid "That isn't an Xbox 360 disc (ISO or unpacked folder)."
+msgstr "Это не диск Xbox 360 (ISO или распакованная папка)."
+
+#. German: Diese Disc-Version unterstützt keines der Spiele.
+#: setup_ui.cpp:217
+msgid "None of the games supports this disc version."
+msgstr "Ни одна из игр не поддерживает эту версию диска."
+
+#. German: Das ist die Disc von 
+#: setup_ui.cpp:233
+msgid "That is the disc of "
+msgstr "Это диск игры "
+
+#. German: : dort eingetragen.
+#: setup_ui.cpp:235
+msgid ": filled in there."
+msgstr ": добавлен туда."
+
+#. German: WILLKOMMEN
+#: setup_ui.cpp:312
+msgid "WELCOME"
+msgstr "ДОБРО ПОЖАЛОВАТЬ"
+
+#. German: Hier spielst du alle sechs Skylanders-Spiele der Xbox 360 auf dem PC. Die Einrichtung dauert nur einen Moment: Core of Light sucht deine Discs (ISO-Dateien oder entpackte Ordner), zeigt, wie viel Platz sie brauchen, und installiert die Spiele dazu.
+#: setup_ui.cpp:315
+msgid "Here you play all six Xbox 360 Skylanders games on the PC. Setting up takes a moment: Core of Light looks for your discs (ISO files or unpacked folders), shows the room they need and installs the games for them."
+msgstr "Здесь ты играешь во все шесть игр Skylanders для Xbox 360 на ПК. Настройка займёт минуту: Core of Light найдёт твои диски (ISO-файлы или распакованные папки), покажет, сколько места им нужно, и установит для них игры."
+
+#. German: Spieldaten sind nicht dabei: es braucht deine eigenen Discs als ISO oder entpackten Ordner.
+#: setup_ui.cpp:322
+msgid "No game data comes with it: it needs your own discs as ISOs or unpacked folders."
+msgstr "Данных игр в комплекте нет: нужны твои собственные диски в виде ISO или распакованных папок."
+
+#. German: Spieldaten
+#: setup_ui.cpp:334
+msgid "Game data"
+msgstr "Данные игр"
+
+#. German: Spielstände, Erfolge und Figuren aller Spiele  ·  A: anderer Ordner
+#: setup_ui.cpp:342
+msgid "Saves, achievements and figures of every game  ·  A: another folder"
+msgstr "Сохранения, достижения и фигурки всех игр  ·  A: другая папка"
+
+#. German: Weiter: Discs suchen
+#: setup_ui.cpp:344
+msgid "Next: find my discs"
+msgstr "Далее: найти мои диски"
+
+#. German: Weiter
+#: setup_ui.cpp:369
+msgid "Next"
+msgstr "Далее"
+
+#. German: Überspringen
+#: setup_ui.cpp:370
+msgid "Skip"
+msgstr "Пропустить"
+
+#. German: DEINE DISCS
+#: setup_ui.cpp:377
+msgid "YOUR DISCS"
+msgstr "ТВОИ ДИСКИ"
+
+#. German: A auf einem Spiel: seine Disc wählen (ISO oder entpackter Ordner). Die anderen sucht Core of Light dann im selben Ordner.
+#: setup_ui.cpp:391
+msgid "A on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder."
+msgstr "A на игре: выбрать её диск (ISO или распакованная папка). Остальные Core of Light затем поищет в той же папке."
+
+#. German: Im selben Ordner gesucht: %d von 6 Spielen zugeordnet. Stimmt eines nicht, wählt A darauf eine andere Disc.
+#: setup_ui.cpp:393
+msgid "Searched the same folder: %d of 6 games filled in. If one is wrong, A on it picks another disc."
+msgstr "Поиск в той же папке: найдено игр %d из 6. Если какая-то неверна, A на ней выберет другой диск."
+
+#. German: Suche fertig: %d ISOs, %d entpackte Discs, %d von 6 Spielen gefunden
+#: setup_ui.cpp:396
+msgid "Search done: %d ISOs, %d unpacked discs, %d of 6 games found"
+msgstr "Поиск завершён: ISO: %d, распакованных дисков: %d, найдено игр: %d из 6"
+
+#. German: Suche läuft ...  %d Ordner, %d ISOs, %d entpackte Discs
+#: setup_ui.cpp:399
+msgid "Searching ...  %d folders, %d ISOs, %d unpacked discs"
+msgstr "Поиск ...  папок: %d, ISO: %d, распакованных дисков: %d"
+
+#. German: Schon eingerichtet
+#: setup_ui.cpp:430
+msgid "Set up already"
+msgstr "Уже настроено"
+
+#. German: automatisch erkannt
+#: setup_ui.cpp:440
+msgid "found automatically"
+msgstr "найдено автоматически"
+
+#. German: Noch keine Disc  ·  A: Disc wählen
+#: setup_ui.cpp:448
+msgid "No disc yet  ·  A: choose its disc"
+msgstr "Диска пока нет  ·  A: выбрать диск"
+
+#. German: Keine Disc gefunden  ·  A: Disc wählen
+#: setup_ui.cpp:449
+msgid "No disc found  ·  A: choose its disc"
+msgstr "Диск не найден  ·  A: выбрать диск"
+
+#. German: Wird gesucht ...
+#: setup_ui.cpp:450
+msgid "Looking ..."
+msgstr "Поиск ..."
+
+#. German: Standard: 
+#: setup_ui.cpp:478
+msgid "Default: "
+msgstr "По умолчанию: "
+
+#. German:  frei
+#: setup_ui.cpp:480
+msgid " free"
+msgstr " свободно"
+
+#. German: Braucht 
+#: setup_ui.cpp:488
+msgid "Needs "
+msgstr "Нужно "
+
+#. German: frei auf 
+#: setup_ui.cpp:489
+msgid "free on "
+msgstr "свободно на "
+
+#. German: Nicht genug Platz: weniger Spiele wählen oder auf dem Laufwerk Platz schaffen.
+#: setup_ui.cpp:494
+msgid "Not enough room: choose fewer games or free some space on the drive."
+msgstr "Не хватает места: выбери меньше игр или освободи место на диске."
+
+#. German: Einrichten
+#: setup_ui.cpp:499
+msgid "Set up"
+msgstr "Настроить"
+
+#. German: Ohne Disc weiter
+#: setup_ui.cpp:500
+msgid "Continue without a disc"
+msgstr "Продолжить без диска"
+
+#. German: Disc wählen
+#: setup_ui.cpp:550
+msgid "Choose its disc"
+msgstr "Выбрать диск"
+
+#. German: Anderer Ordner
+#: setup_ui.cpp:551
+msgid "Another folder"
+msgstr "Другая папка"
+
+#. German: An / aus
+#: setup_ui.cpp:553
+msgid "On / off"
+msgstr "Вкл. / выкл."
+
+#. German: Ganzen PC durchsuchen
+#: setup_ui.cpp:554
+msgid "Search the whole PC"
+msgstr "Искать по всему ПК"
+
+#. German: Installation abgebrochen
+#: setup_ui.cpp:570
+msgid "Installation stopped"
+msgstr "Установка прервана"
+
+#. German: Kein Setup gefunden (keine Verbindung zu GitHub?)
+#: setup_ui.cpp:596
+msgid "No setup found (no connection to GitHub?)"
+msgstr "Установщик не найден (нет связи с GitHub?)"
+
+#. German: FERTIG
+#: setup_ui.cpp:616
+msgid "DONE"
+msgstr "ГОТОВО"
+
+#. German: EINRICHTEN
+#: setup_ui.cpp:616
+msgid "SETTING UP"
+msgstr "НАСТРОЙКА"
+
+#. German: Abgebrochen
+#: setup_ui.cpp:636
+msgid "Stopped"
+msgstr "Прервано"
+
+#. German: Wartet
+#: setup_ui.cpp:636
+msgid "Waiting"
+msgstr "Ожидание"
+
+#. German: Disc wird eingelesen ...  %d %%
+#: setup_ui.cpp:645
+msgid "Setting up the disc ...  %d %%"
+msgstr "Настройка диска ...  %d %%"
+
+#. German: Bereit zum Spielen
+#: setup_ui.cpp:655
+msgid "Ready to play"
+msgstr "Можно играть"
+
+#. German: %d Spiel ist bereit / %d Spiele sind bereit
+#: setup_ui.cpp:672
+msgid "%d game is ready"
+msgid_plural "%d games are ready"
+msgstr[0] "%d игра готова"
+msgstr[1] "%d игры готовы"
+msgstr[2] "%d игр готово"
+
+#. German: Kein Spiel ist bereit
+#: setup_ui.cpp:673
+msgid "No game is ready"
+msgstr "Ни одна игра не готова"
+
+#. German: %s%s. A: zu den Spielen
+#: setup_ui.cpp:676
+msgid "%s%s. A: to the games"
+msgstr "%s%s. A: к играм"
+
+#. German: ; bei den roten hat es nicht geklappt, A auf ihrer Karte versucht es noch einmal
+#: setup_ui.cpp:677
+msgid "; the red ones failed, A on their card tries again"
+msgstr "; красные не удались, A на их карточке — повторить"
+
+#. German: Zu den Spielen
+#: setup_ui.cpp:684
+msgid "To the games"
+msgstr "К играм"
+
+#. German: Wird angehalten ...
+#: setup_ui.cpp:692
+msgid "Stopping ..."
+msgstr "Остановка ..."
+
+#. German: Figuren: Zurücksetzen (und die neuen Kopien für ein neues Profil) lässt eine seltene Spyro's-Adventure-Variante wie Red Drill Sergeant wieder auf Stufe 5 mit 2100 Gold beginnen, wie die echte Figur (#215).
+#: whats_new.h:16
+msgid "Figures: Reset (and the fresh copies for a new profile) starts a Spyro's Adventure chase figure like Red Drill Sergeant at level 5 with 2100 gold again, as the toy starts (#215)."
+msgstr "Фигурки: сброс (и свежие копии для нового профиля) снова начинает редкую фигурку Spyro's Adventure, например Red Drill Sergeant, с 5 уровня и 2100 золота, как настоящая игрушка (#215)."
+
+#. German: Figuren: Eine echte seltene Spyro's-Adventure-Variante, deren Kopie in Skylanders\Figures\real auf ihren Namen umbenannt ist ("Red Drill Sergeant 1A2B3C4D.dump", gleiche Nummer), erscheint als diese Variante; die Spiele behalten den Namen auch (#219).
+#: whats_new.h:18
+msgid "Figures: a real Spyro's Adventure chase toy whose copy in Skylanders\\Figures\\real is renamed to its chase name (\"Red Drill Sergeant 1A2B3C4D.dump\", same number) shows as that chase figure; the games keep that name too (#219)."
+msgstr "Фигурки: настоящая редкая игрушка Spyro's Adventure, чья копия в Skylanders\\Figures\\real переименована по её имени (\"Red Drill Sergeant 1A2B3C4D.dump\", тот же номер), показывается как эта редкая фигурка; игры тоже сохраняют это имя (#219)."
+
+#. German: Lade den Wii-U-Konverter (%s, nur einmal)
+#: wiiu_figures.cpp:194
+msgid "Getting the Wii U converter (%s, once)"
+msgstr "Загрузка конвертера Wii U (%s, один раз)"
+
+#. German: Offline: der Wii-U-Konverter wird nicht geladen.
+#: wiiu_figures.cpp:199
+msgid "Offline: the Wii U converter isn't downloaded."
+msgstr "Офлайн: конвертер Wii U не загружается."
+
+#. German: Der Wii-U-Konverter ließ sich nicht laden (Internet?).
+#: wiiu_figures.cpp:206
+msgid "Couldn't download the Wii U converter (internet?)."
+msgstr "Не удалось скачать конвертер Wii U (интернет?)."
+
+#. German: Der Wii-U-Konverter kam beschädigt an.
+#: wiiu_figures.cpp:212
+msgid "The Wii U converter arrived damaged."
+msgstr "Конвертер Wii U пришёл повреждённым."
+
+#. German: Entpacke den Wii-U-Konverter
+#: wiiu_figures.cpp:216
+msgid "Unpacking the Wii U converter"
+msgstr "Распаковка конвертера Wii U"
+
+#. German: Der Wii-U-Konverter ließ sich nicht entpacken.
+#: wiiu_figures.cpp:224
+msgid "Couldn't unpack the Wii U converter."
+msgstr "Не удалось распаковать конвертер Wii U."
+
+#. German: Der Wii-U-Konverter ließ sich nicht ablegen.
+#: wiiu_figures.cpp:233
+msgid "Couldn't put the Wii U converter in place."
+msgstr "Не удалось поставить конвертер Wii U на место."
+
+#. German: Die Wii-U-Figuren gibt es auf diesem System nicht.
+#: wiiu_figures.cpp:583 wiiu_figures.cpp:689
+msgid "The Wii U figures aren't available on this system."
+msgstr "Фигурки Wii U недоступны в этой системе."
+
+#. German: Ein alter Zwischenordner lässt sich nicht löschen (%s).
+#: wiiu_figures.cpp:590
+msgid "An old scratch folder can't be removed (%s)."
+msgstr "Не удаётся удалить старую временную папку (%s)."
+
+#. German: Entpacke deine .wua
+#: wiiu_figures.cpp:603
+msgid "Unpacking your .wua"
+msgstr "Распаковка твоего .wua"
+
+#. German: Entpacke deine .wua (%s GB, ein paar Minuten)
+#: wiiu_figures.cpp:616
+msgid "Unpacking your .wua (%s GB, a few minutes)"
+msgstr "Распаковка твоего .wua (%s ГБ, несколько минут)"
+
+#. German: Die .wua ließ sich nicht entpacken: 
+#: wiiu_figures.cpp:626
+msgid "Couldn't unpack the .wua: "
+msgstr "Не удалось распаковать .wua: "
+
+#. German: Imaginators lässt sich gerade nicht ändern (läuft es noch?).
+#: wiiu_figures.cpp:640 wiiu_figures.cpp:698
+msgid "Imaginators can't be changed right now (is it still running?)."
+msgstr "Imaginators сейчас нельзя изменить (игра ещё запущена?)."
+
+#. German: Wandle deine Wii-U-Dateien um (ein paar Minuten)
+#: wiiu_figures.cpp:655
+msgid "Converting your Wii U files (a few minutes)"
+msgstr "Преобразование твоих файлов Wii U (несколько минут)"
+
+#. German: Das ging nicht: 
+#: wiiu_figures.cpp:671
+msgid "That didn't work: "
+msgstr "Не получилось: "
+
+#. German: Der Konverter wurde beendet (zu wenig Speicher?).
+#: wiiu_figures.cpp:672
+msgid "The converter was stopped (out of memory?)."
+msgstr "Конвертер был остановлен (не хватило памяти?)."
+
+#. German: Python startete nicht.
+#: wiiu_figures.cpp:673
+msgid "Python didn't start."
+msgstr "Python не запустился."
+
+#. German: Die Wii-U-Figuren sind in %s: im Portalmenü unter Nintendo.
+#: wiiu_figures.cpp:680
+msgid "The Wii U figures are in %s: in the portal menu under Nintendo."
+msgstr "Фигурки Wii U теперь в %s: в меню портала, в разделе Nintendo."
+
+#. German: Lege die Originaldateien zurück
+#: wiiu_figures.cpp:700
+msgid "Putting the original files back"
+msgstr "Возврат оригинальных файлов"
+
+#. German: Nicht alles ließ sich zurücklegen: 
+#: wiiu_figures.cpp:710
+msgid "Not everything could be put back: "
+msgstr "Не всё удалось вернуть: "
+
+#. German: %s ist wieder wie vorher. Was ein Update seitdem ersetzt hat, bleibt so (coreoflight.log).
+#: wiiu_figures.cpp:714
+msgid "%s is back as it was. What an update replaced since stays as it is (coreoflight.log)."
+msgstr "%s: прежнее состояние восстановлено. То, что с тех пор заменило обновление, остаётся как есть (coreoflight.log)."
+
+#. German: %s ist wieder wie vorher.
+#: wiiu_figures.cpp:717
+msgid "%s is back as it was."
+msgstr "%s: прежнее состояние восстановлено."

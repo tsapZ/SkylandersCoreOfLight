@@ -13,6 +13,7 @@
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
 #include "portal/figure_stats.h"
+#include "menu_language.h"
 
 namespace coreoflight {
 namespace {
@@ -103,7 +104,7 @@ std::vector<Profile> LoadProfiles(bool german) {
   std::vector<Profile> profiles;
   Profile main;
   main.name = get("main_name");
-  if (main.name.empty()) main.name = german ? "Hauptprofil" : "Main profile";
+  if (main.name.empty()) main.name = Tr("Main profile", "Hauptprofil");
   ParsePicture(get("main_picture"), main);
   main.root = SkylandersDir();
   profiles.push_back(main);

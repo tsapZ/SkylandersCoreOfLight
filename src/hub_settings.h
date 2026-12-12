@@ -14,7 +14,7 @@
 namespace coreoflight {
 
 struct HubSettings {
-  std::string language = "auto";  // "auto" (Windows' language), "german", "english"
+  std::string language = "auto";  // "auto" (Windows' language) or a MenuLanguage::setting: "english", "german", "french" ...
   bool figures_only_mine = true;  // the figure library opens on the owner's figures, not all
   bool figures_marks = true;      // Y marks a figure without a file as owned ("Hab ich")
   bool figures_progress = false;  // the library's tabs count the figures owned, "84/120" (#43)

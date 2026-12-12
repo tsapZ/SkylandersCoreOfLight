@@ -78,8 +78,20 @@ target_include_directories(coreoflight_zarchive PUBLIC ${ZARCHIVE_DIR}/include)
 target_compile_features(coreoflight_zarchive PUBLIC cxx_std_20)
 coreoflight_zstd_flags(coreoflight_zarchive)
 
+# The menu languages beyond English and German (#233, menu_language.h): lang/*.po built into the
+# exe as byte arrays, so no package needs to carry them.
+file(GLOB COREOFLIGHT_LANG_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/lang/*.po)
+set(COREOFLIGHT_LANG_CPP ${CMAKE_CURRENT_BINARY_DIR}/lang_files.cpp)
+add_custom_command(OUTPUT ${COREOFLIGHT_LANG_CPP}
+                   COMMAND ${CMAKE_COMMAND} -DLANG_DIR=${CMAKE_CURRENT_SOURCE_DIR}/lang -DOUT=${COREOFLIGHT_LANG_CPP}
+                           -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_lang.cmake
+                   DEPENDS ${COREOFLIGHT_LANG_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_lang.cmake
+                   COMMENT "Building the menu languages into the launcher")
+
 set(COREOFLIGHT_SOURCES
   src/main.cpp
+  src/menu_language.cpp
+  ${COREOFLIGHT_LANG_CPP}
   src/platform.cpp
   src/games.cpp
   src/disc_id.cpp
@@ -219,6 +231,17 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_exit_code_text_test PRIVATE src)
   target_compile_features(coreoflight_exit_code_text_test PRIVATE cxx_std_20)
   add_test(NAME exit_code_text COMMAND coreoflight_exit_code_text_test)
+  # The menu languages (#233): every lang/*.po parses and keeps its translations, the file format.
+  add_executable(coreoflight_menu_language_test tests/menu_language_test.cpp src/menu_language.cpp src/platform.cpp
+                 src/hub_log.cpp ${COREOFLIGHT_LANG_CPP})
+  target_include_directories(coreoflight_menu_language_test PRIVATE src)
+  target_compile_features(coreoflight_menu_language_test PRIVATE cxx_std_20)
+  if(WIN32)
+    target_link_libraries(coreoflight_menu_language_test PRIVATE bcrypt)
+  else()
+    target_link_libraries(coreoflight_menu_language_test PRIVATE OpenSSL::Crypto Threads::Threads)
+  endif()
+  add_test(NAME menu_language COMMAND coreoflight_menu_language_test)
   # Which Linux graphics card is the games' one: an NVIDIA card over a Ryzen's graphics (#163).
   add_executable(coreoflight_gpu_card_pick_test tests/gpu_card_pick_test.cpp)
   target_include_directories(coreoflight_gpu_card_pick_test PRIVATE src)
@@ -240,7 +263,7 @@ if(BUILD_TESTING)
   endif()
   # The portable update's ZIP reader (portable.cpp ReadZipFiles): synthetic ZIPs only.
   add_executable(coreoflight_portable_zip_test tests/portable_package_test.cpp src/portable.cpp src/platform.cpp
-                 src/hub_log.cpp)
+                 src/hub_log.cpp src/menu_language.cpp ${COREOFLIGHT_LANG_CPP})
   target_include_directories(coreoflight_portable_zip_test PRIVATE src)
   target_compile_features(coreoflight_portable_zip_test PRIVATE cxx_std_20)
   target_compile_definitions(coreoflight_portable_zip_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
