@@ -9,6 +9,7 @@
 #include <map>
 
 #include "games.h"
+#include "menu_language.h"
 #include "profiles.h"
 
 namespace coreoflight {
@@ -116,13 +117,7 @@ std::string FileTimeDate(uint64_t filetime, bool german) {
   if (filetime <= 1) return {};
   std::tm st{};
   if (!FileTimeToLocalTm(filetime, st)) return {};
-  char text[32];
-  if (german) {
-    std::snprintf(text, sizeof(text), "%02d.%02d.%04d", st.tm_mday, st.tm_mon + 1, st.tm_year + 1900);
-  } else {
-    std::snprintf(text, sizeof(text), "%04d-%02d-%02d", st.tm_year + 1900, st.tm_mon + 1, st.tm_mday);
-  }
-  return text;
+  return MenuDate(st.tm_year + 1900, st.tm_mon + 1, st.tm_mday);  // in the menus' order (#233)
 }
 
 std::string FileTimeClock(uint64_t filetime) {

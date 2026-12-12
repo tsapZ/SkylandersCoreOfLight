@@ -16,6 +16,7 @@
 #include "portal/data_folder.h"
 #include "profiles.h"
 #include "saves.h"
+#include "menu_language.h"
 
 namespace coreoflight {
 namespace fs = std::filesystem;
@@ -258,16 +259,14 @@ void DataTransfer::StartExport(const std::vector<Found>& games, bool german) {
     if (ok) fs::rename(temp, file, ec);
     if (!ok || ec) {
       fs::remove(temp, ec);
-      summary = german ? "Der Export hat nicht geklappt (der Desktop ist nicht beschreibbar?)."
-                       : "The export didn't work (can't write to the desktop?).";
+      summary = Tr("The export didn't work (can't write to the desktop?).", "Der Export hat nicht geklappt (der Desktop ist nicht beschreibbar?).");
       HubWarn("data export: failed");
     } else {
       written = file;
       char line[300];
       const std::u8string name = file.filename().u8string();
       std::snprintf(line, sizeof(line),
-                    german ? "Auf dem Desktop: %s (%zu Figuren, %zu Spielst\xC3\xA4nde und mehr, %zu Spiel-Einstellungen)."
-                           : "On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings).",
+                    Tr("On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings).", "Auf dem Desktop: %s (%zu Figuren, %zu Spielst\xC3\xA4nde und mehr, %zu Spiel-Einstellungen)."),
                     reinterpret_cast<const char*>(name.c_str()), figures, saves, settings.size());
       summary = line;
     }
@@ -342,11 +341,10 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
     if (!ok || ec) {
       fs::remove(temp, ec);
       if (none) {
-        summary = std::string(german ? info.name_de : info.name_en) +
-                  (german ? " hat noch keine Spielst\xC3\xA4nde." : " has no saves yet.");
+        summary = std::string(Tr(info.name_en, info.name_de)) +
+                  Tr(" has no saves yet.", " hat noch keine Spielst\xC3\xA4nde.");
       } else {
-        summary = german ? "Der Export hat nicht geklappt (der Desktop ist nicht beschreibbar?)."
-                         : "The export didn't work (can't write to the desktop?).";
+        summary = Tr("The export didn't work (can't write to the desktop?).", "Der Export hat nicht geklappt (der Desktop ist nicht beschreibbar?).");
         HubWarn("data export of one game: failed");
       }
     } else {
@@ -354,10 +352,9 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
       char line[400];
       const std::u8string name = file.filename().u8string();
       std::snprintf(line, sizeof(line),
-                    german ? "Auf dem Desktop: %s (%zu Spielst\xC3\xA4nde%s)."
-                           : "On the desktop: %s (%zu saves%s).",
+                    Tr("On the desktop: %s (%zu saves%s).", "Auf dem Desktop: %s (%zu Spielst\xC3\xA4nde%s)."),
                     reinterpret_cast<const char*>(name.c_str()), saves,
-                    figure_files ? (german ? " und deine Figuren" : " and your figures") : "");
+                    figure_files ? Tr(" and your figures", " und deine Figuren") : "");
       summary = line;
       std::snprintf(line, sizeof(line), "data export of one game: %s, %zu saves, %zu figure files", info.key, saves,
                     figure_files);
@@ -380,7 +377,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
   import_file_ = file;
   std::vector<char> zip;
   if (!ReadAll(file, zip) || zip.size() < 22) {
-    error = german ? "Die Datei l\xC3\xA4sst sich nicht lesen." : "Can't read the file.";
+    error = Tr("Can't read the file.", "Die Datei l\xC3\xA4sst sich nicht lesen.");
     return false;
   }
   const auto* bytes = reinterpret_cast<const unsigned char*>(zip.data());
@@ -393,8 +390,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     }
     if (i == 0 || zip.size() - i > 22 + 0xFFFF) break;
   }
-  const char* not_ours = german ? "Das ist kein Export von \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C."
-                                : "That isn't a file from \"Export my data\".";
+  const char* not_ours = Tr("That isn't a file from \"Export my data\".", "Das ist kein Export von \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C.");
   if (end == std::string::npos) {
     error = not_ours;
     return false;
@@ -408,7 +404,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
   auto settings_target = [&](const std::string& name, std::string& game) {
     for (size_t i = 0; i < games.size() && i < AllGames().size(); ++i) {
       if (games[i].exe.empty() || Utf8(SettingsFile(games[i]).filename()) != name) continue;
-      game = german ? AllGames()[i].name_de : AllGames()[i].name_en;
+      game = Tr(AllGames()[i].name_en, AllGames()[i].name_de);
       return SettingsFile(games[i]);
     }
     game.clear();
@@ -451,8 +447,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     if (name.empty() || name.back() == '/') continue;  // a folder entry (a ZIP packed again elsewhere)
     if (method != 0 || size != usize) {
       // Packed again with compression (by Windows or another tool): this launcher only reads its own.
-      error = german ? "Die Datei wurde neu gepackt; nimm bitte die Datei, wie der Export sie gemacht hat."
-                     : "The file was packed again; please take it as the export made it.";
+      error = Tr("The file was packed again; please take it as the export made it.", "Die Datei wurde neu gepackt; nimm bitte die Datei, wie der Export sie gemacht hat.");
       return false;
     }
     Item item;
@@ -496,8 +491,8 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     }
     const Game& g = AllGames()[size_t(one_game_)];
     if (games[size_t(one_game_)].exe.empty()) {
-      error = std::string(german ? "Richte zuerst " : "Set up ") + (german ? g.name_de : g.name_en) +
-              (german ? " ein, dann importiere seine Spielst\xC3\xA4nde." : " first, then import its saves.");
+      error = std::string(Tr("Set up ", "Richte zuerst ")) + Tr(g.name_en, g.name_de) +
+              Tr(" first, then import its saves.", " ein, dann importiere seine Spielst\xC3\xA4nde.");
       items_.clear();
       one_game_ = -1;
       return false;
@@ -519,7 +514,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     one_game_saves_ = in_file.size();
     for (const SaveSlot& slot : ListSaves(profile, one_game_exe_)) one_game_saves_here_ += slot.options ? 0 : 1;
     if (one_game_saves_ == 0) {
-      error = german ? "In der Datei ist kein Spielstand." : "There's no save in the file.";
+      error = Tr("There's no save in the file.", "In der Datei ist kein Spielstand.");
       items_.clear();
       one_game_ = -1;
       return false;
@@ -563,7 +558,7 @@ void DataTransfer::StartImport(bool replace_settings) {
     auto stop = [&](const std::string& log, const char* en, const char* de) {
       HubWarn("data import of one game: " + log + ", nothing changed");
       std::lock_guard lock(shared->mutex);
-      shared->summary = german ? de : en;
+      shared->summary = Tr(en, de);
       shared->done = true;
     };
     // A one-game file (#161): its saves replace that game's saves here, all or nothing (code review t18,
@@ -745,50 +740,47 @@ void DataTransfer::StartImport(bool replace_settings) {
       // "Spyro's Adventure: the file's saves are in (2); yours are in the backups (3, RT on its card)."
       const Game& game = AllGames()[size_t(one_game)];
       std::snprintf(line, sizeof(line),
-                    german ? "%s: Die Spielst\xC3\xA4nde aus der Datei sind drin (%zu)."
-                           : "%s: the file's saves are in (%zu).",
-                    german ? game.name_de : game.name_en, one_game_saves);
+                    Tr("%s: the file's saves are in (%zu).", "%s: Die Spielst\xC3\xA4nde aus der Datei sind drin (%zu)."),
+                    Tr(game.name_en, game.name_de), one_game_saves);
       summary = line;
       if (backed_up) {
         std::snprintf(line, sizeof(line),
-                      german ? " Deine bisherigen sind in den Kopien (%zu, RT auf der Karte)."
-                             : " Yours are in the copies (%zu, RT on its card).",
+                      Tr(" Yours are in the copies (%zu, RT on its card).", " Deine bisherigen sind in den Kopien (%zu, RT auf der Karte)."),
                       backed_up);
         summary += line;
       }
       if (added || same) {
-        std::snprintf(line, sizeof(line), german ? " Figuren: %zu neu, %zu schon da." : " Figures: %zu new, %zu there already.",
+        std::snprintf(line, sizeof(line), Tr(" Figures: %zu new, %zu there already.", " Figuren: %zu neu, %zu schon da."),
                       added, same);
         summary += line;
       }
     } else {
-      std::snprintf(line, sizeof(line), german ? "Import: %zu neu, %zu schon da." : "Import: %zu new, %zu there already.",
+      std::snprintf(line, sizeof(line), Tr("Import: %zu new, %zu there already.", "Import: %zu neu, %zu schon da."),
                     added, same);
       summary = line;
     }
     if (replaced) {
       if (replaced == 1) {
-        std::snprintf(line, sizeof(line), "%s", german ? " Einstellungen von 1 Spiel ersetzt." : " One game's settings replaced.");
+        std::snprintf(line, sizeof(line), "%s", Tr(" One game's settings replaced.", " Einstellungen von 1 Spiel ersetzt."));
       } else {
-        std::snprintf(line, sizeof(line), german ? " Einstellungen von %zu Spielen ersetzt." : " %zu games' settings replaced.",
+        std::snprintf(line, sizeof(line), Tr(" %zu games' settings replaced.", " Einstellungen von %zu Spielen ersetzt."),
                       replaced);
       }
       summary += line;
     }
     if (!kept.empty()) {
-      summary += german ? " Behalten (deins ist anders): " : " Kept (yours differ): ";
+      summary += Tr(" Kept (yours differ): ", " Behalten (deins ist anders): ");
       for (size_t i = 0; i < kept.size() && i < 3; ++i) summary += (i ? ", " : "") + kept[i];
       if (kept.size() > 3) summary += ", ...";
       summary += ".";
     }
     if (waiting) {
-      summary += german ? " Einstellungen nicht eingerichteter Spiele warten, bis sie eingerichtet sind: dann noch einmal importieren."
-                        : " Settings of games not set up yet wait until they are: then import again.";
+      summary += Tr(" Settings of games not set up yet wait until they are: then import again.", " Einstellungen nicht eingerichteter Spiele warten, bis sie eingerichtet sind: dann noch einmal importieren.");
     }
     if (!broken.empty()) {
-      summary += german ? " Nicht lesbar: " : " Couldn't read: ";
+      summary += Tr(" Couldn't read: ", " Nicht lesbar: ");
       summary += std::to_string(broken.size());
-      summary += german ? " Dateien." : " files.";
+      summary += Tr(" files.", " Dateien.");
     }
     char log[320];
     std::snprintf(log, sizeof(log),

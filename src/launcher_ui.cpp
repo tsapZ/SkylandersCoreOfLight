@@ -34,6 +34,7 @@
 #include "textures.h"
 #include "whats_new.h"
 #include "wua_unpack.h"
+#include "menu_language.h"
 
 namespace sp = skylanders::portal;
 
@@ -380,7 +381,9 @@ void LauncherUi::Init(const std::filesystem::path& launcher_dir, ImFont* regular
 }
 
 void LauncherUi::ApplyHubSettings() {
-  german_ = HubGerman(hub_);
+  // The menus' language (#233): Tr() everywhere; german_ stays for the code's own German texts.
+  SetMenuLanguage(hub_.language);
+  german_ = MenuGerman();
   // Handheld mode (#39): bigger screens (hints.h UiScale), games set up at 1x.
   g_handheld_active = HandheldActive(hub_.handheld);
   g_ui_zoom = g_handheld_active ? kHandheldZoom : 1.0f;
@@ -509,7 +512,7 @@ void LauncherUi::UpdateInstall() {
   }
   const size_t game = install_game_;
   Refresh();
-  const std::string name = german_ ? AllGames()[game].name_de : AllGames()[game].name_en;
+  const std::string name = Tr(AllGames()[game].name_en, AllGames()[game].name_de);
   const bool update = std::exchange(install_is_update_, false);
   if (code == 0 && game < found_.size() && !found_[game].exe.empty()) {
     selected_ = game;
@@ -517,9 +520,9 @@ void LauncherUi::UpdateInstall() {
     HubLog("install: " + std::string(AllGames()[game].name_en) + (update ? " updated to " : " installed, ") +
            (version.empty() ? std::string("version unknown") : version));
     if (update) {
-      error_ = name + (german_ ? " wurde aktualisiert (" : " was updated (") + version + ")";
+      error_ = name + Tr(" was updated (", " wurde aktualisiert (") + version + ")";
     } else {
-      error_ = name + (german_ ? " ist installiert. A: die Disc einlesen" : " is installed. A: add the disc");
+      error_ = name + Tr(" is installed. A: add the disc", " ist installiert. A: die Disc einlesen");
     }
   } else {
     if (update_total_ && update) update_failed_.push_back(name);  // "Alle aktualisieren" sums it up
@@ -528,7 +531,7 @@ void LauncherUi::UpdateInstall() {
             " stopped, code " + std::to_string(code) + (why.empty() ? std::string() : ": " + why));
     char text[256];
     // code is an int64_t: %lld (a %d took 32 bits of it, the Linux build warned).
-    std::snprintf(text, sizeof(text), german_ ? "%s: Installation abgebrochen (Code %lld)%s%s" : "%s: installation stopped (code %lld)%s%s",
+    std::snprintf(text, sizeof(text), Tr("%s: installation stopped (code %lld)%s%s", "%s: Installation abgebrochen (Code %lld)%s%s"),
                   name.c_str(), static_cast<long long>(code), why.empty() ? "" : ": ", why.c_str());
     error_ = text;
   }
@@ -639,23 +642,18 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
   // (#146), in place of the report line; the box grows to fit them.
   std::string dll_line, av_line;
   if (crash_code_ == 0xC0000135 && !crash_missing_dlls_.empty()) {
-    dll_line = (german_ ? "Fehlt im Spielordner: " : "Missing in the game's folder: ") + crash_missing_dlls_;
-    av_line = german_ ? "Windows-Sicherheit hat sie vielleicht entfernt: Schutzverlauf > Wiederherstellen."
-                      : "Windows Security may have taken it: Protection history > Restore.";
+    dll_line = Tr("Missing in the game's folder: ", "Fehlt im Spielordner: ") + crash_missing_dlls_;
+    av_line = Tr("Windows Security may have taken it: Protection history > Restore.", "Windows-Sicherheit hat sie vielleicht entfernt: Schutzverlauf > Wiederherstellen.");
   } else if (coreoflight::ExitCodeIsIntegrityBlock(crash_code_, coreoflight::kLinuxBuild)) {
     // Windows refused to start the game (0xC0E90002, #181): no game log, so the report alone says little. Where the
     // usual cause is switched, in Windows' own words (German Windows: "Intelligente App-Steuerung").
-    dll_line = german_ ? "Windows hat das Spiel vor dem Start blockiert, meist die intelligente App-Steuerung."
-                       : "Windows blocked the game before it started, usually Smart App Control.";
-    av_line = german_ ? "Windows-Sicherheit > App- und Browsersteuerung > Intelligente App-Steuerung"
-                      : "Windows Security > App & browser control > Smart App Control";
+    dll_line = Tr("Windows blocked the game before it started, usually Smart App Control.", "Windows hat das Spiel vor dem Start blockiert, meist die intelligente App-Steuerung.");
+    av_line = Tr("Windows Security > App & browser control > Smart App Control", "Windows-Sicherheit > App- und Browsersteuerung > Intelligente App-Steuerung");
   } else if (coreoflight::ExitCodeIsBusError(crash_code_, coreoflight::kLinuxBuild)) {
     // Linux, a bus error: older game versions left their memory in /dev/shm after every run, and a full
     // /dev/shm stops the next start at once (#135). The report line stays below it.
-    dll_line = german_ ? "Oft ist /dev/shm voll: Ein Neustart des Rechners leert es."
-                       : "Often /dev/shm is full: restarting the computer empties it.";
-    av_line = german_ ? "Problem melden legt die Logs als Textdatei ab, ohne deinen Benutzernamen."
-                      : "Report a problem saves the logs as a text file, without your user name.";
+    dll_line = Tr("Often /dev/shm is full: restarting the computer empties it.", "Oft ist /dev/shm voll: Ein Neustart des Rechners leert es.");
+    av_line = Tr("Report a problem saves the logs as a text file, without your user name.", "Problem melden legt die Logs als Textdatei ab, ohne deinen Benutzernamen.");
   }
   const float bw = std::min(width - 40 * u, std::max({680 * u, TextWidth(regular_, 19 * u, dll_line.c_str()) + 60 * u,
                                                        TextWidth(regular_, 19 * u, av_line.c_str()) + 60 * u})),
@@ -664,19 +662,18 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
   const std::string name = index < AllGames().size()
-                               ? std::string(german_ ? AllGames()[index].name_de : AllGames()[index].name_en)
-                               : std::string(german_ ? "Das Spiel" : "The game");
-  const std::string title = name + (german_ ? " wurde unerwartet beendet" : " ended unexpectedly");
+                               ? std::string(Tr(AllGames()[index].name_en, AllGames()[index].name_de))
+                               : std::string(Tr("The game", "Das Spiel"));
+  const std::string title = name + Tr(" ended unexpectedly", " wurde unerwartet beendet");
   Text(dl, bold_, 30 * u, {(width - TextWidth(bold_, 30 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
   // On Linux the signal's name after the code ("Error code 0x00000087 (SIGBUS)").
   const std::string sig = coreoflight::ExitCodeSignal(crash_code_, coreoflight::kLinuxBuild);
   const std::string sig_text = sig.empty() ? std::string() : " (" + sig + ")";
   char code[64];
-  std::snprintf(code, sizeof(code), german_ ? "Fehlercode 0x%08lX%s" : "Error code 0x%08lX%s", crash_code_,
+  std::snprintf(code, sizeof(code), Tr("Error code 0x%08lX%s", "Fehlercode 0x%08lX%s"), crash_code_,
                 sig_text.c_str());
   Text(dl, regular_, 20 * u, {(width - TextWidth(regular_, 20 * u, code)) * 0.5f, a.y + 80 * u}, kDim, code);
-  const char* line = german_ ? "Problem melden legt die Logs als Textdatei auf den Desktop, ohne deinen Benutzernamen."
-                             : "Report a problem puts the logs on the desktop as a text file, without your user name.";
+  const char* line = Tr("Report a problem puts the logs on the desktop as a text file, without your user name.", "Problem melden legt die Logs als Textdatei auf den Desktop, ohne deinen Benutzernamen.");
   if (dll_line.empty()) {
     Text(dl, regular_, 19 * u, {(width - TextWidth(regular_, 19 * u, line)) * 0.5f, a.y + 118 * u}, kWhite, line);
   } else {
@@ -694,8 +691,8 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (270 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool yes = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Problem melden" : "Report it");
-  const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), german_ ? "Schlie\xC3\x9F" "en" : "Close");
+  const bool yes = button(a.x + 50 * u, "A", Rgba(70, 170, 70), Tr("Report it", "Problem melden"));
+  const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), Tr("Close", "Schlie\xC3\x9F" "en"));
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     crash_code_ = 0;
@@ -704,7 +701,7 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
     if (report.empty()) {
       error_ = error;
     } else {
-      error_ = (german_ ? "Auf dem Desktop: " : "On the desktop: ") + PathUtf8(report.filename());
+      error_ = Tr("On the desktop: ", "Auf dem Desktop: ") + PathUtf8(report.filename());
       OpenInFileManager(report, true);
     }
     error_until_ = ImGui::GetTime() + 8.0;
@@ -761,7 +758,7 @@ void LauncherUi::Start(size_t index) {
   // A does what the card needs: a game without its disc opens the disc browser, one that isn't
   // installed or has another disc version says so (nothing could run).
   auto say = [&](const char* de, const char* en) {
-    error_ = german_ ? de : en;
+    error_ = Tr(en, de);
     error_until_ = ImGui::GetTime() + 6.0;
   };
   if (found_[index].exe.empty()) {
@@ -832,7 +829,7 @@ void LauncherUi::Start(size_t index) {
     running_game_ = index;
     last_auto_backup_ = running_since_;
   } else {
-    error_ = (german_ ? "Konnte nicht starten: " : "Could not start: ") + error;
+    error_ = Tr("Could not start: ", "Konnte nicht starten: ") + error;
     error_until_ = ImGui::GetTime() + 6.0;
   }
 }
@@ -844,7 +841,7 @@ void LauncherUi::OpenSettings(size_t index) {
   }
   settings_game_ = index;
   const Game& game = AllGames()[index];
-  settings_.Open(german_ ? game.name_de : game.name_en, &loaders_[index], GameBackground(index));
+  settings_.Open(Tr(game.name_en, game.name_de), &loaders_[index], GameBackground(index));
 }
 
 bool g_backdrop_from_game = false;
@@ -1050,7 +1047,7 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   }
   if (!tile) {
     // (the tile's logo already names the game)
-    const char* name = german_ ? game.name_de : game.name_en;
+    const char* name = Tr(game.name_en, game.name_de);
     float name_size = 34 * s;
     while (TextWidth(bold_, name_size, name) > w - 28 * s && name_size > 12) name_size -= 1;
     Text(dl, bold_, name_size, {x + (w - TextWidth(bold_, name_size, name)) * 0.5f, framed ? content_y : y + 110 * s},
@@ -1065,30 +1062,30 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
     std::string achievements_line;
     if (index < achievements_.size() && achievements_[index].known) {
       char text[64];
-      std::snprintf(text, sizeof(text), german_ ? "Erfolge %d / %zu" : "Achievements %d / %zu",
+      std::snprintf(text, sizeof(text), Tr("Achievements %d / %zu", "Erfolge %d / %zu"),
                     achievements_[index].unlocked, achievements_[index].items.size());
       lines.insert(lines.begin(), text);
       if (achievements_[index].platinum) achievements_line = text;
     }
     // The active profile's time in it, as far as the launcher started it (under the achievements, #78).
     if (index >= play_seconds_.size() || !play_seconds_[index]) {
-      lines.push_back(german_ ? "Noch nicht gespielt" : "Not played yet");
+      lines.push_back(Tr("Not played yet", "Noch nicht gespielt"));
     } else {
       const uint64_t minutes = play_seconds_[index] / 60, hours = minutes / 60;
       char text[64];
       if (hours) {
-        std::snprintf(text, sizeof(text), german_ ? "Gespielt %llu Std. %llu Min." : "Played %llu h %llu min",
+        std::snprintf(text, sizeof(text), Tr("Played %llu h %llu min", "Gespielt %llu Std. %llu Min."),
                       (unsigned long long)hours, (unsigned long long)(minutes % 60));
       } else if (minutes) {
-        std::snprintf(text, sizeof(text), german_ ? "Gespielt %llu Min." : "Played %llu min", (unsigned long long)minutes);
+        std::snprintf(text, sizeof(text), Tr("Played %llu min", "Gespielt %llu Min."), (unsigned long long)minutes);
       } else {
-        std::snprintf(text, sizeof(text), german_ ? "Gespielt < 1 Min." : "Played < 1 min");
+        std::snprintf(text, sizeof(text), Tr("Played < 1 min", "Gespielt < 1 Min."));
       }
       lines.push_back(text);
     }
     // A picture export running for it (#12): first, so it shows on every card.
     if (pictures_process_ && pictures_game_ == index) {
-      lines.insert(lines.begin(), german_ ? "Bilder werden vorbereitet ..." : "Getting its pictures ...");
+      lines.insert(lines.begin(), Tr("Getting its pictures ...", "Bilder werden vorbereitet ..."));
     }
     // As many as fit between the hero's picture (or the name) and the disc's state at the bottom,
     // or the chosen card's play button (at h - 122).
@@ -1115,35 +1112,35 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   ImU32 state_col = kDim;
   const bool installing = install_process_ && install_game_ == index;
   static char downloading[64];
-  std::snprintf(downloading, sizeof(downloading), german_ ? "L\xC3\xA4" "dt herunter ... %d %%" : "Downloading ... %d %%",
+  std::snprintf(downloading, sizeof(downloading), Tr("Downloading ... %d %%", "L\xC3\xA4" "dt herunter ... %d %%"),
                 int(DownloadProgress() * 100.0f));
   if (!installed) {
     state = DownloadingFor(index) ? downloading
-            : installing          ? (german_ ? "Wird installiert ..." : "Installing ...")
-                                  : (german_ ? "Nicht installiert" : "Not installed");
+            : installing          ? Tr("Installing ...", "Wird installiert ...")
+                                  : Tr("Not installed", "Nicht installiert");
   } else if (BeingUpdated(index)) {
     // Its update: downloading, its setup running, or waiting its turn ("Alle aktualisieren").
     state = DownloadingFor(index) ? downloading
-            : installing          ? (german_ ? "Wird aktualisiert ..." : "Updating ...")
-                                  : (german_ ? "Update wartet ..." : "Update waiting ...");
+            : installing          ? Tr("Updating ...", "Wird aktualisiert ...")
+                                  : Tr("Update waiting ...", "Update wartet ...");
     state_col = kGold;
   } else {
     switch (f.disc.load()) {
       case DiscState::kMatches:
-        state = UpdateAvailable(index) ? (german_ ? "Bereit  \xC2\xB7  Update verf\xC3\xBC" "gbar" : "Ready  \xC2\xB7  update available")
-                                       : (german_ ? "Bereit" : "Ready");
+        state = UpdateAvailable(index) ? Tr("Ready  \xC2\xB7  update available", "Bereit  \xC2\xB7  Update verf\xC3\xBC" "gbar")
+                                       : Tr("Ready", "Bereit");
         state_col = UpdateAvailable(index) ? kGold : Rgba(110, 220, 110);
         break;
       case DiscState::kOther:
-        state = german_ ? "Andere Disc-Version" : "Another disc version";
+        state = Tr("Another disc version", "Andere Disc-Version");
         state_col = Rgba(240, 170, 60);
         break;
       case DiscState::kMissing:
-        state = german_ ? "Disc fehlt (rom\\default.xex)" : "Disc missing (rom\\default.xex)";
+        state = Tr("Disc missing (rom\\default.xex)", "Disc fehlt (rom\\default.xex)");
         state_col = Rgba(240, 90, 90);
         break;
       default:
-        state = german_ ? "Disc wird gepr\xC3\xBC" "ft ..." : "Checking the disc ...";
+        state = Tr("Checking the disc ...", "Disc wird gepr\xC3\xBC" "ft ...");
         break;
     }
   }
@@ -1153,7 +1150,7 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   // When the active profile last saved it.
   if (installed && index < last_saved_.size() && last_saved_[index]) {
     const std::string when =
-        (german_ ? "Zuletzt gespeichert " : "Last saved ") + FileTimeDate(last_saved_[index], german_);
+        Tr("Last saved ", "Zuletzt gespeichert ") + FileTimeDate(last_saved_[index], german_);
     Text(dl, regular_, 13.5f * s, {text_x, y + h - 66 * s}, Rgba(226, 234, 248), when.c_str(), w - 48 * s);
   }
   // The medallion on the frame's bottom edge (#78): the rim bulges round it, a portal emblem inside,
@@ -1176,7 +1173,7 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   // Only for what the bar's Play doesn't say (#78: the concept's cards have no button): install it, or
   // add its disc.
   if (selected && !BeingUpdated(index) && (can_install || (installed && disc_state == DiscState::kMissing))) {
-    const char* go = can_install ? (german_ ? "Installieren" : "Install") : (german_ ? "Disc einlesen" : "Add the disc");
+    const char* go = can_install ? Tr("Install", "Installieren") : Tr("Add the disc", "Disc einlesen");
     const float go_size = 24 * s;
     const float gw = TextWidth(bold_, go_size, go) + 60 * s;
     const ImVec2 a{x + (w - gw) * 0.5f, y + h - 142 * s};
@@ -1221,7 +1218,7 @@ void LauncherUi::OpenHubSettings(int page) {
   for (const WhatsNewLine& line : kWhatsNew) news.emplace_back(line.en, line.de);
   hub_screen_.SetNote({"New in Core of Light " COREOFLIGHT_VERSION, "Neu in Core of Light " COREOFLIGHT_VERSION},
                       std::move(news));
-  hub_screen_.Open(german_ ? "Einstellungen von Core of Light" : "Launcher settings", &hub_loader_, {}, page);
+  hub_screen_.Open(Tr("Launcher settings", "Einstellungen von Core of Light"), &hub_loader_, {}, page);
   for (int p = 0; p < 2; ++p) rumble_seen_[p].clear();
   language_label_pending_ = true;
 }
@@ -1338,7 +1335,7 @@ void LauncherUi::AskWiiu(bool superchargers) {
   if (wiiu_figures_.running()) return;  // its note shows how far it is
   const char* game = superchargers ? "SuperChargers" : "Imaginators";
   if (!(superchargers ? SuperChargersReady() : ImaginatorsReady())) {
-    ShowToast(german_ ? std::string(game) + " braucht zuerst seine Xbox-360-Disc." : std::string(game) + " needs its Xbox 360 disc first.",
+    ShowToast(TrF("%s needs its Xbox 360 disc first.", "%s braucht zuerst seine Xbox-360-Disc.", std::string(game)),
               10.0);
     return;
   }
@@ -1347,7 +1344,7 @@ void LauncherUi::AskWiiu(bool superchargers) {
   // being set up, an update.
   const size_t index = superchargers ? SuperChargersIndex() : ImaginatorsIndex();
   if (language_import_.running() || import_.running() || BeingUpdated(index)) {
-    ShowToast(german_ ? "Warte, bis das Einspielen oder Aktualisieren fertig ist." : "Wait until the import or update is done.",
+    ShowToast(Tr("Wait until the import or update is done.", "Warte, bis das Einspielen oder Aktualisieren fertig ist."),
               8.0);
     return;
   }
@@ -1378,11 +1375,10 @@ bool LauncherUi::DrawWiiuRemove(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const std::string title = german_ ? std::string("Wii-U-Figuren aus ") + (sc ? "SuperChargers" : "Imaginators") + " nehmen?"
-                                    : std::string("Take the Wii U figures out of ") + (sc ? "SuperChargers" : "Imaginators") + "?";
+  const std::string title =
+      TrF("Take the Wii U figures out of %s?", "Wii-U-Figuren aus %s nehmen?", sc ? "SuperChargers" : "Imaginators");
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
-  const char* line = german_ ? "Die Originaldateien des Spiels kommen zur\xC3\xBC" "ck; Spielst\xC3\xA4nde bleiben."
-                             : "The game's original files come back; your saves stay.";
+  const char* line = Tr("The game's original files come back; your saves stay.", "Die Originaldateien des Spiels kommen zur\xC3\xBC" "ck; Spielst\xC3\xA4nde bleiben.");
   Text(dl, regular_, 22 * u, {(width - TextWidth(regular_, 22 * u, line)) * 0.5f, a.y + 88 * u}, kDim, line);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -1393,8 +1389,8 @@ bool LauncherUi::DrawWiiuRemove(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool yes = button(a.x + 60 * u, "A", Rgba(70, 170, 70), german_ ? "Herausnehmen" : "Take out");
-  const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), german_ ? "Behalten" : "Keep");
+  const bool yes = button(a.x + 60 * u, "A", Rgba(70, 170, 70), Tr("Take out", "Herausnehmen"));
+  const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), Tr("Keep", "Behalten"));
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     if (!wiiu_figures_.running() && !language_import_.running()) {
@@ -1416,8 +1412,7 @@ bool LauncherUi::WiiuBlocksLanguage(bool superchargers) {
       (index >= found_.size() || found_[index].rom.empty() || !WiiuFigures::Installed(found_[index].rom))) {
     return false;
   }
-  ShowToast(german_ ? "Nimm erst die Wii-U-Figuren heraus (Einstellungen), dann l\xC3\xA4sst sich die Sprache \xC3\xA4ndern."
-                    : "Take the Wii U figures out first (settings), then the language can change.",
+  ShowToast(Tr("Take the Wii U figures out first (settings), then the language can change.", "Nimm erst die Wii-U-Figuren heraus (Einstellungen), dann l\xC3\xA4sst sich die Sprache \xC3\xA4ndern."),
             10.0);
   return true;
 }
@@ -1427,8 +1422,7 @@ void LauncherUi::AskLanguage(const std::filesystem::path& source, bool superchar
   if (WiiuBlocksLanguage(superchargers)) return;
   if (superchargers) {
     if (!SuperChargersReady()) {
-      ShowToast(german_ ? "SuperChargers braucht zuerst seine Xbox-360-Disc, dann die Disc mit der Sprache."
-                        : "SuperChargers needs its Xbox 360 disc first, then the disc with the language.",
+      ShowToast(Tr("SuperChargers needs its Xbox 360 disc first, then the disc with the language.", "SuperChargers braucht zuerst seine Xbox-360-Disc, dann die Disc mit der Sprache."),
                 10.0);
       return;
     }
@@ -1441,8 +1435,7 @@ void LauncherUi::AskLanguage(const std::filesystem::path& source, bool superchar
   }
   language_for_sc_ = false;
   if (!ImaginatorsReady()) {
-    ShowToast(german_ ? "Imaginators braucht zuerst seine Xbox-360-Disc, dann die PS3-Disc f\xC3\xBCr die Sprache."
-                      : "Imaginators needs its Xbox 360 disc first, then the PS3 disc for the language.",
+    ShowToast(Tr("Imaginators needs its Xbox 360 disc first, then the PS3 disc for the language.", "Imaginators braucht zuerst seine Xbox-360-Disc, dann die PS3-Disc f\xC3\xBCr die Sprache."),
               10.0);
     return;
   }
@@ -1461,11 +1454,11 @@ void LauncherUi::TakeLanguageDisc(const std::filesystem::path& chosen) {
   if (for_language && language_for_sc_) {
     std::vector<std::string> has;
     if (!IsSuperChargersDisc(chosen, &has)) {
-      ShowToast(german_ ? "Das ist keine Xbox-360-Disc von SuperChargers." : "That isn't an Xbox 360 disc of SuperChargers.", 8.0);
+      ShowToast(Tr("That isn't an Xbox 360 disc of SuperChargers.", "Das ist keine Xbox-360-Disc von SuperChargers."), 8.0);
       return;
     }
     if (std::find(has.begin(), has.end(), language_wanted_) == has.end()) {
-      ShowToast(german_ ? "Diese Disc hat die Sprache nicht." : "That disc doesn't have the language.", 8.0);
+      ShowToast(Tr("That disc doesn't have the language.", "Diese Disc hat die Sprache nicht."), 8.0);
       return;
     }
     if (SuperChargersReady() && !language_import_.running()) {
@@ -1475,7 +1468,7 @@ void LauncherUi::TakeLanguageDisc(const std::filesystem::path& chosen) {
     return;
   }
   if (!IsImaginatorsPs3Disc(chosen)) {
-    ShowToast(german_ ? "Das ist keine PS3-Disc von Imaginators." : "That isn't a PS3 disc of Imaginators.", 8.0);
+    ShowToast(Tr("That isn't a PS3 disc of Imaginators.", "Das ist keine PS3-Disc von Imaginators."), 8.0);
     return;
   }
   if (for_language && !language_wanted_.empty() && ImaginatorsReady() && !language_import_.running()) {
@@ -1528,23 +1521,20 @@ bool LauncherUi::DrawLanguage(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = language_for_sc_ ? (german_ ? "SuperChargers: Sprache" : "SuperChargers: language")
-                                       : (german_ ? "Imaginators: Sprache" : "Imaginators: language");
+  const char* title = language_for_sc_ ? Tr("SuperChargers: language", "SuperChargers: Sprache")
+                                       : Tr("Imaginators: language", "Imaginators: Sprache");
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 26 * u}, kGold, title);
   const char* line = language_for_sc_
-                         ? (german_ ? "Welche Sprache soll SuperChargers sprechen? Danach w\xC3\xA4hlst du eine Xbox-360-Disc "
-                                      "des Spiels, die sie hat (.iso oder entpackter Ordner; auch ein anderer Build geht)."
-                                    : "Which language should SuperChargers speak? Then you pick an Xbox 360 disc of the "
-                                      "game that has it (.iso or unpacked folder; another build is fine).")
+                         ? Tr("Which language should SuperChargers speak? Then you pick an Xbox 360 disc of the "
+                                      "game that has it (.iso or unpacked folder; another build is fine).", "Welche Sprache soll SuperChargers sprechen? Danach w\xC3\xA4hlst du eine Xbox-360-Disc "
+                                      "des Spiels, die sie hat (.iso oder entpackter Ordner; auch ein anderer Build geht).")
                      : language_source_.empty()
-                         ? (german_ ? "Welche Sprache soll Imaginators sprechen? Danach w\xC3\xA4hlst du deine PS3-Disc "
-                                      "des Spiels (.iso oder entpackter Ordner)."
-                                    : "Which language should Imaginators speak? Then you pick your PS3 disc of the "
-                                      "game (.iso or unpacked folder).")
-                         : (german_ ? "Deine PS3-Disc von Imaginators hat Texte, Stimmen und Filme in mehr Sprachen. "
-                                      "Welche soll Imaginators sprechen?"
-                                    : "Your PS3 disc of Imaginators has texts, voices and movies in more languages. "
-                                      "Which one should Imaginators speak?");
+                         ? Tr("Which language should Imaginators speak? Then you pick your PS3 disc of the "
+                                      "game (.iso or unpacked folder).", "Welche Sprache soll Imaginators sprechen? Danach w\xC3\xA4hlst du deine PS3-Disc "
+                                      "des Spiels (.iso oder entpackter Ordner).")
+                         : Tr("Your PS3 disc of Imaginators has texts, voices and movies in more languages. "
+                                      "Which one should Imaginators speak?", "Deine PS3-Disc von Imaginators hat Texte, Stimmen und Filme in mehr Sprachen. "
+                                      "Welche soll Imaginators sprechen?");
   Text(dl, regular_, 21 * u, {a.x + 40 * u, a.y + 78 * u}, kWhite, line, bw - 80 * u);
   const ImGuiIO& io = ImGui::GetIO();
   int clicked = -1;
@@ -1557,25 +1547,23 @@ bool LauncherUi::DrawLanguage(float width, float height) {
     dl->AddRectFilled(p, q, chosen ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 14 * u);
     if (chosen) dl->AddRect(p, q, kGold, 14 * u, 0, 2 * u);
     const std::string label =
-        own ? own_names + (german_ ? " (wie die Disc)" : " (the disc's own)")
+        own ? own_names + Tr(" (the disc's own)", " (wie die Disc)")
             : std::string(languages[r].own);
     Text(dl, bold_, 24 * u, {p.x + 24 * u, p.y + 9 * u}, kWhite, label.c_str());
     if (!own && language_now_ == languages[r].code) {
-      const char* now = german_ ? "jetzt" : "now";
+      const char* now = Tr("now", "jetzt");
       Text(dl, regular_, 20 * u, {q.x - 24 * u - TextWidth(regular_, 20 * u, now), p.y + 12 * u}, kGold, now);
     }
     if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) clicked = r;
   }
   const char* note = language_for_sc_
-                         ? (german_ ? "Ein paar Minuten; Spielst\xC3\xA4nde bleiben. Zur\xC3\xBC" "ck geht es hier jederzeit."
-                                    : "A few minutes; your saves stay. You can go back here any time.")
-                     : german_ ? "Etwa eine Minute. Spielst\xC3\xA4nde bleiben; zur\xC3\xBC" "ck geht es jederzeit unter "
-                               "Einstellungen von Core of Light > Imaginators-Sprache."
-                             : "About a minute. Your saves stay; you can go back any time in Launcher settings > "
-                               "Imaginators language.";
+                         ? Tr("A few minutes; your saves stay. You can go back here any time.", "Ein paar Minuten; Spielst\xC3\xA4nde bleiben. Zur\xC3\xBC" "ck geht es hier jederzeit.")
+                     : Tr("About a minute. Your saves stay; you can go back any time in Launcher settings > "
+                               "Imaginators language.", "Etwa eine Minute. Spielst\xC3\xA4nde bleiben; zur\xC3\xBC" "ck geht es jederzeit unter "
+                               "Einstellungen von Core of Light > Imaginators-Sprache.");
   Text(dl, regular_, 18 * u, {a.x + 40 * u, b.y - 74 * u}, kDim, note, bw - 80 * u);
-  ButtonHint(dl, bold_, 22 * u, {a.x + 40 * u, b.y - 42 * u}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
-  ButtonHint(dl, bold_, 22 * u, {a.x + 250 * u, b.y - 42 * u}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  ButtonHint(dl, bold_, 22 * u, {a.x + 40 * u, b.y - 42 * u}, "A", Rgba(70, 170, 70), Tr("Choose", "W\xC3\xA4hlen"));
+  ButtonHint(dl, bold_, 22 * u, {a.x + 250 * u, b.y - 42 * u}, "B", Rgba(200, 60, 60), Tr("Back", "Zur\xC3\xBC" "ck"));
   ImGui::End();
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp) ||
       ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
@@ -1604,8 +1592,8 @@ bool LauncherUi::DrawLanguage(float width, float height) {
   }
   const std::string code = languages[language_row_].code;
   if (code == language_now_) {
-    ShowToast(german_ ? std::string(game) + " spricht schon " + languages[language_row_].name_de + "."
-                      : std::string(game) + " speaks " + languages[language_row_].name_en + " already.");
+    ShowToast(TrF("%s speaks %s already.", "%s spricht schon %s.", std::string(game),
+                  std::string(Tr(languages[language_row_].name_en, languages[language_row_].name_de))));
     return true;
   }
   if (!language_source_.empty()) {
@@ -1629,7 +1617,7 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
   const ImGuiIO& io = ImGui::GetIO();
   const Profile& p = ActiveProfile();
   const float radius = 30 * u;
-  const std::string label = german_ ? "Profil" : "Profile";
+  const std::string label = Tr("Profile", "Profil");
   const float name_w = std::max(TextWidth(bold_, 24 * u, p.name.c_str()), TextWidth(regular_, 17 * u, label.c_str()));
   const float right = width - 48 * u;
   const ImVec2 c{right - radius, 70 * u};
@@ -1758,16 +1746,19 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
     }
     if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
       const std::string game = selected_ < AllGames().size()
-                                   ? (german_ ? AllGames()[selected_].name_de : AllGames()[selected_].name_en)
+                                   ? Tr(AllGames()[selected_].name_en, AllGames()[selected_].name_de)
                                    : std::string();
       std::string text = portal == UsbPortalKind::kXbox360
-                             ? (german_ ? "Xbox-360-Portal am USB (noch nicht getestet). " : "Xbox 360 portal on USB (not tested yet). ")
-                             : (german_ ? "Echtes Portal am USB (PS3 / Wii / Wii U). " : "Real portal on USB (PS3 / Wii / Wii U). ");
+                             ? Tr("Xbox 360 portal on USB (not tested yet). ", "Xbox-360-Portal am USB (noch nicht getestet). ")
+                             : Tr("Real portal on USB (PS3 / Wii / Wii U). ", "Echtes Portal am USB (PS3 / Wii / Wii U). ");
       if (used) {
-        text += german_ ? game + " benutzt es." : game + " uses it.";
+        text += TrF("%s uses it.", "%s benutzt es.", game);
       } else {
-        text += german_ ? game + " spielt mit dem virtuellen Portal. Zum Benutzen: Einstellungen des Spiels (Y / Tab) > Portal > \"Automatisch\" oder \"Nur echtes USB-Portal\"."
-                        : game + " plays with the virtual portal. To use it: the game's settings (Y / Tab) > Portal > \"Automatic\" or \"Real USB portal only\".";
+        text += TrF("%s plays with the virtual portal. To use it: the game's settings (Y / Tab) > Portal > "
+                    "\"Automatic\" or \"Real USB portal only\".",
+                    "%s spielt mit dem virtuellen Portal. Zum Benutzen: Einstellungen des Spiels (Y / Tab) > Portal > "
+                    "\"Automatisch\" oder \"Nur echtes USB-Portal\".",
+                    game);
       }
       ShowToast(text, 10.0);
     }
@@ -1812,7 +1803,7 @@ bool LauncherUi::Draw(float width, float height) {
   const bool keep = DrawScreens(width, height);
   // What the figure import brought in (#34), over whatever screen is open.
   if (const std::string summary = figure_import_.TakeSummary(); !summary.empty()) {
-    ShowToast((german_ ? "Imaginators-Figuren: " : "Imaginators figures: ") + summary, 12.0);
+    ShowToast(Tr("Imaginators figures: ", "Imaginators-Figuren: ") + summary, 12.0);
   }
   if (const std::string summary = wiiu_figures_.TakeSummary(); !summary.empty()) {
     ShowToast(summary, 14.0);
@@ -1979,7 +1970,7 @@ bool LauncherUi::DrawStarting(float width, float height) {
   DrawBackdrop(dl, width, height,
                starting_game_ < background_art_.size() ? background_art_[starting_game_] : std::filesystem::path());
   const Game& game = AllGames()[std::min(starting_game_, AllGames().size() - 1)];
-  const std::string title = german_ ? std::string(game.name_de) + " startet ..." : std::string(game.name_en) + " is starting ...";
+  const std::string title = TrF("%s is starting ...", "%s startet ...", Tr(game.name_en, game.name_de));
   Text(dl, bold_, 44 * u, {(width - TextWidth(bold_, 44 * u, title.c_str())) * 0.5f, height * 0.42f}, kGold,
        title.c_str());
   // A ring of dots turning, so it doesn't look stuck.
@@ -2011,7 +2002,7 @@ bool LauncherUi::DrawQuitConfirm(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Core of Light beenden?" : "Quit Core of Light?";
+  const char* title = Tr("Quit Core of Light?", "Core of Light beenden?");
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 40 * u}, kGold, title);
   // The two answers as buttons with their pad button.
   const ImGuiIO& io = ImGui::GetIO();
@@ -2023,8 +2014,8 @@ bool LauncherUi::DrawQuitConfirm(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (220 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool yes = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Beenden" : "Quit");
-  const bool no = button(b.x - 270 * u, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  const bool yes = button(a.x + 50 * u, "A", Rgba(70, 170, 70), Tr("Quit", "Beenden"));
+  const bool no = button(b.x - 270 * u, "B", Rgba(200, 60, 60), Tr("Back", "Zur\xC3\xBC" "ck"));
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     return false;
@@ -2049,16 +2040,15 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Einstellungen ersetzen?" : "Replace the settings?";
+  const char* title = Tr("Replace the settings?", "Einstellungen ersetzen?");
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   std::string games;
   for (const std::string& g : data_transfer_.settings_differ()) games += (games.empty() ? "" : ", ") + g;
   const std::string text =
-      (german_ ? "Schon mit eigenen Einstellungen auf diesem PC: " : "Already with settings of their own on this PC: ") + games +
-      (german_ ? ". Durch die aus der Datei ersetzen? Die jetzigen bleiben als Kopie daneben. Alles andere kommt so "
-                 "oder so dazu, ohne etwas zu \xC3\xBC" "berschreiben."
-               : ". Replace them with the ones from the file? The ones there now stay as a copy beside them. "
-                 "Everything else comes in either way, without overwriting anything.");
+      Tr("Already with settings of their own on this PC: ", "Schon mit eigenen Einstellungen auf diesem PC: ") + games +
+      Tr(". Replace them with the ones from the file? The ones there now stay as a copy beside them. "
+                 "Everything else comes in either way, without overwriting anything.", ". Durch die aus der Datei ersetzen? Die jetzigen bleiben als Kopie daneben. Alles andere kommt so "
+                 "oder so dazu, ohne etwas zu \xC3\xBC" "berschreiben.");
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -2069,8 +2059,8 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool replace = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Ersetzen" : "Replace");
-  const bool keep = button(b.x - 330 * u, "B", Rgba(200, 60, 60), german_ ? "Meine behalten" : "Keep mine");
+  const bool replace = button(a.x + 50 * u, "A", Rgba(70, 170, 70), Tr("Replace", "Ersetzen"));
+  const bool keep = button(b.x - 330 * u, "B", Rgba(200, 60, 60), Tr("Keep mine", "Meine behalten"));
   ImGui::End();
   if (replace || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     ask_import_settings_ = false;
@@ -2102,11 +2092,10 @@ bool LauncherUi::DrawExportGame(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Spielst\xC3\xA4nde eines Spiels teilen" : "Share one game's saves";
+  const char* title = Tr("Share one game's saves", "Spielst\xC3\xA4nde eines Spiels teilen");
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 26 * u}, kGold, title);
-  const char* line = german_ ? "Welches Spiel? Seine Spielst\xC3\xA4nde kommen in eine Datei auf dem Desktop, ohne die "
-                               "Einstellungen des Spiels."
-                             : "Which game? Its saves go into a file on the desktop, without the game's settings.";
+  const char* line = Tr("Which game? Its saves go into a file on the desktop, without the game's settings.", "Welches Spiel? Seine Spielst\xC3\xA4nde kommen in eine Datei auf dem Desktop, ohne die "
+                               "Einstellungen des Spiels.");
   Text(dl, regular_, 21 * u, {a.x + 40 * u, a.y + 78 * u}, kWhite, line, bw - 80 * u);
   const ImGuiIO& io = ImGui::GetIO();
   int clicked = -1;
@@ -2121,35 +2110,33 @@ bool LauncherUi::DrawExportGame(float width, float height) {
     bool usable = true;
     if (r < games) {
       const Game& g = AllGames()[size_t(r)];
-      label = german_ ? g.name_de : g.name_en;
+      label = Tr(g.name_en, g.name_de);
       const int saves = r < int(export_game_saves_.size()) ? export_game_saves_[size_t(r)] : -1;
       usable = saves > 0 && !(running_game_ == size_t(r) && !running_key_.empty());
       if (saves < 0) {
-        right = german_ ? "nicht eingerichtet" : "not set up";
+        right = Tr("not set up", "nicht eingerichtet");
       } else if (saves == 0) {
-        right = german_ ? "keine Spielst\xC3\xA4nde" : "no saves";
+        right = Tr("no saves", "keine Spielst\xC3\xA4nde");
       } else if (!usable) {
-        right = german_ ? "l\xC3\xA4uft gerade" : "running";
+        right = Tr("running", "l\xC3\xA4uft gerade");
       } else {
-        right = std::to_string(saves) + (german_ ? (saves == 1 ? " Spielstand" : " Spielst\xC3\xA4nde")
-                                                 : (saves == 1 ? " save" : " saves"));
+        right = TrNF(saves, "%d save", "%d saves", "%d Spielstand", "%d Spielst\xC3\xA4nde", int(saves));
       }
     } else {
-      label = german_ ? "Meine Figuren auch" : "My figures too";
-      right = export_game_figures_ ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off");
+      label = Tr("My figures too", "Meine Figuren auch");
+      right = export_game_figures_ ? Tr("On", "An") : Tr("Off", "Aus");
     }
     Text(dl, bold_, 24 * u, {p.x + 24 * u, p.y + 9 * u}, usable ? kWhite : kDim, label.c_str());
     Text(dl, regular_, 20 * u, {q.x - 24 * u - TextWidth(regular_, 20 * u, right.c_str()), p.y + 12 * u},
          r == games ? kGold : kDim, right.c_str());
     if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) clicked = r;
   }
-  const char* note = german_ ? "Wer die Datei importiert, bekommt diese Spielst\xC3\xA4nde statt seiner; seine werden "
-                               "vorher gesichert."
-                             : "Whoever imports the file gets these saves instead of theirs; theirs are backed up "
-                               "first.";
+  const char* note = Tr("Whoever imports the file gets these saves instead of theirs; theirs are backed up "
+                               "first.", "Wer die Datei importiert, bekommt diese Spielst\xC3\xA4nde statt seiner; seine werden "
+                               "vorher gesichert.");
   Text(dl, regular_, 18 * u, {a.x + 40 * u, b.y - 74 * u}, kDim, note, bw - 80 * u);
-  ButtonHint(dl, bold_, 22 * u, {a.x + 40 * u, b.y - 42 * u}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
-  ButtonHint(dl, bold_, 22 * u, {a.x + 250 * u, b.y - 42 * u}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  ButtonHint(dl, bold_, 22 * u, {a.x + 40 * u, b.y - 42 * u}, "A", Rgba(70, 170, 70), Tr("Choose", "W\xC3\xA4hlen"));
+  ButtonHint(dl, bold_, 22 * u, {a.x + 250 * u, b.y - 42 * u}, "B", Rgba(200, 60, 60), Tr("Back", "Zur\xC3\xBC" "ck"));
   ImGui::End();
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp) ||
       ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
@@ -2176,7 +2163,7 @@ bool LauncherUi::DrawExportGame(float width, float height) {
   if (saves <= 0 || (running_game_ == game && !running_key_.empty()) || data_transfer_.running()) return true;
   ask_export_game_ = false;
   data_transfer_.StartExportGame(game, found_[game], export_game_figures_, german_);
-  hub_screen_.ShowMessage(german_ ? "Exportiere ..." : "Exporting ...");
+  hub_screen_.ShowMessage(Tr("Exporting ...", "Exportiere ..."));
   return true;
 }
 
@@ -2197,16 +2184,15 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
   const Game& g = AllGames()[size_t(std::max(0, data_transfer_.one_game()))];
-  const std::string title = std::string(german_ ? g.name_de : g.name_en) +
-                            (german_ ? ": Spielst\xC3\xA4nde ersetzen?" : ": replace the saves?");
+  const std::string title = std::string(Tr(g.name_en, g.name_de)) +
+                            Tr(": replace the saves?", ": Spielst\xC3\xA4nde ersetzen?");
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
   char text[400];
   std::snprintf(text, sizeof(text),
-                german_ ? "In der Datei: %zu Spielst\xC3\xA4nde. Sie ersetzen deine %zu; deine kommen vorher in die "
+                Tr("In the file: %zu saves. They replace your %zu; yours go into the copies first (RT on the "
+                          "card puts one back). Figures in the file come in without overwriting anything.", "In der Datei: %zu Spielst\xC3\xA4nde. Sie ersetzen deine %zu; deine kommen vorher in die "
                           "Kopien (RT auf der Karte holt einen zur\xC3\xBC" "ck). Figuren aus der Datei kommen dazu, "
-                          "ohne etwas zu \xC3\xBC" "berschreiben."
-                        : "In the file: %zu saves. They replace your %zu; yours go into the copies first (RT on the "
-                          "card puts one back). Figures in the file come in without overwriting anything.",
+                          "ohne etwas zu \xC3\xBC" "berschreiben."),
                 data_transfer_.one_game_saves(), data_transfer_.one_game_saves_here());
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text, nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
@@ -2218,15 +2204,15 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool replace = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Ersetzen" : "Replace");
-  const bool back = button(b.x - 330 * u, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
+  const bool replace = button(a.x + 50 * u, "A", Rgba(70, 170, 70), Tr("Replace", "Ersetzen"));
+  const bool back = button(b.x - 330 * u, "B", Rgba(200, 60, 60), Tr("Cancel", "Abbrechen"));
   ImGui::End();
   if (replace || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     ask_one_game_import_ = false;
     // Not while that game runs: it would write its saves over the file's, or read half-replaced ones.
     if (!running_key_.empty() && running_game_ == size_t(data_transfer_.one_game())) {
-      ShowToast(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : "Close ") + (german_ ? g.name_de : g.name_en) +
-                    (german_ ? "." : " first."),
+      ShowToast(std::string(Tr("Close ", "Schlie\xC3\x9F" "e zuerst ")) + Tr(g.name_en, g.name_de) +
+                    Tr(" first.", "."),
                 8.0);
     } else {
       data_transfer_.StartImport(false);
@@ -2251,11 +2237,10 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Spieldateien fehlen" : "Game files are missing";
+  const char* title = Tr("Game files are missing", "Spieldateien fehlen");
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   const std::string text = ask_reimport_ +
-                           (german_ ? ". Die Disc noch einmal einlesen? Spielst\xC3\xA4nde und Einstellungen bleiben."
-                                    : ". Take the disc again? Saves and settings stay.");
+                           Tr(". Take the disc again? Saves and settings stay.", ". Die Disc noch einmal einlesen? Spielst\xC3\xA4nde und Einstellungen bleiben.");
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -2266,8 +2251,8 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool again = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Disc einlesen" : "Add the disc");
-  const bool later = button(b.x - 330 * u, "B", Rgba(200, 60, 60), german_ ? "Sp\xC3\xA4ter" : "Later");
+  const bool again = button(a.x + 50 * u, "A", Rgba(70, 170, 70), Tr("Add the disc", "Disc einlesen"));
+  const bool later = button(b.x - 330 * u, "B", Rgba(200, 60, 60), Tr("Later", "Sp\xC3\xA4ter"));
   ImGui::End();
   if (again || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     // The disc browser (and its search) as from the start screen; the import sees the game's
@@ -2310,17 +2295,16 @@ bool LauncherUi::DrawUpdateConfirm(float width, float height) {
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
   const Game& game = AllGames()[index];
-  const std::string title = (german_ ? "Update f\xC3\xBCr " : "Update for ") + std::string(german_ ? game.name_de : game.name_en);
+  const std::string title = Tr("Update for ", "Update f\xC3\xBCr ") + std::string(Tr(game.name_en, game.name_de));
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
   const std::string installed = !installed_versions_[index].empty() ? installed_versions_[index]
-                                                                    : (german_ ? "unbekannt (kopiert)" : "unknown (copied)");
-  const std::string versions = (german_ ? "Installiert: " : "Installed: ") + installed +
-                               (german_ ? "   \xC2\xB7   Neu: " : "   \xC2\xB7   New: ") +
+                                                                    : Tr("unknown (copied)", "unbekannt (kopiert)");
+  const std::string versions = Tr("Installed: ", "Installiert: ") + installed +
+                               Tr("   \xC2\xB7   New: ", "   \xC2\xB7   Neu: ") +
                                SetupVersion(game, setups_[index]);
   Text(dl, regular_, 21 * u, {(width - TextWidth(regular_, 21 * u, versions.c_str())) * 0.5f, a.y + 84 * u}, kWhite,
        versions.c_str());
-  const char* keeps = german_ ? "Spielst\xC3\xA4nde, Figuren, Disc und Einstellungen bleiben."
-                              : "Saves, figures, the disc and the settings stay.";
+  const char* keeps = Tr("Saves, figures, the disc and the settings stay.", "Spielst\xC3\xA4nde, Figuren, Disc und Einstellungen bleiben.");
   Text(dl, regular_, 18 * u, {(width - TextWidth(regular_, 18 * u, keeps)) * 0.5f, a.y + 118 * u}, kDim, keeps);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -2331,13 +2315,13 @@ bool LauncherUi::DrawUpdateConfirm(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool yes = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Aktualisieren" : "Update");
-  const bool no = button(b.x - 310 * u, "B", Rgba(200, 60, 60), german_ ? "Erst spielen" : "Play first");
+  const bool yes = button(a.x + 50 * u, "A", Rgba(70, 170, 70), Tr("Update", "Aktualisieren"));
+  const bool no = button(b.x - 310 * u, "B", Rgba(200, 60, 60), Tr("Play first", "Erst spielen"));
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     ask_update_ = -1;
     if (!BeginInstall(index, true)) {
-      error_ = german_ ? "Der Installer lie\xC3\x9F sich nicht starten" : "Could not start the installer";
+      error_ = Tr("Could not start the installer", "Der Installer lie\xC3\x9F sich nicht starten");
       error_until_ = ImGui::GetTime() + 6.0;
     }
   } else if (no || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
@@ -2400,7 +2384,7 @@ void LauncherUi::RequestUpdateCheck(const std::string& why) {
 
 void LauncherUi::StartUpdateCheck(bool manual, const std::string& why) {
   if (Offline()) {
-    if (manual) ShowToast(german_ ? "Offline gestartet (--offline): keine Updates" : "Started offline (--offline): no updates");
+    if (manual) ShowToast(Tr("Started offline (--offline): no updates", "Offline gestartet (--offline): keine Updates"));
     return;
   }
   if (manual) manual_check_ = true;
@@ -2456,16 +2440,15 @@ void LauncherUi::UpdateReleases() {
     if (!answered) {
       HubWarn("updates: no answer from GitHub (no network, or it is down or busy)");
       if (manual) {
-        ShowToast(german_ ? "Keine Verbindung zu GitHub: Updates lassen sich gerade nicht pr\xC3\xBC" "fen"
-                          : "No connection to GitHub: updates can't be checked right now",
+        ShowToast(Tr("No connection to GitHub: updates can't be checked right now", "Keine Verbindung zu GitHub: Updates lassen sich gerade nicht pr\xC3\xBC" "fen"),
                   8.0);
       }
     } else {
       // GitHub answered, but no release has an asset for this machine's architecture (yet).
       HubLog("updates: GitHub has no " COL_ASSET_PLATFORM " release asset");
       if (manual) {
-        ShowToast(german_ ? "F\xC3\xBCr " COL_ASSET_PLATFORM " gibt es noch keine Ver\xC3\xB6" "ffentlichung"
-                          : "There is no " COL_ASSET_PLATFORM " release yet",
+        ShowToast(TrF("There is no %s release yet", "F\xC3\xBCr %s gibt es noch keine Ver\xC3\xB6" "ffentlichung",
+                      COL_ASSET_PLATFORM),
                   8.0);
       }
     }
@@ -2500,12 +2483,12 @@ void LauncherUi::UpdateReleases() {
       games = games || (!found_[i].exe.empty() && UpdateAvailable(i) && !BeingUpdated(i));
     }
     if (hub_update_) {
-      ShowToast((german_ ? "Neue Version von Core of Light: " : "New Core of Light version: ") + hub_update_->version);
+      ShowToast(Tr("New Core of Light version: ", "Neue Version von Core of Light: ") + hub_update_->version);
     } else if (games) {
       ask_updates_found_ = true;
     } else {
-      ShowToast(german_ ? "Kein neues Update: alles ist auf dem neuesten Stand (Core of Light " COREOFLIGHT_VERSION ")"
-                        : "No new update: everything is up to date (Core of Light " COREOFLIGHT_VERSION ")");
+      ShowToast(TrF("No new update: everything is up to date (Core of Light %s)",
+                    "Kein neues Update: alles ist auf dem neuesten Stand (Core of Light %s)", COREOFLIGHT_VERSION));
     }
   }
 }
@@ -2523,28 +2506,28 @@ void LauncherUi::DrawToast(float width, float height, bool start_screen) {
   float progress = -1.0f;  // a bar under the text when 0..1
   bool spinning = false;
   if (manual_check_ && work_->checking.load()) {
-    text = german_ ? "Suche nach Updates ..." : "Looking for updates ...";
+    text = Tr("Looking for updates ...", "Suche nach Updates ...");
     spinning = true;
   } else if (update_total_ && !start_screen) {
     const size_t done = update_total_ - update_queue_.size();
     const size_t game = install_process_ ? install_game_ : work_->game;
     char line[200];
-    std::snprintf(line, sizeof(line), german_ ? "Aktualisiere %zu von %zu: %s" : "Updating %zu of %zu: %s", done,
-                  update_total_, game < AllGames().size() ? (german_ ? AllGames()[game].name_de : AllGames()[game].name_en) : "");
+    std::snprintf(line, sizeof(line), Tr("Updating %zu of %zu: %s", "Aktualisiere %zu von %zu: %s"), done,
+                  update_total_, game < AllGames().size() ? Tr(AllGames()[game].name_en, AllGames()[game].name_de) : "");
     text = line;
     spinning = true;
     if (Downloading()) progress = DownloadProgress();
   } else if (figure_import_.running()) {
-    text = german_ ? "Imaginators pr\xC3\xBC" "ft die Figuren ..." : "Imaginators is checking the figures ...";
+    text = Tr("Imaginators is checking the figures ...", "Imaginators pr\xC3\xBC" "ft die Figuren ...");
     spinning = true;
   } else if (wiiu_figures_.running()) {
     const std::string step = wiiu_figures_.step();
-    text = (german_ ? "Wii-U-Figuren: " : "Wii U figures: ") + (step.empty() ? std::string("...") : step);
+    text = Tr("Wii U figures: ", "Wii-U-Figuren: ") + (step.empty() ? std::string("...") : step);
     spinning = true;
     progress = wiiu_figures_.progress();
   } else if (language_import_.running()) {
     const std::string step = language_import_.step();
-    text = (german_ ? "Imaginators-Sprache: " : "Imaginators language: ") + (step.empty() ? std::string("...") : step);
+    text = Tr("Imaginators language: ", "Imaginators-Sprache: ") + (step.empty() ? std::string("...") : step);
     spinning = true;
     progress = language_import_.progress();
   } else if (!toast_.empty() && ImGui::GetTime() < toast_until_) {
@@ -2593,23 +2576,22 @@ bool LauncherUi::DrawUpdatesFound(float width, float height) {
   for (size_t i = 0; i < found_.size(); ++i) {
     if (found_[i].exe.empty() || !UpdateAvailable(i) || BeingUpdated(i)) continue;
     const Game& game = AllGames()[i];
-    const std::string from = !installed_versions_[i].empty() ? installed_versions_[i] : (german_ ? "kopiert" : "copied");
-    lines.push_back(std::string(german_ ? game.name_de : game.name_en) + ":  " + from + "  \xC2\xBB  " +
+    const std::string from = !installed_versions_[i].empty() ? installed_versions_[i] : Tr("copied", "kopiert");
+    lines.push_back(std::string(Tr(game.name_en, game.name_de)) + ":  " + from + "  \xC2\xBB  " +
                     SetupVersion(game, setups_[i]));  // the fonts have Latin-1 only (no arrow)
   }
   const float bw = 680 * u, bh = (200 + 30 * float(lines.size())) * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Updates gefunden" : "Updates found";
+  const char* title = Tr("Updates found", "Updates gefunden");
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 28 * u}, kGold, title);
   float y = a.y + 80 * u;
   for (const std::string& line : lines) {
     Text(dl, regular_, 21 * u, {a.x + 60 * u, y}, kWhite, line.c_str());
     y += 30 * u;
   }
-  const char* keeps = german_ ? "Spielst\xC3\xA4nde, Figuren, Discs und Einstellungen bleiben."
-                              : "Saves, figures, the discs and the settings stay.";
+  const char* keeps = Tr("Saves, figures, the discs and the settings stay.", "Spielst\xC3\xA4nde, Figuren, Discs und Einstellungen bleiben.");
   Text(dl, regular_, 18 * u, {(width - TextWidth(regular_, 18 * u, keeps)) * 0.5f, y + 8 * u}, kDim, keeps);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -2620,8 +2602,8 @@ bool LauncherUi::DrawUpdatesFound(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool yes = button(a.x + 60 * u, "A", Rgba(70, 170, 70), german_ ? "Herunterladen" : "Download");
-  const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), german_ ? "Sp\xC3\xA4ter" : "Later");
+  const bool yes = button(a.x + 60 * u, "A", Rgba(70, 170, 70), Tr("Download", "Herunterladen"));
+  const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), Tr("Later", "Sp\xC3\xA4ter"));
   ImGui::End();
   if (lines.empty()) {
     ask_updates_found_ = false;
@@ -2691,11 +2673,11 @@ void LauncherUi::AutoUpdateGames() {
   std::string names;
   for (size_t i = 0; i < found_.size(); ++i) {
     if (found_[i].exe.empty() || !UpdateAvailable(i) || BeingUpdated(i)) continue;
-    names += (names.empty() ? "" : ", ") + std::string(german_ ? AllGames()[i].name_de : AllGames()[i].name_en);
+    names += (names.empty() ? "" : ", ") + std::string(Tr(AllGames()[i].name_en, AllGames()[i].name_de));
   }
   if (names.empty()) return;
   StartUpdateAll();
-  ShowToast((german_ ? "Spiele werden aktualisiert: " : "Updating games: ") + names, 8.0);
+  ShowToast(Tr("Updating games: ", "Spiele werden aktualisiert: ") + names, 8.0);
 }
 
 // "Alle aktualisieren": every installed game with an update, in the cards' order.
@@ -2719,13 +2701,13 @@ void LauncherUi::UpdateQueue() {
     update_queue_.erase(update_queue_.begin());
     if (!UpdateAvailable(game)) continue;  // updated meanwhile
     if (BeginInstall(game, true)) return;
-    update_failed_.push_back(german_ ? AllGames()[game].name_de : AllGames()[game].name_en);
+    update_failed_.push_back(Tr(AllGames()[game].name_en, AllGames()[game].name_de));
   }
   std::string text;
   if (update_failed_.empty()) {
-    text = german_ ? "Alle Spiele sind auf dem neuesten Stand" : "All games are up to date";
+    text = Tr("All games are up to date", "Alle Spiele sind auf dem neuesten Stand");
   } else {
-    text = german_ ? "Nicht aktualisiert: " : "Not updated: ";
+    text = Tr("Not updated: ", "Nicht aktualisiert: ");
     for (size_t i = 0; i < update_failed_.size(); ++i) text += (i ? ", " : "") + update_failed_[i];
   }
   error_ = text;
@@ -2751,12 +2733,12 @@ void LauncherUi::DrawUpdateAll(float width, float u) {
     const size_t done = update_total_ - update_queue_.size();
     const size_t game = install_process_ ? install_game_ : work_->game;
     char line[200];
-    std::snprintf(line, sizeof(line), german_ ? "Aktualisiere %zu von %zu: %s" : "Updating %zu of %zu: %s", done,
-                  update_total_, game < AllGames().size() ? (german_ ? AllGames()[game].name_de : AllGames()[game].name_en) : "");
+    std::snprintf(line, sizeof(line), Tr("Updating %zu of %zu: %s", "Aktualisiere %zu von %zu: %s"), done,
+                  update_total_, game < AllGames().size() ? Tr(AllGames()[game].name_en, AllGames()[game].name_de) : "");
     label = line;
     if (Downloading()) label += "  " + std::to_string(int(DownloadProgress() * 100.0f)) + " %";
   } else {
-    label = (german_ ? "Alle aktualisieren (" : "Update all (") + std::to_string(count) + ")";
+    label = Tr("Update all (", "Alle aktualisieren (") + std::to_string(count) + ")";
   }
   const float glyph = update_total_ ? 30 * u : HintGlyphWidth(bold_, size, "LT", "U") + size * 0.4f;
   const float w = 36 * u + glyph + TextWidth(bold_, size, label.c_str());
@@ -2803,11 +2785,12 @@ void LauncherUi::ApplyGamesFolder(const std::filesystem::path& chosen) {
   }
   char line[160];
   if (found == 0) {
-    std::snprintf(line, sizeof(line), "%s", german_ ? "Kein Spiel in diesem Ordner gefunden" : "No game found in this folder");
-  } else if (found == 1) {
-    std::snprintf(line, sizeof(line), "%s", german_ ? "1 Spiel in diesem Ordner gefunden" : "1 game found in this folder");
+    std::snprintf(line, sizeof(line), "%s", Tr("No game found in this folder", "Kein Spiel in diesem Ordner gefunden"));
   } else {
-    std::snprintf(line, sizeof(line), german_ ? "%zu Spiele in diesem Ordner gefunden" : "%zu games found in this folder", found);
+    std::snprintf(line, sizeof(line),
+                  TrN(found, "%zu game found in this folder", "%zu games found in this folder",
+                      "%zu Spiel in diesem Ordner gefunden", "%zu Spiele in diesem Ordner gefunden"),
+                  found);
   }
   if (setup_.is_open()) setup_.UseGamesFolder(dir);
   if (hub_screen_.is_open()) {
@@ -2830,9 +2813,9 @@ void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
   std::string message;
   const std::string inside = GenericPathUtf8(from) + "/";
   if (to == from || std::filesystem::equivalent(to, from, ec)) {
-    message = german_ ? "Das ist schon der Spieldaten-Ordner" : "That is the data folder already";
+    message = Tr("That is the data folder already", "Das ist schon der Spieldaten-Ordner");
   } else if (GenericPathUtf8(to).starts_with(inside)) {
-    message = german_ ? "Der neue Ordner kann nicht im alten liegen" : "The new folder can't be inside the old one";
+    message = Tr("The new folder can't be inside the old one", "Der neue Ordner kann nicht im alten liegen");
   } else {
     std::string error;
     if (data_move_.Start(from, to, error)) {
@@ -2840,7 +2823,7 @@ void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
              std::string(reinterpret_cast<const char*>(to.u8string().c_str())));
       return;
     }
-    message = (german_ ? "Geht nicht: " : "Not possible: ") + error;
+    message = Tr("Not possible: ", "Geht nicht: ") + error;
   }
   if (hub_screen_.is_open()) {
     hub_screen_.ShowMessage(message);
@@ -2856,8 +2839,7 @@ void LauncherUi::TogglePortableData() {
   if (!portable.empty() && portable != launcher_dir_) {
     // Turned on in a folder above the launcher's: off there, by hand.
     const std::string where = reinterpret_cast<const char*>(portable.u8string().c_str());
-    message = std::string(skylanders::kPortableMarker) + (german_ ? " liegt in " + where + ": dort l\xC3\xB6schen"
-                                                                  : " is in " + where + ": delete it there");
+    message = TrF("%s is in %s: delete it there", "%s liegt in %s: dort l\xC3\xB6schen", skylanders::kPortableMarker, where);
   } else {
     const bool on = portable.empty();
     const std::filesystem::path from = SkylandersDir();
@@ -2874,7 +2856,7 @@ void LauncherUi::TogglePortableData() {
              reinterpret_cast<const char*>(to.u8string().c_str()));
       if (!aside.empty()) {
         const std::string name = reinterpret_cast<const char*>(aside.filename().u8string().c_str());
-        ShowToast(german_ ? "Der Ordner von vorher hei\xC3\x9Ft jetzt " + name : "The folder from before is now called " + name, 8.0);
+        ShowToast(TrF("The folder from before is now called %s", "Der Ordner von vorher hei\xC3\x9Ft jetzt %s", name), 8.0);
       }
       return;
     }
@@ -2883,7 +2865,7 @@ void LauncherUi::TogglePortableData() {
       std::error_code ec;
       std::filesystem::rename(aside, to, ec);
     }
-    message = (german_ ? "Geht nicht: " : "Not possible: ") + error;
+    message = Tr("Not possible: ", "Geht nicht: ") + error;
   }
   if (hub_screen_.is_open()) {
     hub_screen_.ShowMessage(message);
@@ -2922,10 +2904,10 @@ void LauncherUi::TakeDataMove() {
   }
   if (!error.empty()) {
     HubWarn("data folder: the move failed: " + error);
-    message = (german_ ? "Verschieben fehlgeschlagen: " : "The move failed: ") + error;
+    message = Tr("The move failed: ", "Verschieben fehlgeschlagen: ") + error;
   } else if (!told) {
     HubWarn("data folder: copied to " + to + ", but the pointer file couldn't be written");
-    message = german_ ? "Kopiert, aber die Spiele lie\xC3\x9F" "en sich nicht umstellen" : "Copied, but the games couldn't be told";
+    message = Tr("Copied, but the games couldn't be told", "Kopiert, aber die Spiele lie\xC3\x9F" "en sich nicht umstellen");
   } else {
     if (DocumentsMoved()) SetSkylandersDirOverride(new_dir);
     HubLog("data folder: now " + to + (old_deleted ? " (the old one held only the settings and is gone)" : ""));
@@ -2953,7 +2935,7 @@ void LauncherUi::TakeDataMove() {
       old_data_.push_back({old_dir, new_dir});
       ask_old_data_ = true;
     }
-    message = (german_ ? "Spieldaten jetzt in " : "Game data now in ") + to;
+    message = Tr("Game data now in ", "Spieldaten jetzt in ") + to;
   }
   if (hub_screen_.is_open()) {
     std::string en, de;
@@ -2980,13 +2962,12 @@ bool LauncherUi::DrawDataMove(float width, float height) {
                    ImGuiWindowFlags_NoNav);
   ImDrawList* dl = ImGui::GetWindowDrawList();
   DrawBackdrop(dl, width, height, std::filesystem::path());
-  const char* title = german_ ? "Spieldaten werden verschoben ..." : "Moving the game data ...";
+  const char* title = Tr("Moving the game data ...", "Spieldaten werden verschoben ...");
   Text(dl, bold_, 36 * u, {(width - TextWidth(bold_, 36 * u, title)) * 0.5f, height * 0.40f}, kGold, title);
-  const char* note = german_ ? "Spielst\xC3\xA4nde, Figuren, Profile und Einstellungen. Der alte Ordner bleibt, bis du ihn l\xC3\xB6schst."
-                             : "Saves, figures, profiles and settings. The old folder stays until you delete it.";
+  const char* note = Tr("Saves, figures, profiles and settings. The old folder stays until you delete it.", "Spielst\xC3\xA4nde, Figuren, Profile und Einstellungen. Der alte Ordner bleibt, bis du ihn l\xC3\xB6schst.");
   Text(dl, regular_, 20 * u, {(width - TextWidth(regular_, 20 * u, note)) * 0.5f, height * 0.40f + 56 * u}, kDim, note);
   char count[64];
-  std::snprintf(count, sizeof(count), german_ ? "%zu Dateien kopiert" : "%zu files copied", data_move_.files());
+  std::snprintf(count, sizeof(count), Tr("%zu files copied", "%zu Dateien kopiert"), data_move_.files());
   Text(dl, bold_, 22 * u, {(width - TextWidth(bold_, 22 * u, count)) * 0.5f, height * 0.40f + 200 * u}, kWhite, count);
   const ImVec2 c{width * 0.5f, height * 0.40f + 150 * u};
   const double t = ImGui::GetTime();
@@ -3016,13 +2997,12 @@ bool LauncherUi::DrawOldData(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Spieldaten umgezogen" : "Game data moved";
+  const char* title = Tr("Game data moved", "Spieldaten umgezogen");
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 28 * u}, kGold, title);
   const std::string where = reinterpret_cast<const char*>(SkylandersDir().u8string().c_str());
-  const std::string line1 = (german_ ? "Spielst\xC3\xA4nde und Figuren aller Spiele liegen jetzt in " : "Every game's saves and figures are now in ") + where + ".";
-  const std::string line2 = (german_ ? "Die alten Ordner sind noch da, alles darin ist am neuen Ort: "
-                                     : "The old folders are still there, everything in them is in the new place: ") +
-                            OldDataNames(old_data_, 4, german_ ? "Dokumente\\" : "Documents\\");
+  const std::string line1 = Tr("Every game's saves and figures are now in ", "Spielst\xC3\xA4nde und Figuren aller Spiele liegen jetzt in ") + where + ".";
+  const std::string line2 = Tr("The old folders are still there, everything in them is in the new place: ", "Die alten Ordner sind noch da, alles darin ist am neuen Ort: ") +
+                            OldDataNames(old_data_, 4, Tr("Documents\\", "Dokumente\\"));
   Text(dl, regular_, 21 * u, {a.x + 40 * u, a.y + 84 * u}, kWhite, line1.c_str(), bw - 80 * u);
   Text(dl, regular_, 19 * u, {a.x + 40 * u, a.y + 150 * u}, kDim, line2.c_str(), bw - 80 * u);
   const ImGuiIO& io = ImGui::GetIO();
@@ -3034,17 +3014,16 @@ bool LauncherUi::DrawOldData(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (300 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool yes = button(a.x + 60 * u, "A", Rgba(200, 60, 60), german_ ? "Alte l\xC3\xB6schen" : "Delete old ones");
-  const bool no = button(b.x - 360 * u, "B", Rgba(70, 120, 200), german_ ? "Behalten" : "Keep them");
+  const bool yes = button(a.x + 60 * u, "A", Rgba(200, 60, 60), Tr("Delete old ones", "Alte l\xC3\xB6schen"));
+  const bool no = button(b.x - 360 * u, "B", Rgba(70, 120, 200), Tr("Keep them", "Behalten"));
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     const int deleted = DeleteOldData(old_data_);
     char line[120];
-    if (deleted == 1) {
-      std::snprintf(line, sizeof(line), "%s", german_ ? "1 alter Ordner gel\xC3\xB6scht" : "1 old folder deleted");
-    } else {
-      std::snprintf(line, sizeof(line), german_ ? "%d alte Ordner gel\xC3\xB6scht" : "%d old folders deleted", deleted);
-    }
+    std::snprintf(line, sizeof(line),
+                  TrN(unsigned(deleted), "%d old folder deleted", "%d old folders deleted", "%d alter Ordner gel\xC3\xB6scht",
+                      "%d alte Ordner gel\xC3\xB6scht"),
+                  deleted);
     ShowToast(line);
     old_data_.clear();
     ask_old_data_ = false;
@@ -3110,11 +3089,11 @@ void LauncherUi::UpdateDownload() {
   work_->download = 0;
   if (work_->hub) return;  // DrawHubUpdate takes it
   const size_t game = work_->game;
-  const std::string name = german_ ? AllGames()[game].name_de : AllGames()[game].name_en;
+  const std::string name = Tr(AllGames()[game].name_en, AllGames()[game].name_de);
   if (state == 3 || !BeginInstall(game, work_->update)) {
     HubWarn("download: " + std::string(AllGames()[game].name_en) + (state == 3 ? ": the download failed" : ": its setup didn't start"));
     if (update_total_ && work_->update) update_failed_.push_back(name);
-    error_ = name + (german_ ? ": Der Download ist fehlgeschlagen" : ": the download failed");
+    error_ = name + Tr(": the download failed", ": Der Download ist fehlgeschlagen");
     error_until_ = ImGui::GetTime() + 8.0;
   }
 }
@@ -3141,10 +3120,10 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
   char line[200];
   if (appimage_) {
-    std::snprintf(line, sizeof(line), german_ ? "Installiert: %s   \xC2\xB7   Neu: %s" : "Installed: %s   \xC2\xB7   New: %s",
+    std::snprintf(line, sizeof(line), Tr("Installed: %s   \xC2\xB7   New: %s", "Installiert: %s   \xC2\xB7   Neu: %s"),
                   COREOFLIGHT_VERSION, release.version.c_str());
   } else {
-    std::snprintf(line, sizeof(line), german_ ? "Installiert: %s   \xC2\xB7   Download: %.1f MB" : "Installed: %s   \xC2\xB7   Download: %.1f MB",
+    std::snprintf(line, sizeof(line), Tr("Installed: %s   \xC2\xB7   Download: %.1f MB", "Installiert: %s   \xC2\xB7   Download: %.1f MB"),
                   COREOFLIGHT_VERSION, double(release.size) / (1024.0 * 1024.0));
   }
   Text(dl, regular_, 21 * u, {(width - TextWidth(regular_, 21 * u, line)) * 0.5f, a.y + 84 * u}, kWhite, line);
@@ -3155,13 +3134,10 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
 #endif
   const char* keeps =
       appimage_
-          ? (german_ ? "Diese AppImage aktualisiert sich nicht selbst: lade die neue Datei von der Release-Seite."
-                     : "This AppImage doesn't update itself: download the new file from the release page.")
+          ? Tr("This AppImage doesn't update itself: download the new file from the release page.", "Diese AppImage aktualisiert sich nicht selbst: lade die neue Datei von der Release-Seite.")
           : archive_update
-          ? (german_ ? "Core of Light l\xC3\xA4" "dt sie, tauscht seine Dateien aus und startet neu. Spiele und Spielst\xC3\xA4nde bleiben."
-                     : "The launcher downloads it, swaps its files and starts again. Games and saves stay.")
-          : (german_ ? "Core of Light l\xC3\xA4" "dt sie, installiert sie und startet neu. Spiele und Spielst\xC3\xA4nde bleiben."
-                     : "The launcher downloads it, installs it and starts again. Games and saves stay.");
+          ? Tr("The launcher downloads it, swaps its files and starts again. Games and saves stay.", "Core of Light l\xC3\xA4" "dt sie, tauscht seine Dateien aus und startet neu. Spiele und Spielst\xC3\xA4nde bleiben.")
+          : Tr("The launcher downloads it, installs it and starts again. Games and saves stay.", "Core of Light l\xC3\xA4" "dt sie, installiert sie und startet neu. Spiele und Spielst\xC3\xA4nde bleiben.");
   Text(dl, regular_, 18 * u, {(width - TextWidth(regular_, 18 * u, keeps)) * 0.5f, a.y + 118 * u}, kDim, keeps);
   const bool downloading = Downloading() && work_->hub;
   const int state = work_->download.load();
@@ -3178,8 +3154,7 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
       std::string why;
       if (ApplyPortableUpdate(work_->file, launcher_dir_, exe_name, german_, why)) {
         if (StartLauncher(launcher_dir_ / exe_name)) return false;  // the launcher quits; the new one runs
-        why = german_ ? "Das neue Core of Light lie\xC3\x9F sich nicht starten; starte es bitte selbst."
-                      : "Couldn't start the new launcher; please start it yourself.";
+        why = Tr("Couldn't start the new launcher; please start it yourself.", "Das neue Core of Light lie\xC3\x9F sich nicht starten; starte es bitte selbst.");
       }
       error_ = why;
       error_until_ = ImGui::GetTime() + 8.0;
@@ -3196,12 +3171,12 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
         CloseProcessHandle(proc);
         return false;  // the launcher quits; the setup replaces it and starts the new one
       }
-      error_ = german_ ? "Das Update lie\xC3\x9F sich nicht starten" : "Could not start the update";
+      error_ = Tr("Could not start the update", "Das Update lie\xC3\x9F sich nicht starten");
       error_until_ = ImGui::GetTime() + 8.0;
       hub_update_put_off_ = true;
     } else if (state == 3) {
       work_->download = 0;
-      error_ = german_ ? "Der Download des Updates ist fehlgeschlagen" : "The update's download failed";
+      error_ = Tr("The update's download failed", "Der Download des Updates ist fehlgeschlagen");
       error_until_ = ImGui::GetTime() + 8.0;
       hub_update_put_off_ = true;
     }
@@ -3217,9 +3192,9 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
   const bool yes = button(a.x + 60 * u, "A", Rgba(70, 170, 70),
-                          appimage_ ? (german_ ? "Release-Seite" : "Release page")
-                                    : (german_ ? "Jetzt aktualisieren" : "Update now"));
-  const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), german_ ? "Sp\xC3\xA4ter" : "Later");
+                          appimage_ ? Tr("Release page", "Release-Seite")
+                                    : Tr("Update now", "Jetzt aktualisieren"));
+  const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), Tr("Later", "Sp\xC3\xA4ter"));
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     if (appimage_) {
@@ -3264,14 +3239,12 @@ bool LauncherUi::DrawScreens(float width, float height) {
         const bool sc = wiiu == 1;
         if (IsWiiuDiscImage(chosen)) {
           // A disc image (SuperChargersRecomp #23: a .wux picked, and only "no archives folder" said).
-          ShowToast(german_ ? "Das ist ein Wii-U-Disc-Abbild (.wux/.wud), das der Import nicht lesen kann. Mach daraus "
-                              "in Cemu eine .wua (Titelverwaltung) oder w\xC3\xA4hle das entpackte Spiel."
-                            : "That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it "
-                              "in Cemu (Title Manager), or pick the extracted game.",
+          ShowToast(Tr("That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it "
+                              "in Cemu (Title Manager), or pick the extracted game.", "Das ist ein Wii-U-Disc-Abbild (.wux/.wud), das der Import nicht lesen kann. Mach daraus "
+                              "in Cemu eine .wua (Titelverwaltung) oder w\xC3\xA4hle das entpackte Spiel."),
                     12.0);
         } else if (!IsWuaFile(chosen) && !WiiuFigures::LooksLikeWiiuGame(chosen)) {
-          ShowToast(german_ ? "Dort ist kein entpacktes Wii-U-Spiel (kein Ordner archives) und keine .wua."
-                            : "That isn't an extracted Wii U game (no archives folder) or a .wua.",
+          ShowToast(Tr("That isn't an extracted Wii U game (no archives folder) or a .wua.", "Dort ist kein entpacktes Wii-U-Spiel (kein Ordner archives) und keine .wua."),
                     10.0);
         } else if ((sc ? SuperChargersReady() : ImaginatorsReady()) && !wiiu_figures_.running() &&
                    !language_import_.running()) {
@@ -3487,7 +3460,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     // the import from the file picked in the browser.
     if (action == "export_data" && !data_transfer_.running()) {
       data_transfer_.StartExport(found_, german_);
-      hub_screen_.ShowMessage(german_ ? "Exportiere ..." : "Exporting ...");
+      hub_screen_.ShowMessage(Tr("Exporting ...", "Exportiere ..."));
     }
     // "Share one game's saves" (#161): the game and the figures picked first (DrawExportGame); each
     // game's saves counted once here, not every frame.
@@ -3515,7 +3488,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       if (report.empty()) {
         hub_screen_.ShowMessage(error);
       } else {
-        hub_screen_.ShowMessage((german_ ? "Auf dem Desktop: " : "On the desktop: ") + PathUtf8(report.filename()));
+        hub_screen_.ShowMessage(Tr("On the desktop: ", "Auf dem Desktop: ") + PathUtf8(report.filename()));
         OpenInFileManager(report, true);
       }
     }
@@ -3542,8 +3515,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       const Found& f = found_[settings_game_];
       const GameFilesCheck check = CheckGameFiles(f.rom, AllGames()[settings_game_].xex_sha256);
       if (check.ok()) {
-        settings_.ShowMessage(german_ ? "Alles da (" + std::to_string(check.files) + " Dateien)"
-                                      : "Everything's there (" + std::to_string(check.files) + " files)");
+        settings_.ShowMessage(TrF("Everything's there (%zu files)", "Alles da (%zu Dateien)", size_t(check.files)));
       } else {
         std::vector<std::string> bad = check.missing;
         bad.insert(bad.end(), check.changed.begin(), check.changed.end());
@@ -3551,20 +3523,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
         for (size_t i = 0; i < bad.size() && i < 4; ++i) names += (i ? ", " : "") + bad[i];
         if (bad.size() > 4) names += ", ...";
         // "2 Dateien fehlen, 1 Datei ist nicht vollständig: ...", only the parts that apply.
-        auto count = [&](size_t n, const char* one_de, const char* many_de, const char* one_en, const char* many_en) {
-          char text[96];
-          std::snprintf(text, sizeof(text), n == 1 ? (german_ ? one_de : one_en) : (german_ ? many_de : many_en), n);
-          return std::string(text);
-        };
         std::string what;
-        if (!check.missing.empty()) {
-          what = count(check.missing.size(), "%zu Datei fehlt", "%zu Dateien fehlen", "%zu file is missing",
-                       "%zu files are missing");
+        if (const size_t n = check.missing.size()) {
+          what = TrNF(n, "%zu file is missing", "%zu files are missing", "%zu Datei fehlt", "%zu Dateien fehlen", n);
         }
-        if (!check.changed.empty()) {
+        if (const size_t n = check.changed.size()) {
           what += (what.empty() ? "" : ", ") +
-                  count(check.changed.size(), "%zu Datei ist nicht vollst\xC3\xA4ndig",
-                        "%zu Dateien sind nicht vollst\xC3\xA4ndig", "%zu file isn't whole", "%zu files aren't whole");
+                  TrNF(n, "%zu file isn't whole", "%zu files aren't whole", "%zu Datei ist nicht vollst\xC3\xA4ndig",
+                       "%zu Dateien sind nicht vollst\xC3\xA4ndig", n);
         }
         ask_reimport_ = what + ": " + names;
       }
@@ -3579,9 +3545,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
         if (!ec && n != static_cast<uintmax_t>(-1)) removed += n;
       }
       HubLog("shader cache: " + UserDataName(exe) + ", " + std::to_string(removed) + " entries deleted");
-      settings_.ShowMessage(removed ? (german_ ? "Shader-Cache geleert: der n\xC3\xA4" "chste Start baut ihn neu"
-                                               : "Shader cache emptied: the next start builds it again")
-                                    : (german_ ? "Der Shader-Cache ist schon leer" : "The shader cache is empty already"));
+      settings_.ShowMessage(removed ? Tr("Shader cache emptied: the next start builds it again", "Shader-Cache geleert: der n\xC3\xA4" "chste Start baut ihn neu")
+                                    : Tr("The shader cache is empty already", "Der Shader-Cache ist schon leer"));
     }
     return true;
   }
@@ -3758,8 +3723,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       const bool over = io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y;
       dl->AddRectFilled(a, b, over ? Rgba(70, 80, 150, 245) : Rgba(24, 30, 70, 240), 20 * u);
       dl->AddRect(a, b, kGold, 20 * u, 0, 3 * u);
-      const char* line = german_ ? "Noch keine Disc eingelesen  \xC2\xB7  X: Disc einlesen (ISO oder Ordner)"
-                                 : "No disc set up yet  \xC2\xB7  X: add a disc (ISO or folder)";
+      const char* line = Tr("No disc set up yet  \xC2\xB7  X: add a disc (ISO or folder)", "Noch keine Disc eingelesen  \xC2\xB7  X: Disc einlesen (ISO oder Ordner)");
       Text(dl, bold_, 22 * u, {a.x + (bw - TextWidth(bold_, 22 * u, line)) * 0.5f, a.y + 19 * u}, kWhite, line);
       if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) browser_.Open();
     }
@@ -3788,7 +3752,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
 
   // The figure folder and the hints at the bottom.
   // The folder as Windows names it when it is the usual one, else its path (coreoflight.ini).
-  std::string folder = german_ ? "Dokumente\\Skylanders\\Figures" : "Documents\\Skylanders\\Figures";
+  std::string folder = Tr("Documents\\Skylanders\\Figures", "Dokumente\\Skylanders\\Figures");
   {
     const std::filesystem::path usual = SkylandersDir() / "Figures";
     if (FiguresDir() != usual) {
@@ -3798,10 +3762,10 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   char figures[600];
   if (IsMainProfile(ActiveProfile())) {
-    std::snprintf(figures, sizeof(figures), german_ ? "%d Figuren im Ordner %s" : "%d figures in %s", figures_,
+    std::snprintf(figures, sizeof(figures), Tr("%d figures in %s", "%d Figuren im Ordner %s"), figures_,
                   folder.c_str());
   } else {
-    std::snprintf(figures, sizeof(figures), german_ ? "%d Figuren im Profil %s" : "%d figures in the profile %s",
+    std::snprintf(figures, sizeof(figures), Tr("%d figures in the profile %s", "%d Figuren im Profil %s"),
                   figures_, ActiveProfile().name.c_str());
   }
   // The figure count line that was here went (the owner: nobody needs it there, #25).
@@ -3822,8 +3786,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
   if (pictures_process_ && pictures_game_ < AllGames().size()) {
     const Game& game = AllGames()[pictures_game_];
     const std::string note =
-        german_ ? std::string(game.name_de) + ": Bilder werden von der Disc gelesen. L\xC3\xA4uft im Hintergrund und endet von selbst."
-                : std::string(game.name_en) + ": reading its pictures from the disc. Runs in the background and ends by itself.";
+        TrF("%s: reading its pictures from the disc. Runs in the background and ends by itself.",
+            "%s: Bilder werden von der Disc gelesen. L\xC3\xA4uft im Hintergrund und endet von selbst.",
+            Tr(game.name_en, game.name_de));
     // At the top left, left of the title (the cards' medallions sit above the bar), under the
     // "update all" pill, wrapped to the room there.
     const float size = 17 * u;
@@ -3843,17 +3808,17 @@ bool LauncherUi::DrawScreens(float width, float height) {
   static HintRowFit hint_row;
   const float hs = hint_row.Size(22 * u);
   const float hy = bar_t + (bar_b - bar_t - hs * 1.05f) * 0.5f;
-  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Starten" : "Play");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Einstellungen" : "Settings", "Tab");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Disc einlesen" : "Add a disc", "D");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "Start", Rgba(80, 90, 140), german_ ? "Figuren" : "Figures");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "RB", Rgba(80, 90, 140), german_ ? "Erfolge" : "Achievements");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "RT", Rgba(80, 90, 140), german_ ? "Spielst\xC3\xA4nde" : "Saves");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Profile" : "Profiles", "P");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), Tr("Play", "Starten"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), Tr("Settings", "Einstellungen"), "Tab");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), Tr("Add a disc", "Disc einlesen"), "D");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "Start", Rgba(80, 90, 140), Tr("Figures", "Figuren"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "RB", Rgba(80, 90, 140), Tr("Achievements", "Erfolge"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "RT", Rgba(80, 90, 140), Tr("Saves", "Spielst\xC3\xA4nde"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), Tr("Profiles", "Profile"), "P");
   hx = Hint(dl, bold_, hs, {hx, hy}, "R3", Rgba(80, 90, 140), "3DS", "3");
   hx = Hint(dl, bold_, hs, {hx, hy}, "LB", Rgba(80, 90, 140), "Launcher");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
-            import_.running() ? (german_ ? "Einlesen abbrechen" : "Stop") : (german_ ? "Beenden" : "Quit"));
+            import_.running() ? Tr("Stop", "Einlesen abbrechen") : Tr("Quit", "Beenden"));
   hint_row.End(bar_l + 28 * u, hx, bar_r - 28 * u);
   // The disc being set up: what happens, and how far the unpacking is (above the bar).
   const DiscImport::Phase phase = import_.phase();  // UpdateImport follows it
@@ -3861,8 +3826,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     const float bx = width * 0.5f, by = bar_t - 86 * u, bw = width * 0.5f - 48 * u;
     std::string text = import_.message();
     if (ImGui::GetTime() < cancel_import_until_) {
-      text = german_ ? "Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet)."
-                     : "B again: stop setting up the disc (it isn't set up then).";
+      text = Tr("B again: stop setting up the disc (it isn't set up then).", "Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet).");
     }
     const ImU32 col = phase == DiscImport::Phase::kFailed ? Rgba(240, 110, 110)
                       : phase == DiscImport::Phase::kDone ? Rgba(110, 220, 110)
@@ -3887,9 +3851,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
     const float left_s = float(platinum_until_ - ImGui::GetTime());
     const float fade = std::clamp(std::min(left_s, 12.0f - left_s) * 2.0f, 0.0f, 1.0f);
     const Game& game = AllGames()[size_t(platinum_new_)];
-    const std::string title = german_ ? "PLATIN-TROPH\xC3\x84" "E!" : "PLATINUM TROPHY!";
-    const std::string about = std::string(german_ ? game.name_de : game.name_en) +
-                              (german_ ? ": alle Erfolge freigeschaltet" : ": every achievement unlocked");
+    const std::string title = Tr("PLATINUM TROPHY!", "PLATIN-TROPH\xC3\x84" "E!");
+    const std::string about = std::string(Tr(game.name_en, game.name_de)) +
+                              Tr(": every achievement unlocked", ": alle Erfolge freigeschaltet");
     const float bw = std::max(TextWidth(bold_, 30 * u, title.c_str()), TextWidth(regular_, 20 * u, about.c_str())) +
                      130 * u;
     const ImVec2 a{(width - bw) * 0.5f, 26 * u}, b{a.x + bw, a.y + 92 * u};

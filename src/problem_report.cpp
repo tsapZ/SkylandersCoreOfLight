@@ -24,6 +24,7 @@
 #include "platform.h"
 #include "private_words.h"
 #include "xiso.h"
+#include "menu_language.h"
 
 namespace coreoflight {
 namespace fs = std::filesystem;
@@ -356,7 +357,7 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
   if (desktop.empty() || !report.Write(report_path)) {
     report_path = documents / filename;
     if (documents.empty() || documents == desktop || !report.Write(report_path)) {
-      error = german ? "Konnte den Problembericht nicht schreiben" : "Could not write the problem report";
+      error = Tr("Could not write the problem report", "Konnte den Problembericht nicht schreiben");
       return {};
     }
   }

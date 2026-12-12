@@ -31,6 +31,9 @@ std::string CurrentComputerName();
 std::string CpuModelName();
 std::string OsVersionSummary();
 bool IsGermanOsLocale();
+// The system's display language as a lower-case tag, "fr-fr", "de-de", "nb-no", "pt-br" (Windows'
+// UI language; on Linux LC_ALL, LC_MESSAGES, LANG, LANGUAGE); empty when unknown or "C".
+std::string OsLanguageTag();
 
 // Time helpers.
 uint64_t MonotonicMs();

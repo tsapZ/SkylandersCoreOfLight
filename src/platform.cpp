@@ -321,6 +321,28 @@ std::string OsVersionSummary() {
 #endif
 }
 
+std::string OsLanguageTag() {
+  std::string tag;
+#ifdef _WIN32
+  wchar_t name[LOCALE_NAME_MAX_LENGTH] = L"";
+  if (LCIDToLocaleName(MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT), name, LOCALE_NAME_MAX_LENGTH, 0) > 0) {
+    for (const wchar_t* p = name; *p; ++p) tag += char(*p < 0x80 ? *p : '?');
+  }
+#else
+  for (const char* var : {"LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"}) {
+    const char* raw = std::getenv(var);
+    if (!raw || !*raw) continue;
+    std::string v(raw);
+    v = v.substr(0, v.find_first_of(".@:"));  // "fr_FR.UTF-8", "de_DE@euro", "fr:en"
+    if (v == "C" || v == "POSIX") continue;
+    tag = v;
+    break;
+  }
+#endif
+  for (char& c : tag) c = c == '_' ? '-' : char(std::tolower(static_cast<unsigned char>(c)));
+  return tag;
+}
+
 bool IsGermanOsLocale() {
 #ifdef _WIN32
   return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_GERMAN;
