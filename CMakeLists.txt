@@ -268,6 +268,10 @@ if(BUILD_TESTING)
     target_link_libraries(coreoflight_wua_unpack_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
   endif()
   add_test(NAME wua_unpack COMMAND coreoflight_wua_unpack_test)
+  # The game language a new game setup gets from the launcher (setup_language.h, #239).
+  add_executable(coreoflight_setup_language_test tests/setup_language_test.cpp)
+  target_include_directories(coreoflight_setup_language_test PRIVATE src)
+  add_test(NAME setup_language COMMAND coreoflight_setup_language_test)
   # The Linux game install/update transaction (games.cpp, game_install.h): synthetic packages in a
   # scratch folder, no game or user data.
   if(NOT WIN32)

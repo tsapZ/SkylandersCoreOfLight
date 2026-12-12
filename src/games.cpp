@@ -26,6 +26,7 @@
 #include "handheld.h"
 #include "hub_log.h"  // WineVersion
 #include "platform.h"
+#include "setup_language.h"
 #include "profiles.h"
 #include "updates.h"  // Offline
 
@@ -580,7 +581,7 @@ bool StartGameInstall(size_t game, const fs::path& setup, bool german, void** pr
       "/NOROM=1",
       "/PORTAL=hybrid",
       light ? "/SCALE=1" : "/SCALE=2",
-      german ? "/LANGUAGE=german" : "/LANGUAGE=english",
+      std::string("/LANGUAGE=") + SetupLanguage(german, IsGermanOsLocale()),
       "/RESOLUTION=" + std::to_string(w) + "x" + std::to_string(h),
       "/LOG=" + PathUtf8(log),
   };
@@ -617,7 +618,7 @@ bool StartGameInstall(size_t game, const fs::path& setup, bool german, void** pr
       toml_name,
       version,
       light ? "1" : "2",
-      german ? "german" : "english",
+      SetupLanguage(german, IsGermanOsLocale()),
       resolution,
       PathUtf8(log),
       kGames[game].exe,
