@@ -78,6 +78,13 @@
       "code_pin": "823E0000:0dcab6aa8cfb5c82f42e603d165a1966615073bf1f4372bd1733cd5fcca3e31b"
     },
     {
+      "file": "Skylanders - Swap Force (Russia).iso",
+      "game": "swapforce",
+      "match": "other",
+      "sha256": "e33cf80c6b7baf55072a48f217cc2d6b9e31708c47184846891fbb756080b647",
+      "code_pin": "823E0000:560b13273fba4108683c6d5d69593a719c6779aafc832bd5520b8ab733dcdd02"
+    },
+    {
       "file": "Skylanders - Swap Force (USA).iso",
       "game": "swapforce",
       "match": "code",
