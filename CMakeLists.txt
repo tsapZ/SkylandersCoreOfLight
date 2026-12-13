@@ -11,7 +11,7 @@ endif()
 
 # The launcher's version: the problem report names it, tools/package_installer.ps1 builds the
 # installer with it, and updates from GitHub Releases (#17) will compare against it.
-set(COREOFLIGHT_VERSION "0.7.0-beta.1")
+set(COREOFLIGHT_VERSION "0.7.0-beta.2")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -78,6 +78,10 @@ target_include_directories(coreoflight_zarchive PUBLIC ${ZARCHIVE_DIR}/include)
 target_compile_features(coreoflight_zarchive PUBLIC cxx_std_20)
 coreoflight_zstd_flags(coreoflight_zarchive)
 
+# platform.cpp with the games' own reading of the Linux locale (LC_ALL, LC_MESSAGES, LANG): its
+# IsGermanOsLocale uses it, so the launcher's "auto" shows the language a game's "auto" picks (#239).
+set(COREOFLIGHT_PLATFORM_SOURCES src/platform.cpp ${PORTAL_DIR}/src/portal/system_locale.cpp)
+
 # The menu languages beyond English and German (#233, menu_language.h): lang/*.po built into the
 # exe as byte arrays, so no package needs to carry them.
 file(GLOB COREOFLIGHT_LANG_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/lang/*.po)
@@ -92,7 +96,7 @@ set(COREOFLIGHT_SOURCES
   src/main.cpp
   src/menu_language.cpp
   ${COREOFLIGHT_LANG_CPP}
-  src/platform.cpp
+  ${COREOFLIGHT_PLATFORM_SOURCES}
   src/games.cpp
   src/disc_id.cpp
   src/disc_report.cpp
@@ -232,9 +236,9 @@ if(BUILD_TESTING)
   target_compile_features(coreoflight_exit_code_text_test PRIVATE cxx_std_20)
   add_test(NAME exit_code_text COMMAND coreoflight_exit_code_text_test)
   # The menu languages (#233): every lang/*.po parses and keeps its translations, the file format.
-  add_executable(coreoflight_menu_language_test tests/menu_language_test.cpp src/menu_language.cpp src/platform.cpp
-                 src/hub_log.cpp ${COREOFLIGHT_LANG_CPP})
-  target_include_directories(coreoflight_menu_language_test PRIVATE src)
+  add_executable(coreoflight_menu_language_test tests/menu_language_test.cpp src/menu_language.cpp
+                 ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp ${COREOFLIGHT_LANG_CPP})
+  target_include_directories(coreoflight_menu_language_test PRIVATE src ${PORTAL_DIR}/src)
   target_compile_features(coreoflight_menu_language_test PRIVATE cxx_std_20)
   if(WIN32)
     target_link_libraries(coreoflight_menu_language_test PRIVATE bcrypt)
@@ -255,16 +259,16 @@ if(BUILD_TESTING)
   add_test(NAME asset_platform COMMAND coreoflight_asset_platform_test)
   # The update extractor's containment (platform.cpp ExtractArchive): synthetic tarballs only.
   if(NOT WIN32)
-    add_executable(coreoflight_archive_extract_test tests/archive_extract_test.cpp src/platform.cpp)
-    target_include_directories(coreoflight_archive_extract_test PRIVATE src)
+    add_executable(coreoflight_archive_extract_test tests/archive_extract_test.cpp ${COREOFLIGHT_PLATFORM_SOURCES})
+    target_include_directories(coreoflight_archive_extract_test PRIVATE src ${PORTAL_DIR}/src)
     target_compile_features(coreoflight_archive_extract_test PRIVATE cxx_std_20)
     target_link_libraries(coreoflight_archive_extract_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
     add_test(NAME archive_extract COMMAND coreoflight_archive_extract_test)
   endif()
   # The portable update's ZIP reader (portable.cpp ReadZipFiles): synthetic ZIPs only.
-  add_executable(coreoflight_portable_zip_test tests/portable_package_test.cpp src/portable.cpp src/platform.cpp
-                 src/hub_log.cpp src/menu_language.cpp ${COREOFLIGHT_LANG_CPP})
-  target_include_directories(coreoflight_portable_zip_test PRIVATE src)
+  add_executable(coreoflight_portable_zip_test tests/portable_package_test.cpp src/portable.cpp
+                 ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp src/menu_language.cpp ${COREOFLIGHT_LANG_CPP})
+  target_include_directories(coreoflight_portable_zip_test PRIVATE src ${PORTAL_DIR}/src)
   target_compile_features(coreoflight_portable_zip_test PRIVATE cxx_std_20)
   target_compile_definitions(coreoflight_portable_zip_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
   if(WIN32)
@@ -280,9 +284,9 @@ if(BUILD_TESTING)
               ${COREOFLIGHT_ZSTD_ENCODER})
   target_link_libraries(coreoflight_zarchive_writer PUBLIC coreoflight_zarchive)
   coreoflight_zstd_flags(coreoflight_zarchive_writer)
-  add_executable(coreoflight_wua_unpack_test tests/wua_unpack_test.cpp src/wua_unpack.cpp src/platform.cpp
-                 src/hub_log.cpp)
-  target_include_directories(coreoflight_wua_unpack_test PRIVATE src)
+  add_executable(coreoflight_wua_unpack_test tests/wua_unpack_test.cpp src/wua_unpack.cpp
+                 ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp)
+  target_include_directories(coreoflight_wua_unpack_test PRIVATE src ${PORTAL_DIR}/src)
   target_compile_definitions(coreoflight_wua_unpack_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
   target_link_libraries(coreoflight_wua_unpack_test PRIVATE coreoflight_zarchive_writer)
   if(WIN32)
@@ -291,6 +295,10 @@ if(BUILD_TESTING)
     target_link_libraries(coreoflight_wua_unpack_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
   endif()
   add_test(NAME wua_unpack COMMAND coreoflight_wua_unpack_test)
+  # The game language a new game setup gets from the launcher (setup_language.h, #239).
+  add_executable(coreoflight_setup_language_test tests/setup_language_test.cpp)
+  target_include_directories(coreoflight_setup_language_test PRIVATE src)
+  add_test(NAME setup_language COMMAND coreoflight_setup_language_test)
   # The Linux game install/update transaction (games.cpp, game_install.h): synthetic packages in a
   # scratch folder, no game or user data.
   if(NOT WIN32)

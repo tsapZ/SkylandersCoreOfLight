@@ -189,6 +189,14 @@ def cmd_bump(a):
             slug, branch = sk.SUBMODULES[p]
             sub = d / p
             sk.git(sub, "fetch", "-q", f"https://github.com/{slug}.git", branch)
+            # A bundle's lib/SDK commit reaches its fork branch only at tomain: until then the other games' clones
+            # don't have it (next55, 2026-12-12: "git checkout --detach 7c6ccc75: does not take a path argument").
+            # It comes from the shared checkout's clone then (Spyro's Adventure's thirdparty/, RULES.md), by full hash.
+            shared = sk.repo_dir(sk.GAMES[0].repo) / p
+            if (sk.git(sub, "cat-file", "-t", f"{wanted[p]}^{{commit}}", check=False) != "commit"
+                    and shared.resolve() != sub.resolve()):
+                full = sk.git(shared, "rev-parse", "--verify", f"{wanted[p]}^{{commit}}")
+                sk.git(sub, "fetch", "-q", str(shared), full)
             sk.git(sub, "checkout", "-q", "--detach", wanted[p])
             sk.git(repo, "add", p)
         changed = sk.git(repo, "diff", "--cached", "--name-only")
@@ -208,6 +216,17 @@ def cmd_bump(a):
 
 # --- version ------------------------------------------------------------------------------------
 
+def stale_whats_new(repo, own_tag):
+    """The newest version tag (other than own_tag) since which src/whats_new.h hasn't changed, or None. The launcher's
+    "What's new" is rewritten for each release; 0.6.0-beta.1 first shipped with the last release's lines (2026-11-29)."""
+    if not (sk.repo_dir(repo) / "src" / "whats_new.h").exists():
+        return None
+    tags = [t for t in sk.git(repo, "tag", "--list", "v*", "--sort=-v:refname").split() if t != own_tag]
+    if tags and not sk.git(repo, "diff", "--name-only", tags[0], "HEAD", "--", "src/whats_new.h").strip():
+        return tags[0]
+    return None
+
+
 def cmd_version(a):
     if not sk.VERSION_RE.match(a.version):
         raise SystemExit(f"{a.version}: want x.y.z or x.y.z-beta.N with a one-digit N")
@@ -215,6 +234,11 @@ def cmd_version(a):
     for repo in pick_repos(a.repos):
         if not is_clean(repo):
             raise SystemExit(f"{repo}: not clean, nothing done there")
+        # Before the version, not only in check: check comes after a build, and twice a release was built with the
+        # old What's new first (0.6.0-beta.1 on 2026-11-29, 0.7.0-beta.2 on 2026-12-13).
+        stale = stale_whats_new(repo, f"v{a.version}")
+        if stale:
+            raise SystemExit(f"{repo}: src/whats_new.h is unchanged since {stale}: rewrite it for this release first")
         path, pattern = sk.version_file(repo)
         old = sk.read_version(repo)
         if old == a.version:
@@ -565,12 +589,9 @@ def check_repo(repo, history=False):
     # last release's lines (2026-11-29). Unchanged since the newest version tag: the old text would show as new.
     # The tag of the checkout's own version doesn't count: `publish --add` (the Linux files after the Windows ones)
     # checks a release whose tag is already there (0.6.0-beta.6's Linux upload was refused, 2026-12-06).
-    whats_new = d / "src" / "whats_new.h"
-    if whats_new.exists():
-        own = f"v{sk.read_version(repo)}"
-        tags = [t for t in sk.git(repo, "tag", "--list", "v*", "--sort=-v:refname").split() if t != own]
-        if tags and not sk.git(repo, "diff", "--name-only", tags[0], "HEAD", "--", "src/whats_new.h").strip():
-            problems.append(f"src/whats_new.h is unchanged since {tags[0]}: rewrite it for this release")
+    stale = stale_whats_new(repo, f"v{sk.read_version(repo)}")
+    if stale:
+        problems.append(f"src/whats_new.h is unchanged since {stale}: rewrite it for this release")
     scan_roots = [d / "installer" / "staging"]
     scan_roots += [p for p in (d / "dist").glob("*-linux-*-release") if p.is_dir()]
     # The other builds' exes (sk.SIBLINGS) in every package: the game names them in its disc check.

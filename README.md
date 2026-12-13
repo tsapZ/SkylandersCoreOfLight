@@ -257,7 +257,8 @@ drag that file in. After a crash the launcher offers it by itself.
 **Does it run on Linux?** Yes: the launcher is native (a tarball that carries its SDL3, or an
 AppImage) for x86-64 and ARM64, and the six games build and run natively with clang 19 or newer on
 both. ARM64 (a Steam Frame, for example) is the newest path, built and tested there, and less tested
-than x86-64.
+than x86-64. The games need a graphics driver with Vulkan and, on x86-64, a processor with SSE4.1
+(most from 2011 on); without them they stop at the start.
 
 **Why do the screenshots look so plain?** The games' artwork belongs to Activision, so the
 pictures here leave it out. The banner at the top is our own drawing.

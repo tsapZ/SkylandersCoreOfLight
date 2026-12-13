@@ -49,7 +49,7 @@ msgid "Unlocked on "
 msgstr "Débloqué le "
 
 #. German: Erfolge
-#: achievements_ui.cpp:296 launcher_ui.cpp:3815
+#: achievements_ui.cpp:296 launcher_ui.cpp:3829
 msgid "Achievements"
 msgstr "Succès"
 
@@ -569,12 +569,12 @@ msgid "Getting %s ... %d %%"
 msgstr "Récupération de %s ... %d %%"
 
 #. German: Starten
-#: ds3_ui.cpp:392 launcher_ui.cpp:3811
+#: ds3_ui.cpp:392 launcher_ui.cpp:3825
 msgid "Play"
 msgstr "Jouer"
 
 #. German: Aktualisieren
-#: ds3_ui.cpp:395 launcher_ui.cpp:2318
+#: ds3_ui.cpp:395 launcher_ui.cpp:2323
 msgid "Update"
 msgstr "Mettre à jour"
 
@@ -1391,7 +1391,7 @@ msgid "Could not delete the figure."
 msgstr "Impossible de supprimer la figurine."
 
 #. German: Wählen
-#: figures_ui.cpp:1915 hub_settings.cpp:392 hub_settings.cpp:413 launcher_ui.cpp:1565 launcher_ui.cpp:2138 profiles_ui.cpp:714
+#: figures_ui.cpp:1915 hub_settings.cpp:392 hub_settings.cpp:413 launcher_ui.cpp:1565 launcher_ui.cpp:2143 profiles_ui.cpp:714
 msgid "Choose"
 msgstr "Choisir"
 
@@ -1421,7 +1421,7 @@ msgid "Copy"
 msgstr "Copier"
 
 #. German: Abbrechen
-#: figures_ui.cpp:1968 launcher_ui.cpp:2208 profiles_ui.cpp:616 saves_ui.cpp:346
+#: figures_ui.cpp:1968 launcher_ui.cpp:2213 profiles_ui.cpp:616 saves_ui.cpp:346
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -1759,7 +1759,7 @@ msgid "Check"
 msgstr "Vérifier"
 
 #. German: Aus
-#: hub_settings.cpp:124 hub_settings.cpp:224 launcher_ui.cpp:2127 settings_ui.cpp:144
+#: hub_settings.cpp:124 hub_settings.cpp:224 launcher_ui.cpp:2132 settings_ui.cpp:144
 msgid "Off"
 msgstr "Désactivé"
 
@@ -1859,7 +1859,7 @@ msgid "For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the laun
 msgstr "Pour les PC de jeu portables (ROG Ally, Legion Go, Steam Deck sous Windows) : les écrans de Core of Light sont dessinés plus grands, et un jeu configuré ici démarre avec une échelle de résolution de 1x, plus économe en batterie. Automatique : activé si l'écran est petit ou si la puce est celle d'une console portable. Les paramètres d'un jeu que tu as réglés restent tels quels."
 
 #. German: An
-#: hub_settings.cpp:224 launcher_ui.cpp:2127 settings_ui.cpp:144
+#: hub_settings.cpp:224 launcher_ui.cpp:2132 settings_ui.cpp:144
 msgid "On"
 msgstr "Activé"
 
@@ -1884,7 +1884,7 @@ msgid "When a game starts and ends and every 60 minutes while it runs, a copy of
 msgstr "Au lancement et à la fermeture d'un jeu, et toutes les 60 minutes pendant qu'il tourne, une copie de chacune de ses sauvegardes modifiées (environ 100 Ko chacune ; les 10 plus récentes restent). RT sur une carte les affiche et en remet une."
 
 #. German: Spiele-Ordner
-#: hub_settings.cpp:248 setup_ui.cpp:476
+#: hub_settings.cpp:248 setup_ui.cpp:479
 msgid "Games folder"
 msgstr "Dossier des jeux"
 
@@ -1929,7 +1929,7 @@ msgid "To the desktop"
 msgstr "Sur le bureau"
 
 #. German: Spielstände eines Spiels teilen
-#: hub_settings.cpp:329 launcher_ui.cpp:2095
+#: hub_settings.cpp:329 launcher_ui.cpp:2100
 msgid "Share one game's saves"
 msgstr "Partager les sauvegardes d'un jeu"
 
@@ -2444,7 +2444,7 @@ msgid "Report it"
 msgstr "Signaler"
 
 #. German: Auf dem Desktop: 
-#: launcher_ui.cpp:704 launcher_ui.cpp:3491
+#: launcher_ui.cpp:704 launcher_ui.cpp:3505
 msgid "On the desktop: "
 msgstr "Sur le bureau : "
 
@@ -2459,7 +2459,7 @@ msgid "A game is being downloaded"
 msgstr "Un jeu est en cours de téléchargement"
 
 #. German: Der Installer ließ sich nicht starten
-#: launcher_ui.cpp:776 launcher_ui.cpp:2324
+#: launcher_ui.cpp:776 launcher_ui.cpp:2329
 msgid "Could not start the installer"
 msgstr "Impossible de lancer l'installateur"
 
@@ -2534,7 +2534,7 @@ msgid "Downloading ... %d %%"
 msgstr "Téléchargement ... %d %%"
 
 #. German: Wird installiert ...
-#: launcher_ui.cpp:1119 setup_ui.cpp:639
+#: launcher_ui.cpp:1119 setup_ui.cpp:642
 msgid "Installing ..."
 msgstr "Installation ..."
 
@@ -2584,7 +2584,7 @@ msgid "Install"
 msgstr "Installer"
 
 #. German: Disc einlesen
-#: launcher_ui.cpp:1176 launcher_ui.cpp:2254
+#: launcher_ui.cpp:1176 launcher_ui.cpp:2259
 msgid "Add the disc"
 msgstr "Ajouter le disque"
 
@@ -2724,532 +2724,532 @@ msgid "Profile"
 msgstr "Profil"
 
 #. German: Xbox-360-Portal am USB (noch nicht getestet). 
-#: launcher_ui.cpp:1752
+#: launcher_ui.cpp:1757
 msgid "Xbox 360 portal on USB (not tested yet). "
 msgstr "Portail Xbox 360 en USB (pas encore testé). "
 
 #. German: Echtes Portal am USB (PS3 / Wii / Wii U). 
-#: launcher_ui.cpp:1753
+#: launcher_ui.cpp:1758
 msgid "Real portal on USB (PS3 / Wii / Wii U). "
 msgstr "Vrai portail en USB (PS3 / Wii / Wii U). "
 
 #. German: %s benutzt es.
-#: launcher_ui.cpp:1755
+#: launcher_ui.cpp:1760
 msgid "%s uses it."
 msgstr "%s l'utilise."
 
 #. German: %s spielt mit dem virtuellen Portal. Zum Benutzen: Einstellungen des Spiels (Y / Tab) > Portal > "Automatisch" oder "Nur echtes USB-Portal".
-#: launcher_ui.cpp:1757
+#: launcher_ui.cpp:1762
 msgid "%s plays with the virtual portal. To use it: the game's settings (Y / Tab) > Portal > \"Automatic\" or \"Real USB portal only\"."
 msgstr "%s joue avec le portail virtuel. Pour l'utiliser : paramètres du jeu (Y / Tab) > Portal > « Automatique » ou « Real USB portal only »."
 
 #. German: Imaginators-Figuren: 
-#: launcher_ui.cpp:1806
+#: launcher_ui.cpp:1811
 msgid "Imaginators figures: "
 msgstr "Figurines Imaginators : "
 
 #. German: %s startet ...
-#: launcher_ui.cpp:1973
+#: launcher_ui.cpp:1978
 msgid "%s is starting ..."
 msgstr "%s démarre ..."
 
 #. German: Core of Light beenden?
-#: launcher_ui.cpp:2005
+#: launcher_ui.cpp:2010
 msgid "Quit Core of Light?"
 msgstr "Quitter Core of Light ?"
 
 #. German: Beenden
-#: launcher_ui.cpp:2017 launcher_ui.cpp:3821
+#: launcher_ui.cpp:2022 launcher_ui.cpp:3835
 msgid "Quit"
 msgstr "Quitter"
 
 #. German: Einstellungen ersetzen?
-#: launcher_ui.cpp:2043
+#: launcher_ui.cpp:2048
 msgid "Replace the settings?"
 msgstr "Remplacer les paramètres ?"
 
 #. German: Schon mit eigenen Einstellungen auf diesem PC: 
-#: launcher_ui.cpp:2048
+#: launcher_ui.cpp:2053
 msgid "Already with settings of their own on this PC: "
 msgstr "Ont déjà leurs propres paramètres sur ce PC : "
 
 #. German: . Durch die aus der Datei ersetzen? Die jetzigen bleiben als Kopie daneben. Alles andere kommt so oder so dazu, ohne etwas zu überschreiben.
-#: launcher_ui.cpp:2049
+#: launcher_ui.cpp:2054
 msgid ". Replace them with the ones from the file? The ones there now stay as a copy beside them. Everything else comes in either way, without overwriting anything."
 msgstr ". Les remplacer par ceux du fichier ? Les actuels restent en copie à côté. Tout le reste est importé dans tous les cas, sans rien écraser."
 
 #. German: Ersetzen
-#: launcher_ui.cpp:2062 launcher_ui.cpp:2207
+#: launcher_ui.cpp:2067 launcher_ui.cpp:2212
 msgid "Replace"
 msgstr "Remplacer"
 
 #. German: Meine behalten
-#: launcher_ui.cpp:2063
+#: launcher_ui.cpp:2068
 msgid "Keep mine"
 msgstr "Garder les miens"
 
 #. German: Welches Spiel? Seine Spielstände kommen in eine Datei auf dem Desktop, ohne die Einstellungen des Spiels.
-#: launcher_ui.cpp:2097
+#: launcher_ui.cpp:2102
 msgid "Which game? Its saves go into a file on the desktop, without the game's settings."
 msgstr "Quel jeu ? Ses sauvegardes vont dans un fichier sur le bureau, sans les paramètres du jeu."
 
 #. German: nicht eingerichtet
-#: launcher_ui.cpp:2117
+#: launcher_ui.cpp:2122
 msgid "not set up"
 msgstr "non configuré"
 
 #. German: keine Spielstände
-#: launcher_ui.cpp:2119
+#: launcher_ui.cpp:2124
 msgid "no saves"
 msgstr "aucune sauvegarde"
 
 #. German: läuft gerade
-#: launcher_ui.cpp:2121
+#: launcher_ui.cpp:2126
 msgid "running"
 msgstr "en cours"
 
 #. German: %d Spielstand / %d Spielstände
-#: launcher_ui.cpp:2123
+#: launcher_ui.cpp:2128
 msgid "%d save"
 msgid_plural "%d saves"
 msgstr[0] "%d sauvegarde"
 msgstr[1] "%d sauvegardes"
 
 #. German: Meine Figuren auch
-#: launcher_ui.cpp:2126
+#: launcher_ui.cpp:2131
 msgid "My figures too"
 msgstr "Mes figurines aussi"
 
 #. German: Wer die Datei importiert, bekommt diese Spielstände statt seiner; seine werden vorher gesichert.
-#: launcher_ui.cpp:2134
+#: launcher_ui.cpp:2139
 msgid "Whoever imports the file gets these saves instead of theirs; theirs are backed up first."
 msgstr "Qui importe le fichier reçoit ces sauvegardes à la place des siennes ; les siennes sont d'abord mises de côté."
 
 #. German: Exportiere ...
-#: launcher_ui.cpp:2166 launcher_ui.cpp:3463
+#: launcher_ui.cpp:2171 launcher_ui.cpp:3477
 msgid "Exporting ..."
 msgstr "Exportation ..."
 
 #. German: : Spielstände ersetzen?
-#: launcher_ui.cpp:2188
+#: launcher_ui.cpp:2193
 msgid ": replace the saves?"
 msgstr ": remplacer les sauvegardes ?"
 
 #. German: In der Datei: %zu Spielstände. Sie ersetzen deine %zu; deine kommen vorher in die Kopien (RT auf der Karte holt einen zurück). Figuren aus der Datei kommen dazu, ohne etwas zu überschreiben.
-#: launcher_ui.cpp:2192
+#: launcher_ui.cpp:2197
 msgid "In the file: %zu saves. They replace your %zu; yours go into the copies first (RT on the card puts one back). Figures in the file come in without overwriting anything."
 msgstr "Dans le fichier : %zu sauvegardes. Elles remplacent tes %zu ; les tiennes vont d'abord dans les copies (RT sur la carte en remet une). Les figurines du fichier sont importées sans rien écraser."
 
 #. German: Schließe zuerst 
-#: launcher_ui.cpp:2214
+#: launcher_ui.cpp:2219
 msgid "Close "
 msgstr "Ferme d'abord "
 
 #. German: .
-#: launcher_ui.cpp:2215
+#: launcher_ui.cpp:2220
 msgid " first."
 msgstr "."
 
 #. German: Spieldateien fehlen
-#: launcher_ui.cpp:2240
+#: launcher_ui.cpp:2245
 msgid "Game files are missing"
 msgstr "Des fichiers du jeu manquent"
 
 #. German: . Die Disc noch einmal einlesen? Spielstände und Einstellungen bleiben.
-#: launcher_ui.cpp:2243
+#: launcher_ui.cpp:2248
 msgid ". Take the disc again? Saves and settings stay."
 msgstr ". Ajouter à nouveau le disque ? Sauvegardes et paramètres restent."
 
 #. German: Später
-#: launcher_ui.cpp:2255 launcher_ui.cpp:2606 launcher_ui.cpp:3197
+#: launcher_ui.cpp:2260 launcher_ui.cpp:2611 launcher_ui.cpp:3211
 msgid "Later"
 msgstr "Plus tard"
 
 #. German: Update für 
-#: launcher_ui.cpp:2298
+#: launcher_ui.cpp:2303
 msgid "Update for "
 msgstr "Mise à jour de "
 
 #. German: unbekannt (kopiert)
-#: launcher_ui.cpp:2301
+#: launcher_ui.cpp:2306
 msgid "unknown (copied)"
 msgstr "inconnue (copiée)"
 
 #. German: Installiert: 
-#: launcher_ui.cpp:2302
+#: launcher_ui.cpp:2307
 msgid "Installed: "
 msgstr "Installée : "
 
 #. German:    ·   Neu: 
-#: launcher_ui.cpp:2303
+#: launcher_ui.cpp:2308
 msgid "   ·   New: "
 msgstr "   ·   Nouvelle : "
 
 #. German: Spielstände, Figuren, Disc und Einstellungen bleiben.
-#: launcher_ui.cpp:2307
+#: launcher_ui.cpp:2312
 msgid "Saves, figures, the disc and the settings stay."
 msgstr "Sauvegardes, figurines, disque et paramètres restent."
 
 #. German: Erst spielen
-#: launcher_ui.cpp:2319
+#: launcher_ui.cpp:2324
 msgid "Play first"
 msgstr "Jouer d'abord"
 
 #. German: Offline gestartet (--offline): keine Updates
-#: launcher_ui.cpp:2387
+#: launcher_ui.cpp:2392
 msgid "Started offline (--offline): no updates"
 msgstr "Lancé hors ligne (--offline) : pas de mises à jour"
 
 #. German: Keine Verbindung zu GitHub: Updates lassen sich gerade nicht prüfen
-#: launcher_ui.cpp:2443
+#: launcher_ui.cpp:2448
 msgid "No connection to GitHub: updates can't be checked right now"
 msgstr "Pas de connexion à GitHub : impossible de vérifier les mises à jour"
 
 #. German: Für %s gibt es noch keine Veröffentlichung
-#: launcher_ui.cpp:2450
+#: launcher_ui.cpp:2455
 msgid "There is no %s release yet"
 msgstr "Pas encore de version publiée pour %s"
 
 #. German: Neue Version von Core of Light: 
-#: launcher_ui.cpp:2486
+#: launcher_ui.cpp:2491
 msgid "New Core of Light version: "
 msgstr "Nouvelle version de Core of Light : "
 
 #. German: Kein neues Update: alles ist auf dem neuesten Stand (Core of Light %s)
-#: launcher_ui.cpp:2490
+#: launcher_ui.cpp:2495
 msgid "No new update: everything is up to date (Core of Light %s)"
 msgstr "Pas de nouvelle mise à jour : tout est à jour (Core of Light %s)"
 
 #. German: Suche nach Updates ...
-#: launcher_ui.cpp:2509
+#: launcher_ui.cpp:2514
 msgid "Looking for updates ..."
 msgstr "Recherche de mises à jour ..."
 
 #. German: Aktualisiere %zu von %zu: %s
-#: launcher_ui.cpp:2515 launcher_ui.cpp:2736
+#: launcher_ui.cpp:2520 launcher_ui.cpp:2750
 msgid "Updating %zu of %zu: %s"
 msgstr "Mise à jour %zu sur %zu : %s"
 
 #. German: Imaginators prüft die Figuren ...
-#: launcher_ui.cpp:2521
+#: launcher_ui.cpp:2526
 msgid "Imaginators is checking the figures ..."
 msgstr "Imaginators vérifie les figurines ..."
 
 #. German: Wii-U-Figuren: 
-#: launcher_ui.cpp:2525
+#: launcher_ui.cpp:2530
 msgid "Wii U figures: "
 msgstr "Figurines Wii U : "
 
 #. German: Imaginators-Sprache: 
-#: launcher_ui.cpp:2530
+#: launcher_ui.cpp:2535
 msgid "Imaginators language: "
 msgstr "Langue d'Imaginators : "
 
 #. German: kopiert
-#: launcher_ui.cpp:2579
+#: launcher_ui.cpp:2584
 msgid "copied"
 msgstr "copiée"
 
 #. German: Updates gefunden
-#: launcher_ui.cpp:2587
+#: launcher_ui.cpp:2592
 msgid "Updates found"
 msgstr "Mises à jour trouvées"
 
 #. German: Spielstände, Figuren, Discs und Einstellungen bleiben.
-#: launcher_ui.cpp:2594
+#: launcher_ui.cpp:2599
 msgid "Saves, figures, the discs and the settings stay."
 msgstr "Sauvegardes, figurines, disques et paramètres restent."
 
 #. German: Herunterladen
-#: launcher_ui.cpp:2605
+#: launcher_ui.cpp:2610
 msgid "Download"
 msgstr "Télécharger"
 
 #. German: Spiele werden aktualisiert: 
-#: launcher_ui.cpp:2680
+#: launcher_ui.cpp:2694
 msgid "Updating games: "
 msgstr "Mise à jour des jeux : "
 
 #. German: Alle Spiele sind auf dem neuesten Stand
-#: launcher_ui.cpp:2708
+#: launcher_ui.cpp:2722
 msgid "All games are up to date"
 msgstr "Tous les jeux sont à jour"
 
 #. German: Nicht aktualisiert: 
-#: launcher_ui.cpp:2710
+#: launcher_ui.cpp:2724
 msgid "Not updated: "
 msgstr "Non mis à jour : "
 
 #. German: Alle aktualisieren (
-#: launcher_ui.cpp:2741
+#: launcher_ui.cpp:2755
 msgid "Update all ("
 msgstr "Tout mettre à jour ("
 
 #. German: Kein Spiel in diesem Ordner gefunden
-#: launcher_ui.cpp:2788
+#: launcher_ui.cpp:2802
 msgid "No game found in this folder"
 msgstr "Aucun jeu trouvé dans ce dossier"
 
 #. German: %zu Spiel in diesem Ordner gefunden / %zu Spiele in diesem Ordner gefunden
-#: launcher_ui.cpp:2791
+#: launcher_ui.cpp:2805
 msgid "%zu game found in this folder"
 msgid_plural "%zu games found in this folder"
 msgstr[0] "%zu jeu trouvé dans ce dossier"
 msgstr[1] "%zu jeux trouvés dans ce dossier"
 
 #. German: Das ist schon der Spieldaten-Ordner
-#: launcher_ui.cpp:2816
+#: launcher_ui.cpp:2830
 msgid "That is the data folder already"
 msgstr "C'est déjà le dossier des données"
 
 #. German: Der neue Ordner kann nicht im alten liegen
-#: launcher_ui.cpp:2818
+#: launcher_ui.cpp:2832
 msgid "The new folder can't be inside the old one"
 msgstr "Le nouveau dossier ne peut pas être dans l'ancien"
 
 #. German: Geht nicht: 
-#: launcher_ui.cpp:2826 launcher_ui.cpp:2868
+#: launcher_ui.cpp:2840 launcher_ui.cpp:2882
 msgid "Not possible: "
 msgstr "Impossible : "
 
 #. German: %s liegt in %s: dort löschen
-#: launcher_ui.cpp:2842
+#: launcher_ui.cpp:2856
 msgid "%s is in %s: delete it there"
 msgstr "%s est dans %s : supprime-le là-bas"
 
 #. German: Der Ordner von vorher heißt jetzt %s
-#: launcher_ui.cpp:2859
+#: launcher_ui.cpp:2873
 msgid "The folder from before is now called %s"
 msgstr "L'ancien dossier s'appelle maintenant %s"
 
 #. German: Verschieben fehlgeschlagen: 
-#: launcher_ui.cpp:2907
+#: launcher_ui.cpp:2921
 msgid "The move failed: "
 msgstr "Échec du déplacement : "
 
 #. German: Kopiert, aber die Spiele ließen sich nicht umstellen
-#: launcher_ui.cpp:2910
+#: launcher_ui.cpp:2924
 msgid "Copied, but the games couldn't be told"
 msgstr "Copié, mais impossible d'en informer les jeux"
 
 #. German: Spieldaten jetzt in 
-#: launcher_ui.cpp:2938
+#: launcher_ui.cpp:2952
 msgid "Game data now in "
 msgstr "Données de jeu maintenant dans "
 
 #. German: Spieldaten werden verschoben ...
-#: launcher_ui.cpp:2965
+#: launcher_ui.cpp:2979
 msgid "Moving the game data ..."
 msgstr "Déplacement des données de jeu ..."
 
 #. German: Spielstände, Figuren, Profile und Einstellungen. Der alte Ordner bleibt, bis du ihn löschst.
-#: launcher_ui.cpp:2967
+#: launcher_ui.cpp:2981
 msgid "Saves, figures, profiles and settings. The old folder stays until you delete it."
 msgstr "Sauvegardes, figurines, profils et paramètres. L'ancien dossier reste jusqu'à ce que tu le supprimes."
 
 #. German: %zu Dateien kopiert
-#: launcher_ui.cpp:2970
+#: launcher_ui.cpp:2984
 msgid "%zu files copied"
 msgstr "%zu fichiers copiés"
 
 #. German: Spieldaten umgezogen
-#: launcher_ui.cpp:3000
+#: launcher_ui.cpp:3014
 msgid "Game data moved"
 msgstr "Données de jeu déplacées"
 
 #. German: Spielstände und Figuren aller Spiele liegen jetzt in 
-#: launcher_ui.cpp:3003
+#: launcher_ui.cpp:3017
 msgid "Every game's saves and figures are now in "
 msgstr "Les sauvegardes et figurines de tous les jeux sont maintenant dans "
 
 #. German: Die alten Ordner sind noch da, alles darin ist am neuen Ort: 
-#: launcher_ui.cpp:3004
+#: launcher_ui.cpp:3018
 msgid "The old folders are still there, everything in them is in the new place: "
 msgstr "Les anciens dossiers sont toujours là, tout leur contenu est au nouvel endroit : "
 
 #. German: Dokumente\
-#: launcher_ui.cpp:3005
+#: launcher_ui.cpp:3019
 msgid "Documents\\"
 msgstr "Documents\\"
 
 #. German: Alte löschen
-#: launcher_ui.cpp:3017
+#: launcher_ui.cpp:3031
 msgid "Delete old ones"
 msgstr "Supprimer les anciens"
 
 #. German: Behalten
-#: launcher_ui.cpp:3018
+#: launcher_ui.cpp:3032
 msgid "Keep them"
 msgstr "Les garder"
 
 #. German: %d alter Ordner gelöscht / %d alte Ordner gelöscht
-#: launcher_ui.cpp:3024
+#: launcher_ui.cpp:3038
 msgid "%d old folder deleted"
 msgid_plural "%d old folders deleted"
 msgstr[0] "%d ancien dossier supprimé"
 msgstr[1] "%d anciens dossiers supprimés"
 
 #. German: : Der Download ist fehlgeschlagen
-#: launcher_ui.cpp:3096
+#: launcher_ui.cpp:3110
 msgid ": the download failed"
 msgstr ": le téléchargement a échoué"
 
 #. German: Installiert: %s   ·   Neu: %s
-#: launcher_ui.cpp:3123
+#: launcher_ui.cpp:3137
 msgid "Installed: %s   ·   New: %s"
 msgstr "Installée : %s   ·   Nouvelle : %s"
 
 #. German: Installiert: %s   ·   Download: %.1f MB
-#: launcher_ui.cpp:3126
+#: launcher_ui.cpp:3140
 msgid "Installed: %s   ·   Download: %.1f MB"
 msgstr "Installée : %s   ·   Téléchargement : %.1f Mo"
 
 #. German: Diese AppImage aktualisiert sich nicht selbst: lade die neue Datei von der Release-Seite.
-#: launcher_ui.cpp:3137
+#: launcher_ui.cpp:3151
 msgid "This AppImage doesn't update itself: download the new file from the release page."
 msgstr "Cette AppImage ne se met pas à jour seule : télécharge le nouveau fichier depuis la page de la version."
 
 #. German: Core of Light lädt sie, tauscht seine Dateien aus und startet neu. Spiele und Spielstände bleiben.
-#: launcher_ui.cpp:3139
+#: launcher_ui.cpp:3153
 msgid "The launcher downloads it, swaps its files and starts again. Games and saves stay."
 msgstr "Core of Light la télécharge, remplace ses fichiers et redémarre. Jeux et sauvegardes restent."
 
 #. German: Core of Light lädt sie, installiert sie und startet neu. Spiele und Spielstände bleiben.
-#: launcher_ui.cpp:3140
+#: launcher_ui.cpp:3154
 msgid "The launcher downloads it, installs it and starts again. Games and saves stay."
 msgstr "Core of Light la télécharge, l'installe et redémarre. Jeux et sauvegardes restent."
 
 #. German: Das neue Core of Light ließ sich nicht starten; starte es bitte selbst.
-#: launcher_ui.cpp:3157
+#: launcher_ui.cpp:3171
 msgid "Couldn't start the new launcher; please start it yourself."
 msgstr "Impossible de lancer le nouveau Core of Light ; lance-le toi-même."
 
 #. German: Das Update ließ sich nicht starten
-#: launcher_ui.cpp:3174
+#: launcher_ui.cpp:3188
 msgid "Could not start the update"
 msgstr "Impossible de lancer la mise à jour"
 
 #. German: Der Download des Updates ist fehlgeschlagen
-#: launcher_ui.cpp:3179
+#: launcher_ui.cpp:3193
 msgid "The update's download failed"
 msgstr "Le téléchargement de la mise à jour a échoué"
 
 #. German: Release-Seite
-#: launcher_ui.cpp:3195
+#: launcher_ui.cpp:3209
 msgid "Release page"
 msgstr "Page de la version"
 
 #. German: Jetzt aktualisieren
-#: launcher_ui.cpp:3196
+#: launcher_ui.cpp:3210
 msgid "Update now"
 msgstr "Mettre à jour"
 
 #. German: Das ist ein Wii-U-Disc-Abbild (.wux/.wud), das der Import nicht lesen kann. Mach daraus in Cemu eine .wua (Titelverwaltung) oder wähle das entpackte Spiel.
-#: launcher_ui.cpp:3242
+#: launcher_ui.cpp:3256
 msgid "That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it in Cemu (Title Manager), or pick the extracted game."
 msgstr "C'est une image de disque Wii U (.wux/.wud), que l'import ne peut pas lire. Fais-en un .wua dans Cemu (Title Manager) ou choisis le jeu extrait."
 
 #. German: Dort ist kein entpacktes Wii-U-Spiel (kein Ordner archives) und keine .wua.
-#: launcher_ui.cpp:3247
+#: launcher_ui.cpp:3261
 msgid "That isn't an extracted Wii U game (no archives folder) or a .wua."
 msgstr "Ce n'est ni un jeu Wii U extrait (pas de dossier archives) ni un .wua."
 
 #. German: Alles da (%zu Dateien)
-#: launcher_ui.cpp:3518
+#: launcher_ui.cpp:3532
 msgid "Everything's there (%zu files)"
 msgstr "Tout est là (%zu fichiers)"
 
 #. German: %zu Datei fehlt / %zu Dateien fehlen
-#: launcher_ui.cpp:3528
+#: launcher_ui.cpp:3542
 msgid "%zu file is missing"
 msgid_plural "%zu files are missing"
 msgstr[0] "%zu fichier manquant"
 msgstr[1] "%zu fichiers manquants"
 
 #. German: %zu Datei ist nicht vollständig / %zu Dateien sind nicht vollständig
-#: launcher_ui.cpp:3532
+#: launcher_ui.cpp:3546
 msgid "%zu file isn't whole"
 msgid_plural "%zu files aren't whole"
 msgstr[0] "%zu fichier incomplet"
 msgstr[1] "%zu fichiers incomplets"
 
 #. German: Shader-Cache geleert: der nächste Start baut ihn neu
-#: launcher_ui.cpp:3548
+#: launcher_ui.cpp:3562
 msgid "Shader cache emptied: the next start builds it again"
 msgstr "Cache des shaders vidé : le prochain lancement le reconstruit"
 
 #. German: Der Shader-Cache ist schon leer
-#: launcher_ui.cpp:3549
+#: launcher_ui.cpp:3563
 msgid "The shader cache is empty already"
 msgstr "Le cache des shaders est déjà vide"
 
 #. German: Noch keine Disc eingelesen  ·  X: Disc einlesen (ISO oder Ordner)
-#: launcher_ui.cpp:3726
+#: launcher_ui.cpp:3740
 msgid "No disc set up yet  ·  X: add a disc (ISO or folder)"
 msgstr "Pas encore de disque  ·  X : ajouter un disque (ISO ou dossier)"
 
 #. German: Dokumente\Skylanders\Figures
-#: launcher_ui.cpp:3755
+#: launcher_ui.cpp:3769
 msgid "Documents\\Skylanders\\Figures"
 msgstr "Documents\\Skylanders\\Figures"
 
 #. German: %d Figuren im Ordner %s
-#: launcher_ui.cpp:3765
+#: launcher_ui.cpp:3779
 msgid "%d figures in %s"
 msgstr "%d figurines dans %s"
 
 #. German: %d Figuren im Profil %s
-#: launcher_ui.cpp:3768
+#: launcher_ui.cpp:3782
 msgid "%d figures in the profile %s"
 msgstr "%d figurines dans le profil %s"
 
 #. German: %s: Bilder werden von der Disc gelesen. Läuft im Hintergrund und endet von selbst.
-#: launcher_ui.cpp:3789
+#: launcher_ui.cpp:3803
 msgid "%s: reading its pictures from the disc. Runs in the background and ends by itself."
 msgstr "%s : lecture de ses images depuis le disque. Tourne en arrière-plan et se termine tout seul."
 
 #. German: Einstellungen
-#: launcher_ui.cpp:3812
+#: launcher_ui.cpp:3826
 msgid "Settings"
 msgstr "Paramètres"
 
 #. German: Disc einlesen
-#: launcher_ui.cpp:3813
+#: launcher_ui.cpp:3827
 msgid "Add a disc"
 msgstr "Ajouter un disque"
 
 #. German: Figuren
-#: launcher_ui.cpp:3814
+#: launcher_ui.cpp:3828
 msgid "Figures"
 msgstr "Figurines"
 
 #. German: Spielstände
-#: launcher_ui.cpp:3816
+#: launcher_ui.cpp:3830
 msgid "Saves"
 msgstr "Sauvegardes"
 
 #. German: Profile
-#: launcher_ui.cpp:3817
+#: launcher_ui.cpp:3831
 msgid "Profiles"
 msgstr "Profils"
 
 #. German: Einlesen abbrechen
-#: launcher_ui.cpp:3821 setup_ui.cpp:692
+#: launcher_ui.cpp:3835 setup_ui.cpp:695
 msgid "Stop"
 msgstr "Arrêter l'ajout"
 
 #. German: Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet).
-#: launcher_ui.cpp:3829
+#: launcher_ui.cpp:3843
 msgid "B again: stop setting up the disc (it isn't set up then)."
 msgstr "Encore B : arrêter l'ajout du disque (il ne sera alors pas configuré)."
 
 #. German: PLATIN-TROPHÄE!
-#: launcher_ui.cpp:3854
+#: launcher_ui.cpp:3868
 msgid "PLATINUM TROPHY!"
 msgstr "TROPHÉE PLATINE !"
 
 #. German: : alle Erfolge freigeschaltet
-#: launcher_ui.cpp:3856
+#: launcher_ui.cpp:3870
 msgid ": every achievement unlocked"
 msgstr ": tous les succès débloqués"
 
@@ -3760,201 +3760,206 @@ msgid "Next: find my discs"
 msgstr "Suivant : chercher mes disques"
 
 #. German: Weiter
-#: setup_ui.cpp:369
+#: setup_ui.cpp:372
 msgid "Next"
 msgstr "Suivant"
 
 #. German: Überspringen
-#: setup_ui.cpp:370
+#: setup_ui.cpp:373
 msgid "Skip"
 msgstr "Passer"
 
 #. German: DEINE DISCS
-#: setup_ui.cpp:377
+#: setup_ui.cpp:380
 msgid "YOUR DISCS"
 msgstr "TES DISQUES"
 
 #. German: A auf einem Spiel: seine Disc wählen (ISO oder entpackter Ordner). Die anderen sucht Core of Light dann im selben Ordner.
-#: setup_ui.cpp:391
+#: setup_ui.cpp:394
 msgid "A on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder."
 msgstr "A sur un jeu : choisis son disque (ISO ou dossier décompressé). Core of Light cherche ensuite les autres dans le même dossier."
 
 #. German: Im selben Ordner gesucht: %d von 6 Spielen zugeordnet. Stimmt eines nicht, wählt A darauf eine andere Disc.
-#: setup_ui.cpp:393
+#: setup_ui.cpp:396
 msgid "Searched the same folder: %d of 6 games filled in. If one is wrong, A on it picks another disc."
 msgstr "Même dossier parcouru : %d jeux sur 6 attribués. Si l'un est faux, A dessus choisit un autre disque."
 
 #. German: Suche fertig: %d ISOs, %d entpackte Discs, %d von 6 Spielen gefunden
-#: setup_ui.cpp:396
+#: setup_ui.cpp:399
 msgid "Search done: %d ISOs, %d unpacked discs, %d of 6 games found"
 msgstr "Recherche terminée : %d ISO, %d disques décompressés, %d jeux sur 6 trouvés"
 
 #. German: Suche läuft ...  %d Ordner, %d ISOs, %d entpackte Discs
-#: setup_ui.cpp:399
+#: setup_ui.cpp:402
 msgid "Searching ...  %d folders, %d ISOs, %d unpacked discs"
 msgstr "Recherche ...  %d dossiers, %d ISO, %d disques décompressés"
 
 #. German: Schon eingerichtet
-#: setup_ui.cpp:430
+#: setup_ui.cpp:433
 msgid "Set up already"
 msgstr "Déjà configuré"
 
 #. German: automatisch erkannt
-#: setup_ui.cpp:440
+#: setup_ui.cpp:443
 msgid "found automatically"
 msgstr "trouvé automatiquement"
 
 #. German: Noch keine Disc  ·  A: Disc wählen
-#: setup_ui.cpp:448
+#: setup_ui.cpp:451
 msgid "No disc yet  ·  A: choose its disc"
 msgstr "Pas encore de disque  ·  A : choisir son disque"
 
 #. German: Keine Disc gefunden  ·  A: Disc wählen
-#: setup_ui.cpp:449
+#: setup_ui.cpp:452
 msgid "No disc found  ·  A: choose its disc"
 msgstr "Aucun disque trouvé  ·  A : choisir son disque"
 
 #. German: Wird gesucht ...
-#: setup_ui.cpp:450
+#: setup_ui.cpp:453
 msgid "Looking ..."
 msgstr "Recherche ..."
 
 #. German: Standard: 
-#: setup_ui.cpp:478
+#: setup_ui.cpp:481
 msgid "Default: "
 msgstr "Par défaut : "
 
 #. German:  frei
-#: setup_ui.cpp:480
+#: setup_ui.cpp:483
 msgid " free"
 msgstr " libres"
 
 #. German: Braucht 
-#: setup_ui.cpp:488
+#: setup_ui.cpp:491
 msgid "Needs "
 msgstr "Requis : "
 
 #. German: frei auf 
-#: setup_ui.cpp:489
+#: setup_ui.cpp:492
 msgid "free on "
 msgstr "libre sur "
 
 #. German: Nicht genug Platz: weniger Spiele wählen oder auf dem Laufwerk Platz schaffen.
-#: setup_ui.cpp:494
+#: setup_ui.cpp:497
 msgid "Not enough room: choose fewer games or free some space on the drive."
 msgstr "Pas assez de place : choisis moins de jeux ou libère de l'espace sur le lecteur."
 
 #. German: Einrichten
-#: setup_ui.cpp:499
+#: setup_ui.cpp:502
 msgid "Set up"
 msgstr "Configurer"
 
 #. German: Ohne Disc weiter
-#: setup_ui.cpp:500
+#: setup_ui.cpp:503
 msgid "Continue without a disc"
 msgstr "Continuer sans disque"
 
 #. German: Disc wählen
-#: setup_ui.cpp:550
+#: setup_ui.cpp:553
 msgid "Choose its disc"
 msgstr "Choisir son disque"
 
 #. German: Anderer Ordner
-#: setup_ui.cpp:551
+#: setup_ui.cpp:554
 msgid "Another folder"
 msgstr "Autre dossier"
 
 #. German: An / aus
-#: setup_ui.cpp:553
+#: setup_ui.cpp:556
 msgid "On / off"
 msgstr "Activer / désactiver"
 
 #. German: Ganzen PC durchsuchen
-#: setup_ui.cpp:554
+#: setup_ui.cpp:557
 msgid "Search the whole PC"
 msgstr "Chercher dans tout le PC"
 
 #. German: Installation abgebrochen
-#: setup_ui.cpp:570
+#: setup_ui.cpp:573
 msgid "Installation stopped"
 msgstr "Installation arrêtée"
 
 #. German: Kein Setup gefunden (keine Verbindung zu GitHub?)
-#: setup_ui.cpp:596
+#: setup_ui.cpp:599
 msgid "No setup found (no connection to GitHub?)"
 msgstr "Aucun installateur trouvé (pas de connexion à GitHub ?)"
 
 #. German: FERTIG
-#: setup_ui.cpp:616
+#: setup_ui.cpp:619
 msgid "DONE"
 msgstr "TERMINÉ"
 
 #. German: EINRICHTEN
-#: setup_ui.cpp:616
+#: setup_ui.cpp:619
 msgid "SETTING UP"
 msgstr "CONFIGURATION"
 
 #. German: Abgebrochen
-#: setup_ui.cpp:636
+#: setup_ui.cpp:639
 msgid "Stopped"
 msgstr "Arrêté"
 
 #. German: Wartet
-#: setup_ui.cpp:636
+#: setup_ui.cpp:639
 msgid "Waiting"
 msgstr "En attente"
 
 #. German: Disc wird eingelesen ...  %d %%
-#: setup_ui.cpp:645
+#: setup_ui.cpp:648
 msgid "Setting up the disc ...  %d %%"
 msgstr "Ajout du disque ...  %d %%"
 
 #. German: Bereit zum Spielen
-#: setup_ui.cpp:655
+#: setup_ui.cpp:658
 msgid "Ready to play"
 msgstr "Prêt à jouer"
 
 #. German: %d Spiel ist bereit / %d Spiele sind bereit
-#: setup_ui.cpp:672
+#: setup_ui.cpp:675
 msgid "%d game is ready"
 msgid_plural "%d games are ready"
 msgstr[0] "%d jeu est prêt"
 msgstr[1] "%d jeux sont prêts"
 
 #. German: Kein Spiel ist bereit
-#: setup_ui.cpp:673
+#: setup_ui.cpp:676
 msgid "No game is ready"
 msgstr "Aucun jeu n'est prêt"
 
 #. German: %s%s. A: zu den Spielen
-#: setup_ui.cpp:676
+#: setup_ui.cpp:679
 msgid "%s%s. A: to the games"
 msgstr "%s%s. A : vers les jeux"
 
 #. German: ; bei den roten hat es nicht geklappt, A auf ihrer Karte versucht es noch einmal
-#: setup_ui.cpp:677
+#: setup_ui.cpp:680
 msgid "; the red ones failed, A on their card tries again"
 msgstr "; ceux en rouge ont échoué, A sur leur carte réessaie"
 
 #. German: Zu den Spielen
-#: setup_ui.cpp:684
+#: setup_ui.cpp:687
 msgid "To the games"
 msgstr "Vers les jeux"
 
 #. German: Wird angehalten ...
-#: setup_ui.cpp:692
+#: setup_ui.cpp:695
 msgid "Stopping ..."
 msgstr "Arrêt ..."
 
-#. German: Figuren: Zurücksetzen (und die neuen Kopien für ein neues Profil) lässt eine seltene Spyro's-Adventure-Variante wie Red Drill Sergeant wieder auf Stufe 5 mit 2100 Gold beginnen, wie die echte Figur (#215).
+#. German: Spiele, die du hier installierst, starten in der Sprache deines Systems (Französisch, Spanisch, Italienisch und mehr, wenn die Disc sie hat), solange die Sprache des Launchers auf Automatisch steht (#239).
 #: whats_new.h:16
-msgid "Figures: Reset (and the fresh copies for a new profile) starts a Spyro's Adventure chase figure like Red Drill Sergeant at level 5 with 2100 gold again, as the toy starts (#215)."
-msgstr "Figurines : Réinitialiser (et les copies neuves pour un nouveau profil) fait de nouveau démarrer une variante rare de Spyro's Adventure comme Red Drill Sergeant au niveau 5 avec 2100 pièces d'or, comme le jouet (#215)."
+msgid "Games you install from here start in your system's language (French, Spanish, Italian and more, where the disc has it) while the launcher's language is on Automatic (#239)."
+msgstr ""
 
-#. German: Figuren: Eine echte seltene Spyro's-Adventure-Variante, deren Kopie in Skylanders\Figures\real auf ihren Namen umbenannt ist ("Red Drill Sergeant 1A2B3C4D.dump", gleiche Nummer), erscheint als diese Variante; die Spiele behalten den Namen auch (#219).
+#. German: Mehrere Spiele nacheinander installieren klappt wieder: Die Warteschlange verliert kein gerade heruntergeladenes Setup mehr (#236).
 #: whats_new.h:18
-msgid "Figures: a real Spyro's Adventure chase toy whose copy in Skylanders\\Figures\\real is renamed to its chase name (\"Red Drill Sergeant 1A2B3C4D.dump\", same number) shows as that chase figure; the games keep that name too (#219)."
-msgstr "Figurines : une vraie variante rare de Spyro's Adventure dont la copie dans Skylanders\\Figures\\real est renommée avec son nom de variante (\"Red Drill Sergeant 1A2B3C4D.dump\", même numéro) s'affiche comme cette variante ; les jeux gardent aussi ce nom (#219)."
+msgid "Installing several games in a row works again: the queue no longer drops a setup that has just finished downloading (#236)."
+msgstr ""
+
+#. German: Profilnamen, die mit einem Akzent- oder kyrillischen Buchstaben beginnen, zeigen ihn im Abzeichen auf dem Startbildschirm.
+#: whats_new.h:20
+msgid "Profile names that start with an accented or Cyrillic letter show that letter on the start screen's badge."
+msgstr ""
 
 #. German: Lade den Wii-U-Konverter (%s, nur einmal)
 #: wiiu_figures.cpp:194

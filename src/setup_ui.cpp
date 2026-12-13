@@ -353,7 +353,10 @@ void SetupScreen::DrawWelcome(float width, float height) {
     at = Left() ? (at + all.size() - 1) % all.size() : (at + 1) % all.size();
     SetMenuLanguage(all[at].setting);
     german_ = MenuGerman();
-    language_ = all[at].setting;
+    // Back on the language the system's gives (what "auto" showed): "auto" again, so the games set
+    // up from here keep following the system's language (#239, code review 2026-12-13: a toggle
+    // there and back used to leave a fixed language for good).
+    language_ = all[at].code == MenuLanguageFor("auto").code ? "auto" : all[at].setting;
   } else if (selected_ == 1 && Accept()) {
     job_ = {Job::Kind::kPickDataFolder, 0, {}};
   } else if (selected_ == 2 && Accept()) {

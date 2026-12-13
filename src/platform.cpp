@@ -1,5 +1,7 @@
 #include "platform.h"
 
+#include "portal/system_locale.h"
+
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -329,15 +331,10 @@ std::string OsLanguageTag() {
     for (const wchar_t* p = name; *p; ++p) tag += char(*p < 0x80 ? *p : '?');
   }
 #else
-  for (const char* var : {"LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"}) {
-    const char* raw = std::getenv(var);
-    if (!raw || !*raw) continue;
-    std::string v(raw);
-    v = v.substr(0, v.find_first_of(".@:"));  // "fr_FR.UTF-8", "de_DE@euro", "fr:en"
-    if (v == "C" || v == "POSIX") continue;
-    tag = v;
-    break;
-  }
+  // The games' own reading (as IsGermanOsLocale), so "auto" shows the language a game's "auto" picks.
+  const skylanders::SystemLocale locale = skylanders::CurrentPosixLocale();
+  tag = locale.language;
+  if (!tag.empty() && !locale.region.empty()) tag += "-" + locale.region;
 #endif
   for (char& c : tag) c = c == '_' ? '-' : char(std::tolower(static_cast<unsigned char>(c)));
   return tag;
@@ -347,15 +344,11 @@ bool IsGermanOsLocale() {
 #ifdef _WIN32
   return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_GERMAN;
 #else
-  for (const char* var : {"LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"}) {
-    const char* raw = std::getenv(var);
-    if (!raw || !*raw) continue;
-    std::string v(raw);
-    for (char& c : v) c = char(std::tolower(static_cast<unsigned char>(c)));
-    if (v == "c" || v == "c.utf-8" || v == "posix") continue;
-    return v == "de" || v.starts_with("de_") || v.starts_with("de-") || v.starts_with("de.");
-  }
-  return false;
+  // The games' own reading (skylanders-portal system_locale.cpp: LC_ALL, LC_MESSAGES, LANG, "C" and
+  // "POSIX" skipped), so the launcher's "auto" and a game's "auto" agree on German (#239). Until
+  // 2026-12-13 the launcher read LANGUAGE too and kept "C.utf8" as a language: with LANG=C.UTF-8 and
+  // LANGUAGE=de it showed German while a game set to auto started in English.
+  return skylanders::CurrentPosixLocale().language == "de";
 #endif
 }
 
