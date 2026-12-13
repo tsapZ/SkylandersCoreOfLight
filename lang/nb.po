@@ -1205,6 +1205,11 @@ msgstr[1] "%d figurer  ·  %d spilt"
 msgid "Game"
 msgstr "Spill"
 
+#. German: Element
+#: figures_ui.cpp:1525
+msgid "Element"
+msgstr "Element"
+
 #. German: Nur meine
 #: figures_ui.cpp:1528
 msgid "Only mine"

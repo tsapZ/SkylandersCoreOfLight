@@ -1522,7 +1522,7 @@ void FiguresScreen::Draw(float width, float height) {
   // Smaller when it doesn't fit the window (handheld mode, a narrow window).
   const float hs = hint_row_.Size(22 * u);
   hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), Tr("Game", "Spiel"));
-  if (!elements.empty()) hx = Hint(dl, bold_, hs, {hx, hy}, "LT/RT", Rgba(80, 90, 140), "Element");
+  if (!elements.empty()) hx = Hint(dl, bold_, hs, {hx, hy}, "LT/RT", Rgba(80, 90, 140), Tr("Element", "Element"));
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), Tr("Upgrades", "Upgrades"));
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
             all_ ? Tr("Only mine", "Nur meine") : Tr("Every Skylander", "Alle Skylander"));
