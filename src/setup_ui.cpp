@@ -353,7 +353,10 @@ void SetupScreen::DrawWelcome(float width, float height) {
   if (Down() && selected_ < 2) ++selected_;
   if (selected_ == 0 && (Left() || Right() || Accept())) {
     german_ = !german_;
-    language_ = german_ ? "german" : "english";
+    // Back on the language the system's gives (what "auto" showed): "auto" again, so the games set
+    // up from here keep following the system's language, also a French one (#239, code review
+    // 2026-12-13: a toggle there and back used to leave "english" for good).
+    language_ = german_ == IsGermanOsLocale() ? "auto" : (german_ ? "german" : "english");
   } else if (selected_ == 1 && Accept()) {
     job_ = {Job::Kind::kPickDataFolder, 0, {}};
   } else if (selected_ == 2 && Accept()) {
