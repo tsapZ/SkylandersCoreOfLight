@@ -78,9 +78,12 @@ target_include_directories(coreoflight_zarchive PUBLIC ${ZARCHIVE_DIR}/include)
 target_compile_features(coreoflight_zarchive PUBLIC cxx_std_20)
 coreoflight_zstd_flags(coreoflight_zarchive)
 
+# platform.cpp with the games' own reading of the Linux locale (LC_ALL, LC_MESSAGES, LANG): its
+# IsGermanOsLocale uses it, so the launcher's "auto" shows the language a game's "auto" picks (#239).
+set(COREOFLIGHT_PLATFORM_SOURCES src/platform.cpp ${PORTAL_DIR}/src/portal/system_locale.cpp)
 set(COREOFLIGHT_SOURCES
   src/main.cpp
-  src/platform.cpp
+  ${COREOFLIGHT_PLATFORM_SOURCES}
   src/games.cpp
   src/disc_id.cpp
   src/disc_report.cpp
@@ -232,16 +235,16 @@ if(BUILD_TESTING)
   add_test(NAME asset_platform COMMAND coreoflight_asset_platform_test)
   # The update extractor's containment (platform.cpp ExtractArchive): synthetic tarballs only.
   if(NOT WIN32)
-    add_executable(coreoflight_archive_extract_test tests/archive_extract_test.cpp src/platform.cpp)
-    target_include_directories(coreoflight_archive_extract_test PRIVATE src)
+    add_executable(coreoflight_archive_extract_test tests/archive_extract_test.cpp ${COREOFLIGHT_PLATFORM_SOURCES})
+    target_include_directories(coreoflight_archive_extract_test PRIVATE src ${PORTAL_DIR}/src)
     target_compile_features(coreoflight_archive_extract_test PRIVATE cxx_std_20)
     target_link_libraries(coreoflight_archive_extract_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
     add_test(NAME archive_extract COMMAND coreoflight_archive_extract_test)
   endif()
   # The portable update's ZIP reader (portable.cpp ReadZipFiles): synthetic ZIPs only.
-  add_executable(coreoflight_portable_zip_test tests/portable_package_test.cpp src/portable.cpp src/platform.cpp
-                 src/hub_log.cpp)
-  target_include_directories(coreoflight_portable_zip_test PRIVATE src)
+  add_executable(coreoflight_portable_zip_test tests/portable_package_test.cpp src/portable.cpp
+                 ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp)
+  target_include_directories(coreoflight_portable_zip_test PRIVATE src ${PORTAL_DIR}/src)
   target_compile_features(coreoflight_portable_zip_test PRIVATE cxx_std_20)
   target_compile_definitions(coreoflight_portable_zip_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
   if(WIN32)
@@ -257,9 +260,9 @@ if(BUILD_TESTING)
               ${COREOFLIGHT_ZSTD_ENCODER})
   target_link_libraries(coreoflight_zarchive_writer PUBLIC coreoflight_zarchive)
   coreoflight_zstd_flags(coreoflight_zarchive_writer)
-  add_executable(coreoflight_wua_unpack_test tests/wua_unpack_test.cpp src/wua_unpack.cpp src/platform.cpp
-                 src/hub_log.cpp)
-  target_include_directories(coreoflight_wua_unpack_test PRIVATE src)
+  add_executable(coreoflight_wua_unpack_test tests/wua_unpack_test.cpp src/wua_unpack.cpp
+                 ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp)
+  target_include_directories(coreoflight_wua_unpack_test PRIVATE src ${PORTAL_DIR}/src)
   target_compile_definitions(coreoflight_wua_unpack_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
   target_link_libraries(coreoflight_wua_unpack_test PRIVATE coreoflight_zarchive_writer)
   if(WIN32)

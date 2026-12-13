@@ -556,8 +556,8 @@ fs::path SetupLog(size_t game) {
 
 }  // namespace
 
-bool StartGameInstall(size_t game, const fs::path& setup, bool german, void** process, bool update,
-                      const fs::path& dir) {
+bool StartGameInstall(size_t game, const fs::path& setup, std::string_view language_setting, void** process,
+                      bool update, const fs::path& dir) {
   if (game >= kGames.size() || setup.empty()) return false;
   const fs::path log = SetupLog(game);
   std::error_code ec;
@@ -581,7 +581,7 @@ bool StartGameInstall(size_t game, const fs::path& setup, bool german, void** pr
       "/NOROM=1",
       "/PORTAL=hybrid",
       light ? "/SCALE=1" : "/SCALE=2",
-      std::string("/LANGUAGE=") + SetupLanguage(german, IsGermanOsLocale()),
+      std::string("/LANGUAGE=") + SetupLanguage(language_setting),
       "/RESOLUTION=" + std::to_string(w) + "x" + std::to_string(h),
       "/LOG=" + PathUtf8(log),
   };
@@ -618,7 +618,7 @@ bool StartGameInstall(size_t game, const fs::path& setup, bool german, void** pr
       toml_name,
       version,
       light ? "1" : "2",
-      SetupLanguage(german, IsGermanOsLocale()),
+      SetupLanguage(language_setting),
       resolution,
       PathUtf8(log),
       kGames[game].exe,

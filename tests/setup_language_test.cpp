@@ -6,25 +6,27 @@
 #include "setup_language.h"
 
 static int g_failures = 0;
-#define CHECK_LANG(launcher_german, system_german, want)                                        \
-  do {                                                                                          \
-    const char* got = coreoflight::SetupLanguage(launcher_german, system_german);               \
-    if (std::strcmp(got, want) != 0) {                                                          \
-      std::fprintf(stderr, "FAIL %s:%d: launcher %s, system %s: %s, want %s\n", __FILE__,       \
-                   __LINE__, launcher_german ? "German" : "English",                            \
-                   system_german ? "German" : "not German", got, want);                         \
-      ++g_failures;                                                                             \
-    }                                                                                           \
+#define CHECK_LANG(setting, want)                                                                    \
+  do {                                                                                               \
+    const char* got = coreoflight::SetupLanguage(setting);                                           \
+    if (std::strcmp(got, want) != 0) {                                                               \
+      std::fprintf(stderr, "FAIL %s:%d: launcher setting \"%s\": %s, want %s\n", __FILE__, __LINE__, \
+                   setting, got, want);                                                              \
+      ++g_failures;                                                                                  \
+    }                                                                                                \
   } while (0)
 
 int main() {
-  // The launcher in the system's language: the games follow the system (French, Spanish, Italian,
-  // English or German, where the disc has it).
-  CHECK_LANG(false, false, "auto");
-  CHECK_LANG(true, true, "auto");
-  // A launcher language picked against the system's: the games take that choice.
-  CHECK_LANG(true, false, "german");
-  CHECK_LANG(false, true, "english");
+  // The launcher's default: the game follows the system's language itself (French, Spanish,
+  // Italian, English or German, where the disc has it), whatever the launcher shows.
+  CHECK_LANG("auto", "auto");
+  // A language set in the launcher is the player's choice, also against the system's (English on a
+  // French or a German system, German on an English one).
+  CHECK_LANG("english", "english");
+  CHECK_LANG("german", "german");
+  // Anything else (an empty or unknown value from a hand-edited settings file): as the default.
+  CHECK_LANG("", "auto");
+  CHECK_LANG("french", "auto");
   if (g_failures == 0) std::printf("setup_language: ok\n");
   return g_failures == 0 ? 0 : 1;
 }

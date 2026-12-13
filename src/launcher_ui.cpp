@@ -3107,7 +3107,7 @@ bool LauncherUi::BeginInstall(size_t game, bool update) {
   // An update goes into the folder the game is in (a copied one has no entry that would say so).
   const std::filesystem::path dir =
       update && game < found_.size() && !found_[game].exe.empty() ? found_[game].exe.parent_path() : std::filesystem::path();
-  if (!StartGameInstall(game, setups_[game], german_, &install_process_, update, dir)) {
+  if (!StartGameInstall(game, setups_[game], hub_.language, &install_process_, update, dir)) {
     install_process_ = nullptr;
     return false;
   }

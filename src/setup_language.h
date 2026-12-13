@@ -1,18 +1,25 @@
 #pragma once
 
-// The game language a new game setup gets from the launcher (#239). The launcher used to hand its
-// own language to every game ("german" or "english"), so on a French, Spanish or Italian system
+#include <string_view>
+
+// The game language a new game setup gets from the launcher (#239). The launcher used to hand the
+// language it showed (English or German) to every game, so on a French, Spanish or Italian system
 // every game started in English, although a game's own setup preselects the system's language and
-// the games' "auto" follows it (where the disc has that language). Now "auto", unless the player
-// picked a launcher language other than the system's: then that one, as the player's own choice.
-// The setups take "auto" as it is (written to the settings file); an older setup that doesn't know
-// it keeps its page's default, the system's language.
+// the games' "auto" follows it (where the disc has that language). Now the launcher's own setting
+// goes over as it is: "auto" (its default) stays "auto", so the game picks the system's language
+// itself, the same way as its F4 > Game > Language > Auto; a language the player set in the launcher
+// ("english" or "german") is that player's choice and goes to the game too. Comparing the setting
+// with the system's language here instead (code review 2026-12-13) turned an explicit English on a
+// French system into "auto", and on Linux the launcher's and the games' readings of the locale
+// differ. The setups take "auto" as it is (written to the settings file); an older setup that
+// doesn't know it keeps its page's default, the system's language.
 
 namespace coreoflight {
 
-inline const char* SetupLanguage(bool launcher_german, bool system_german) {
-  if (launcher_german == system_german) return "auto";
-  return launcher_german ? "german" : "english";
+inline const char* SetupLanguage(std::string_view launcher_setting) {
+  if (launcher_setting == "german") return "german";
+  if (launcher_setting == "english") return "english";
+  return "auto";
 }
 
 }  // namespace coreoflight
