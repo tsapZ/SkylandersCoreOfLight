@@ -76,6 +76,9 @@ class CoopScreen {
   // The first friend slot that isn't in while a later one is (-1: none): the game's players join in order, so that
   // friend waits for someone to play the missing player (a controller at the host's, or that slot's friend).
   int LobbyGap() const;
+  // Back to the running game without inviting anyone again: every dropped friend's slot is let go of (else the next
+  // PollWhileHidden brings the launcher straight back for it).
+  void ForgetDropped();
   // The lobby: a tab per friend slot under the title (their player, how far each is); returns the tabs' bottom.
   float DrawSlotTabs(float width, float top, float u);
   // The lobby's empty slot: invite one more friend (A).

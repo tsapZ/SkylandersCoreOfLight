@@ -524,6 +524,15 @@ bool CoopScreen::AnyConnected() const {
   return false;
 }
 
+void CoopScreen::ForgetDropped() {
+  for (int slot = 0; slot < kFriendSlots; ++slot) {
+    if (!DroppedSlot(slot)) continue;
+    addons_[slot].reset();
+    copied_[slot].clear();
+    pasted_[slot].clear();
+  }
+}
+
 int CoopScreen::LobbyGap() const {
   int gap = -1;
   for (int slot = 0; slot < friend_slots_; ++slot) {
@@ -1051,10 +1060,12 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   // B: back to the choice; a running connection stays (the game or the guest's window goes on), anything else stops.
   if (back) {
     if (front_) {
-      // Over the running game (#65): back to it, without a new invitation for this friend; the others play on.
+      // Over the running game (#65): back to it, without a new invitation for this friend or any other who
+      // dropped; the others play on.
       addons_[slot_].reset();
       copied_code.clear();
       pasted_code.clear();
+      ForgetDropped();
       open_ = false;
       front_ = false;
       HubLog("coop: back to the game without a new invitation");
@@ -1153,7 +1164,10 @@ void CoopScreen::DrawInvite(float width, float top, float bottom, float u, bool 
   }
   if (back) {
     if (game_started_) {
-      open_ = false;  // a free slot over a running game: back to it, the friends in it play on (code review 2026-12-14)
+      // A free slot over a running game: back to it, the friends in it play on, the dropped ones are let go of
+      // (code review 2026-12-14, two rounds).
+      ForgetDropped();
+      open_ = false;
       front_ = false;
     } else {
       StopAddon();  // the lobby is called off
