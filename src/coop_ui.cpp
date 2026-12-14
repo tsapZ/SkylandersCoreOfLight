@@ -513,9 +513,17 @@ void CoopScreen::GuestEnded() {
     }
     Sleep(25);
   }
+  bool host_quit = false;  // the host ended on purpose (SkylandersCoop 9c2d592: its quit message)
+  {
+    std::lock_guard lock(addon_->mutex);
+    host_quit = addon_->ended.rfind("the host ended", 0) == 0;
+  }
   if (Dropped()) {
     open_ = true;
     HubLog("coop: the connection to the host dropped, join again offered");
+  } else if (host_quit) {
+    open_ = true;  // a word on it, not a silent return to the start screen
+    HubLog("coop: the host ended the session");
   }
 #endif
 }
@@ -706,6 +714,7 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   // #65: the friend's connection dropped after it was up: the host invites again with a new code while the game
   // goes on, the guest joins again.
   const bool dropped = connected && ended.rfind("connection", 0) == 0;
+  const bool host_quit = !host && ended.rfind("the host ended", 0) == 0;  // the friend ended on purpose
   // Invited again over the running game and the friend is back in: the launcher hides again (main.cpp).
   if (host && front_ && connected && ended.empty() && error.empty()) {
     front_ = false;
@@ -833,6 +842,8 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
                                "wieder mitzuspielen."
                              : "The connection to your friend has ended. Ask them for a new code to join again.");
     status_col = kGold;
+  } else if (host_quit) {
+    status = german_ ? "Dein Freund hat das Spiel beendet." : "Your friend ended the session.";
   } else if (!error.empty()) {
     status = (german_ ? "Fehler: " : "Error: ") + error;
     status_col = kRed;
