@@ -2604,6 +2604,52 @@ void LauncherUi::UpdateQueue() {
 
 // The button on the start screen while there are updates (click, LT or U), and while they run
 // which game is on and how far.
+// "Play together" at the top, left of the controllers (the owner, 2026-12-13: a button on the start screen): two
+// small portals with the link between them, then the name; framed in gold when chosen with the pad. True when clicked.
+bool LauncherUi::DrawCoopButton(float u) {
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  const char* label = german_ ? "Zusammen spielen" : "Play together";
+  const float h = 44 * u, ts = 19 * u, cy = 70 * u;
+  const float w = 72 * u + TextWidth(bold_, ts, label) + 20 * u;
+  const ImVec2 a{badge_left_ - 10 * u - w, cy - h * 0.5f}, b{badge_left_ - 10 * u, cy + h * 0.5f};
+  const bool over = ImGui::IsMouseHoveringRect(a, b);
+  if (over) dl->AddRectFilled({a.x - 4 * u, a.y - 4 * u}, {b.x + 4 * u, b.y + 4 * u}, Rgba(255, 210, 90, 40), h * 0.5f + 4 * u);
+  dl->AddRectFilled(a, b, Rgba(40, 50, 100, 230), h * 0.5f);
+  if (top_focus_ == 2) {
+    dl->AddRect(a, b, kGold, h * 0.5f, 0, 2.5f * u);
+  } else {
+    dl->AddRect(a, b, Rgba(90, 100, 150), h * 0.5f, 0, 1.5f * u);
+  }
+  const ImVec2 p1{a.x + 22 * u, cy + 2 * u}, p2{a.x + 52 * u, cy + 2 * u};
+  for (int i = 0; i < 3; ++i) {
+    dl->AddCircleFilled({p1.x + (p2.x - p1.x) * (0.3f + 0.2f * float(i)), cy - 9 * u}, 1.8f * u, kGold);
+  }
+  DrawPortalEmblem(dl, p1, 11 * u, Rgba(255, 225, 90), Rgba(150, 100, 20));
+  DrawPortalEmblem(dl, p2, 11 * u, Rgba(120, 155, 210), Rgba(26, 46, 96));
+  Text(dl, bold_, ts, {a.x + 72 * u, cy - ts * 0.58f}, kWhite, label);
+  badge_left_ = a.x - 8 * u;  // DrawUpdateAll keeps left of it
+  return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+}
+
+void LauncherUi::OpenCoop() {
+  if (!coop_available_) return;
+  coop_screen_.OpenTogether(selected_ < found_.size() ? GameBackground(selected_) : std::filesystem::path());
+}
+
+void LauncherUi::HostGame(size_t game) {
+  coop_host_pick_ = false;
+  if (game >= found_.size() || found_[game].exe.empty()) {
+    ShowToast(german_ ? "Dieses Spiel ist noch nicht eingerichtet (X: Disc einlesen)."
+                      : "This game isn't set up yet (X: add a disc).",
+              5.0);
+    return;
+  }
+  coop_screen_.Host(game, found_[game].exe, GameBackground(game), [this, game] {
+    Start(game);  // the launcher's usual start: it says why when it can't
+    return started_ != nullptr;
+  });
+}
+
 void LauncherUi::DrawUpdateAll(float width, float u) {
   size_t count = 0;
   for (size_t i = 0; i < found_.size(); ++i) {
@@ -3266,6 +3312,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
     coop_process_ = true;
     music_.Stop();
   }
+  // Play together > Host: the cards pick the game (coop_host_pick_).
+  if (coop_screen_.TakeHostPick()) {
+    coop_host_pick_ = true;
+    top_focus_ = -1;
+  }
   if (coop_screen_.is_open()) {
     coop_screen_.Draw(width, height);
     return true;
@@ -3480,6 +3531,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // and the controllers when the window is narrow): the Skylanders logo from Spyro's Adventure's disc
   // with our banner, or the lettering drawn from shapes without it.
   const bool profile_clicked = DrawProfileBadge(width, u);
+  const bool coop_clicked = coop_available_ && !coop_host_pick_ && DrawCoopButton(u);
   DrawUpdateAll(width, u);  // "Alle aktualisieren", while there are updates
   const float title_cx = TitlePlateCenter(bold_, width, badge_left_, u);
   if (!DrawTitleLogo(dl, bold_, background_art_.empty() ? std::filesystem::path() : background_art_[0], title_cx, u)) {
@@ -3518,18 +3570,29 @@ bool LauncherUi::DrawScreens(float width, float height) {
   const bool any_pad = AnyControllerConnected();
   const bool on_top = top_focus_ >= 0;
   if (on_top) {
-    if (pressed(ImGuiKey_LeftArrow) || pressed(ImGuiKey_GamepadDpadLeft) || pressed(ImGuiKey_GamepadLStickLeft)) {
-      top_focus_ = 0;
+    // Left to right: Play together (2, with the add-on), the controllers (0, with one), the profile (1).
+    std::vector<int> order;
+    if (coop_available_ && !coop_host_pick_) order.push_back(2);
+    if (any_pad) order.push_back(0);
+    order.push_back(1);
+    size_t at = size_t(std::find(order.begin(), order.end(), top_focus_) - order.begin());
+    if (at >= order.size()) at = order.size() - 1;
+    if ((pressed(ImGuiKey_LeftArrow) || pressed(ImGuiKey_GamepadDpadLeft) || pressed(ImGuiKey_GamepadLStickLeft)) &&
+        at > 0) {
+      --at;
     }
-    if (pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight)) {
-      top_focus_ = 1;
+    if ((pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight)) &&
+        at + 1 < order.size()) {
+      ++at;
     }
-    if (!any_pad) top_focus_ = 1;
+    top_focus_ = order[at];
     if (down) top_focus_ = -1;
     if (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_Space, false) ||
         ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false)) {
       if (top_focus_ == 0) {
         OpenHubSettings(kHubControllerPage);
+      } else if (top_focus_ == 2) {
+        OpenCoop();
       } else {
         profiles_screen_.Open(&found_);
       }
@@ -3558,7 +3621,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
       top_focus_ = -1;
     }
     if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-      if (selected_ == i) Start(i);
+      if (selected_ == i && coop_host_pick_) {
+        HostGame(i);
+      } else if (selected_ == i) {
+        Start(i);
+      }
       selected_ = i;
     }
     if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
@@ -3576,7 +3643,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   if (!on_top && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_Space, false) ||
                   ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false))) {
-    Start(selected_);
+    if (coop_host_pick_) {
+      HostGame(selected_);
+    } else {
+      Start(selected_);
+    }
   }
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceUp, false) || ImGui::IsKeyPressed(ImGuiKey_Tab, false)) {
     OpenSettings(selected_);
@@ -3606,14 +3677,10 @@ bool LauncherUi::DrawScreens(float width, float height) {
       selected_ < found_.size() && !found_[selected_].exe.empty()) {
     saves_screen_.Open(selected_, found_[selected_].exe, GameBackground(selected_));
   }
-  // L3 / C: play the chosen game together online (coop_ui.h), when the co-op add-on is installed.
-  if ((ImGui::IsKeyPressed(ImGuiKey_GamepadL3, false) || ImGui::IsKeyPressed(ImGuiKey_C, false)) &&
-      coop_available_ && selected_ < found_.size() && !found_[selected_].exe.empty()) {
-    const size_t game = selected_;
-    coop_screen_.Open(game, found_[game].exe, GameBackground(game), [this, game] {
-      Start(game);  // the launcher's usual start: it says why when it can't
-      return started_ != nullptr;
-    });
+  // L3 / C or the button at the top: play together online (coop_ui.h), when the co-op add-on is installed.
+  if (!coop_host_pick_ && (coop_clicked || ImGui::IsKeyPressed(ImGuiKey_GamepadL3, false) ||
+                          ImGui::IsKeyPressed(ImGuiKey_C, false))) {
+    OpenCoop();
   }
   // Back / P: the profiles (profiles_ui.h).
   if (profile_clicked || ImGui::IsKeyPressed(ImGuiKey_GamepadBack, false) || ImGui::IsKeyPressed(ImGuiKey_P, false)) {
@@ -3658,6 +3725,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // B / Escape: quit (asks first), or while a disc is being set up, stop that: the first press
   // asks, a second one within a few seconds stops it (an 8 GB unpack is easy to start by mistake).
   bool back = ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
+  if (back && coop_host_pick_) {  // picking the game to host: back, not quit
+    coop_host_pick_ = false;
+    coop_screen_.OpenTogether(selected_ < found_.size() ? GameBackground(selected_) : std::filesystem::path());
+    back = false;
+  }
   if (back && on_top) {  // from the top bar: back to the cards, not quit
     top_focus_ = -1;
     back = false;
@@ -3730,6 +3802,18 @@ bool LauncherUi::DrawScreens(float width, float height) {
   static HintRowFit hint_row;
   const float hs = hint_row.Size(22 * u);
   const float hy = bar_t + (bar_b - bar_t - hs * 1.05f) * 0.5f;
+  if (coop_host_pick_) {
+    // Play together > Host: only what picks the game, and a banner over the cards.
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Gastgeber sein" : "Host this game");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    hint_row.End(bar_l + 28 * u, hx, bar_r - 28 * u);
+    const char* banner = german_ ? "W\xC3\xA4hle das Spiel, das bei dir l\xC3\xA4uft" : "Pick the game you host";
+    const float bs = 24 * u, bw = TextWidth(bold_, bs, banner) + 60 * u;
+    const ImVec2 ba{(width - bw) * 0.5f, 146 * u}, bb{ba.x + bw, ba.y + 44 * u};
+    dl->AddRectFilled(ba, bb, Rgba(24, 30, 70, 235), 22 * u);
+    dl->AddRect(ba, bb, kGold, 22 * u, 0, 2.0f * u);
+    Text(dl, bold_, bs, {ba.x + 30 * u, ba.y + (44 * u - bs) * 0.5f - 2 * u}, kGold, banner);
+  } else {
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Starten" : "Play");
   hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Einstellungen" : "Settings", "Tab");
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Disc einlesen" : "Add a disc", "D");
@@ -3745,6 +3829,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
             import_.running() ? (german_ ? "Einlesen abbrechen" : "Stop") : (german_ ? "Beenden" : "Quit"));
   hint_row.End(bar_l + 28 * u, hx, bar_r - 28 * u);
+  }
   // The disc being set up: what happens, and how far the unpacking is (above the bar).
   const DiscImport::Phase phase = import_.phase();  // UpdateImport follows it
   if (import_.running() || (phase != DiscImport::Phase::kIdle && ImGui::GetTime() < import_shown_until_)) {

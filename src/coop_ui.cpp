@@ -339,19 +339,35 @@ void CoopScreen::Init(ImFont* regular, ImFont* bold, bool german) {
   german_ = german;
 }
 
-void CoopScreen::Open(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
+void CoopScreen::OpenTogether(std::filesystem::path background) {
+  open_ = true;
+  // Still running from before (the guest's window, a game being hosted): its state, not a new choice.
+  if (addon_ && addon_->Running()) return;
+  addon_.reset();
+  has_game_ = false;
+  background_ = std::move(background);
+  mode_ = Mode::kChoose;
+  HubLog("coop: Play together");
+}
+
+bool CoopScreen::TakeHostPick() {
+  const bool pick = host_pick_;
+  host_pick_ = false;
+  return pick;
+}
+
+void CoopScreen::Host(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
                       std::function<bool()> start_game) {
   open_ = true;
+  if (addon_ && addon_->Running()) return;
+  has_game_ = true;
   game_ = game;
   exe_ = exe;
   background_ = std::move(background);
   start_game_ = std::move(start_game);
-  // Still running from before (the guest's window, a game being hosted): its state, not a new choice.
-  if (!addon_ || !addon_->Running()) {
-    addon_.reset();
-    mode_ = Mode::kChoose;
-  }
-  HubLog(std::string("coop: Play together, ") + AllGames()[game].name_en);
+  HubLog(std::string("coop: hosting ") + AllGames()[game].name_en);
+  StartAddon(true);
+  if (!addon_) mode_ = Mode::kChoose;  // it said why (Message)
 }
 
 void CoopScreen::Message(const std::string& text) {
@@ -359,155 +375,76 @@ void CoopScreen::Message(const std::string& text) {
   message_until_ = ImGui::GetTime() + 5.0;
 }
 
-// The guest's figure files that can play in this game, under the profile's figure folder (FiguresDir, searched as
-// CountFigures does): those in the folder of this game or an earlier one (their figures play in the later games) and in
-// folders of no game's name; not those of a later game's folder (this game wouldn't know them). By folder, then name.
-void CoopScreen::ListGuestFigures() {
-  figures_.clear();
-  figure_choice_ = 0;
-  figure_scroll_ = 0;
-  figure_no_save_ = false;
-  const std::filesystem::path root = FiguresDir();
-  const auto& games = AllGames();
-  std::error_code ec;
-  for (std::filesystem::recursive_directory_iterator it(root, ec), end; it != end; it.increment(ec)) {
-    if (ec) break;
-    if (!it->is_regular_file(ec) || !skylanders::portal::IsFigureFileName(it->path())) continue;
-    const std::filesystem::path relative = it->path().lexically_relative(root);
-    std::string folder;
-    if (std::distance(relative.begin(), relative.end()) > 1) {
-      const std::u8string first = relative.begin()->u8string();
-      folder.assign(first.begin(), first.end());
-    }
-    bool later = false;
-    for (size_t g = game_ + 1; g < games.size(); ++g) later = later || folder == games[g].name_en;
-    if (later) continue;
-    const std::u8string stem = it->path().stem().u8string();
-    figures_.push_back({it->path(), std::string(stem.begin(), stem.end()), folder});
-  }
-  std::sort(figures_.begin(), figures_.end(), [](const GuestFigure& a, const GuestFigure& b) {
-    return a.game != b.game ? a.game < b.game : a.name < b.name;
-  });
-  // Two "Spyro" cards would look the same (code review 2026-12-08: the old list named the folder): those cards say
-  // which game's folder they come from.
-  for (auto& f : figures_) {
-    f.twin = std::count_if(figures_.begin(), figures_.end(), [&f](const GuestFigure& g) { return g.name == f.name; }) > 1;
-  }
-  HubLog("coop: figure choice, " + std::to_string(figures_.size()) + " figure file(s)");
-}
-
-// Join's first step: which figure of the guest's plays on the host's portal, as a grid of framed figure cards with
-// the figures' pictures (those the games left, FigurePicture). Card 0 is none (the host's portal menu gives player 2
-// one, as before); a figure goes over as a copy and the game's writes come back into the guest's file (the add-on
-// keeps the file as it was in <file>.before-coop).
-void CoopScreen::DrawFigureChoice(float width, float top, float bottom, float u, bool back) {
+// Join's first step (decision #64): whether the guest's figures keep what they earn at the friend's, as two framed
+// cards like the first screen's, saving first (the owner's default, 2026-12-08). The figure is picked in the game:
+// the host's portal menu, opened with the guest's controller, lists the guest's own figures (the add-on's
+// --figures-dir=, the profile's figure folder).
+void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, bool back) {
   const ImGuiIO& io = ImGui::GetIO();
   ImDrawList* dl = ImGui::GetWindowDrawList();
-  const float left = 48 * u;
-  Text(dl, bold_, 22 * u, {left, top}, kWhite, german_ ? "Welche Figur nimmst du mit?" : "Which figure do you bring?");
-  // Whether the figure's own progress (XP, gold, hats, upgrades) comes home: the story is always the host's save (the
-  // owner's choice 2026-12-08, saving to the figure the default). A two-part pill at the title line's right end; Y,
-  // Tab or a click on a part switches. With "No figure" there is nothing to choose: no pill.
-  if (figure_choice_ > 0) {
-    const float ps = 16 * u, ph = 32 * u, seg = 16 * u, py = top - 5 * u;
-    const char* labels[2] = {german_ ? "Auf meine Figur speichern" : "Save to my figure",
-                             german_ ? "Figur nicht \xC3\xA4ndern" : "Leave my figure as is"};
-    const float w0 = TextWidth(bold_, ps, labels[0]) + 2 * seg, w1 = TextWidth(bold_, ps, labels[1]) + 2 * seg;
-    const ImVec2 a{width - left - w0 - w1, py}, m{width - left - w1, py}, b{width - left, py + ph};
-    if (Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_Tab)) figure_no_save_ = !figure_no_save_;
-    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && Inside(io, a, b)) figure_no_save_ = io.MousePos.x >= m.x;
-    dl->AddRectFilled(a, b, kBoxFill, ph * 0.5f);
-    const ImVec2 sa = figure_no_save_ ? ImVec2{m.x, a.y} : a, sb = figure_no_save_ ? b : ImVec2{m.x, b.y};
-    dl->AddRectFilled(sa, sb, figure_no_save_ ? Rgba(110, 84, 24) : Rgba(30, 80, 50), ph * 0.5f);
-    dl->AddRect(a, b, kBoxRim, ph * 0.5f, 0, 1.5f * u);
-    for (int k = 0; k < 2; ++k) {
-      const bool on = (k == 1) == figure_no_save_;
-      Text(dl, bold_, ps, {(k ? m.x : a.x) + seg, py + (ph - ps) * 0.5f}, on ? (k ? kGold : kGreen) : kDim, labels[k]);
-    }
-    const float gw = HintGlyphWidth(bold_, ps, "Y", "Tab");
-    HintGlyph(dl, bold_, ps, {a.x - gw - 10 * u, py + (ph - ps) * 0.5f}, "Y", Rgba(220, 180, 40), "Tab");
+  struct Choice {
+    const char* title_de;
+    const char* title_en;
+    const char* text_de;
+    const char* text_en;
+  };
+  static const Choice kChoices[] = {
+      {"Fortschritt speichern", "Save my progress",
+       "XP, Gold und H\xC3\xBC" "te, die deine Figuren bei deinem Freund bekommen, kommen in deine Dateien.",
+       "The XP, gold and hats your figures earn at your friend's come back into your files."},
+      {"Nur ausprobieren", "Just try", "Deine Figuren bleiben, wie sie sind.", "Your figures stay as they are."},
+  };
+  const float avail_w = width - 80 * u, gap = 32 * u, note_h = 80 * u;
+  const float avail_h = bottom - top - note_h;
+  const bool side = avail_w >= 860 * u;
+  const float card_w = side ? std::min((avail_w - gap) * 0.5f, 520 * u) : std::min(avail_w, 720 * u);
+  const float card_h = side ? std::min(avail_h, 240 * u) : std::min((avail_h - gap * 0.5f) * 0.5f, 200 * u);
+  const float x0 = side ? (width - 2 * card_w - gap) * 0.5f : (width - card_w) * 0.5f;
+  const float y0 = top + (avail_h - (side ? card_h : 2 * card_h + gap * 0.5f)) * 0.4f;
+  if (Pressed(ImGuiKey_GamepadDpadLeft, ImGuiKey_LeftArrow) || Pressed(ImGuiKey_GamepadDpadUp, ImGuiKey_UpArrow)) {
+    save_choice_ = 0;
   }
-  const bool no_save = figure_choice_ > 0 && figure_no_save_;
-  Text(dl, regular_, 16 * u, {left, top + 34 * u}, kDim,
-       no_save ? (german_ ? "Die Story speichert das Spiel deines Freundes. Deine Figur bleibt, wie sie ist."
-                         : "Your friend's game saves the story. Your figure stays as it is.")
-              : (german_ ? "Die Story speichert das Spiel deines Freundes. XP, Gold und H\xC3\xBC" "te deiner Figur "
-                           "kommen in deine Datei zur\xC3\xBC" "ck."
-                         : "Your friend's game saves the story. Your figure's XP, gold and hats come back into your "
-                           "file."),
-       width - 2 * left);
-  const float grid_top = top + 66 * u, tw = 140 * u, th = 196 * u, gap = 16 * u;
-  const int cols = std::max(1, int((width - 2 * left + gap) / (tw + gap)));
-  const int count = int(figures_.size()) + 1;
-  const int rows = (count + cols - 1) / cols;
-  const int visible = std::max(1, int((bottom - grid_top + gap) / (th + gap)));
-  // The pad's and the arrow keys' repeat walks the grid; the wheel goes a row.
-  auto held = [](ImGuiKey pad, ImGuiKey key) { return ImGui::IsKeyPressed(pad) || ImGui::IsKeyPressed(key); };
-  if (held(ImGuiKey_GamepadDpadLeft, ImGuiKey_LeftArrow)) figure_choice_ = std::max(0, figure_choice_ - 1);
-  if (held(ImGuiKey_GamepadDpadRight, ImGuiKey_RightArrow)) figure_choice_ = std::min(count - 1, figure_choice_ + 1);
-  if (held(ImGuiKey_GamepadDpadUp, ImGuiKey_UpArrow) && figure_choice_ >= cols) figure_choice_ -= cols;
-  if (held(ImGuiKey_GamepadDpadDown, ImGuiKey_DownArrow) && figure_choice_ / cols < rows - 1) {
-    figure_choice_ = std::min(count - 1, figure_choice_ + cols);
+  if (Pressed(ImGuiKey_GamepadDpadRight, ImGuiKey_RightArrow) ||
+      Pressed(ImGuiKey_GamepadDpadDown, ImGuiKey_DownArrow)) {
+    save_choice_ = 1;
   }
-  if (io.MouseWheel != 0) figure_choice_ = std::clamp(figure_choice_ + (io.MouseWheel > 0 ? -cols : cols), 0, count - 1);
-  const int row = figure_choice_ / cols;
-  figure_scroll_ = std::clamp(figure_scroll_, float(std::max(0, row - visible + 1)), float(row));
-  figure_scroll_ = std::clamp(figure_scroll_, 0.0f, float(std::max(0, rows - visible)));
-  const int first = int(figure_scroll_);
   bool go = Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter);
-  const float grid_x = (width - (cols * (tw + gap) - gap)) * 0.5f;
-  for (int i = first * cols; i < count && i < (first + visible) * cols; ++i) {
-    const ImVec2 a{grid_x + float(i % cols) * (tw + gap), grid_top + float(i / cols - first) * (th + gap)};
-    const ImVec2 b{a.x + tw, a.y + th};
-    if (Inside(io, a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) figure_choice_ = i;
+  float cards_bottom = y0;
+  for (int i = 0; i < 2; ++i) {
+    const ImVec2 a = side ? ImVec2{x0 + float(i) * (card_w + gap), y0} : ImVec2{x0, y0 + float(i) * (card_h + gap * 0.5f)};
+    const ImVec2 b{a.x + card_w, a.y + card_h};
+    cards_bottom = std::max(cards_bottom, b.y);
+    if (Inside(io, a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) save_choice_ = i;
     if (Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-      figure_choice_ = i;
+      save_choice_ = i;
       go = true;
     }
-    const float s = th / 420.0f;
-    DrawCardFrame(dl, a, b, 26 * s, s, figure_choice_ == i);
-    const float inset = 13 * u, pic = tw - 2 * inset;
-    const ImVec2 pa{a.x + inset, a.y + inset}, pb{pa.x + pic, pa.y + pic};
-    ImTextureID picture{};
-    if (i > 0) {
-      GuestFigure& f = figures_[size_t(i - 1)];
-      if (!f.looked) {
-        f.looked = true;
-        if (const auto data = skylanders::portal::LoadFigureFile(f.file)) {
-          f.picture = FigurePicture(skylanders::portal::ReadFigureId(*data), skylanders::portal::ReadFigureVariant(*data));
-        }
-      }
-      if (!f.picture.empty()) picture = LoadTexture(f.picture);
-    }
-    if (picture) {
-      dl->AddImage(picture, pa, pb);
-    } else {
-      DrawPortalEmblem(dl, {(pa.x + pb.x) * 0.5f, (pa.y + pb.y) * 0.5f}, pic * 0.3f, i == 0 ? kOtherSide : kLinkOff,
-                       kOtherCore);
-    }
-    const std::string name = i == 0 ? (german_ ? "Ohne Figur" : "No figure") : figures_[size_t(i - 1)].name;
-    dl->PushClipRect(a, {b.x, b.y - 8 * u}, true);
-    Text(dl, bold_, 15 * u, {pa.x, pb.y + 6 * u}, kWhite, name, pic);
-    if (i == 0) {
-      Text(dl, regular_, 13 * u, {pa.x, pb.y + 26 * u}, kDim,
-           german_ ? "Der Gastgeber gibt dir eine" : "The host gives you one", pic);
-    } else if (const GuestFigure& f = figures_[size_t(i - 1)]; f.twin) {
-      Text(dl, regular_, 13 * u, {pa.x, pb.y + 26 * u}, kDim,
-           f.game.empty() ? (german_ ? "Figurenordner" : "Figures folder") : f.game, pic);
-    }
-    dl->PopClipRect();
+    const bool chosen = save_choice_ == i;
+    const float s = card_h / 420.0f;
+    DrawCardFrame(dl, a, b, 26 * s, s, chosen);
+    // The guest's portal: gold on the chosen card.
+    const float pad = 30 * u, r = std::min(card_h * 0.22f, 52 * u);
+    const ImVec2 c{a.x + pad + r, a.y + card_h * 0.5f};
+    DrawPortalEmblem(dl, c, r, chosen ? kGameSide : kOtherSide, chosen ? kGameCore : kOtherCore);
+    const float tx = c.x + r + 28 * u, tw = b.x - pad - tx;
+    Text(dl, bold_, 26 * u, {tx, a.y + card_h * 0.5f - 46 * u}, kWhite, german_ ? kChoices[i].title_de : kChoices[i].title_en);
+    Text(dl, regular_, 18 * u, {tx, a.y + card_h * 0.5f - 8 * u}, kDim, german_ ? kChoices[i].text_de : kChoices[i].text_en,
+         tw);
   }
-  if (count == 1) {
-    Text(dl, regular_, 16 * u, {left, grid_top + th + gap}, kDim,
-         german_ ? "In deinem Figurenordner ist keine Figur f\xC3\xBCr dieses Spiel."
-                 : "Your figure folder has no figure for this game.",
-         width - 2 * left);
+  Text(dl, regular_, 18 * u, {x0, cards_bottom + 26 * u}, kDim,
+       german_ ? "Deine Figur w\xC3\xA4hlst du im Spiel: \xC3\x96" "ffne mit deinem Controller das Portalmen\xC3\xBC, "
+                 "dort sind auch deine eigenen Figuren. Die Story speichert das Spiel deines Freundes."
+               : "You pick your figure in the game: open the portal menu with your controller, your own figures are "
+                 "there too. Your friend's game saves the story.",
+       width - 2 * x0);
+  if (go) {
+    figure_no_save_ = save_choice_ == 1;
+    StartAddon(false);
   }
-  if (go) StartAddon(false, figure_choice_ > 0 ? figures_[size_t(figure_choice_ - 1)].file : std::filesystem::path());
   if (back) mode_ = Mode::kChoose;
 }
 
-void CoopScreen::StartAddon(bool host, const std::filesystem::path& figure) {
+void CoopScreen::StartAddon(bool host) {
   const std::filesystem::path addon = CoopAddonPath();
   if (addon.empty()) {
     Message(german_ ? "Das Koop-Programm fehlt" : "The co-op add-on is missing");
@@ -521,9 +458,14 @@ void CoopScreen::StartAddon(bool host, const std::filesystem::path& figure) {
   pasted_.clear();
   addon_ = std::make_unique<Addon>();
   std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
-  // The whole argument quoted: a figure's path has spaces ("Chop Chop.dump"); a file path never ends in a backslash.
-  if (!host && !figure.empty()) args += L" \"--figure=" + figure.wstring() + L"\"";
-  if (!host && !figure.empty() && figure_no_save_) args += L" --no-figure-save";
+  // Join: the profile's figure folder, for the list in the host's portal menu (decision #64). The whole argument
+  // quoted (a path with spaces); no backslash before the closing quote (it would escape it).
+  if (!host) {
+    std::wstring dir = FiguresDir().wstring();
+    while (!dir.empty() && (dir.back() == L'\\' || dir.back() == L'/')) dir.pop_back();
+    if (!dir.empty()) args += L" \"--figures-dir=" + dir + L"\"";
+    if (figure_no_save_) args += L" --no-figure-save";
+  }
   if (!addon_->Start(addon, args)) {
     addon_.reset();
     Message(german_ ? "Das Koop-Programm lie\xC3\x9F sich nicht starten" : "Could not start the co-op add-on");
@@ -531,7 +473,8 @@ void CoopScreen::StartAddon(bool host, const std::filesystem::path& figure) {
   }
   mode_ = host ? Mode::kHost : Mode::kJoin;
   // No file name: logs go into public reports.
-  HubLog(std::string("coop: add-on started, ") + (host ? "host" : figure.empty() ? "join" : "join with a figure"));
+  HubLog(std::string("coop: add-on started, ") +
+         (host ? "host" : figure_no_save_ ? "join, figures not saved" : "join, figures saved"));
 }
 
 void CoopScreen::StopAddon() {
@@ -573,13 +516,15 @@ void CoopScreen::Draw(float width, float height) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, background_);
-  const Game& game = AllGames()[game_];
   // The screen's name on the launcher's band, the game under it.
   const char* name = mode_ == Mode::kHost   ? (german_ ? "Gastgeber sein" : "Host this game")
                      : mode_ == Mode::kChoose ? (german_ ? "Zusammen spielen" : "Play together")
                                               : (german_ ? "Bei einem Freund mitspielen" : "Join a friend");
   const float band_bottom = DrawTitleTag(dl, bold_, 34 * u, 22 * u, 30 * u, u, name);
-  Text(dl, bold_, 20 * u, {50 * u, band_bottom + 8 * u}, kDim, german_ ? game.name_de : game.name_en);
+  if (has_game_) {
+    const Game& game = AllGames()[game_];
+    Text(dl, bold_, 20 * u, {50 * u, band_bottom + 8 * u}, kDim, german_ ? game.name_de : game.name_en);
+  }
   const float top = band_bottom + 46 * u;
   // The bar at the bottom, as on the start screen.
   const float bar_l = 40 * u, bar_r = width - 40 * u, bar_t = height - 112 * u, bar_b = height - 36 * u;
@@ -596,7 +541,7 @@ void CoopScreen::Draw(float width, float height) {
       const char* text_en;
     };
     static const Choice kChoices[] = {
-        {"Gastgeber sein", "Host this game",
+        {"Gastgeber sein", "Host a game",
          "Das Spiel l\xC3\xA4uft hier. Dein Freund sieht es und spielt als Spieler 2 mit.",
          "The game runs here. Your friend sees it and plays along as player 2."},
         {"Bei einem Freund mitspielen", "Join a friend",
@@ -641,14 +586,21 @@ void CoopScreen::Draw(float width, float height) {
       Text(dl, regular_, 18 * u, {a.x + pad, ty + 38 * u}, kDim, german_ ? kChoices[i].text_de : kChoices[i].text_en,
            card_w - 2 * pad);
     }
-    if (go && choice_ == 0) StartAddon(true);
+    // Host: the game first, with the start screen's cards (the launcher asks TakeHostPick); one picked already
+    // (the add-on didn't start for it) starts again.
+    if (go && choice_ == 0 && has_game_) StartAddon(true);
+    if (go && choice_ == 0 && !has_game_) {
+      host_pick_ = true;
+      open_ = false;
+      HubLog("coop: host, the game is picked on the start screen");
+    }
     if (go && choice_ == 1) {
-      ListGuestFigures();
-      mode_ = Mode::kFigure;
+      save_choice_ = 0;
+      mode_ = Mode::kSave;
     }
     if (back) open_ = false;
-  } else if (mode_ == Mode::kFigure) {
-    DrawFigureChoice(width, top, bottom, u, back);
+  } else if (mode_ == Mode::kSave) {
+    DrawSaveChoice(width, top, bottom, u, back);
   } else if (addon_) {
     DrawCodes(width, top, bottom, u, back);
   } else {
@@ -660,7 +612,7 @@ void CoopScreen::Draw(float width, float height) {
   const float hs = hint_row.Size(22 * u);
   const float hy = bar_t + (bar_b - bar_t - hs * 1.05f) * 0.5f, hx0 = bar_l + 28 * u;
   float hx = hx0;
-  if (mode_ == Mode::kChoose || mode_ == Mode::kFigure) {
+  if (mode_ == Mode::kChoose || mode_ == Mode::kSave) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
   }
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");

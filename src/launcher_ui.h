@@ -82,8 +82,14 @@ class LauncherUi {
   bool DrawProfileBadge(float width, float u);
   bool pad_clicked_ = false;
   // The start screen's top bar chosen with the pad (up from the cards): -1 the cards, 0 the
-  // controllers (A: their settings page), 1 the profile (A: the profiles).
+  // controllers (A: their settings page), 1 the profile (A: the profiles), 2 Play together.
   int top_focus_ = -1;
+  // "Play together" left of the controllers (only with the co-op add-on); true when clicked.
+  bool DrawCoopButton(float u);
+  void OpenCoop();
+  // The co-op host picks the game with the cards (Play together > Host): A hosts it, B goes back.
+  bool coop_host_pick_ = false;
+  void HostGame(size_t game);
   // The launcher's own settings, on `page` (hub_settings.h kHubControllerPage for the pads).
   void OpenHubSettings(int page);
   // The vibration rows' values last seen on the controller page: a change buzzes that pad.

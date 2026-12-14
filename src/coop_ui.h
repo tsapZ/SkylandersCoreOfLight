@@ -28,9 +28,15 @@ class CoopScreen {
   CoopScreen();
   ~CoopScreen();
   void Init(ImFont* regular, ImFont* bold, bool german);
-  // For `game` (AllGames index) whose exe is `exe`; `start_game` starts it the launcher's usual way (false: it
-  // didn't start, the launcher said why).
-  void Open(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
+  // The start screen's "Play together" (its button, L3 / C): Host or Join first, with no game yet (the owner,
+  // 2026-12-13: the host picks the game after, the guest none). A running add-on shows where it is.
+  void OpenTogether(std::filesystem::path background);
+  // "Host" was chosen: true once; the start screen then picks the game with its own cards and calls Host.
+  bool TakeHostPick();
+  // Hosts `game` (AllGames index) whose exe is `exe`: the add-on starts at once and makes the code.
+  // `start_game` starts the game the launcher's usual way once the friend is connected (false: it didn't start,
+  // the launcher said why).
+  void Host(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
             std::function<bool()> start_game);
   bool is_open() const { return open_; }
   void Draw(float width, float height);
@@ -41,14 +47,13 @@ class CoopScreen {
   void* TakeStartedProcess();
 
  private:
-  // kFigure: join's first step, which of the guest's own figures plays on the host's portal (or none).
-  enum class Mode { kChoose, kFigure, kHost, kJoin };
+  // kSave: join's first step, whether the guest's figures keep their progress (decision #64: the figure itself is
+  // picked in the game, in the host's portal menu, which lists the guest's own figures too).
+  enum class Mode { kChoose, kSave, kHost, kJoin };
   struct Addon;  // the running add-on: its process, its output lines (coop_ui.cpp)
-  // `figure`: join only, the guest's figure file for the add-on's --figure= (empty: the host gives one).
-  void StartAddon(bool host, const std::filesystem::path& figure = {});
-  void ListGuestFigures();
-  // The figure pick between the title and the bar (`top`, `bottom`): a grid of framed figure cards.
-  void DrawFigureChoice(float width, float top, float bottom, float u, bool back);
+  void StartAddon(bool host);
+  // The save question between the title and the bar (`top`, `bottom`): two framed cards.
+  void DrawSaveChoice(float width, float top, float bottom, float u, bool back);
   // The code screen (kHost / kJoin): the link between the two portals as the progress, the two codes' boxes, what to
   // do next or how it went.
   void DrawCodes(float width, float top, float bottom, float u, bool back);
@@ -65,20 +70,10 @@ class CoopScreen {
   std::function<bool()> start_game_;
   Mode mode_ = Mode::kChoose;
   int choice_ = 0;  // on kChoose: 0 host, 1 join
-  // kFigure: the figure files of this game and the earlier ones (they play in later games), by game, then name;
-  // row 0 of the list is "none".
-  struct GuestFigure {
-    std::filesystem::path file;
-    std::string name;   // the file's name without its extension
-    std::string game;   // the folder's game
-    std::filesystem::path picture;  // its figure's picture (FigurePicture), looked up when first shown
-    bool looked = false;
-    bool twin = false;  // another file has the same name (from another game's folder): its card names the game
-  };
-  std::vector<GuestFigure> figures_;
-  int figure_choice_ = 0;  // 0 none, i + 1 figures_[i]
-  float figure_scroll_ = 0;
-  // "Play without saving" on the figure screen: the add-on's --no-figure-save, the game's writes stay out of the file
+  bool has_game_ = false;   // a game to host was picked (Host); Play together starts without one
+  bool host_pick_ = false;  // "Host" chosen without a game: the start screen picks it (TakeHostPick)
+  int save_choice_ = 0;     // on kSave: 0 save the figures' progress, 1 just try
+  // "Just try" on the save screen: the add-on's --no-figure-save, the game's writes stay out of the files
   // (saving is the default, the owner's choice 2026-12-08).
   bool figure_no_save_ = false;
   bool game_started_ = false;  // host: the game went up once the friend was connected
