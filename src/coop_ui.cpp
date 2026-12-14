@@ -341,9 +341,13 @@ void CoopScreen::Init(ImFont* regular, ImFont* bold, bool german) {
 
 void CoopScreen::OpenTogether(std::filesystem::path background) {
   open_ = true;
-  // Still running from before (the guest's window, a game being hosted): its state, not a new choice.
-  if (addon_ && addon_->Running()) return;
-  addon_.reset();
+  // Still running from before (the guest's window, a game being hosted, a lobby): its state, not a new choice.
+  for (const auto& a : addons_) {
+    if (a && a->Running()) return;
+  }
+  for (auto& a : addons_) a.reset();
+  slot_ = 0;
+  friend_slots_ = 1;
   has_game_ = false;
   background_ = std::move(background);
   mode_ = Mode::kChoose;
@@ -357,17 +361,22 @@ bool CoopScreen::TakeHostPick() {
 }
 
 void CoopScreen::Host(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
-                      std::function<bool()> start_game) {
+                      std::function<bool()> start_game, int friend_slots) {
   open_ = true;
-  if (addon_ && addon_->Running()) return;
+  for (const auto& a : addons_) {
+    if (a && a->Running()) return;
+  }
   has_game_ = true;
   game_ = game;
   exe_ = exe;
   background_ = std::move(background);
   start_game_ = std::move(start_game);
-  HubLog(std::string("coop: hosting ") + AllGames()[game].name_en);
+  friend_slots_ = std::clamp(friend_slots, 1, kFriendSlots);
+  slot_ = 0;
+  HubLog(std::string("coop: hosting ") + AllGames()[game].name_en +
+         (friend_slots_ > 1 ? ", " + std::to_string(friend_slots_) + " friend slots" : std::string()));
   StartAddon(true);
-  if (!addon_) mode_ = Mode::kChoose;  // it said why (Message)
+  if (!addon()) mode_ = Mode::kChoose;  // it said why (Message)
 }
 
 void CoopScreen::Message(const std::string& text) {
@@ -444,7 +453,8 @@ void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, b
   if (back) mode_ = Mode::kChoose;
 }
 
-void CoopScreen::StartAddon(bool host, bool game_running) {
+void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
+  slot = std::clamp(slot, 0, kFriendSlots - 1);
   const std::filesystem::path addon = CoopAddonPath();
   if (addon.empty()) {
     Message(german_ ? "Das Koop-Programm fehlt" : "The co-op add-on is missing");
@@ -454,10 +464,15 @@ void CoopScreen::StartAddon(bool host, bool game_running) {
   // have to go back and forth before that. The add-on waits up to 2 minutes for the game's window.
   game_started_ = game_running;
   handed_over_ = false;
-  copied_.clear();
-  pasted_.clear();
-  addon_ = std::make_unique<Addon>();
+  copied_[slot].clear();
+  pasted_[slot].clear();
+  addons_[slot] = std::make_unique<Addon>();
   std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
+  // Friend 2 and 3: their own pad block, players 3 and 4 (SkylandersCoop --slot). Slot 0 without it, as before.
+  if (host && slot > 0) args += L" --slot=" + std::to_wstring(slot);
+  // The lobby starts the game by hand once everyone is in: a connected friend's add-on waits for its window meanwhile
+  // (half an hour; on its own the add-on waits 2 minutes).
+  if (host && friend_slots_ > 1 && !game_running) args += L" --window-wait=1800";
   // Join: the profile's figure folder, for the list in the host's portal menu (decision #64). The whole argument
   // quoted (a path with spaces); no backslash before the closing quote (it would escape it).
   if (!host) {
@@ -466,57 +481,100 @@ void CoopScreen::StartAddon(bool host, bool game_running) {
     if (!dir.empty()) args += L" \"--figures-dir=" + dir + L"\"";
     if (figure_no_save_) args += L" --no-figure-save";
   }
-  if (!addon_->Start(addon, args)) {
-    addon_.reset();
+  if (!addons_[slot]->Start(addon, args)) {
+    addons_[slot].reset();
     Message(german_ ? "Das Koop-Programm lie\xC3\x9F sich nicht starten" : "Could not start the co-op add-on");
     return;
   }
+  slot_ = slot;
   mode_ = host ? Mode::kHost : Mode::kJoin;
   // No file name: logs go into public reports.
   HubLog(std::string("coop: add-on started, ") +
-         (host ? "host" : figure_no_save_ ? "join, figures not saved" : "join, figures saved"));
+         (host ? (slot ? "host, friend " + std::to_string(slot + 1) : std::string("host"))
+               : std::string(figure_no_save_ ? "join, figures not saved" : "join, figures saved")));
 }
 
 void CoopScreen::StopAddon() {
-  addon_.reset();
-  copied_.clear();
-  pasted_.clear();
+  for (auto& a : addons_) a.reset();
+  for (auto& c : copied_) c.clear();
+  for (auto& p : pasted_) p.clear();
+  slot_ = 0;
   mode_ = Mode::kChoose;
 }
 
-bool CoopScreen::Dropped() const {
-  if (!addon_) return false;
-  std::lock_guard lock(addon_->mutex);
-  return addon_->connected && addon_->ended.rfind("connection", 0) == 0;
+bool CoopScreen::DroppedSlot(int slot) const {
+  const auto& a = addons_[slot];
+  if (!a) return false;
+  std::lock_guard lock(a->mutex);
+  return a->connected && a->ended.rfind("connection", 0) == 0;
+}
+
+bool CoopScreen::AnyConnected() const {
+  for (const auto& a : addons_) {
+    if (!a) continue;
+    std::lock_guard lock(a->mutex);
+    if (a->connected && a->ended.empty() && a->error.empty()) return true;
+  }
+  return false;
 }
 
 void CoopScreen::PollWhileHidden() {
-  if (front_ || mode_ != Mode::kHost || !game_started_ || !Dropped()) return;
-  front_ = true;
-  open_ = true;
-  std::string why;
-  {
-    std::lock_guard lock(addon_->mutex);
-    why = addon_->ended;
+  if (front_ || mode_ != Mode::kHost || !game_started_) return;
+  for (int slot = 0; slot < friend_slots_; ++slot) {
+    if (!DroppedSlot(slot)) continue;
+    front_ = true;
+    open_ = true;
+    slot_ = slot;
+    std::string why;
+    {
+      std::lock_guard lock(addons_[slot]->mutex);
+      why = addons_[slot]->ended;
+    }
+    HubLog((friend_slots_ > 1 ? "coop: friend " + std::to_string(slot + 1) + "'s " : std::string("coop: the friend's ")) +
+           why + ", the launcher comes up over the game (invite again)");
+    return;
   }
-  HubLog("coop: the friend's " + why + ", the launcher comes up over the game (invite again)");
+}
+
+void CoopScreen::StartLobbyGame() {
+  game_started_ = true;
+  int in = 0;
+  for (int slot = 0; slot < kFriendSlots; ++slot) {
+    auto& a = addons_[slot];
+    if (!a) continue;
+    bool connected = false;
+    {
+      std::lock_guard lock(a->mutex);
+      connected = a->connected && a->ended.empty() && a->error.empty();
+    }
+    if (connected) {
+      ++in;
+      continue;
+    }
+    a.reset();
+    copied_[slot].clear();
+    pasted_[slot].clear();
+  }
+  HubLog("coop: the host starts the game with " + std::to_string(in) + (in == 1 ? " friend" : " friends"));
+  if (start_game_ && !start_game_()) StopAddon();  // the launcher says why
 }
 
 void CoopScreen::GuestEnded() {
 #ifdef _WIN32
-  if (!addon_ || mode_ != Mode::kJoin || !handed_over_) return;
+  Addon* const guest = addons_[0].get();
+  if (!guest || mode_ != Mode::kJoin || !handed_over_) return;
   // The reader thread takes the add-on's last line after its process ended: a moment for it (at most 0.5 s).
   for (int i = 0; i < 20; ++i) {
     {
-      std::lock_guard lock(addon_->mutex);
-      if (!addon_->ended.empty()) break;
+      std::lock_guard lock(guest->mutex);
+      if (!guest->ended.empty()) break;
     }
     Sleep(25);
   }
   bool host_quit = false;  // the host ended on purpose (SkylandersCoop 9c2d592: its quit message)
   {
-    std::lock_guard lock(addon_->mutex);
-    host_quit = addon_->ended.rfind("the host ended", 0) == 0;
+    std::lock_guard lock(guest->mutex);
+    host_quit = guest->ended.rfind("the host ended", 0) == 0;
   }
   if (Dropped()) {
     open_ = true;
@@ -537,15 +595,16 @@ void CoopScreen::HostGameEnded() {
 
 void* CoopScreen::TakeStartedProcess() {
 #ifdef _WIN32
-  if (!addon_ || handed_over_ || mode_ != Mode::kJoin) return nullptr;
+  Addon* const guest = addons_[0].get();
+  if (!guest || handed_over_ || mode_ != Mode::kJoin) return nullptr;
   {
-    std::lock_guard lock(addon_->mutex);
+    std::lock_guard lock(guest->mutex);
     // Not with an error (the add-on may run on without its window, and the launcher would wait hidden for it).
-    if (!addon_->connected || !addon_->ended.empty() || !addon_->error.empty() || !addon_->process) return nullptr;
+    if (!guest->connected || !guest->ended.empty() || !guest->error.empty() || !guest->process) return nullptr;
   }
   // A handle of the launcher's own: main.cpp closes the one it waits on, the Addon keeps its own.
   HANDLE copy = nullptr;
-  if (!DuplicateHandle(GetCurrentProcess(), addon_->process, GetCurrentProcess(), &copy,
+  if (!DuplicateHandle(GetCurrentProcess(), guest->process, GetCurrentProcess(), &copy,
                        SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, 0)) {
     return nullptr;
   }
@@ -652,7 +711,18 @@ void CoopScreen::Draw(float width, float height) {
     if (back) open_ = false;
   } else if (mode_ == Mode::kSave) {
     DrawSaveChoice(width, top, bottom, u, back);
-  } else if (addon_) {
+  } else if (lobby()) {
+    const float tabs_bottom = DrawSlotTabs(width, top, u);
+    if (addon()) {
+      DrawCodes(width, tabs_bottom, bottom, u, back);
+    } else {
+      DrawInvite(width, tabs_bottom, bottom, u, back);
+    }
+    // Y: the game starts with the friends who are in (not over a running game: a drop's invitation is for one slot).
+    if (mode_ == Mode::kHost && !game_started_ && AnyConnected() && Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_S)) {
+      StartLobbyGame();
+    }
+  } else if (addon()) {
     DrawCodes(width, top, bottom, u, back);
   } else {
     mode_ = Mode::kChoose;
@@ -665,10 +735,18 @@ void CoopScreen::Draw(float width, float height) {
   float hx = hx0;
   if (mode_ == Mode::kChoose || mode_ == Mode::kSave) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
+  } else if (lobby() && !addon()) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Einladen" : "Invite");
   } else if (Dropped()) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
               mode_ == Mode::kHost ? (german_ ? "Freund erneut einladen" : "Invite friend again")
                                    : (german_ ? "Wieder mitspielen" : "Join again"));
+  }
+  if (lobby() && !game_started_ && AnyConnected()) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Spiel starten" : "Start the game", "S");
+  }
+  if (lobby() && !front_) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "LB", Rgba(80, 90, 140), german_ ? "Freunde" : "Friends");
   }
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
             front_ ? (german_ ? "Zur\xC3\xBC" "ck zum Spiel" : "Back to the game")
@@ -692,19 +770,23 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   std::string code, ended, error;
   bool waiting, connected, given, check_slow;
   int check_rtt;
+  Addon* const shown = addon();
+  std::string& copied_code = copied_[slot_];
+  std::string& pasted_code = pasted_[slot_];
   {
-    std::lock_guard lock(addon_->mutex);
-    check_rtt = addon_->check_rtt;
-    check_slow = addon_->check_slow;
-    code = addon_->code;
-    ended = addon_->ended;
-    error = addon_->error;
-    waiting = addon_->waiting;
-    connected = addon_->connected;
-    given = addon_->given;
+    std::lock_guard lock(shown->mutex);
+    check_rtt = shown->check_rtt;
+    check_slow = shown->check_slow;
+    code = shown->code;
+    ended = shown->ended;
+    error = shown->error;
+    waiting = shown->waiting;
+    connected = shown->connected;
+    given = shown->given;
   }
   const bool host = mode_ == Mode::kHost;
-  if (host && connected && ended.empty() && error.empty() && !game_started_) {
+  // One friend: the game starts as soon as they are in. The lobby starts it by hand (Y, StartLobbyGame).
+  if (host && !lobby() && connected && ended.empty() && error.empty() && !game_started_) {
     game_started_ = true;
     if (start_game_ && !start_game_()) {  // the launcher says why
       StopAddon();
@@ -722,7 +804,7 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
     HubLog("coop: the friend is back in, back to the game");
   }
   const bool running = error.empty() && ended.empty();
-  const bool copied = !code.empty() && copied_ == code;
+  const bool copied = !code.empty() && copied_code == code;
   // Not once the add-on has ended (code review 2026-12-08: after its 30 s timeout an ERROR reset 'given' and the paste
   // box came back over a dead pipe); a wrong code's ERROR alone leaves it waiting for another, so that may paste again.
   const bool copy_now = !code.empty() && !connected && ended.empty();
@@ -799,7 +881,7 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
     y += box_h + 18 * u;
     if (given) {
       DrawBox(dl, a, b, true, true, false, u);
-      Text(dl, bold_, code_size, {a.x + 18 * u, a.y + (box_h - code_size) * 0.5f}, kWhite, ShortCode(pasted_));
+      Text(dl, bold_, code_size, {a.x + 18 * u, a.y + (box_h - code_size) * 0.5f}, kWhite, ShortCode(pasted_code));
       const char* done = german_ ? "Eingef\xC3\xBCgt" : "Pasted";
       const float dw = TextWidth(bold_, small, done);
       Tick(dl, {b.x - 22 * u - dw - 18 * u, a.y + box_h * 0.5f}, 9 * u, kGreen, u);
@@ -850,7 +932,13 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   } else if (!ended.empty()) {
     status = (german_ ? "Beendet: " : "Ended: ") + ended;
   } else if (connected) {
-    status = host ? (german_ ? "Dein Freund ist dabei, als Spieler 2." : "Your friend is in, as player 2.")
+    const std::string player = std::to_string(slot_ + 2);
+    status = host && lobby() && !game_started_
+                 ? (german_ ? "Dein Freund ist dabei, als Spieler " + player + ". Lad noch jemanden ein oder starte das "
+                              "Spiel."
+                            : "Your friend is in, as player " + player + ". Invite someone else or start the game.")
+             : host ? (german_ ? "Dein Freund ist dabei, als Spieler " + player + "."
+                               : "Your friend is in, as player " + player + ".")
                   : (german_ ? "Verbunden: das Spiel l\xC3\xA4uft im eigenen Fenster."
                              : "Connected: the game is in its own window.");
     status_col = kGreen;
@@ -902,12 +990,12 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   // #65: A invites again (host: a new add-on on the running game, a new code) or joins again (guest).
   if (dropped && Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
     HubLog(host ? "coop: invite friend again" : "coop: join again");
-    StartAddon(host, host && game_started_);
+    StartAddon(host, host && game_started_, slot_);
     return;
   }
   if (copy_now && (copy || Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter))) {
     ImGui::SetClipboardText(code.c_str());
-    copied_ = code;
+    copied_code = code;
   }
   if (paste_now && (paste || Pressed(ImGuiKey_GamepadFaceLeft, ImGuiKey_V))) {
     const std::string pasted = CleanCode(ImGui::GetClipboardText());
@@ -920,28 +1008,111 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
       // 'given' first: the add-on answers a bad code at once, and its ERROR (OnLine: given = false) must not be
       // overwritten by this (code review 2026-12-08: "Connecting ..." for ever).
       {
-        std::lock_guard lock(addon_->mutex);
-        addon_->given = true;
-        addon_->error.clear();
+        std::lock_guard lock(shown->mutex);
+        shown->given = true;
+        shown->error.clear();
       }
-      pasted_ = pasted;
-      addon_->Write(pasted);
+      pasted_code = pasted;
+      shown->Write(pasted);
     }
   }
   // B: back to the choice; a running connection stays (the game or the guest's window goes on), anything else stops.
   if (back) {
     if (front_) {
-      // Over the running game (#65): back to it, without a new invitation.
-      StopAddon();
+      // Over the running game (#65): back to it, without a new invitation for this friend; the others play on.
+      addons_[slot_].reset();
+      copied_code.clear();
+      pasted_code.clear();
       open_ = false;
       front_ = false;
       HubLog("coop: back to the game without a new invitation");
+    } else if (lobby() && !game_started_) {
+      StopAddon();  // the lobby is called off: every friend's add-on ends
     } else if (connected && ended.empty()) {
       open_ = false;
     } else {
       StopAddon();
     }
   }
+}
+
+float CoopScreen::DrawSlotTabs(float width, float top, float u) {
+  const ImGuiIO& io = ImGui::GetIO();
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  // Over the running game only the dropped friend's slot is there to see (#65): no switching.
+  if (!front_) {
+    if (Pressed(ImGuiKey_GamepadL1, ImGuiKey_LeftArrow) || Pressed(ImGuiKey_GamepadDpadLeft, ImGuiKey_PageUp)) {
+      slot_ = (slot_ + friend_slots_ - 1) % friend_slots_;
+    }
+    if (Pressed(ImGuiKey_GamepadR1, ImGuiKey_RightArrow) || Pressed(ImGuiKey_GamepadDpadRight, ImGuiKey_PageDown)) {
+      slot_ = (slot_ + 1) % friend_slots_;
+    }
+  }
+  // As wide as the code panel under them (DrawCodes), split into one tab per slot.
+  const float pw = std::min(width - 80 * u, 900 * u), px = (width - pw) * 0.5f, gap = 14 * u, h = 58 * u;
+  const float tw = (pw - gap * float(friend_slots_ - 1)) / float(friend_slots_);
+  for (int slot = 0; slot < friend_slots_; ++slot) {
+    const ImVec2 a{px + float(slot) * (tw + gap), top}, b{a.x + tw, top + h};
+    const bool chosen = slot == slot_;
+    if (!front_ && Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) slot_ = slot;
+    // How far this friend is: 0 nobody yet, 1 codes going back and forth, 2 in, 3 dropped.
+    int state = 0;
+    if (Addon* const a = addons_[slot].get()) {
+      std::lock_guard lock(a->mutex);
+      state = a->connected && a->ended.rfind("connection", 0) == 0 ? 3
+              : a->connected && a->ended.empty() && a->error.empty() ? 2
+              : a->ended.empty() && a->error.empty()                 ? 1
+                                                                     : 0;
+    }
+    DrawBox(dl, a, b, chosen || state == 2, state == 2, !chosen && Inside(io, a, b), u);
+    if (chosen) dl->AddRect({a.x - 3 * u, a.y - 3 * u}, {b.x + 3 * u, b.y + 3 * u}, kGold, 14 * u, 0, 2.5f * u);
+    const ImVec2 dot{a.x + 22 * u, a.y + h * 0.5f};
+    if (state == 1) {
+      Spinner(dl, dot, 8 * u, u);
+    } else if (state == 2) {
+      Tick(dl, dot, 8 * u, kGreen, u);
+    } else {
+      dl->AddCircle(dot, 7 * u, state == 3 ? kRed : kDim, 20, 2 * u);
+    }
+    const std::string name = (german_ ? "Freund " : "Friend ") + std::to_string(slot + 1);
+    const std::string player = (german_ ? "Spieler " : "Player ") + std::to_string(slot + 2);
+    const float x = a.x + 42 * u;
+    Text(dl, bold_, 19 * u, {x, a.y + 8 * u}, chosen ? kWhite : kDim, name);
+    const char* what = state == 3   ? (german_ ? "nicht mehr verbunden" : "not connected any more")
+                       : state == 2 ? (german_ ? "dabei" : "in")
+                       : state == 1 ? (german_ ? "Codes ..." : "codes ...")
+                                    : (german_ ? "frei" : "free");
+    Text(dl, regular_, 15 * u, {x, a.y + 32 * u}, state == 2 ? kGreen : state == 3 ? kRed : kDim,
+         player + ", " + what);
+  }
+  return top + h + 22 * u;
+}
+
+void CoopScreen::DrawInvite(float width, float top, float bottom, float u, bool back) {
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  const float pw = std::min(width - 80 * u, 900 * u), px = (width - pw) * 0.5f, pad = 36 * u;
+  const float panel_h = std::min(bottom - top, 236 * u);
+  const ImVec2 pa{px, top}, pb{px + pw, top + panel_h};
+  DrawCardFrame(dl, pa, pb, 26 * u, u, false);
+  Link link;
+  link.game_left = true;
+  const float radius = 30 * u, ly = pa.y + pad + 34 * u;
+  DrawLink(dl, bold_, {pa.x + pad + 56 * u, ly}, {pb.x - pad - 56 * u, ly}, radius, link, german_ ? "Du" : "You",
+           german_ ? "Noch ein Freund" : "One more friend", u);
+  const std::string player = std::to_string(slot_ + 2);
+  const std::string text =
+      game_started_
+          ? (german_ ? "Das Spiel l\xC3\xA4uft schon: Freunde kommen vor dem Start dazu."
+                     : "The game is running already: friends join before the start.")
+          : (german_ ? "Lad noch einen Freund ein: Er spielt als Spieler " + player + " mit, mit seinem eigenen Controller."
+                     : "Invite one more friend: they play along as player " + player + ", with their own controller.");
+  Text(dl, bold_, 19 * u, {pa.x + pad, ly + 100 * u}, kWhite, text, pw - 2 * pad);
+  if (!game_started_ && Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
+    HubLog("coop: invite friend " + std::to_string(slot_ + 1));
+    StartAddon(true, false, slot_);
+    return;
+  }
+  if (back) StopAddon();  // the lobby is called off
 }
 
 }  // namespace coreoflight

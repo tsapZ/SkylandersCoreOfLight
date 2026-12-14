@@ -35,9 +35,11 @@ class CoopScreen {
   bool TakeHostPick();
   // Hosts `game` (AllGames index) whose exe is `exe`: the add-on starts at once and makes the code.
   // `start_game` starts the game the launcher's usual way once the friend is connected (false: it didn't start,
-  // the launcher said why).
+  // the launcher said why). `friend_slots`: how many friends may join (1; Spyro's Adventure with Third player 2, with
+  // Fourth player 3: LauncherUi::FriendSlots). With more than one the screen is a lobby: each friend has a slot with
+  // their own add-on (host --slot=N) and code, and the host starts the game (Y) once at least one friend is in.
   void Host(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
-            std::function<bool()> start_game);
+            std::function<bool()> start_game, int friend_slots = 1);
   bool is_open() const { return open_; }
   void Draw(float width, float height);
   // The guest's add-on once it is connected, as a process handle of its own (once per session; nullptr otherwise):
@@ -59,10 +61,25 @@ class CoopScreen {
   // picked in the game, in the host's portal menu, which lists the guest's own figures too).
   enum class Mode { kChoose, kSave, kHost, kJoin };
   struct Addon;  // the running add-on: its process, its output lines (coop_ui.cpp)
-  // game_running: invited again over the running game (#65), so the game isn't started a second time.
-  void StartAddon(bool host, bool game_running = false);
-  // The add-on was connected and its connection dropped (its "ENDED connection closed|failed").
-  bool Dropped() const;
+  static constexpr int kFriendSlots = 3;  // the add-on's guest slots: players 2, 3 and 4
+  // game_running: invited again over the running game (#65), so the game isn't started a second time. `slot`: the
+  // friend slot (host; the guest's add-on is slot 0).
+  void StartAddon(bool host, bool game_running = false, int slot = 0);
+  // The shown slot's add-on (the guest's: slot 0), or nullptr.
+  Addon* addon() const { return addons_[slot_].get(); }
+  bool lobby() const { return mode_ == Mode::kHost && friend_slots_ > 1; }
+  // The shown slot's add-on was connected and its connection dropped (its "ENDED connection closed|failed").
+  bool Dropped() const { return DroppedSlot(slot_); }
+  bool DroppedSlot(int slot) const;
+  // A friend's add-on is connected and running.
+  bool AnyConnected() const;
+  // The lobby: a tab per friend slot under the title (their player, how far each is); returns the tabs' bottom.
+  float DrawSlotTabs(float width, float top, float u);
+  // The lobby's empty slot: invite one more friend (A).
+  void DrawInvite(float width, float top, float bottom, float u, bool back);
+  // The lobby's Y: the game starts with the friends who are in; slots still swapping codes stop (the launcher hides
+  // with the game, so nobody could finish them).
+  void StartLobbyGame();
   // The save question between the title and the bar (`top`, `bottom`): two framed cards.
   void DrawSaveChoice(float width, float top, float bottom, float u, bool back);
   // The code screen (kHost / kJoin): the link between the two portals as the progress, the two codes' boxes, what to
@@ -90,9 +107,13 @@ class CoopScreen {
   bool game_started_ = false;  // host: the game went up once the friend was connected
   bool front_ = false;  // host: shown over the running game after a drop, until the friend is back or B (#65)
   bool handed_over_ = false;   // guest: the add-on went to the launcher as the running "game" (TakeStartedProcess)
-  std::string copied_;  // our code as it was last copied (the box says "copied" while it is still the code)
-  std::string pasted_;  // the friend's code as it was pasted (its box shows it)
-  std::unique_ptr<Addon> addon_;
+  int friend_slots_ = 1;  // Host's friend_slots
+  int slot_ = 0;          // the friend slot shown (the lobby's tab)
+  // Per slot: our code as it was last copied (the box says "copied" while it is still the code), the friend's code as
+  // it was pasted (its box shows it), the add-on.
+  std::string copied_[kFriendSlots];
+  std::string pasted_[kFriendSlots];
+  std::unique_ptr<Addon> addons_[kFriendSlots];
   std::string message_;
   double message_until_ = 0;
 };

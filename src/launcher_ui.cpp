@@ -2661,10 +2661,22 @@ void LauncherUi::HostGame(size_t game) {
               5.0);
     return;
   }
-  coop_screen_.Host(game, found_[game].exe, GameBackground(game), [this, game] {
-    Start(game);  // the launcher's usual start: it says why when it can't
-    return started_ != nullptr;
-  });
+  // Friends who can play: one, but Spyro's Adventure with its Third and Fourth player settings on (the game's own
+  // settings file, as read at the launcher's start or after its settings) takes two or three: players 3 and 4.
+  int friends = 1;
+  const auto& settings = found_[game].settings;
+  auto on = [&](const char* key) {
+    const auto it = settings.find(key);
+    return it != settings.end() && it->second == "true";
+  };
+  if (on("extra_players")) friends = on("extra_players_four") ? 3 : 2;
+  coop_screen_.Host(
+      game, found_[game].exe, GameBackground(game),
+      [this, game] {
+        Start(game);  // the launcher's usual start: it says why when it can't
+        return started_ != nullptr;
+      },
+      friends);
 }
 
 void LauncherUi::DrawUpdateAll(float width, float u) {
