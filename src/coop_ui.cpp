@@ -366,6 +366,12 @@ void CoopScreen::Host(size_t game, const std::filesystem::path& exe, std::filesy
   for (const auto& a : addons_) {
     if (a && a->Running()) return;
   }
+  // A lobby from before (its game ended and the friends' add-ons with it): every slot starts free (code review
+  // 2026-12-14: an old slot showed "Ended" and couldn't invite, and a dropped one brought the launcher up).
+  for (auto& a : addons_) a.reset();
+  for (auto& c : copied_) c.clear();
+  for (auto& p : pasted_) p.clear();
+  front_ = false;
   has_game_ = true;
   game_ = game;
   exe_ = exe;
@@ -516,6 +522,20 @@ bool CoopScreen::AnyConnected() const {
     if (a->connected && a->ended.empty() && a->error.empty()) return true;
   }
   return false;
+}
+
+int CoopScreen::LobbyGap() const {
+  int gap = -1;
+  for (int slot = 0; slot < friend_slots_; ++slot) {
+    bool in = false;
+    if (const auto& a = addons_[slot]) {
+      std::lock_guard lock(a->mutex);
+      in = a->connected && a->ended.empty() && a->error.empty();
+    }
+    if (!in && gap < 0) gap = slot;
+    if (in && gap >= 0) return gap;
+  }
+  return -1;
 }
 
 void CoopScreen::PollWhileHidden() {
@@ -721,6 +741,18 @@ void CoopScreen::Draw(float width, float height) {
     // Y: the game starts with the friends who are in (not over a running game: a drop's invitation is for one slot).
     if (mode_ == Mode::kHost && !game_started_ && AnyConnected() && Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_S)) {
       StartLobbyGame();
+    }
+    // A friend after a free slot waits in the game until someone plays the player before theirs (Spyro's Adventure:
+    // player 3 joins after player 2; code review 2026-12-14). Y still starts: a controller here may play that one.
+    if (const int gap = game_started_ ? -1 : LobbyGap(); gap >= 0) {
+      const std::string player = std::to_string(gap + 2), mate = std::to_string(gap + 1);
+      const std::string note =
+          german_ ? "Erst kommt Spieler " + player + ": spiel ihn mit einem Controller hier oder lad Freund " + mate +
+                        " ein."
+                  : "Player " + player + " comes first: play them with a controller here, or invite friend " + mate +
+                        ".";
+      const float ns = 19 * u;
+      Text(dl, bold_, ns, {(width - TextWidth(bold_, ns, note)) * 0.5f, bar_t - 48 * u}, kGold, note);
     }
   } else if (addon()) {
     DrawCodes(width, top, bottom, u, back);
@@ -1030,6 +1062,13 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
       StopAddon();  // the lobby is called off: every friend's add-on ends
     } else if (connected && ended.empty()) {
       open_ = false;
+    } else if (lobby() && game_started_) {
+      // An ended slot of a running lobby game: only this one goes, the other friends play on (code review
+      // 2026-12-14: B here ended every friend's add-on).
+      addons_[slot_].reset();
+      copied_code.clear();
+      pasted_code.clear();
+      open_ = false;
     } else {
       StopAddon();
     }
@@ -1112,7 +1151,14 @@ void CoopScreen::DrawInvite(float width, float top, float bottom, float u, bool 
     StartAddon(true, false, slot_);
     return;
   }
-  if (back) StopAddon();  // the lobby is called off
+  if (back) {
+    if (game_started_) {
+      open_ = false;  // a free slot over a running game: back to it, the friends in it play on (code review 2026-12-14)
+      front_ = false;
+    } else {
+      StopAddon();  // the lobby is called off
+    }
+  }
 }
 
 }  // namespace coreoflight

@@ -73,6 +73,9 @@ class CoopScreen {
   bool DroppedSlot(int slot) const;
   // A friend's add-on is connected and running.
   bool AnyConnected() const;
+  // The first friend slot that isn't in while a later one is (-1: none): the game's players join in order, so that
+  // friend waits for someone to play the missing player (a controller at the host's, or that slot's friend).
+  int LobbyGap() const;
   // The lobby: a tab per friend slot under the title (their player, how far each is); returns the tabs' bottom.
   float DrawSlotTabs(float width, float top, float u);
   // The lobby's empty slot: invite one more friend (A).
