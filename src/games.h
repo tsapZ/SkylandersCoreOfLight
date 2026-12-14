@@ -144,9 +144,10 @@ std::filesystem::path InstallFolder(const Game& game);
 std::filesystem::path FindSetup(const Game& game, const std::filesystem::path& launcher_dir);
 // `update`: the game is installed already; its setup goes over it where it is (`dir`, the folder of
 // the game's exe, also for a copied game without an uninstall entry), and, as for an install,
-// skips the disc page and keeps the settings file.
-bool StartGameInstall(size_t game, const std::filesystem::path& setup, bool german, void** process,
-                      bool update = false, const std::filesystem::path& dir = {});
+// skips the disc page and keeps the settings file. `language_setting`: the launcher's own language
+// setting ("auto", "english", "german"); a new game gets it as its language (setup_language.h).
+bool StartGameInstall(size_t game, const std::filesystem::path& setup, std::string_view language_setting,
+                      void** process, bool update = false, const std::filesystem::path& dir = {});
 // Updates: the version the game's setup put at `exe` (DisplayVersion of its uninstall entry, when
 // that entry's InstallLocation holds this exe), empty for a game not installed by its setup (a
 // developer's build); a setup's version from its name (<Repo>Setup-<version>.exe); and whether

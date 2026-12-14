@@ -228,6 +228,8 @@ class LauncherUi {
                      const std::string& sha256);
   void UpdateDownload();
   bool Downloading() const;
+  // A game's setup running, downloading, or downloaded and not yet started (UpdateDownload).
+  bool InstallPending() const;
   bool DownloadingFor(size_t game) const;
   float DownloadProgress() const;
   bool DrawHubUpdate(float width, float height);

@@ -12,10 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Soul Gems: Y on the achievements screen (RB / E) shows each game's Soul Gem Skylanders, the ones a save has found in gold; X goes to the next save. Start each game once with its newest update so it fills them in (#214).",
-     "Seelensteine: Y auf dem Erfolge-Bildschirm (RB / E) zeigt die Seelenstein-Skylander jedes Spiels, die von einem Spielstand gefundenen in Gold; X geht zum n\xC3\xA4" "chsten Spielstand. Starte jedes Spiel einmal mit seinem neuesten Update, damit es sie eintr\xC3\xA4" "gt (#214)."},
-    {"A figure's upgrade tree shows its upgrades as the games read them, Creation Crystals their class and XP, and chase vehicles count as vehicles. Thanks Cheeenxiii.",
-     "Der Upgrade-Baum einer Figur zeigt ihre Upgrades so, wie die Spiele sie lesen, Kreationskristalle ihre Klasse und EP, und seltene Fahrzeug-Varianten z\xC3\xA4" "hlen als Fahrzeuge. Danke Cheeenxiii."},
+    {"Games you install from here start in your system's language (French, Spanish, Italian and more, where the disc has it) while the launcher's language is on Automatic (#239).",
+     "Spiele, die du hier installierst, starten in der Sprache deines Systems (Franz\xC3\xB6" "sisch, Spanisch, Italienisch und mehr, wenn die Disc sie hat), solange die Sprache des Launchers auf Automatisch steht (#239)."},
+    {"Installing several games in a row works again: the queue no longer drops a setup that has just finished downloading (#236).",
+     "Mehrere Spiele nacheinander installieren klappt wieder: Die Warteschlange verliert kein gerade heruntergeladenes Setup mehr (#236)."},
+    {"Profile names that start with an accented or Cyrillic letter show that letter on the start screen's badge.",
+     "Profilnamen, die mit einem Akzent- oder kyrillischen Buchstaben beginnen, zeigen ihn im Abzeichen auf dem Startbildschirm."},
 };
 
 }  // namespace coreoflight

@@ -3,12 +3,20 @@
 <img src=".github/images/banner.png" alt="Skylanders: Core of Light" width="100%">
 
 <p>
-For Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers and Imaginators.<br>
+For Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers and Imaginators, and the five 3DS games.<br>
 Native Windows ports, no emulator, made for a controller.
 </p>
 
 <p>
 <a href="https://github.com/tsapZ/SkylandersCoreOfLight/releases"><img src=".github/images/download.png" alt="Download for Windows" width="300" height="56"></a>
+</p>
+
+<p>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/releases"><img src="https://img.shields.io/github/downloads/tsapZ/SkylandersCoreOfLight/total?label=downloads&labelColor=22315e&color=f2c14e" alt="Downloads"></a>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/releases"><img src="https://img.shields.io/github/v/release/tsapZ/SkylandersCoreOfLight?include_prereleases&label=version&labelColor=22315e&color=f2c14e" alt="Latest version"></a>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues"><img src="https://img.shields.io/github/issues-raw/tsapZ/SkylandersCoreOfLight?label=open%20issues&labelColor=22315e&color=f2c14e" alt="Open issues"></a>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues?q=is%3Aissue%20state%3Aclosed"><img src="https://img.shields.io/github/issues-closed-raw/tsapZ/SkylandersCoreOfLight?label=closed%20issues&labelColor=22315e&color=f2c14e" alt="Closed issues"></a>
+<a href="https://github.com/tsapZ/SkylandersCoreOfLight/commits/main"><img src="https://img.shields.io/github/commit-activity/m/tsapZ/SkylandersCoreOfLight?label=commits&labelColor=22315e&color=f2c14e" alt="Commits per month"></a>
 </p>
 
 <p>
@@ -19,8 +27,12 @@ Native Windows ports, no emulator, made for a controller.
 
 <br>
 
-**One launcher for the six recompiled Xbox 360 Skylanders games. It sets them up from your own
-discs, keeps them up to date and holds your figures, saves and achievements in one place.**
+> **Made for myself, with AI.** This is a personal project: I wanted to play my own Skylanders on PC, and I share it
+> in case someone else wants that too. Almost all of the code was written by Claude, an AI; I decided what to
+> build, tested it and played. More in [How it was made](#how-it-was-made).
+
+**One launcher for the six recompiled Xbox 360 Skylanders games, plus the five 3DS ones. It sets them up from
+your own discs, keeps them up to date and holds your figures, saves and achievements in one place.**
 
 It's made for a controller, like a console's dashboard: pick a game, press **A**, and when the game
 asks for a Skylander, the portal menu opens by itself.
@@ -101,14 +113,14 @@ figures should go too.
 
 ## The six games
 
-| Game | Page | Story run (2026-12-01) | Played by hand so far |
+| Game | Page | Story run (2026-12-07) | Played so far (me and players' reports) |
 |---|---|---|---|
-| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | Chapter 1 a lot; a player reports from the Heroic Challenges with every chapter done |
+| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | finished by players, story and Heroic Challenges; two players up to the Lair of Kaos |
 | **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | the intro and Chapter 1; real 5.1 sound |
 | **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | the tutorial and Woodburrow; swappers, real USB portals |
-| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | Chapter 1 and the Academy, with traps and villains |
+| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | Chapter 1 and the Academy, with traps and villains; Chapter 1 on a real Traptanium portal |
 | **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first level and the ship; all three European discs |
-| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | the first level; English, German or French from your PS3 disc |
+| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | finished by a player; English, German or French from your PS3 disc |
 
 The story run is a script: after every bigger change it loads each story level from a copy of a real
 save and plays it for a while. It can't tell whether every quest and boss works to the end, so if
@@ -245,7 +257,8 @@ drag that file in. After a crash the launcher offers it by itself.
 **Does it run on Linux?** Yes: the launcher is native (a tarball that carries its SDL3, or an
 AppImage) for x86-64 and ARM64, and the six games build and run natively with clang 19 or newer on
 both. ARM64 (a Steam Frame, for example) is the newest path, built and tested there, and less tested
-than x86-64.
+than x86-64. The games need a graphics driver with Vulkan and, on x86-64, a processor with SSE4.1
+(most from 2011 on); without them they stop at the start.
 
 **Why do the screenshots look so plain?** The games' artwork belongs to Activision, so the
 pictures here leave it out. The banner at the top is our own drawing.

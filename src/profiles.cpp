@@ -7,10 +7,12 @@
 #include <map>
 
 #include "games.h"
+#include "hub_log.h"
 #include "platform.h"
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
+#include "portal/figure_stats.h"
 
 namespace coreoflight {
 namespace {
@@ -283,11 +285,21 @@ sp::FigureData EmptiedKeepingSignature(const sp::FigureData& data) {
 
 }  // namespace
 
-sp::FigureData StartedOver(const sp::FigureData& data, bool new_serial) {
+sp::FigureData StartedOver(const sp::FigureData& data, bool new_serial, const fs::path& file) {
   const uint16_t id = sp::ReadFigureId(data), variant = sp::ReadFigureVariant(data);
   if (IsImaginatorsToy(id, variant)) return EmptiedKeepingSignature(data);
-  if (new_serial) return sp::CreateBlankFigure(id, variant);
-  return sp::CreateBlankFigure(id, variant, {data[0], data[1], data[2], data[3]});
+  sp::FigureData out = new_serial ? sp::CreateBlankFigure(id, variant)
+                                  : sp::CreateBlankFigure(id, variant, {data[0], data[1], data[2], data[3]});
+  // Asked with the catalog's variant, as the library's list asks (figures_ui.cpp), so a chase-named file with a
+  // variant the catalog doesn't know (an emulator's own) gets what the Reset dialog promised for it.
+  const sp::SkylanderInfo* info = sp::FindSkylander(id, variant);
+  const sp::SkylanderInfo* twin = sp::ChaseTwinOfFile(file, id, info ? info->variant : variant);
+  // A failed save area leaves the blank figure: still a good fresh start, as before #215.
+  if (sp::IsMadeChaseTwin(twin) && !sp::CreateFigureSaveArea(out, sp::kChaseStartGold, sp::kChaseStartXp)) {
+    HubLog("figures: " + PathUtf8(file.filename()) +
+           ": the chase figure's start (level 5, 2100 gold) could not be written, it starts at level 1");
+  }
+  return out;
 }
 
 int CopyFigures(const Profile& from, const Profile& to, bool as_new) {
@@ -306,7 +318,7 @@ int CopyFigures(const Profile& from, const Profile& to, bool as_new) {
     const auto data = sp::LoadFigureFile(it->path());
     if (!data) continue;
     fs::create_directories(dest.parent_path(), rel_ec);
-    const sp::FigureData out = as_new ? StartedOver(*data, true) : *data;
+    const sp::FigureData out = as_new ? StartedOver(*data, true, it->path()) : *data;
     if (sp::SaveFigureFileAtomic(dest, out)) ++copied;
   }
   return copied;

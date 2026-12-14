@@ -26,6 +26,7 @@
 #include "handheld.h"
 #include "hub_log.h"  // WineVersion
 #include "platform.h"
+#include "setup_language.h"
 #include "profiles.h"
 #include "updates.h"  // Offline
 
@@ -282,6 +283,10 @@ fs::path FindExe(const Game& game, const fs::path& launcher_dir,
   if (portable) {
     if (fs::path p = InstalledByEntry(game); !p.empty()) return p;
   }
+  // A test run on stand-in data (--documents with --offline): only the games folder, as in InstalledByEntry.
+  // The installs folder (the known LocalAppData folder: a test's scratch LOCALAPPDATA doesn't move it) and the
+  // developer layout below hold real games; on 2026-12-14 a co-op host test started the PC's installed Trap Team.
+  if (DocumentsMoved() && Offline()) return {};
   const fs::path installed = DefaultGamesRoot() / PathFromUtf8(game.app_name) / game.exe;
   if (IsFile(installed)) return installed;
   for (const fs::path& p : {launcher_dir / game.exe, launcher_dir / game.repo / game.exe,
@@ -555,8 +560,8 @@ fs::path SetupLog(size_t game) {
 
 }  // namespace
 
-bool StartGameInstall(size_t game, const fs::path& setup, bool german, void** process, bool update,
-                      const fs::path& dir) {
+bool StartGameInstall(size_t game, const fs::path& setup, std::string_view language_setting, void** process,
+                      bool update, const fs::path& dir) {
   if (game >= kGames.size() || setup.empty()) return false;
   const fs::path log = SetupLog(game);
   std::error_code ec;
@@ -580,7 +585,7 @@ bool StartGameInstall(size_t game, const fs::path& setup, bool german, void** pr
       "/NOROM=1",
       "/PORTAL=hybrid",
       light ? "/SCALE=1" : "/SCALE=2",
-      german ? "/LANGUAGE=german" : "/LANGUAGE=english",
+      std::string("/LANGUAGE=") + SetupLanguage(language_setting),
       "/RESOLUTION=" + std::to_string(w) + "x" + std::to_string(h),
       "/LOG=" + PathUtf8(log),
   };
@@ -617,7 +622,7 @@ bool StartGameInstall(size_t game, const fs::path& setup, bool german, void** pr
       toml_name,
       version,
       light ? "1" : "2",
-      german ? "german" : "english",
+      SetupLanguage(language_setting),
       resolution,
       PathUtf8(log),
       kGames[game].exe,

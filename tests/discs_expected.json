@@ -15,6 +15,13 @@
       "code_pin": "82480000:91c6d66ea09dff54b1650fb9b446081dcb180095e9d29b60a0432ea284e8ea7f"
     },
     {
+      "file": "Skylanders - Imaginators (Europe) (Fr,Nl).iso",
+      "game": "imaginators",
+      "match": "code",
+      "sha256": "1c6d7e05ef6d30ba0b86ff3a810ba115bef3050998254471230cd8c07641d0ac",
+      "code_pin": "82480000:91c6d66ea09dff54b1650fb9b446081dcb180095e9d29b60a0432ea284e8ea7f"
+    },
+    {
       "file": "Skylanders - Imaginators (USA).iso",
       "game": "imaginators",
       "match": "code",
@@ -41,6 +48,13 @@
       "match": "exact",
       "sha256": "02846647633e93c627e74b92d3ad63a90e1504546958fc8d81e28ac65de1f9bc",
       "code_pin": "82450000:3140330d024070a570409f8ebb651593ffdf5e038495721f2ca3538dbecd4671"
+    },
+    {
+      "file": "Skylanders - SuperChargers (Europe) (Fr,Nl).iso",
+      "game": "superchargers",
+      "match": "exact",
+      "sha256": "c6b1d7a32195ace94f31a49d750b06b01c817ed70ce3a41f3d977d3d80241f10",
+      "code_pin": "82450000:d379ae251fb9336a3ea4aadd46bfb6f0a51d5bef2cbc26b704e3c43c95234f7f"
     },
     {
       "file": "Skylanders - SuperChargers (Europe).iso",
@@ -71,11 +85,25 @@
       "code_pin": "823E0000:0dcab6aa8cfb5c82f42e603d165a1966615073bf1f4372bd1733cd5fcca3e31b"
     },
     {
+      "file": "Skylanders - Swap Force (Europe) (Fr,Nl).iso",
+      "game": "swapforce",
+      "match": "code",
+      "sha256": "30075a1d307833ab59d466a10ccc7a6f94eb1e2ac629ebc3ac64098c4a8c65f2",
+      "code_pin": "823E0000:0dcab6aa8cfb5c82f42e603d165a1966615073bf1f4372bd1733cd5fcca3e31b"
+    },
+    {
       "file": "Skylanders - Swap Force (Latin America) (En,Es,Pt).iso",
       "game": "swapforce",
       "match": "code",
       "sha256": "f164dcfc67cd38d1ee1509c78d30e7a00cd2b5b049716dc894fbf8c2d590bbd2",
       "code_pin": "823E0000:0dcab6aa8cfb5c82f42e603d165a1966615073bf1f4372bd1733cd5fcca3e31b"
+    },
+    {
+      "file": "Skylanders - Swap Force (Russia).iso",
+      "game": "swapforce",
+      "match": "other",
+      "sha256": "e33cf80c6b7baf55072a48f217cc2d6b9e31708c47184846891fbb756080b647",
+      "code_pin": "823E0000:560b13273fba4108683c6d5d69593a719c6779aafc832bd5520b8ab733dcdd02"
     },
     {
       "file": "Skylanders - Swap Force (USA).iso",

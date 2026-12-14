@@ -13,6 +13,7 @@
 #include <string_view>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 #include "games.h"
 #include "profiles.h"
@@ -279,6 +280,17 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
   // The games' copies of a real toy before they write to it (Figures\real): not a figure file of
   // its own to put on, but the toy is the player's, so it counts as owned (TrapTeamRecomp #22).
   std::map<std::pair<uint16_t, uint16_t>, fs::path> real_toys;
+  // A real Spyro's Adventure chase toy's copy renamed to its chase name ("Red Drill Sergeant <uid>.dump", Core of
+  // Light #219; the games then keep that copy and name): owns the chase figure's card, not its base's.
+  std::map<const sp::SkylanderInfo*, fs::path> real_twins;
+  // Both filled after the walk from the copies found (sorted out per toy there).
+  struct RealCopy {
+    fs::path file;
+    uint16_t id = 0, variant = 0;
+    uint32_t uid = 0;                        // the toy's number: the first four bytes of block 0, low byte first
+    const sp::SkylanderInfo* twin = nullptr;  // the chase figure its name makes it, as the games' bridge reads it
+  };
+  std::vector<RealCopy> real_copies;
   std::set<fs::path> seen;  // file_cache_ keeps these
   std::error_code ec;
   for (fs::recursive_directory_iterator it(figures_dir, ec), end; it != end; it.increment(ec)) {
@@ -287,7 +299,29 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     seen.insert(it->path());
     if (IsRealToySubpath(it->path())) {
       if (const auto copy = LoadCached(*it)) {
-        real_toys.emplace(std::pair{sp::ReadFigureId(*copy), sp::ReadFigureVariant(*copy)}, it->path());
+        RealCopy c;
+        c.file = it->path();
+        c.id = sp::ReadFigureId(*copy);
+        c.variant = sp::ReadFigureVariant(*copy);
+        c.uid = uint32_t((*copy)[0]) | (uint32_t((*copy)[1]) << 8) | (uint32_t((*copy)[2]) << 16) |
+                (uint32_t((*copy)[3]) << 24);  // RealPortalBridge::UidOf (not linked here)
+        // As the games' real portal bridge takes a chase copy (real_portal_bridge.cpp Place): a .dump named exactly
+        // "<chase name> <this toy's number>" (any case; a " (2)" copy or another number isn't the toy's own), the
+        // chase figure asked with the toy's own id and variant.
+        const std::u8string stem8 = c.file.stem().u8string();
+        const std::string stem(stem8.begin(), stem8.end());
+        char number[16];
+        std::snprintf(number, sizeof(number), "%08X", c.uid);
+        const bool own_number =
+            stem.size() > 9 && stem[stem.size() - 9] == ' ' &&
+            std::equal(stem.end() - 8, stem.end(), number, [](char a, char b) {
+              return std::toupper(static_cast<unsigned char>(a)) == std::toupper(static_cast<unsigned char>(b));
+            });
+        if (c.file.extension() == ".dump" && own_number) {
+          const sp::SkylanderInfo* twin = sp::ChaseTwinOfFile(c.file, c.id, c.variant);
+          if (sp::IsMadeChaseTwin(twin)) c.twin = twin;
+        }
+        real_copies.push_back(std::move(c));
       }
       continue;
     }
@@ -370,6 +404,19 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     f.character = sp::FavouriteName(*info);
     owned_.push_back(std::move(f));
   }
+  // The real toys' copies per toy, as the bridge decides: with chase copies of one toy the first by name is the one
+  // the game uses, and a toy with a chase copy no longer owns its base figure's card through a plain-named copy (the
+  // game writes to the chase copy only; code review 2026-12-10: any eight hex digits, a " (2)" copy, a kept plain
+  // copy or a second chase name showed cards the game doesn't use).
+  std::sort(real_copies.begin(), real_copies.end(),
+            [](const RealCopy& a, const RealCopy& b) { return a.file < b.file; });
+  std::set<uint32_t> chase_toys;
+  for (const RealCopy& c : real_copies) {
+    if (c.twin && chase_toys.insert(c.uid).second) real_twins.emplace(c.twin, c.file);
+  }
+  for (const RealCopy& c : real_copies) {
+    if (!chase_toys.contains(c.uid)) real_toys.emplace(std::pair{c.id, c.variant}, c.file);
+  }
   for (const auto& [key, copy] : real_toys) {
     const sp::SkylanderInfo* info = sp::FindSkylander(key.first, key.second);
     if (!info) continue;
@@ -392,6 +439,26 @@ void FiguresScreen::Open(const fs::path& figures_dir) {
     f.element = sp::FigureElement(*info);
     f.character = sp::FavouriteName(*info);
     have.insert(plain);
+    owned_.push_back(std::move(f));
+  }
+  for (const auto& [twin, copy] : real_twins) {
+    // A figure file of it already owns its card (as `have` does for the plain figures above).
+    if (std::any_of(owned_.begin(), owned_.end(), [&](const Figure& mine) { return mine.twin == twin; })) continue;
+    const sp::SkylanderInfo* info = sp::ChaseTwinBase(*twin);
+    const auto data = info ? sp::LoadFigureFile(copy) : std::nullopt;
+    if (!data) continue;
+    Figure f;
+    f.id = info->id;
+    f.variant = info->variant;
+    f.owned = true;
+    f.stats = sp::ParseFigureStats(*data);
+    f.name = sp::DisplayName(twin->name);
+    f.game = std::string(info->game);
+    f.category = std::string(twin->category);
+    f.badge = sp::VersionBadge(*twin);
+    f.twin = twin;
+    f.element = sp::FigureElement(*info);
+    f.character = sp::FavouriteName(*info);
     owned_.push_back(std::move(f));
   }
   // In release order, then by kind of figure as the catalog orders them, then by name.
@@ -1734,12 +1801,12 @@ bool FiguresScreen::CanReset(const Figure& f) {
 
 // Zurücksetzen (#75): the file backed up first (nothing changes if that fails), then the figure as it
 // comes out of the box written over it (StartedOver: the same toy, variant and serial; an Imaginators
-// toy keeps its signed blocks).
+// toy keeps its signed blocks; a chase figure gets its level 5 and 2100 gold again, #215).
 static bool ResetFigureFile(const fs::path& file, const fs::path& figures_dir) {
   const std::optional<sp::FigureData> old = sp::LoadFigureFile(file);
   if (!old) return false;
   if (sp::BackUpFigureFile(file, sp::FigureBackupDir(file, figures_dir)).empty()) return false;
-  return sp::SaveFigureFileAtomic(file, StartedOver(*old, false));
+  return sp::SaveFigureFileAtomic(file, StartedOver(*old, false, file));
 }
 
 void FiguresScreen::DrawManage(float width, float height, float u) {
@@ -1792,8 +1859,19 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
       "Datei, wie sie jetzt ist, bleibt in Backups\\Figures, und das Portal-Men\xC3\xBC im Spiel kann sie "
       "zur\xC3\xBC" "ckholen (Sicherungen).",
       "Die Datei kommt in den Papierkorb (von dort l\xC3\xA4sst sie sich wiederherstellen)."};
+  // A Spyro's Adventure chase variant comes out of its pack at level 5 with 2100 gold, and Reset gives it that (#215).
+  static constexpr const char* kChaseResetEn =
+      "Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The "
+      "file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).";
+  static constexpr const char* kChaseResetDe =
+      "Zur\xC3\xBC" "ck wie ein neues Spielzeug: Diese seltene Variante beginnt auf Stufe 5 mit 2100 Gold, keine "
+      "Upgrades, kein Hut, kein Spitzname. Die Datei, wie sie jetzt ist, bleibt in Backups\\Figures, und das "
+      "Portal-Men\xC3\xBC im Spiel kann sie zur\xC3\xBC" "ckholen (Sicherungen).";
+  const bool chase_reset = manage_choice_ == 1 && sp::IsMadeChaseTwin(f.twin);
   Text(dl, regular_, 20 * u, {x, a.y + 72 * u}, kWhite,
-       german_ ? kWhatDe[manage_choice_] : kWhatEn[manage_choice_], w);
+       chase_reset ? (german_ ? kChaseResetDe : kChaseResetEn)
+                   : (german_ ? kWhatDe[manage_choice_] : kWhatEn[manage_choice_]),
+       w);
   for (int k = 0; k < count; ++k) {
     const int b = buttons[size_t(k)];
     const bool on = k == at;

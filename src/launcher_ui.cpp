@@ -1529,7 +1529,12 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
   }
   if (!drawn) {
     dl->AddCircleFilled(c, radius, Rgba(60, 70, 140));
-    const std::string initial = p.name.empty() ? std::string("?") : p.name.substr(0, 1);
+    // The whole first letter, as profiles_ui.cpp takes it: one byte of a UTF-8 letter ("Élodie", a Cyrillic name)
+    // drew a "?".
+    std::string initial = p.name.empty() ? std::string("?") : p.name.substr(0, 1);
+    while (initial.size() < p.name.size() && (static_cast<unsigned char>(p.name[initial.size()]) & 0xC0) == 0x80) {
+      initial += p.name[initial.size()];
+    }
     Text(dl, bold_, 30 * u, {c.x - TextWidth(bold_, 30 * u, initial.c_str()) * 0.5f, c.y - 17 * u}, kWhite,
          initial.c_str());
   }
@@ -2541,6 +2546,15 @@ void LauncherUi::ApplyReleases() {
 
 bool LauncherUi::Downloading() const { return work_ && work_->download.load() == 1; }
 
+// The setup screen is drawn before UpdateDownload in a frame. A download that has just ended (2 or
+// 3) is not Downloading() any more, but its install has not started either: without this the setup
+// took the game for failed ("Installation stopped") and its next game's download replaced the one
+// that had just ended (seen on a Steam Deck, where every setup is downloaded first).
+bool LauncherUi::InstallPending() const {
+  if (install_process_ || Downloading()) return true;
+  return work_ && !work_->hub && work_->download.load() != 0;
+}
+
 bool LauncherUi::DownloadingFor(size_t game) const { return Downloading() && !work_->hub && work_->game == game; }
 
 float LauncherUi::DownloadProgress() const { return work_ ? work_->progress.load() : 0.0f; }
@@ -3009,7 +3023,7 @@ bool LauncherUi::BeginInstall(size_t game, bool update) {
   // An update goes into the folder the game is in (a copied one has no entry that would say so).
   const std::filesystem::path dir =
       update && game < found_.size() && !found_[game].exe.empty() ? found_[game].exe.parent_path() : std::filesystem::path();
-  if (!StartGameInstall(game, setups_[game], german_, &install_process_, update, dir)) {
+  if (!StartGameInstall(game, setups_[game], hub_.language, &install_process_, update, dir)) {
     install_process_ = nullptr;
     return false;
   }
@@ -3225,7 +3239,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       }
       return true;
     }
-    setup_.Draw(width, height, {&found_, &setups_, install_process_ != nullptr || Downloading(), &import_});
+    setup_.Draw(width, height, {&found_, &setups_, InstallPending(), &import_});
     // It says what comes next; the launcher's own install and disc import do it.
     const SetupScreen::Job job = setup_.TakeJob();
     if (job.kind == SetupScreen::Job::Kind::kInstall && !install_process_ && job.game < setups_.size()) {
