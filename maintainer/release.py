@@ -420,7 +420,19 @@ def build_siblings(repo, d, value, logs, preset):
         sib = (sk.WORK / "siblings" / name).resolve()
         if not (sib / "rom" / "default.xex").exists():
             raise SystemExit(f"{repo}: {name} needs its checkout at {sib}, with a disc of that build in rom\\")
+        address_map = sk.SIBLING_ADDRESS_MAPS.get(name)
+        if address_map:
+            # The last build's moved addresses out first: the sync's checkout refuses changed files.
+            sk.git(sib, "checkout", "-q", "HEAD", "--", "config", "src")
         sync_sibling(d, sib)
+        if address_map:
+            tool = pathlib.Path(__file__).resolve().parent / "tools" / "title_update_addresses.py"
+            r = subprocess.run([sys.executable, "-I", str(tool), "apply", str(sib), str(sib / address_map)],
+                               capture_output=True, text=True)
+            print("\n".join(f"{repo}: {name}: {line}" for line in (r.stdout + r.stderr).splitlines()))
+            if r.returncode:
+                raise SystemExit(f"{repo}: {name}: addresses the map lacks ({address_map}): add them first "
+                                 "(maintainer/tools/title_update_addresses.py says how)")
         print(f"{repo}: {name} from {sib} at {sk.git(sib, 'rev-parse', '--short', 'HEAD')}")
         for step, command in (("configure", in_vs(f"cmake --preset {preset} -DSKYLANDERS_PGO_PROFILE={value}")),
                               ("build", in_vs(f"cmake --build --preset {preset}"))):
