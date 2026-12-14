@@ -26,7 +26,10 @@ namespace {
 // skylanders-portal data_folder.h), and its files that are. Below them, folders the games make
 // again are left out: shader caches, pictures, HD texture packs.
 constexpr std::string_view kDataFolders[] = {"Figures", "Backups", "Profiles", "Spyro's Adventure", "Giants",
-                                             "Swap Force", "Trap Team", "SuperChargers", "Imaginators"};
+                                             "Swap Force", "Trap Team", "SuperChargers", "Imaginators",
+                                             // Imaginators' title update keeps its saves apart (skylanders-portal
+                                             // xex/title_update.h, 2026-12-15).
+                                             "Imaginators Update"};
 constexpr std::string_view kDataFiles[] = {"coreoflight.toml", "playtime.txt", "owned.txt"};
 constexpr std::string_view kLeftOut[] = {"cache", "Pictures", "Textures"};
 // Inside the ZIP: says it is an export of this launcher.
