@@ -11,6 +11,7 @@
 #include "platform.h"
 #include "portable.h"
 #include "updates.h"
+#include "menu_language.h"
 
 namespace coreoflight {
 namespace fs = std::filesystem;
@@ -126,11 +127,11 @@ bool Ds3Dump::supported() const { return game < Ds3Games().size() && title_id ==
 
 const char* Ds3RegionName(char region, bool german) {
   switch (region) {
-    case 'P': return german ? "Europa" : "Europe";
+    case 'P': return Tr("Europe", "Europa");
     case 'E': return "USA";
     case 'J': return "Japan";
     case 'K': return "Korea";
-    case 'U': return german ? "Australien" : "Australia";
+    case 'U': return Tr("Australia", "Australien");
     default: return "";
   }
 }
@@ -250,7 +251,7 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
   if (dump_ptr) dump = *dump_ptr;
   thread_ = std::thread([s, index, dump, package, german] {
     const Ds3Game& game = Ds3Games()[index];
-    const std::string name = std::string("Skylanders ") + (german ? game.name_de : game.name_en) + " (3DS)";
+    const std::string name = std::string("Skylanders ") + Tr(game.name_en, game.name_de) + " (3DS)";
     auto fail = [&](const std::string& why) {
       s->ok = false;
       s->message = why;
@@ -261,7 +262,7 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
     std::string version;
     if (package) {
 #ifndef _WIN32
-      return fail(german ? "Die 3DS-Spiele gibt es bisher nur f\xC3\xBCr Windows." : "The 3DS games are Windows-only so far.");
+      return fail(Tr("The 3DS games are Windows-only so far.", "Die 3DS-Spiele gibt es bisher nur f\xC3\xBCr Windows."));
 #endif
       // --ds3_package_zip only with a scratch --install_dir: a test never writes the player's own install.
       fs::path zip = PathFromUtf8(ArgValue("--ds3_package_zip="));
@@ -269,25 +270,24 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
         if (ArgValue("--install_dir=").empty()) return fail("--ds3_package_zip needs --install_dir=<a scratch folder>");
         version = VersionOfZip(game, zip);
       } else if (Offline()) {
-        return fail(german ? "Offline: nichts heruntergeladen." : "Offline: nothing downloaded.");
+        return fail(Tr("Offline: nothing downloaded.", "Offline: nichts heruntergeladen."));
       } else {
         const std::optional<Release> release = FetchLatestRelease(kRepo, game.asset, ".zip", kTagPrefix);
         if (!release) {
-          return fail(german ? "Keine Verbindung zu GitHub, oder dort gibt es das Spiel noch nicht."
-                             : "No connection to GitHub, or the game isn't there yet.");
+          return fail(Tr("No connection to GitHub, or the game isn't there yet.", "Keine Verbindung zu GitHub, oder dort gibt es das Spiel noch nicht."));
         }
         version = release->version;
         zip = DownloadsDir() / PathFromUtf8(release->asset);
         std::error_code ec;
         fs::create_directories(zip.parent_path(), ec);
         if (!DownloadFile(release->url, zip, &s->progress, &s->cancel, release->sha256)) {
-          return fail(german ? "Der Download hat nicht geklappt." : "The download didn't work.");
+          return fail(Tr("The download didn't work.", "Der Download hat nicht geklappt."));
         }
       }
       std::vector<ZipFile> files;
       std::string error;
       if (!ReadZipFiles(zip, files, german, error)) return fail(error);
-      const std::string damaged = german ? "Das Paket ist anders aufgebaut als erwartet." : "The package isn't laid out as expected.";
+      const std::string damaged = Tr("The package isn't laid out as expected.", "Das Paket ist anders aufgebaut als erwartet.");
       // One top folder (Skylanders Giants 3DS\) with everything in it, the game's exe among it.
       if (files.empty()) return fail(damaged);
       const fs::path top = *files.front().path.begin();
@@ -317,14 +317,14 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
         std::ofstream o(out, std::ios::binary | std::ios::trunc);
         o.write(f.data.data(), std::streamsize(f.data.size()));
         o.close();
-        if (!o) return give_up((german ? "Konnte nicht schreiben: " : "Couldn't write: ") + PathUtf8(out));
+        if (!o) return give_up(Tr("Couldn't write: ", "Konnte nicht schreiben: ") + PathUtf8(out));
         ++written;
       }
       {
         std::ofstream v(staging / "version.txt", std::ios::trunc);
         v << (version.empty() ? "?" : version) << "\n";
         v.close();
-        if (!v) return give_up((german ? "Konnte nicht schreiben: " : "Couldn't write: ") + PathUtf8(staging / "version.txt"));
+        if (!v) return give_up(Tr("Couldn't write: ", "Konnte nicht schreiben: ") + PathUtf8(staging / "version.txt"));
       }
       // The swap: the old folder's game files (the setup's, from the dump) into the new one, the old
       // folder aside, the new one in its place, the old one deleted. A running game keeps its files open,
@@ -342,8 +342,7 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
           if (ec) {
             std::error_code back;
             for (const std::string& m : moved) fs::rename(staging / "resources" / "game" / m, dest / "resources" / "game" / m, back);
-            return give_up(german ? "Die Spieldateien lie\xC3\x9F" "en sich nicht verschieben (l\xC3\xA4uft das Spiel noch?)."
-                                  : "The game files couldn't be moved (is the game still running?).");
+            return give_up(Tr("The game files couldn't be moved (is the game still running?).", "Die Spieldateien lie\xC3\x9F" "en sich nicht verschieben (l\xC3\xA4uft das Spiel noch?)."));
           }
           moved.push_back(f);
         }
@@ -351,8 +350,7 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
         if (ec) {
           std::error_code back;
           for (const std::string& m : moved) fs::rename(staging / "resources" / "game" / m, dest / "resources" / "game" / m, back);
-          return give_up(german ? "Der alte Ordner lie\xC3\x9F sich nicht ersetzen (l\xC3\xA4uft das Spiel noch?)."
-                                : "The old folder couldn't be replaced (is the game still running?).");
+          return give_up(Tr("The old folder couldn't be replaced (is the game still running?).", "Der alte Ordner lie\xC3\x9F sich nicht ersetzen (l\xC3\xA4uft das Spiel noch?)."));
         }
       } else {
         fs::create_directories(dest.parent_path(), ec);
@@ -364,8 +362,7 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
           fs::rename(old, dest, back);
           for (const std::string& m : moved) fs::rename(staging / "resources" / "game" / m, dest / "resources" / "game" / m, back);
         }
-        return give_up(german ? "Der neue Ordner lie\xC3\x9F sich nicht an seinen Platz bringen."
-                              : "The new folder couldn't be put in place.");
+        return give_up(Tr("The new folder couldn't be put in place.", "Der neue Ordner lie\xC3\x9F sich nicht an seinen Platz bringen."));
       }
       if (had_old) fs::remove_all(old, ec);
       HubLog("3DS: " + name + " " + version + " installed into " + PathUtf8(dest) + " (" + std::to_string(written) + " files)");
@@ -374,33 +371,32 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
     // The game files from the player's own dump, made by the package itself (minutes for a big one).
     if (dump && !Ds3SetUp(game)) {
       if (!dump->supported()) {
-        return fail(german ? "Dieser Dump ist nicht die europ\xC3\xA4ische Fassung, f\xC3\xBCr die das Spiel gemacht ist."
-                           : "This dump isn't the European edition the game was made for.");
+        return fail(Tr("This dump isn't the European edition the game was made for.", "Dieser Dump ist nicht die europ\xC3\xA4ische Fassung, f\xC3\xBCr die das Spiel gemacht ist."));
       }
       s->setting_up = true;
       const fs::path exe = dest / game.exe, out = dest / "resources" / "game";
       void* p = SpawnProcess(exe, {"--setup", PathUtf8(dump->file), "--out", PathUtf8(out)}, dest, true);
-      if (!p) return fail(german ? "Die Einrichtung lie\xC3\x9F sich nicht starten." : "The setup couldn't be started.");
+      if (!p) return fail(Tr("The setup couldn't be started.", "Die Einrichtung lie\xC3\x9F sich nicht starten."));
       int64_t code = -1;
       while (IsProcessRunning(p, 200, &code)) {
         if (s->cancel) {
           TerminateAndCloseProcess(p);
-          return fail(german ? "Abgebrochen." : "Cancelled.");
+          return fail(Tr("Cancelled.", "Abgebrochen."));
         }
       }
       CloseProcessHandle(p);
       s->setting_up = false;
       if (code != 0 || !Ds3SetUp(game)) {
-        return fail(german ? (dump->encrypted ? "Die Einrichtung hat nicht geklappt: der Dump ist verschl\xC3\xBCsselt, lege boot9.bin "
-                                                "deiner Konsole daneben."
-                                              : "Die Einrichtung hat nicht geklappt.")
-                           : (dump->encrypted ? "The setup didn't work: the dump is encrypted, put your console's boot9.bin next to it."
-                                              : "The setup didn't work."));
+        return fail(dump->encrypted
+                        ? Tr("The setup didn't work: the dump is encrypted, put your console's boot9.bin next to it.",
+                             "Die Einrichtung hat nicht geklappt: der Dump ist verschl\xC3\xBCsselt, lege boot9.bin "
+                             "deiner Konsole daneben.")
+                        : Tr("The setup didn't work.", "Die Einrichtung hat nicht geklappt."));
       }
       HubLog("3DS: " + name + " set up from " + PathUtf8(dump->file));
     }
     s->ok = true;
-    s->message = name + (german ? " ist bereit." : " is ready.");
+    s->message = name + Tr(" is ready.", " ist bereit.");
     s->done = true;
   });
 }
@@ -444,18 +440,18 @@ void* StartDs3Game(const Ds3Dump& dump, bool german, std::string& error) {
   const fs::path dir = Ds3PackageFolder(game), exe = dir / game.exe;
   std::error_code ec;
   if (!fs::is_regular_file(exe, ec)) {
-    error = german ? "Das Spiel ist noch nicht installiert (Y)." : "The game isn't installed yet (Y).";
+    error = Tr("The game isn't installed yet (Y).", "Das Spiel ist noch nicht installiert (Y).");
     return nullptr;
   }
   if (!Ds3SetUp(game)) {
-    error = german ? "Das Spiel ist noch nicht eingerichtet." : "The game isn't set up yet.";
+    error = Tr("The game isn't set up yet.", "Das Spiel ist noch nicht eingerichtet.");
     return nullptr;
   }
   const fs::path saves = Ds3SaveFolder(game);
   fs::create_directories(saves, ec);
   void* process = SpawnProcess(exe, {"--save-dir=" + PathUtf8(saves)}, dir);
   if (!process) {
-    error = german ? "Das Spiel lie\xC3\x9F sich nicht starten." : "The game couldn't be started.";
+    error = Tr("The game couldn't be started.", "Das Spiel lie\xC3\x9F sich nicht starten.");
     return nullptr;
   }
   HubLog("3DS: started " + std::string(game.name_en) + " " + InstalledDs3Version(game) + ", saves in " + PathUtf8(saves));

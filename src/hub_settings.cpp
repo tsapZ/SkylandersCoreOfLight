@@ -8,6 +8,7 @@
 
 #include "games.h"
 #include "key_names.h"
+#include "menu_language.h"
 #include "wiiu_figures.h"
 #include "portal/data_folder.h"
 
@@ -69,8 +70,10 @@ HubSettings LoadHubSettings() {
     auto it = values.find(key);
     return it == values.end() ? std::string() : Unquoted(it->second);
   };
-  if (const std::string language = get("language"); language == "german" || language == "english") {
-    s.language = language;
+  if (const std::string language = get("language"); !language.empty()) {
+    for (const MenuLanguage& m : MenuLanguages()) {
+      if (m.setting == language) s.language = language;
+    }
   }
   s.figures_only_mine = IsOn(get("figures_only_mine"), s.figures_only_mine);
   s.figures_marks = IsOn(get("figures_marks"), s.figures_marks);
@@ -97,11 +100,7 @@ HubSettings LoadHubSettings() {
   return s;
 }
 
-bool HubGerman(const HubSettings& s) {
-  if (s.language == "german") return true;
-  if (s.language == "english") return false;
-  return IsGermanOsLocale();
-}
+bool HubGerman(const HubSettings& s) { return MenuLanguageFor(s.language).code == "de"; }
 
 void GamesFolderLabels(std::string& en, std::string& de) {
   const std::u8string u8 = GamesFolder().u8string();
@@ -148,8 +147,9 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   language.type = "string";
   language.category = kCategory;
   language.value = settings.language;
-  language.options = {{"auto", "Automatic", "Automatisch"}, {"german", "Deutsch", "Deutsch"},
-                      {"english", "English", "English"}};
+  // Each language by its own name, whatever the menus' language.
+  language.options = {{"auto", "Automatic", "Automatisch"}};
+  for (const MenuLanguage& m : MenuLanguages()) language.options.push_back({m.setting, m.name, m.name});
   page.settings.push_back(language);
   page.settings.push_back(Switch(
       "figures_only_mine", "Figures: only mine", "Figuren: nur meine",

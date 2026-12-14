@@ -14,6 +14,7 @@
 #include "platform.h"
 #include "portal/data_folder.h"
 #include "textures.h"
+#include "menu_language.h"
 
 namespace coreoflight {
 namespace {
@@ -147,14 +148,13 @@ void* Ds3Screen::TakeStartedProcess() {
 void Ds3Screen::StartSelected() {
   if (selected_ < 0 || size_t(selected_) >= dumps_.size() || busy_ || started_) return;
   if (install_.running()) {
-    Say(german_ ? "Einen Moment, erst wird das Spiel fertig eingerichtet." : "One moment, the game is being set up first.", true);
+    Say(Tr("One moment, the game is being set up first.", "Einen Moment, erst wird das Spiel fertig eingerichtet."), true);
     return;
   }
   const Ds3Dump& d = dumps_[size_t(selected_)];
   switch (NeedOf(d)) {
     case Need::kOtherRegion:
-      Say(german_ ? "Bisher l\xC3\xA4uft nur die europ\xC3\xA4ische Fassung dieses Spiels."
-                  : "Only the European edition of this game runs so far.",
+      Say(Tr("Only the European edition of this game runs so far.", "Bisher l\xC3\xA4uft nur die europ\xC3\xA4ische Fassung dieses Spiels."),
           true);
       return;
     case Need::kPackage:
@@ -170,7 +170,7 @@ void Ds3Screen::StartSelected() {
   std::string error;
   if (void* p = StartDs3Game(d, german_, error)) {
     started_ = p;
-    Say(german_ ? "Das Spiel startet ..." : "The game is starting ...", false);
+    Say(Tr("The game is starting ...", "Das Spiel startet ..."), false);
   } else {
     Say(error, true);
   }
@@ -180,8 +180,7 @@ void Ds3Screen::UpdateSelected() {
   if (selected_ < 0 || size_t(selected_) >= dumps_.size() || busy_ || started_ || install_.running()) return;
   const Ds3Dump& d = dumps_[size_t(selected_)];
   if (NeedOf(d) == Need::kOtherRegion) {
-    Say(german_ ? "Bisher l\xC3\xA4uft nur die europ\xC3\xA4ische Fassung dieses Spiels."
-                : "Only the European edition of this game runs so far.",
+    Say(Tr("Only the European edition of this game runs so far.", "Bisher l\xC3\xA4uft nur die europ\xC3\xA4ische Fassung dieses Spiels."),
         true);
     return;
   }
@@ -217,7 +216,7 @@ void Ds3Screen::Draw(float width, float height) {
       selected_ = std::clamp(selected_, 0, std::max(0, int(dumps_.size()) - 1));
       if (report_count_) {
         char line[96];
-        std::snprintf(line, sizeof(line), german_ ? "%d Spiel(e) gefunden." : "%d game(s) found.", int(dumps_.size()));
+        std::snprintf(line, sizeof(line), Tr("%d game(s) found.", "%d Spiel(e) gefunden."), int(dumps_.size()));
         Say(line, dumps_.empty());
       }
     }
@@ -237,7 +236,7 @@ void Ds3Screen::Draw(float width, float height) {
         std::string error;
         if (void* p = StartDs3Game(install_dump_, german_, error)) {
           started_ = p;
-          Say(german_ ? "Das Spiel startet ..." : "The game is starting ...", false);
+          Say(Tr("The game is starting ...", "Das Spiel startet ..."), false);
         } else {
           Say(error, true);
         }
@@ -253,11 +252,11 @@ void Ds3Screen::Draw(float width, float height) {
   const std::string newest = Ds3NewestVersion();
   const bool newer = !installed.empty() && installed != "?" && !newest.empty() && VersionLess(installed, newest);
   if (game < Ds3Games().size()) {
-    const std::string line = installed.empty() ? (german_ ? "Noch nicht installiert" : "Not installed yet")
-                                               : (german_ ? "Version " : "Version ") + installed;
+    const std::string line = installed.empty() ? Tr("Not installed yet", "Noch nicht installiert")
+                                               : Tr("Version ", "Version ") + installed;
     Text(dl, bold_, 20 * u, {width - 48 * u - TextWidth(bold_, 20 * u, line), 44 * u}, installed.empty() ? kGold : kDim, line);
     if (newer) {
-      const std::string note = german_ ? newest + " ist da (Y)" : newest + " is out (Y)";
+      const std::string note = TrF("%s is out (Y)", "%s ist da (Y)", newest);
       Text(dl, regular_, 18 * u, {width - 48 * u - TextWidth(regular_, 18 * u, note), 70 * u}, kGreen, note);
     }
   }
@@ -265,8 +264,8 @@ void Ds3Screen::Draw(float width, float height) {
   // stays.
   const float left = 48 * u;
   {
-    const std::string dumps = german_ ? "Dumps aus: " : "Dumps from: ";
-    const std::string games = german_ ? "Installiert nach: " : "Installs to: ";
+    const std::string dumps = Tr("Dumps from: ", "Dumps aus: ");
+    const std::string games = Tr("Installs to: ", "Installiert nach: ");
     const float label_w = std::max(TextWidth(regular_, 18 * u, dumps), TextWidth(regular_, 18 * u, games));
     const float path_w = width - 2 * left - label_w;
     Text(dl, regular_, 18 * u, {left, 124 * u}, kDim, dumps);
@@ -298,15 +297,14 @@ void Ds3Screen::Draw(float width, float height) {
     dl->AddRectFilled(a, b, kPanel, 18 * u);
     dl->AddRect(a, b, kEdge, 18 * u, 0, 1.5f * u);
     if (searching) {
-      Text(dl, bold_, 24 * u, {a.x + 28 * u, a.y + 22 * u}, kWhite, german_ ? "Suche die 3DS-Spiele ..." : "Looking for the 3DS games ...");
+      Text(dl, bold_, 24 * u, {a.x + 28 * u, a.y + 22 * u}, kWhite, Tr("Looking for the 3DS games ...", "Suche die 3DS-Spiele ..."));
     } else {
       Text(dl, bold_, 24 * u, {a.x + 28 * u, a.y + 22 * u}, kWhite,
-           german_ ? "Hier sind noch keine 3DS-Spiele." : "No 3DS games here yet.");
+           Tr("No 3DS games here yet.", "Hier sind noch keine 3DS-Spiele."));
       Text(dl, regular_, 19 * u, {a.x + 28 * u, a.y + 60 * u}, kDim,
-           german_ ? "Lege Dumps deiner eigenen Module (.cci oder .3ds, die europ\xC3\xA4ische Fassung) in diesen Ordner, "
-                     "oder w\xC3\xA4hle mit X einen anderen. Gesucht wird auch zwei Ordner tief."
-                   : "Put dumps of your own cartridges (.cci or .3ds, the European edition) in this folder, or pick "
-                     "another one with X. Folders two levels down count too.",
+           Tr("Put dumps of your own cartridges (.cci or .3ds, the European edition) in this folder, or pick "
+                     "another one with X. Folders two levels down count too.", "Lege Dumps deiner eigenen Module (.cci oder .3ds, die europ\xC3\xA4ische Fassung) in diesen Ordner, "
+                     "oder w\xC3\xA4hle mit X einen anderen. Gesucht wird auch zwei Ordner tief."),
            bw - 56 * u);
     }
   } else {
@@ -344,7 +342,7 @@ void Ds3Screen::Draw(float width, float height) {
       }
       dl->AddRect(ia, ib, Rgba(255, 255, 255, 40), 14 * u, 0, 1.0f * u);
       // Its name, region and year.
-      const std::string name = Fit(bold_, 22 * u, german_ ? g.name_de : g.name_en, card_w - 24 * u);
+      const std::string name = Fit(bold_, 22 * u, Tr(g.name_en, g.name_de), card_w - 24 * u);
       float ty = ib.y + 16 * u;
       Text(dl, bold_, 22 * u, {la.x + (card_w - TextWidth(bold_, 22 * u, name)) * 0.5f, ty}, kWhite, name);
       ty += 30 * u;
@@ -355,12 +353,12 @@ void Ds3Screen::Draw(float width, float height) {
       const Need need = NeedOf(d);
       const bool this_one = install_.running() && install_dump_.game == d.game;
       const std::string state =
-          this_one                       ? (install_.setting_up() ? (german_ ? "Wird eingerichtet ..." : "Setting up ...")
-                                                                  : (german_ ? "Wird geladen ..." : "Downloading ..."))
-          : need == Need::kOtherRegion   ? (german_ ? "Nur EU-Fassung" : "Europe only")
-          : need == Need::kPackage       ? (german_ ? "Installieren (A)" : "Install (A)")
-          : need == Need::kSetup         ? (german_ ? "Einrichten (A)" : "Set up (A)")
-                                         : (german_ ? "Bereit" : "Ready");
+          this_one                       ? (install_.setting_up() ? Tr("Setting up ...", "Wird eingerichtet ...")
+                                                                  : Tr("Downloading ...", "Wird geladen ..."))
+          : need == Need::kOtherRegion   ? Tr("Europe only", "Nur EU-Fassung")
+          : need == Need::kPackage       ? Tr("Install (A)", "Installieren (A)")
+          : need == Need::kSetup         ? Tr("Set up (A)", "Einrichten (A)")
+                                         : Tr("Ready", "Bereit");
       const ImU32 state_col = this_one ? kWhite : need == Need::kOtherRegion ? kRed : need == Need::kNothing ? kGreen : kGold;
       Text(dl, bold_, 18 * u, {la.x + (card_w - TextWidth(bold_, 18 * u, state)) * 0.5f, ty}, state_col, state);
     }
@@ -372,14 +370,14 @@ void Ds3Screen::Draw(float width, float height) {
     const ImVec2 a{(width - bw) * 0.5f, bar_top - 46 * u};
     const float p = std::clamp(install_.progress(), 0.0f, 1.0f);
     const Ds3Game& g = Ds3Games()[install_dump_.game];
-    const std::string name = german_ ? g.name_de : g.name_en;
+    const std::string name = Tr(g.name_en, g.name_de);
     char line[160];
     if (install_.setting_up()) {
       std::snprintf(line, sizeof(line),
-                    german_ ? "%s: die Spieldateien werden aus deinem Dump gemacht ..." : "%s: making the game files from your dump ...",
+                    Tr("%s: making the game files from your dump ...", "%s: die Spieldateien werden aus deinem Dump gemacht ..."),
                     name.c_str());
     } else {
-      std::snprintf(line, sizeof(line), german_ ? "%s wird geladen ... %d %%" : "Getting %s ... %d %%", name.c_str(), int(p * 100));
+      std::snprintf(line, sizeof(line), Tr("Getting %s ... %d %%", "%s wird geladen ... %d %%"), name.c_str(), int(p * 100));
     }
     Text(dl, bold_, 19 * u, {a.x, a.y - 26 * u}, kWhite, line);
     dl->AddRectFilled(a, {a.x + bw, a.y + 12 * u}, Rgba(40, 50, 100), 6 * u);
@@ -391,13 +389,13 @@ void Ds3Screen::Draw(float width, float height) {
 
   float hx = left;
   const float hy = height - 52 * u;
-  if (n > 0) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Starten" : "Play");
+  if (n > 0) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 160, 70), Tr("Play", "Starten"));
   if (n > 0 && !installed.empty()) {
     hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40),
-              newer ? (german_ ? "Aktualisieren" : "Update") : (german_ ? "Neu installieren" : "Reinstall"), "Y");
+              newer ? Tr("Update", "Aktualisieren") : Tr("Reinstall", "Neu installieren"), "Y");
   }
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Ordner w\xC3\xA4hlen" : "Pick folder", "X");
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), Tr("Pick folder", "Ordner w\xC3\xA4hlen"), "X");
+  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), Tr("Back", "Zur\xC3\xBC" "ck"));
   ImGui::End();
 }
 

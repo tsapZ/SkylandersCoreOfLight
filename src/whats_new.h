@@ -11,6 +11,7 @@ struct WhatsNewLine {
   const char* de;
 };
 
+// lang: fields 0, 1 (English, German; tools/lang_check.py reads them)
 inline constexpr WhatsNewLine kWhatsNew[] = {
     {"Games you install from here start in your system's language (French, Spanish, Italian and more, where the disc has it) while the launcher's language is on Automatic (#239).",
      "Spiele, die du hier installierst, starten in der Sprache deines Systems (Franz\xC3\xB6" "sisch, Spanisch, Italienisch und mehr, wenn die Disc sie hat), solange die Sprache des Launchers auf Automatisch steht (#239)."},

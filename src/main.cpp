@@ -59,6 +59,18 @@ namespace {
 
 bool g_own_font = false;  // --own_font: the launcher's own font even where Segoe UI is (to see it)
 std::string g_fonts;      // the fonts LoadFont took, for the start line
+
+// The characters the menus need (#233): Latin-1 was all before, so German's quotes and the letters
+// of most other languages were missing. Segoe UI and Noto Sans have all of these.
+const ImWchar kMenuGlyphs[] = {
+    0x0020, 0x00FF,  // Basic Latin, Latin-1 (French, Spanish, Portuguese, the Nordic languages ...)
+    0x0100, 0x017F,  // Latin Extended-A (Polish; French oe)
+    0x0400, 0x045F,  // Cyrillic (Russian)
+    0x2010, 0x203A,  // dashes, quotes (German's low-9 quote, the typographic apostrophe), ellipsis
+    0x20AC, 0x20AC,  // the euro sign
+    0,
+};
+
 #ifdef _WIN32
 bool g_game_running = false;
 #endif
@@ -568,7 +580,8 @@ ImFont* LoadFont(ImGuiIO& io, const wchar_t* windows_file, const wchar_t* own_fi
     if (!std::filesystem::exists(path, ec)) continue;
     // The atlas reads the file by its UTF-8 name (the launcher folder may have any characters).
     const std::u8string u8 = path.u8string();
-    if (ImFont* font = io.Fonts->AddFontFromFileTTF(reinterpret_cast<const char*>(u8.c_str()), 32.0f)) {
+    if (ImFont* font = io.Fonts->AddFontFromFileTTF(reinterpret_cast<const char*>(u8.c_str()), 32.0f, nullptr,
+                                                    kMenuGlyphs)) {
       g_fonts += (g_fonts.empty() ? "" : " ") + std::string(reinterpret_cast<const char*>(path.filename().u8string().c_str()));
       return font;
     }
@@ -1000,7 +1013,7 @@ ImFont* LoadLinuxFont(ImGuiIO& io, const char* own_file, bool bold) {
     std::error_code ec;
     if (!std::filesystem::exists(path, ec)) continue;
     const std::string utf8 = coreoflight::PathUtf8(path);
-    if (ImFont* font = io.Fonts->AddFontFromFileTTF(utf8.c_str(), 32.0f)) {
+    if (ImFont* font = io.Fonts->AddFontFromFileTTF(utf8.c_str(), 32.0f, nullptr, kMenuGlyphs)) {
       g_fonts += (g_fonts.empty() ? "" : " ") + coreoflight::PathUtf8(path.filename());
       return font;
     }

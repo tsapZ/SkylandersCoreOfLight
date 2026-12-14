@@ -162,7 +162,8 @@ exe and gets out of the way while the game runs; no game needs it.
   named it the launcher knows this pair itself).
 - **The launcher's own settings** (LB / Q, `src/hub_settings.cpp`), in the same screen as a game's,
   saved in `Documents\Skylanders\coreoflight.toml`: the menus' language (Automatisch / Deutsch /
-  English), whether the figure library opens on the owner's figures or on all, the "Hab ich" marks,
+  English, and every language with a gettext file in `lang/`, built into the exe: see
+  `lang/README.md` and `src/menu_language.h`; #233), whether the figure library opens on the owner's figures or on all, the "Hab ich" marks,
   the title music and its volume (a slider 0-100 %, 60 at first: dragged with the mouse, left /
   right faster the longer held, heard while it changes before it is saved), the animations,
   fullscreen (also at the start, from the first frame; `--fullscreen` on the command line, e.g.

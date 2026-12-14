@@ -323,6 +323,23 @@ std::string OsVersionSummary() {
 #endif
 }
 
+std::string OsLanguageTag() {
+  std::string tag;
+#ifdef _WIN32
+  wchar_t name[LOCALE_NAME_MAX_LENGTH] = L"";
+  if (LCIDToLocaleName(MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT), name, LOCALE_NAME_MAX_LENGTH, 0) > 0) {
+    for (const wchar_t* p = name; *p; ++p) tag += char(*p < 0x80 ? *p : '?');
+  }
+#else
+  // The games' own reading (as IsGermanOsLocale), so "auto" shows the language a game's "auto" picks.
+  const skylanders::SystemLocale locale = skylanders::CurrentPosixLocale();
+  tag = locale.language;
+  if (!tag.empty() && !locale.region.empty()) tag += "-" + locale.region;
+#endif
+  for (char& c : tag) c = c == '_' ? '-' : char(std::tolower(static_cast<unsigned char>(c)));
+  return tag;
+}
+
 bool IsGermanOsLocale() {
 #ifdef _WIN32
   return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_GERMAN;
