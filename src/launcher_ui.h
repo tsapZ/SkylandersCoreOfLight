@@ -61,6 +61,8 @@ class LauncherUi {
   // While the game runs (main.cpp, about four times a second): its saves' automatic copy every
   // 60 minutes (saves.h AutoBackup, hub setting auto_backup).
   void GameRunning();
+  // A co-op friend dropped while the hosted game runs (#65): main.cpp shows the launcher over the game meanwhile.
+  bool CoopWantsFront() const { return coop_screen_.wants_front(); }
   // How the game ended: a message when it wasn't the usual way (exit code 0). still_running: its window
   // went away while its process stayed (main.cpp's 5 s fallback), so `code` is no exit code.
   void GameExitCode(unsigned long code, bool still_running = false);

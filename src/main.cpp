@@ -747,6 +747,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
   bool running = true;
   HANDLE game = nullptr;
   bool game_shown = false;  // the game's window is up and the launcher hidden
+  bool coop_front = false;  // shown over the running game after a co-op drop (LauncherUi::CoopWantsFront, #65)
   bool window_seen = false;  // the game's SDL window was there once (only then can it be gone)
   ULONGLONG took_back_until = 0;  // after a game: until then a pad press brings the launcher to the front
   bool input_logged = true;       // the first press after a game went into the log
@@ -778,7 +779,27 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         ShowWindow(hwnd, SW_HIDE);
       }
     }
-    if (game && game_shown) {
+    // A co-op friend dropped while the hosted game runs (#65): the launcher comes up over the game with "Invite
+    // friend again" and hides again once the friend is back in or B says back to the game. Meanwhile it draws as
+    // usual; the game's end is still watched (without the 250 ms wait).
+    if (game && game_shown && ui.CoopWantsFront() != coop_front) {
+      coop_front = !coop_front;
+      if (coop_front) {
+        ShowWindow(hwnd, SW_SHOW);
+        if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
+        TakeForeground(hwnd);
+        ImGui::GetIO().ClearEventsQueue();
+        ImGui::GetIO().ClearInputKeys();
+      } else {
+        ShowWindow(hwnd, SW_MINIMIZE);
+        ShowWindow(hwnd, SW_HIDE);
+      }
+      coreoflight::HubLog(coop_front ? "launcher: shown over the running game (co-op drop)"
+                                     : "launcher: hidden again, the game goes on");
+    }
+    const bool over_game = game && game_shown && coop_front && WaitForSingleObject(game, 0) == WAIT_TIMEOUT;
+    if (over_game) ui.GameRunning();
+    if (game && game_shown && !over_game) {
       // A game is running: the launcher waits hidden and comes back when it ends, or when the game's
       // window has been gone for 5 s while its process stays (under Wine a game can hang on its
       // way out: the launcher waited for it, took no input, and had to be started again). Gone means
@@ -816,6 +837,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
       CloseHandle(game);
       game = nullptr;
       game_shown = false;
+      coop_front = false;
       g_game_running = false;
       g_focus_log_until = GetTickCount64() + 30000;
       ui.GameEnded();

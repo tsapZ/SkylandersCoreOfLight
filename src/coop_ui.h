@@ -45,13 +45,24 @@ class CoopScreen {
   // owner's first two-machine test, 2026-12-08: the launcher stayed in front, read the same presses, and one of them
   // ended the session). Windows only.
   void* TakeStartedProcess();
+  // Decision #65, "Invite friend again". While the hosted game runs (the launcher hidden, LauncherUi::GameRunning):
+  // the friend's connection dropped, so the code screen opens and asks to be shown over the game (wants_front).
+  void PollWhileHidden();
+  bool wants_front() const { return front_; }
+  // The guest's add-on ended (the launcher waited for it as for a game): after a drop the screen offers "Join again".
+  void GuestEnded();
+  // The hosted game ended: an "Invite friend again" screen over it has nothing left to invite to.
+  void HostGameEnded();
 
  private:
   // kSave: join's first step, whether the guest's figures keep their progress (decision #64: the figure itself is
   // picked in the game, in the host's portal menu, which lists the guest's own figures too).
   enum class Mode { kChoose, kSave, kHost, kJoin };
   struct Addon;  // the running add-on: its process, its output lines (coop_ui.cpp)
-  void StartAddon(bool host);
+  // game_running: invited again over the running game (#65), so the game isn't started a second time.
+  void StartAddon(bool host, bool game_running = false);
+  // The add-on was connected and its connection dropped (its "ENDED connection closed|failed").
+  bool Dropped() const;
   // The save question between the title and the bar (`top`, `bottom`): two framed cards.
   void DrawSaveChoice(float width, float top, float bottom, float u, bool back);
   // The code screen (kHost / kJoin): the link between the two portals as the progress, the two codes' boxes, what to
@@ -77,6 +88,7 @@ class CoopScreen {
   // (saving is the default, the owner's choice 2026-12-08).
   bool figure_no_save_ = false;
   bool game_started_ = false;  // host: the game went up once the friend was connected
+  bool front_ = false;  // host: shown over the running game after a drop, until the friend is back or B (#65)
   bool handed_over_ = false;   // guest: the add-on went to the launcher as the running "game" (TakeStartedProcess)
   std::string copied_;  // our code as it was last copied (the box says "copied" while it is still the code)
   std::string pasted_;  // the friend's code as it was pasted (its box shows it)

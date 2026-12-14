@@ -443,6 +443,7 @@ void LauncherUi::GameExitCode(unsigned long code, bool still_running) {
   // The co-op guest's window (no game of ours ran here): its end is no crash report either.
   if (coop_process_) {
     coop_process_ = false;
+    coop_screen_.GuestEnded();  // after a drop: "Join again" (#65)
     char line[80];
     if (still_running) {
       std::snprintf(line, sizeof(line), "coop: the guest window closed, the add-on still runs");
@@ -585,6 +586,7 @@ void LauncherUi::ToggleFullscreen() {
 }
 
 void LauncherUi::GameEnded() {
+  coop_screen_.HostGameEnded();
   if (running_key_.empty()) return;
   AddPlaySeconds(running_profile_, running_key_, (MonotonicMs() - running_since_) / 1000);
   // And the saves as the session left them.
@@ -596,6 +598,7 @@ void LauncherUi::GameEnded() {
 }
 
 void LauncherUi::GameRunning() {
+  coop_screen_.PollWhileHidden();  // a co-op drop: "Invite friend again" over the game (#65)
   if (running_key_.empty() || !hub_.auto_backup || running_game_ >= found_.size()) return;
   const uint64_t now = MonotonicMs();
   if (now - last_auto_backup_ < 60ull * 60 * 1000) return;

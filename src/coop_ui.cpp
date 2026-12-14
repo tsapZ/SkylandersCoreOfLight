@@ -444,7 +444,7 @@ void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, b
   if (back) mode_ = Mode::kChoose;
 }
 
-void CoopScreen::StartAddon(bool host) {
+void CoopScreen::StartAddon(bool host, bool game_running) {
   const std::filesystem::path addon = CoopAddonPath();
   if (addon.empty()) {
     Message(german_ ? "Das Koop-Programm fehlt" : "The co-op add-on is missing");
@@ -452,7 +452,7 @@ void CoopScreen::StartAddon(bool host) {
   }
   // The host's game starts once the friend is connected (Draw): the launcher hides while a game runs, and the codes
   // have to go back and forth before that. The add-on waits up to 2 minutes for the game's window.
-  game_started_ = false;
+  game_started_ = game_running;
   handed_over_ = false;
   copied_.clear();
   pasted_.clear();
@@ -482,6 +482,49 @@ void CoopScreen::StopAddon() {
   copied_.clear();
   pasted_.clear();
   mode_ = Mode::kChoose;
+}
+
+bool CoopScreen::Dropped() const {
+  if (!addon_) return false;
+  std::lock_guard lock(addon_->mutex);
+  return addon_->connected && addon_->ended.rfind("connection", 0) == 0;
+}
+
+void CoopScreen::PollWhileHidden() {
+  if (front_ || mode_ != Mode::kHost || !game_started_ || !Dropped()) return;
+  front_ = true;
+  open_ = true;
+  std::string why;
+  {
+    std::lock_guard lock(addon_->mutex);
+    why = addon_->ended;
+  }
+  HubLog("coop: the friend's " + why + ", the launcher comes up over the game (invite again)");
+}
+
+void CoopScreen::GuestEnded() {
+#ifdef _WIN32
+  if (!addon_ || mode_ != Mode::kJoin || !handed_over_) return;
+  // The reader thread takes the add-on's last line after its process ended: a moment for it (at most 0.5 s).
+  for (int i = 0; i < 20; ++i) {
+    {
+      std::lock_guard lock(addon_->mutex);
+      if (!addon_->ended.empty()) break;
+    }
+    Sleep(25);
+  }
+  if (Dropped()) {
+    open_ = true;
+    HubLog("coop: the connection to the host dropped, join again offered");
+  }
+#endif
+}
+
+void CoopScreen::HostGameEnded() {
+  if (mode_ != Mode::kHost || !front_) return;
+  StopAddon();
+  open_ = false;
+  front_ = false;
 }
 
 void* CoopScreen::TakeStartedProcess() {
@@ -614,8 +657,14 @@ void CoopScreen::Draw(float width, float height) {
   float hx = hx0;
   if (mode_ == Mode::kChoose || mode_ == Mode::kSave) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
+  } else if (Dropped()) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
+              mode_ == Mode::kHost ? (german_ ? "Freund erneut einladen" : "Invite friend again")
+                                   : (german_ ? "Wieder mitspielen" : "Join again"));
   }
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
+            front_ ? (german_ ? "Zur\xC3\xBC" "ck zum Spiel" : "Back to the game")
+                   : (german_ ? "Zur\xC3\xBC" "ck" : "Back"));
   hint_row.End(hx0, hx, bar_r - 28 * u);
   // A short note (a paste without a code, a missing add-on) at the bar's right end.
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
@@ -653,6 +702,15 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
       StopAddon();
       return;
     }
+  }
+  // #65: the friend's connection dropped after it was up: the host invites again with a new code while the game
+  // goes on, the guest joins again.
+  const bool dropped = connected && ended.rfind("connection", 0) == 0;
+  // Invited again over the running game and the friend is back in: the launcher hides again (main.cpp).
+  if (host && front_ && connected && ended.empty() && error.empty()) {
+    front_ = false;
+    open_ = false;
+    HubLog("coop: the friend is back in, back to the game");
   }
   const bool running = error.empty() && ended.empty();
   const bool copied = !code.empty() && copied_ == code;
@@ -766,7 +824,16 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   std::string status;
   ImU32 status_col = kDim;
   int icon = 0;  // 1 a spinner, 2 a tick
-  if (!error.empty()) {
+  if (dropped) {
+    status = host ? (german_ ? "Dein Freund ist nicht mehr verbunden. Das Spiel l\xC3\xA4uft weiter: lad ihn mit einem "
+                               "neuen Code wieder ein."
+                             : "Your friend isn't connected any more. The game goes on: invite them again with a new "
+                               "code.")
+                  : (german_ ? "Die Verbindung zu deinem Freund ist beendet. Lass dir einen neuen Code schicken, um "
+                               "wieder mitzuspielen."
+                             : "The connection to your friend has ended. Ask them for a new code to join again.");
+    status_col = kGold;
+  } else if (!error.empty()) {
     status = (german_ ? "Fehler: " : "Error: ") + error;
     status_col = kRed;
   } else if (!ended.empty()) {
@@ -821,6 +888,12 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
     Text(dl, regular_, 16 * u, {sx, y + 28 * u}, check_slow ? kRed : kDim, line, bx1 - sx);
   }
 
+  // #65: A invites again (host: a new add-on on the running game, a new code) or joins again (guest).
+  if (dropped && Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
+    HubLog(host ? "coop: invite friend again" : "coop: join again");
+    StartAddon(host, host && game_started_);
+    return;
+  }
   if (copy_now && (copy || Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter))) {
     ImGui::SetClipboardText(code.c_str());
     copied_ = code;
@@ -846,7 +919,13 @@ void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool b
   }
   // B: back to the choice; a running connection stays (the game or the guest's window goes on), anything else stops.
   if (back) {
-    if (connected && ended.empty()) {
+    if (front_) {
+      // Over the running game (#65): back to it, without a new invitation.
+      StopAddon();
+      open_ = false;
+      front_ = false;
+      HubLog("coop: back to the game without a new invitation");
+    } else if (connected && ended.empty()) {
       open_ = false;
     } else {
       StopAddon();
