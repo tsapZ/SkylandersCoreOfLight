@@ -26,7 +26,8 @@ SUFFIXES = (".cpp", ".h", ".inc", ".toml")
 
 def load_map(path):
     table = {}
-    with open(path, encoding="utf-8") as f:
+    # utf-8-sig: a map saved by an editor that writes a byte order mark (code review 2026-12-15).
+    with open(path, encoding="utf-8-sig") as f:
         for number, line in enumerate(f, 1):
             parts = line.split("#", 1)[0].split()
             if not parts:
@@ -48,7 +49,7 @@ def files_of(checkout):
 def unmapped(checkout, table):
     missing = {}
     for path in files_of(checkout):
-        with open(path, encoding="utf-8", errors="replace") as f:
+        with open(path, encoding="utf-8") as f:  # as apply reads it: a file it can't read stops both alike
             for m in ADDR.finditer(f.read()):
                 key = m.group(2).upper()
                 if CODE_FROM <= int(key, 16) < CODE_TO and key not in table:
