@@ -283,6 +283,10 @@ fs::path FindExe(const Game& game, const fs::path& launcher_dir,
   if (portable) {
     if (fs::path p = InstalledByEntry(game); !p.empty()) return p;
   }
+  // A test run on stand-in data (--documents with --offline): only the games folder, as in InstalledByEntry.
+  // The installs folder (the known LocalAppData folder: a test's scratch LOCALAPPDATA doesn't move it) and the
+  // developer layout below hold real games; on 2026-12-14 a co-op host test started the PC's installed Trap Team.
+  if (DocumentsMoved() && Offline()) return {};
   const fs::path installed = DefaultGamesRoot() / PathFromUtf8(game.app_name) / game.exe;
   if (IsFile(installed)) return installed;
   for (const fs::path& p : {launcher_dir / game.exe, launcher_dir / game.repo / game.exe,
