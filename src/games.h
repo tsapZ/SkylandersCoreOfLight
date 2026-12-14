@@ -119,6 +119,11 @@ void FindGames(std::vector<Found>& found, const std::filesystem::path& launcher_
 // Starts a game's exe in its own folder; false (and `error`) if the OS refused.
 bool StartGame(const Found& game, std::string& error, void** process);
 
+// A copy of the game that runs already on the active profile's data (the games keep one copy per data folder,
+// skylanders-portal one_copy.h): its process, as StartGame gives one, with its window brought to the front; nullptr
+// when none runs, or when it can't be taken (Linux, or a copy with more rights). `running`: a copy runs at all.
+void* TakeRunningGame(const Found& game, bool& running);
+
 
 // Installing a game from the launcher (the owner's wish, 2026-10-23): its own setup
 // (<Repo>Setup-<version>.exe), found in the launcher's games\ folder or, for a developer, in the

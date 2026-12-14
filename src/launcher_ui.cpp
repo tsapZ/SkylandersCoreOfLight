@@ -796,6 +796,32 @@ void LauncherUi::Start(size_t index) {
     say("Die Wii-U-Figuren werden gerade eingebaut", "The Wii U figures are being put in");
     return;
   }
+  // What the launcher keeps of a game it runs, started here or taken over below.
+  auto track = [&](void* process) {
+    started_ = process;
+    ds3_process_ = false;
+    starting_ = true;
+    starting_game_ = index;
+    starting_since_ = ImGui::GetTime();
+    running_key_ = AllGames()[index].key;
+    running_profile_ = ActiveProfile();
+    running_since_ = MonotonicMs();
+    running_game_ = index;
+    last_auto_backup_ = running_since_;
+  };
+  // A copy of this game runs already on this profile's saves (started from a shortcut, say: Core of Light #241). A
+  // second one would only bring it to the front and end (the games keep one copy per data folder), and the launcher
+  // would stay over it. So that one is the started game: in front, the launcher hidden until it ends; no update
+  // question and no backup of saves it is writing.
+  if (bool running = false; void* process = TakeRunningGame(found_[index], running)) {
+    music_.Stop();
+    HubLog("game: runs already, process " + std::to_string(ProcessHandleId(process)) + ", taken as the started game");
+    track(process);
+    return;
+  } else if (running) {
+    say("Das Spiel l\xC3\xA4uft schon", "The game is already running");
+    return;
+  }
   // A newer setup than the installed game: ask first (once a launch; "Erst spielen" plays).
   if (UpdateAvailable(index) && !install_process_ && index < update_put_off_.size() && !update_put_off_[index]) {
     ask_update_ = int(index);
@@ -821,16 +847,7 @@ void LauncherUi::Start(size_t index) {
   // The saves as they are before the game touches them (unchanged ones aren't copied again).
   if (hub_.auto_backup) AutoBackup(ActiveProfile(), AllGames()[index], found_[index].exe);
   if (StartGame(found_[index], error, &process)) {
-    started_ = process;
-    ds3_process_ = false;
-    starting_ = true;
-    starting_game_ = index;
-    starting_since_ = ImGui::GetTime();
-    running_key_ = AllGames()[index].key;
-    running_profile_ = ActiveProfile();
-    running_since_ = MonotonicMs();
-    running_game_ = index;
-    last_auto_backup_ = running_since_;
+    track(process);
   } else {
     error_ = (german_ ? "Konnte nicht starten: " : "Could not start: ") + error;
     error_until_ = ImGui::GetTime() + 6.0;

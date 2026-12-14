@@ -19,6 +19,7 @@
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
+#include "portal/one_copy.h"
 #ifndef _WIN32
 #include "game_install.h"
 #endif
@@ -367,6 +368,38 @@ bool StartGame(const Found& game, std::string& error, void** process) {
   }
   *process = spawned;
   return true;
+}
+
+void* TakeRunningGame(const Found& game, bool& running) {
+  // The folder the game itself claims: --user_data_root from ProfileArgs, else its own default, which is the main
+  // profile's root (SkylandersDir) and the game's folder name there.
+  const skylanders::DataFolderHolder holder =
+      skylanders::FindDataFolderHolder(ActiveProfile().root / GameFolderName(game.exe));
+  running = holder.held;
+  if (!holder.held || !holder.pid) return nullptr;
+#ifdef _WIN32
+  // What the launcher's watch needs: its id, its end and its exit code.
+  HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, holder.pid);
+  if (!process) return nullptr;
+  // Its window to the front, out of the taskbar if minimized: the games draw into an SDL window ("SDL_app").
+  // The launcher is the foreground program (the press that started this), so Windows lets it hand that on.
+  EnumWindows(
+      [](HWND hwnd, LPARAM wanted) -> BOOL {
+        DWORD owner = 0;
+        GetWindowThreadProcessId(hwnd, &owner);
+        wchar_t name[32] = L"";
+        if (owner != DWORD(wanted) || !GetClassNameW(hwnd, name, 32) || std::wcscmp(name, L"SDL_app") != 0) {
+          return TRUE;
+        }
+        if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
+        SetForegroundWindow(hwnd);
+        return FALSE;
+      },
+      LPARAM(holder.pid));
+  return process;
+#else
+  return nullptr;
+#endif
 }
 
 void SetInstallDir(const fs::path& dir) { g_install_dir = dir; }
