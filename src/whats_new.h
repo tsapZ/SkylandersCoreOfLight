@@ -12,10 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Starting a game that is already running (from a shortcut, say) now brings it to the front instead of opening a second copy on the same saves.",
-     "Ein Spiel, das schon l\xC3\xA4" "uft (etwa \xC3\xBC" "ber eine Verkn\xC3\xBC" "pfung gestartet), kommt jetzt nach vorn, statt eine zweite Kopie auf denselben Spielst\xC3\xA4" "nden zu \xC3\xB6" "ffnen."},
-    {"\"Export my data\" also takes the saves of Imaginators' title update.",
-     "\"Meine Daten exportieren\" nimmt jetzt auch die Spielst\xC3\xA4" "nde des Imaginators-Titelupdates mit."},
+    {"Wii U figures work with Imaginators' and SuperChargers' title updates too: the update's own list of the game's files gets them as well (ImaginatorsRecomp #19).",
+     "Die Wii-U-Figuren gehen jetzt auch mit den Titel-Updates von Imaginators und SuperChargers: Die eigene Dateiliste des Updates bekommt sie ebenfalls (ImaginatorsRecomp #19)."},
+    {"\"Check game files\" no longer calls the files the Wii U figures option replaced wrong.",
+     "\"Spieldateien pr\xC3\xBC" "fen\" h\xC3\xA4" "lt die Dateien, die die Wii-U-Figuren ersetzt haben, nicht mehr f\xC3\xBC" "r fehlerhaft."},
+    {"SuperChargers' language row names the disc's languages in the launcher's language, as Imaginators' does.",
+     "Die Sprachzeile von SuperChargers nennt die Sprachen der Disc in der Sprache des Launchers, wie die von Imaginators."},
 };
 
 }  // namespace coreoflight
