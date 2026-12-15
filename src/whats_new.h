@@ -12,12 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Wii U figures work with Imaginators' and SuperChargers' title updates too: the update's own list of the game's files gets them as well (ImaginatorsRecomp #19).",
-     "Die Wii-U-Figuren gehen jetzt auch mit den Titel-Updates von Imaginators und SuperChargers: Die eigene Dateiliste des Updates bekommt sie ebenfalls (ImaginatorsRecomp #19)."},
-    {"\"Check game files\" no longer calls the files the Wii U figures option replaced wrong.",
-     "\"Spieldateien pr\xC3\xBC" "fen\" h\xC3\xA4" "lt die Dateien, die die Wii-U-Figuren ersetzt haben, nicht mehr f\xC3\xBC" "r fehlerhaft."},
-    {"SuperChargers' language row names the disc's languages in the launcher's language, as Imaginators' does.",
-     "Die Sprachzeile von SuperChargers nennt die Sprachen der Disc in der Sprache des Launchers, wie die von Imaginators."},
+    {"Profiles count your real toys too, every one you have had on the portal in a game, and you can pick them as the profile's picture (#247). LB / RB goes through the pictures ten at a time.",
+     "Profile z\xC3\xA4hlen jetzt auch deine echten Figuren mit, jede, die in einem Spiel auf dem Portal stand, und du kannst sie als Bild des Profils nehmen (#247). LB / RB bl\xC3\xA4ttert in Zehnerschritten durch die Bilder."},
+    {"\"Export my data\" also takes the saves of Trap Team's and SuperChargers' title updates.",
+     "\"Meine Daten exportieren\" nimmt jetzt auch die Spielst\xC3\xA4nde der Titel-Updates von Trap Team und SuperChargers mit."},
 };
 
 }  // namespace coreoflight
