@@ -287,5 +287,35 @@ class DiscCheckArch(unittest.TestCase):
                 module.host_arch()
 
 
+class UndeclaredSiblings(unittest.TestCase):
+    """CMakeLists.txt's other builds against skylanders.py SIBLINGS (2026-12-15, the title update reviews)."""
+
+    SIBS = {"ExampleRecomp": ["examplerecompiled_other", "examplerecompiled_update"]}
+    MAPS = {"examplerecompiled_update": "config/title_update_addresses.txt"}
+
+    def run_check(self, text, sibs=None, maps=None):
+        with mock.patch.object(sk, "SIBLINGS", self.SIBS if sibs is None else sibs), \
+                mock.patch.object(sk, "SIBLING_ADDRESS_MAPS", self.MAPS if maps is None else maps):
+            return release.undeclared_siblings("ExampleRecomp", text)
+
+    def test_listed_builds_pass(self):
+        text = ('SIBLINGS "examplerecompiled_other@82450000:ab12"\n'
+                'UPDATES "examplerecompiled_update@cd34@ef56"\n')
+        self.assertEqual(self.run_check(text), [])
+
+    def test_own_exe_is_left_out(self):
+        self.assertEqual(self.run_check('SIBLINGS "examplerecompiled@82450000:ab12"\n'), [])
+
+    def test_unlisted_update_build_is_a_problem(self):
+        problems = self.run_check('UPDATES "examplerecompiled_update@cd34@ef56"\n', sibs={"ExampleRecomp": []})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("examplerecompiled_update", problems[0])
+
+    def test_update_build_without_map_is_a_problem(self):
+        problems = self.run_check('UPDATES "examplerecompiled_update@cd34@ef56"\n', maps={})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("SIBLING_ADDRESS_MAPS", problems[0])
+
+
 if __name__ == "__main__":
     unittest.main()
