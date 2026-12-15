@@ -6,10 +6,12 @@
 #include <atomic>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace coreoflight {
@@ -194,6 +196,8 @@ int CountFigures();
 // Series 1 Spyro from Spyro's Adventure, a Series 2 one from Giants), then the newest game's;
 // empty if no game has left one yet.
 std::filesystem::path FigurePicture(uint16_t id, uint16_t variant);
+// Every figure picture the games have left, by id and variant: the same file FigurePicture gives for each.
+std::map<std::pair<uint16_t, uint16_t>, std::filesystem::path> AllFigurePictures();
 
 // "key = value" lines of an ini file (";" and "#" start a comment, a byte order mark is skipped).
 std::unordered_map<std::string, std::string> ReadIni(const std::filesystem::path& path);

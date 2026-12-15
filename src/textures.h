@@ -48,6 +48,10 @@ ImTextureID LoadUiTexture(int resource_id);
 ImTextureID LoadTextureKeyed(const std::filesystem::path& path, int x, int y, int w, int h, uint32_t key_rgb,
                              int low, int high);
 
+// After a frame was drawn: with more than 160 pictures from files kept, drops those no screen asked for in the last
+// 10 seconds (they are read again when needed). A screen asks for its pictures each frame, so none keeps an id.
+void DropUnusedTextures();
+
 // Drops every texture (before the device goes).
 void ReleaseTextures();
 
