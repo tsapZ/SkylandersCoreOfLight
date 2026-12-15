@@ -18,8 +18,8 @@ const std::vector<KeyBinding>& KeyBindings() {
   static const std::vector<KeyBinding> bindings = {
       {"keybind_a", "A button", "A-Taste", "Semicolon,Space"},
       {"keybind_b", "B button", "B-Taste", "Quote,Backspace"},
-      {"keybind_x", "X button", "X-Taste", "L"},
-      {"keybind_y", "Y button", "Y-Taste", "P"},
+      {"keybind_x", "X button", "X-Taste", "L,LMB"},
+      {"keybind_y", "Y button", "Y-Taste", "P,RMB"},
       {"keybind_lstick_up", "Move up", "Laufen: hoch", "W"},
       {"keybind_lstick_down", "Move down", "Laufen: runter", "S"},
       {"keybind_lstick_left", "Move left", "Laufen: links", "A"},
@@ -159,6 +159,10 @@ std::string KeyLabel(const std::string& key, bool german) {
   if (key == "Right") return german ? "Pfeil rechts" : "Right";
   if (key == "Control") return german ? "Strg" : "Ctrl";
   if (key == "Shift") return german ? "Umschalt" : "Shift";
+  // Mouse buttons (the SDK's bind names; left and right click press X and Y by default).
+  if (key == "LMB") return german ? "Linksklick" : "Left click";
+  if (key == "RMB") return german ? "Rechtsklick" : "Right click";
+  if (key == "MMB") return german ? "Mittelklick" : "Middle click";
   return key;
 }
 
