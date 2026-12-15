@@ -6,7 +6,8 @@
 // before there was a list is checked by its default.xex (the SHA-256 its repository pins), and the
 // list is made from the folder then, for the next check. Files Imaginators' language import
 // changed on purpose (language_import.h, their backup in archives\german_text_backup) only have to
-// be there, whatever their size.
+// be there, whatever their size; so do the files the Wii U figures option replaced (wiiu_figures.h,
+// WiiuFigures::Replaced).
 
 #include <cstdint>
 #include <filesystem>

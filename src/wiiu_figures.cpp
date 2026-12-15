@@ -471,6 +471,16 @@ bool WiiuFigures::LooksLikeWiiuGame(const fs::path& folder) {
          folder.filename() == "archives";
 }
 
+bool WiiuFigures::Replaced(const fs::path& rom, const std::string& path) {
+  std::error_code ec;
+  const fs::path game = rom.parent_path();
+  const fs::path rel = fs::path("rom") / fs::path(std::u8string(path.begin(), path.end()));
+  for (WiiuFigures::Game g : {Game::kSuperChargers, Game::kImaginators}) {
+    if (fs::is_regular_file(game / ToolFor(g).backup / rel, ec)) return true;
+  }
+  return false;
+}
+
 bool WiiuFigures::Installed(const fs::path& rom) {
   std::error_code ec;
   const fs::path game = rom.parent_path();

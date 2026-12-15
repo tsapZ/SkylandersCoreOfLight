@@ -9,6 +9,7 @@
 #include "games.h"  // IdentifyXex
 #include "hub_log.h"
 #include "platform.h"
+#include "wiiu_figures.h"  // WiiuFigures::Replaced
 #include "xiso.h"
 
 namespace coreoflight {
@@ -68,7 +69,8 @@ GameFilesCheck CheckGameFiles(const fs::path& rom, const std::string& xex_sha256
       const fs::path file = rom / FromGeneric(path);
       if (!fs::is_regular_file(file, ec)) {
         check.missing.push_back(path);
-      } else if (fs::file_size(file, ec) != size && !ChangedByLanguageImport(rom, path)) {
+      } else if (fs::file_size(file, ec) != size && !ChangedByLanguageImport(rom, path) &&
+                 !WiiuFigures::Replaced(rom, path)) {
         check.changed.push_back(path);
       }
     }

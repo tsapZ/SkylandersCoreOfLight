@@ -31,6 +31,10 @@ class WiiuFigures {
   static bool LooksLikeWiiuGame(const std::filesystem::path& folder);
   // Whether the Wii U figures are in the game whose disc folder is `rom` (the tool's backup manifest is in its parent).
   static bool Installed(const std::filesystem::path& rom);
+  // Whether the tool replaced the disc file `path` ('/' between folders, relative to `rom`) on purpose: its installer
+  // keeps the file it replaces in <game folder>\<tool>-backup\rom\<path> until the figures are taken out again
+  // (ImaginatorsRecomp #19: "Check game files" called those files wrong, and putting them back took the figures out).
+  static bool Replaced(const std::filesystem::path& rom, const std::string& path);
   // `--wiiu_check` (#173): the package as the button gets it, then both tools' --help through the same runner; a
   // line per step to stdout, 0 when both answer. Blocks; no window.
   static int SelfCheck();
