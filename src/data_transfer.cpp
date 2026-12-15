@@ -28,7 +28,8 @@ namespace {
 constexpr std::string_view kDataFolders[] = {"Figures", "Backups", "Profiles", "Spyro's Adventure", "Giants",
                                              "Swap Force", "Trap Team", "SuperChargers", "Imaginators"};
 constexpr std::string_view kDataFiles[] = {"coreoflight.toml", "playtime.txt", "owned.txt"};
-constexpr std::string_view kLeftOut[] = {"cache", "Pictures", "Textures"};
+// .one_copy.lock: the Linux claim of a game's folder (skylanders-portal one_copy), the pid of a copy that ran.
+constexpr std::string_view kLeftOut[] = {"cache", "Pictures", "Textures", ".one_copy.lock"};
 // Inside the ZIP: says it is an export of this launcher.
 constexpr char kMarker[] = "Core of Light export.txt";
 constexpr char kImportedSettings[] = "Imported settings";
