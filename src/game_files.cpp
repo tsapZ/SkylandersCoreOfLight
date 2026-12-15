@@ -9,6 +9,7 @@
 #include "games.h"  // IdentifyXex
 #include "hub_log.h"
 #include "platform.h"
+#include "wiiu_figures.h"  // WiiuFigures::ChangesIn
 #include "xiso.h"
 
 namespace coreoflight {
@@ -55,6 +56,8 @@ GameFilesCheck CheckGameFiles(const fs::path& rom, const std::string& xex_sha256
     const std::vector<char> xex((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     if (!xex.empty()) check.xex_ok = XexInList(xex_sha256, IdentifyXex(xex.data(), xex.size()));
   }
+  // What the Wii U figures option changed on purpose (ImaginatorsRecomp #19): empty when they aren't in.
+  const WiiuFigures::Changes wiiu = WiiuFigures::ChangesIn(rom);
   std::ifstream list(rom / kDiscFileList, std::ios::binary);
   check.had_list = bool(list);
   if (check.had_list) {
@@ -68,13 +71,15 @@ GameFilesCheck CheckGameFiles(const fs::path& rom, const std::string& xex_sha256
       const fs::path file = rom / FromGeneric(path);
       if (!fs::is_regular_file(file, ec)) {
         check.missing.push_back(path);
-      } else if (fs::file_size(file, ec) != size && !ChangedByLanguageImport(rom, path)) {
+      } else if (fs::file_size(file, ec) != size && !ChangedByLanguageImport(rom, path) &&
+                 !wiiu.Wrote(path, file)) {
         check.changed.push_back(path);
       }
     }
   } else if (check.xex_ok) {
     // A disc set up before there was a list: its default.xex is right, so the folder as it is now
-    // becomes the list (the language import's backup and this list left out).
+    // becomes the list (the language import's backup and this list left out). With the Wii U figures
+    // in, the disc's own sizes (the tool's kept copies) and without what the tool added.
     std::vector<std::pair<std::string, uint64_t>> files;
     for (fs::recursive_directory_iterator it(rom, fs::directory_options::skip_permission_denied, ec), end; it != end;
          it.increment(ec)) {
@@ -87,7 +92,15 @@ GameFilesCheck CheckGameFiles(const fs::path& rom, const std::string& xex_sha256
         continue;
       }
       if (!it->is_regular_file(ec) || path == kDiscFileList) continue;
-      files.emplace_back(path, it->file_size(ec));
+      const WiiuFigures::Changes::File* changed = wiiu.Find(path);
+      if (changed && changed->added) continue;
+      uint64_t size = it->file_size(ec);
+      if (changed) {
+        std::error_code kept_ec;
+        const uint64_t kept = fs::file_size(changed->original, kept_ec);
+        if (!kept_ec) size = kept;
+      }
+      files.emplace_back(path, size);
     }
     check.files = files.size();
     WriteDiscFileList(rom, files);

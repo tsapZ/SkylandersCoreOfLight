@@ -1302,31 +1302,42 @@ bool LauncherUi::LanguageLabel() {
       de = languages[i].name_de;
     }
   }
-  // SuperChargers (#77): the install's own two, or the imported one and in whose place.
+  // SuperChargers (#77): the install's own two, or the imported one and in whose place. The disc's own ones by
+  // their English (German) names, as Imaginators' above (ImaginatorsRecomp #19: the two named French two
+  // ways).
   std::string sc_en = "SuperChargers isn't set up", sc_de = "SuperChargers ist nicht eingerichtet";
   if (SuperChargersReady()) {
     const std::filesystem::path& rom = found_[SuperChargersIndex()].rom;
     const std::string now = ImportedLanguage(rom), place = ImportedPlace(rom);
     size_t n = 0;
     const LanguageImport::Language* six = LanguageImport::SuperChargersLanguages(&n);
-    const auto own_name = [&](const std::string& code) -> std::string {
+    const auto name = [&](const std::string& code, bool german) -> std::string {
       for (size_t i = 0; i < n; ++i) {
-        if (code == six[i].code) return six[i].own;
+        if (code == six[i].code) return german ? six[i].name_de : six[i].name_en;
       }
       return code;
     };
     if (now.empty()) {
-      std::string names;
-      for (const std::string& code : SuperChargersInstallLanguages(rom)) names += (names.empty() ? "" : ", ") + own_name(code);
-      sc_en = "The disc's own (" + names + ")";
-      sc_de = "Wie die Disc (" + names + ")";
+      std::string names_en, names_de;
+      for (const std::string& code : SuperChargersInstallLanguages(rom)) {
+        names_en += (names_en.empty() ? "" : ", ") + name(code, false);
+        names_de += (names_de.empty() ? "" : ", ") + name(code, true);
+      }
+      sc_en = names_en.empty() ? "The disc's own" : "The disc's own (" + names_en + ")";
+      sc_de = names_de.empty() ? "Wie die Disc" : "Wie die Disc (" + names_de + ")";
     } else if (now == "?") {
       // An import without a note (tools/german_text.py's, or one that didn't finish): as Imaginators says it.
       sc_en = "Changed (by a tool)";
       sc_de = "Ge\xC3\xA4ndert (mit einem Werkzeug)";
     } else {
-      sc_en = own_name(now) + " (as " + own_name(place) + ")";
-      sc_de = own_name(now) + " (als " + own_name(place) + ")";
+      // The language it took the place of by its own name, as the game's F4 > Game > Language menu and the
+      // import's message show it (language_import.h).
+      std::string place_own = place;
+      for (size_t i = 0; i < n; ++i) {
+        if (place == six[i].code) place_own = six[i].own;
+      }
+      sc_en = place_own.empty() ? name(now, false) : name(now, false) + " (as " + place_own + ")";
+      sc_de = place_own.empty() ? name(now, true) : name(now, true) + " (als " + place_own + ")";
     }
   }
   const bool sc_done = hub_screen_.SetActionLabel("sc_language", sc_en, sc_de);
