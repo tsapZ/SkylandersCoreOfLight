@@ -123,6 +123,7 @@ set(COREOFLIGHT_SOURCES
   src/gpu_tier.cpp
   src/portable.cpp
   src/language_import.cpp
+  src/package_list.cpp
   src/zip_extract.cpp
   src/wua_unpack.cpp
   src/wiiu_figures.cpp
@@ -222,6 +223,12 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_exit_code_text_test PRIVATE src)
   target_compile_features(coreoflight_exit_code_text_test PRIVATE cxx_std_20)
   add_test(NAME exit_code_text COMMAND coreoflight_exit_code_text_test)
+  # The games' package list (package_list.h, ImaginatorsRecomp #19): a hand-made list read, written back, grown;
+  # real lists can be given as arguments.
+  add_executable(coreoflight_package_list_test tests/package_list_test.cpp src/package_list.cpp)
+  target_include_directories(coreoflight_package_list_test PRIVATE src)
+  target_compile_features(coreoflight_package_list_test PRIVATE cxx_std_20)
+  add_test(NAME package_list COMMAND coreoflight_package_list_test)
   # Which Linux graphics card is the games' one: an NVIDIA card over a Ryzen's graphics (#163).
   add_executable(coreoflight_gpu_card_pick_test tests/gpu_card_pick_test.cpp)
   target_include_directories(coreoflight_gpu_card_pick_test PRIVATE src)

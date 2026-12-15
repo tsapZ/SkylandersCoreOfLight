@@ -16,6 +16,7 @@
 #include "alchemy/lzma_decoder.h"
 #include "hub_log.h"
 #include "inflate.h"
+#include "package_list.h"
 #include "wiiu_figures.h"
 #include "xiso.h"
 
@@ -1361,6 +1362,71 @@ std::string PlaceName(const std::string& code, bool german) {
   return code;
 }
 
+// ---- The title update's package list (ImaginatorsRecomp #19) ----
+
+// The list's stored name ends so in both games' archives ("Temporary/BuildServer/xenon/Output/packages/...").
+constexpr char kPackageListEnd[] = "/packages/generated/packagexmls/permanent_pkg.igz";
+
+// update\archives beside `rom`, as the games find it (skylanders-portal xex/title_update.cpp TitleUpdateFolder).
+fs::path UpdateArchives(const fs::path& rom) {
+  std::error_code ec;
+  fs::path absolute = fs::absolute(rom, ec);
+  if (ec) absolute = rom;
+  absolute = absolute.lexically_normal();
+  if (!absolute.has_filename()) absolute = absolute.parent_path();
+  return absolute.parent_path() / "update" / "archives";
+}
+
+fs::path UpdateListRecord(const fs::path& archives) {
+  return archives / kBackupDir / Path(std::string("update.pak.") + kWiiuStep + ".json");
+}
+
+// Whether update.pak is still the file its record was written for: the list's entry (the record's first offset)
+// points at stored data past the record's size that ends where the file ends, as WriteChanges left it. A title update
+// copied in again since (the same or another one) fails this, and its record is dropped instead of being written
+// into it (code review 2026-12-15: the old entry at the old offset and the old size would damage the new file).
+bool UpdateListRecordFits(const fs::path& archives, const fs::path& pak) {
+  const auto text = ReadFile(UpdateListRecord(archives));
+  if (!text) return false;
+  const std::string json(text->begin(), text->end());
+  const size_t size_at = json.find("\"size\""), entries_at = json.find("[[");
+  if (size_at == std::string::npos || entries_at == std::string::npos) return false;
+  const uint64_t size = std::strtoull(json.c_str() + json.find(':', size_at) + 1, nullptr, 10);
+  const uint64_t offset = std::strtoull(json.c_str() + entries_at + 2, nullptr, 10);
+  std::error_code ec;
+  const uint64_t now = fs::file_size(pak, ec);
+  if (ec || offset + 16 > now) return false;
+  std::ifstream f(pak, std::ios::binary);
+  uint8_t entry[16];
+  f.seekg(std::streamoff(offset));
+  if (!f.read(reinterpret_cast<char*>(entry), 16)) return false;
+  const uint64_t at = Be64(entry) & 0xFFFFFFFFFFull;
+  return at >= size && at + Be32(entry + 8) == now && Be32(entry + 12) == kStored;
+}
+
+struct PackageListEntry {
+  Iga archive;  // keeps the file open: gone before the file is cut back (Restore)
+  size_t index = 0;
+  std::vector<uint8_t> data;
+  PackagePairs pairs;
+};
+
+std::optional<PackageListEntry> ReadPackageListOf(const fs::path& pak) {
+  PackageListEntry e;
+  if (!e.archive.Open(FileReader(pak))) return std::nullopt;
+  for (size_t i = 0; i < e.archive.files().size(); ++i) {
+    if (!EndsWith(Lower(e.archive.files()[i].name), kPackageListEnd)) continue;
+    auto data = e.archive.Read(i);
+    auto pairs = data ? ReadPackageList(*data) : std::nullopt;
+    if (!pairs) return std::nullopt;
+    e.index = i;
+    e.data = std::move(*data);
+    e.pairs = std::move(*pairs);
+    return e;
+  }
+  return std::nullopt;
+}
+
 }  // namespace
 
 const LanguageImport::Language* LanguageImport::Languages(size_t* count) {
@@ -1426,6 +1492,66 @@ int PointWiiuTextAtImport(const fs::path& rom) {
 bool UndoWiiuText(const fs::path& rom) {
   int restored = 0;
   return Restore(rom / "archives", &restored, kWiiuStep);
+}
+
+// The merged list is appended to update.pak (stored) and its entry pointed at it, recorded as update.pak's "wiiu" step
+// in update\archives\german_text_backup, which Restore undoes: the entry back, the file cut to its old size. The
+// backbone is rom's list (the Wii U game's, as the Wii U figures' tool converted it: what works without the update),
+// with the update's own new entries after the entry before them in the update's list.
+int SyncWiiuUpdateList(const fs::path& rom) {
+  std::error_code ec;
+  const fs::path archives = UpdateArchives(rom), pak = archives / "update.pak";
+  if (!fs::exists(pak, ec)) return UndoWiiuUpdateList(rom) ? 0 : -1;  // drops a record left behind
+  const bool merged = fs::exists(UpdateListRecord(archives), ec);
+  if (!WiiuFigures::Installed(rom)) return !merged || UndoWiiuUpdateList(rom) ? 0 : -1;
+  PackagePairs own;
+  if (auto list = ReadPackageListOf(rom / "archives" / "permanent.pak")) {
+    own = std::move(list->pairs);
+  } else {
+    HubWarn("Wii U figures: rom's package list didn't read");
+    return -1;
+  }
+  if (auto list = ReadPackageListOf(pak); !list) {
+    HubWarn("Wii U figures: the title update's package list didn't read");
+    return -1;
+  } else if (PackageListHasAll(list->pairs, own)) {
+    return 0;  // merged before, or rom's list has nothing the update's lacks
+  }
+  // Merged with an earlier rom list (or the update copied in again since): the update's own list first.
+  if (merged && !UndoWiiuUpdateList(rom)) return -1;
+  auto list = ReadPackageListOf(pak);
+  if (!list) return -1;
+  const PackagePairs both = MergePackageLists(own, list->pairs);
+  auto data = WritePackageList(list->data, both);
+  if (!data) return -1;
+  fs::create_directories(archives / kBackupDir, ec);
+  if (!WriteChanges(pak, list->archive, UpdateListRecord(archives), {Change{list->index, std::move(*data), {}}})) {
+    HubWarn("Wii U figures: couldn't write the title update's package list (the game running?)");
+    return -1;
+  }
+  const int added = int(both.size() - list->pairs.size());
+  HubLog("Wii U figures: the title update's package list has rom's too, " + std::to_string(added) + " entries added");
+  return added;
+}
+
+bool UndoWiiuUpdateList(const fs::path& rom) {
+  std::error_code ec;
+  const fs::path archives = UpdateArchives(rom);
+  if (!fs::exists(UpdateListRecord(archives), ec)) return true;
+  if (!UpdateListRecordFits(archives, archives / "update.pak")) {
+    fs::remove(UpdateListRecord(archives), ec);
+    fs::remove(archives / kBackupDir, ec);  // only when nothing else is in it
+    HubLog("Wii U figures: the title update changed since its package list was merged; its old record is dropped");
+    return true;
+  }
+  int restored = 0;
+  if (!Restore(archives, &restored, kWiiuStep)) {
+    HubWarn("Wii U figures: couldn't put the title update's package list back (the game running?)");
+    return false;
+  }
+  fs::remove(archives / kBackupDir, ec);  // only when nothing else is in it
+  HubLog("Wii U figures: the title update's package list is its own again");
+  return true;
 }
 
 std::string ImportedLanguage(const fs::path& rom) {

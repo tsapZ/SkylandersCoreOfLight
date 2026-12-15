@@ -842,6 +842,9 @@ void LauncherUi::Start(size_t index) {
       return;
   }
   music_.Stop();
+  // The title update's package list in step with the Wii U figures (ImaginatorsRecomp #19): an update set up after
+  // them, or the figures put in by an older launcher. Two short reads; a write only when they differ.
+  if (index == ImaginatorsIndex() || index == SuperChargersIndex()) SyncWiiuUpdateList(found_[index].rom);
   void* process = nullptr;
   std::string error;
   // The saves as they are before the game touches them (unchanged ones aren't copied again).

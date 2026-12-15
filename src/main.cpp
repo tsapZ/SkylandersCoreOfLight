@@ -91,6 +91,7 @@ struct LaunchOptions {
   std::string sc_language;
   std::string im_language;
   std::string wiiu_figures;
+  std::filesystem::path wiiu_update_list;
   bool fullscreen_arg = false;
   bool test_crash = false;
 };
@@ -118,6 +119,7 @@ constexpr const char* kUsage =
     "  --sc_language=<spec>      SuperChargers language import (test)\n"
     "  --im_language=<spec>      Imaginators language import (test)\n"
     "  --wiiu_figures=<spec>     Wii U figures test\n"
+    "  --wiiu_update_list=<dir>  the title update's package list in step with the Wii U figures (test)\n"
     "  --ds3_package_zip=<zip>   a 3DS screen game package from a local ZIP\n"
     "  --test_crash              crash on purpose, to see the crash lines (test)\n"
     "  --                        everything after it is a positional disc path\n";
@@ -177,6 +179,9 @@ ParseResult ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts,
         // A test of the Wii U figures (wiiu_figures.h) without the window: "<sc|im>|<Wii U folder>|<game folder>" or
         // "<sc|im>|restore|<game folder>".
         opts.wiiu_figures = arg.substr(15);
+      } else if (arg.starts_with("--wiiu_update_list=")) {
+        // The title update's package list (language_import.h SyncWiiuUpdateList) for a game folder, without the window.
+        opts.wiiu_update_list = coreoflight::PathFromUtf8(arg.substr(19));
       } else if (arg == "--fullscreen") {
         // Fullscreen for this start, whatever the setting says (Steam's launch options on a
         // handheld or a TV setup such as Bazzite; a colleague's wish, 2026-10-23).
@@ -323,6 +328,11 @@ int RunHeadlessTools(const LaunchOptions& opts) {
     const std::string summary = job.TakeSummary();
     coreoflight::HubLog("wiiu figures test: " + summary);
     return summary.empty() ? 1 : 0;
+  }
+  if (!opts.wiiu_update_list.empty()) {
+    const int added = coreoflight::SyncWiiuUpdateList(opts.wiiu_update_list / "rom");
+    coreoflight::HubLog("wiiu update list test: " + std::to_string(added));
+    return added < 0 ? 1 : 0;
   }
   return -1;
 }
