@@ -12,12 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Games you install from here start in your system's language (French, Spanish, Italian and more, where the disc has it) while the launcher's language is on Automatic (#239).",
-     "Spiele, die du hier installierst, starten in der Sprache deines Systems (Franz\xC3\xB6" "sisch, Spanisch, Italienisch und mehr, wenn die Disc sie hat), solange die Sprache des Launchers auf Automatisch steht (#239)."},
-    {"Installing several games in a row works again: the queue no longer drops a setup that has just finished downloading (#236).",
-     "Mehrere Spiele nacheinander installieren klappt wieder: Die Warteschlange verliert kein gerade heruntergeladenes Setup mehr (#236)."},
-    {"Profile names that start with an accented or Cyrillic letter show that letter on the start screen's badge.",
-     "Profilnamen, die mit einem Akzent- oder kyrillischen Buchstaben beginnen, zeigen ihn im Abzeichen auf dem Startbildschirm."},
+    {"Starting a game that is already running (from a shortcut, say) now brings it to the front instead of opening a second copy on the same saves.",
+     "Ein Spiel, das schon l\xC3\xA4" "uft (etwa \xC3\xBC" "ber eine Verkn\xC3\xBC" "pfung gestartet), kommt jetzt nach vorn, statt eine zweite Kopie auf denselben Spielst\xC3\xA4" "nden zu \xC3\xB6" "ffnen."},
+    {"\"Export my data\" also takes the saves of Imaginators' title update.",
+     "\"Meine Daten exportieren\" nimmt jetzt auch die Spielst\xC3\xA4" "nde des Imaginators-Titelupdates mit."},
 };
 
 }  // namespace coreoflight
