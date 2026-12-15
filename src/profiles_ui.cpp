@@ -70,7 +70,7 @@ float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* but
   return x + TextWidth(font, size, label) + size * 1.2f;
 }
 
-// The figure files in a profile's folder, as the games count them (not their backup copies).
+// The figure files in a profile's folder, as the games count them (not their copies of real toys, see RealToys).
 std::vector<fs::path> FigureFiles(const Profile& p) {
   std::vector<fs::path> files;
   std::error_code ec;
@@ -145,7 +145,7 @@ void ProfilesScreen::Load() {
     }
     gamerscores_.push_back(score);
     platinums_.push_back(platinums);
-    figure_counts_.push_back(int(FigureFiles(p).size()));
+    figure_counts_.push_back(int(FigureFiles(p).size() + RealToys(p).size()));
     std::string saves;
     for (size_t i = 0; found_ && i < found_->size() && i < AllGames().size(); ++i) {
       if ((*found_)[i].exe.empty() || !HasSave(p, (*found_)[i].exe)) continue;
@@ -163,7 +163,8 @@ void ProfilesScreen::Message(const std::string& text) {
 }
 
 void ProfilesScreen::StartPictureChoice() {
-  // The profile's own Skylanders first, then each game's hero: those a game has left a picture of.
+  // The profile's own Skylanders first (its files, then the real toys the games have seen on a portal, Core of Light
+  // #247), then each game's hero: those a game has left a picture of.
   const Profile& p = profiles_[selected_];
   std::vector<std::pair<uint16_t, uint16_t>> candidates;
   for (const fs::path& file : FigureFiles(p)) {
@@ -171,6 +172,7 @@ void ProfilesScreen::StartPictureChoice() {
       candidates.emplace_back(sp::ReadFigureId(*data), sp::ReadFigureVariant(*data));
     }
   }
+  for (const auto& toy : RealToys(p)) candidates.push_back(toy);
   for (const Game& game : AllGames()) candidates.emplace_back(game.hero_id, game.hero_variant);
   pictures_.clear();
   std::set<std::pair<uint16_t, uint16_t>> seen;
@@ -624,6 +626,14 @@ void ProfilesScreen::Draw(float width, float height) {
       }
       if (left) picture_ = (picture_ + pictures_.size() - 1) % pictures_.size();
       if (right) picture_ = (picture_ + 1) % pictures_.size();
+      // Ten at a time through a big collection (a player with 300 toys), stopping at the ends.
+      const bool many = pictures_.size() > 10;
+      if (many && (pressed(ImGuiKey_GamepadL1) || pressed(ImGuiKey_Q) || pressed(ImGuiKey_PageUp))) {
+        picture_ -= std::min<size_t>(picture_, 10);
+      }
+      if (many && (pressed(ImGuiKey_GamepadR1) || pressed(ImGuiKey_E) || pressed(ImGuiKey_PageDown))) {
+        picture_ = std::min(picture_ + 10, pictures_.size() - 1);
+      }
       draw_panel(330 * u);
       const float x = panel.x + 28 * u, w = panel_w - 56 * u;
       Text(dl, bold_, 28 * u, {x, panel.y + 22 * u}, kGold, german_ ? "Bild des Profils" : "The profile's picture");
@@ -666,6 +676,7 @@ void ProfilesScreen::Draw(float width, float height) {
       }
       hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Nehmen" : "Take it");
       hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Kein Bild" : "No picture");
+      if (many) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Zehnerschritte" : "By tens");
       hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
       break;
     }

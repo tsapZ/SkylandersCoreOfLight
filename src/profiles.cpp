@@ -302,6 +302,35 @@ sp::FigureData StartedOver(const sp::FigureData& data, bool new_serial, const fs
   return out;
 }
 
+std::vector<std::pair<uint16_t, uint16_t>> RealToys(const Profile& p) {
+  struct Toy {
+    bool read = false;
+    uint32_t number = 0;  // the first four bytes of block 0, as the games' bridge names a toy
+    std::pair<uint16_t, uint16_t> id;
+  };
+  static std::map<fs::path, Toy> cache;  // the launcher's one thread draws and loads its screens
+  std::map<uint32_t, std::pair<uint16_t, uint16_t>> toys;
+  std::error_code ec;
+  for (fs::recursive_directory_iterator it(ProfileFiguresDir(p), ec), end; it != end; it.increment(ec)) {
+    if (ec) break;
+    if (!it->is_regular_file(ec) || !IsRealToySubpath(it->path()) || !IsFigureFile(it->path())) continue;
+    Toy& toy = cache[it->path()];
+    if (!toy.read) {
+      const auto data = sp::LoadFigureFile(it->path());
+      if (!data) continue;  // being written right now, or not a figure: tried again next time
+      toy.number = uint32_t((*data)[0]) | (uint32_t((*data)[1]) << 8) | (uint32_t((*data)[2]) << 16) |
+                   (uint32_t((*data)[3]) << 24);
+      toy.id = {sp::ReadFigureId(*data), sp::ReadFigureVariant(*data)};
+      toy.read = true;
+    }
+    toys.emplace(toy.number, toy.id);
+  }
+  std::vector<std::pair<uint16_t, uint16_t>> ids;
+  for (const auto& [number, id] : toys) ids.push_back(id);
+  std::sort(ids.begin(), ids.end());
+  return ids;
+}
+
 int CopyFigures(const Profile& from, const Profile& to, bool as_new) {
   const fs::path source = ProfileFiguresDir(from), target = ProfileFiguresDir(to);
   if (source == target) return 0;

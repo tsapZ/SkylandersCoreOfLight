@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "portal/figure_file.h"
@@ -66,6 +67,10 @@ void AddPlaySeconds(const Profile& p, const std::string& game_key, uint64_t seco
 // new figures (the same Skylanders back at the start, new serial numbers). Figures already there
 // stay. The number copied.
 int CopyFigures(const Profile& from, const Profile& to, bool as_new);
+// The real toys the games have read from a portal for this profile, as figure id and variant, one per toy and in id
+// order: the games keep a copy of each in Figures/real, sometimes more than one (a chase copy), told apart by the
+// toy's number. Each copy is read once; a toy's number and id never change.
+std::vector<std::pair<uint16_t, uint16_t>> RealToys(const Profile& p);
 
 // A figure as it comes out of the box: a blank figure of the same toy and variant, with its serial
 // or a new one (`new_serial`, for a new profile's copies). An Imaginators toy is signed by its maker,
