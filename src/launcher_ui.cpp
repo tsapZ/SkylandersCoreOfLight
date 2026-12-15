@@ -469,7 +469,8 @@ void LauncherUi::CountAchievements() {
   last_saved_.clear();
   play_seconds_.clear();
   for (size_t i = 0; i < AllGames().size(); ++i) {
-    achievements_.push_back(LoadAchievements(AllGames()[i], ActiveProfile()));
+    achievements_.push_back(
+        LoadAchievements(AllGames()[i], ActiveProfile(), i < found_.size() ? found_[i].exe : std::filesystem::path()));
     play_seconds_.push_back(PlaySeconds(ActiveProfile(), AllGames()[i].key));
     last_saved_.push_back(i < found_.size() && !found_[i].exe.empty() ? LastSaved(ActiveProfile(), found_[i].exe)
                                                                         : 0);
@@ -3618,7 +3619,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
       const std::filesystem::path exe = found_[settings_game_].exe;
       std::error_code ec;
       uintmax_t removed = 0;
-      for (const std::filesystem::path& dir : {SkylandersDir() / GameFolderName(exe) / "cache" / "shaders",
+      const std::filesystem::path folder = SkylandersDir() / GameFolderName(exe);
+      for (const std::filesystem::path& dir : {folder / "cache" / "shaders",
+                                               (std::filesystem::path(folder) += " Update") / "cache" / "shaders",
                                                DocumentsDir() / UserDataName(exe) / "cache" / "shaders"}) {
         const uintmax_t n = std::filesystem::remove_all(dir, ec);
         if (!ec && n != static_cast<uintmax_t>(-1)) removed += n;
@@ -3766,7 +3769,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   // RB / E: the chosen game's achievements (achievements_ui.h).
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false) || ImGui::IsKeyPressed(ImGuiKey_E, false)) {
-    achievements_screen_.Open(selected_);
+    achievements_screen_.Open(selected_, &found_);
   }
   // RT / S: the chosen game's saves and their copies (saves_ui.h).
   if ((ImGui::IsKeyPressed(ImGuiKey_GamepadR2, false) || ImGui::IsKeyPressed(ImGuiKey_S, false)) &&

@@ -12,12 +12,14 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Wii U figures work with Imaginators' and SuperChargers' title updates too: the update's own list of the game's files gets them as well (ImaginatorsRecomp #19).",
-     "Die Wii-U-Figuren gehen jetzt auch mit den Titel-Updates von Imaginators und SuperChargers: Die eigene Dateiliste des Updates bekommt sie ebenfalls (ImaginatorsRecomp #19)."},
-    {"\"Check game files\" no longer calls the files the Wii U figures option replaced wrong.",
-     "\"Spieldateien pr\xC3\xBC" "fen\" h\xC3\xA4" "lt die Dateien, die die Wii-U-Figuren ersetzt haben, nicht mehr f\xC3\xBC" "r fehlerhaft."},
-    {"SuperChargers' language row names the disc's languages in the launcher's language, as Imaginators' does.",
-     "Die Sprachzeile von SuperChargers nennt die Sprachen der Disc in der Sprache des Launchers, wie die von Imaginators."},
+    {"A profile's picture can be any figure now: all the pictures of the games you've set up, your own figures first, then each game's (#247).",
+     "Das Bild eines Profils kann jetzt jede Figur sein: alle Bilder der Spiele, die du eingerichtet hast, zuerst deine eigenen Figuren, dann die jedes Spiels (#247)."},
+    {"Profiles count your real toys too, every one you have had on the portal in a game (#247).",
+     "Profile z\xC3\xA4hlen jetzt auch deine echten Figuren mit, jede, die in einem Spiel auf dem Portal stand (#247)."},
+    {"\"Export my data\" also takes the saves of Trap Team's and SuperChargers' title updates.",
+     "\"Meine Daten exportieren\" nimmt jetzt auch die Spielst\xC3\xA4nde der Titel-Updates von Trap Team und SuperChargers mit."},
+    {"With a game's title update, Saves, the automatic backups and the achievements show what you play with the update.",
+     "Mit dem Titel-Update eines Spiels zeigen Spielst\xC3\xA4nde, automatische Sicherungen und Erfolge das, was du mit dem Update spielst."},
 };
 
 }  // namespace coreoflight

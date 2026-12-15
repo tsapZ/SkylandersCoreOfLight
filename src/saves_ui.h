@@ -36,6 +36,7 @@ class SavesScreen {
   bool open_ = false;
   size_t game_ = 0;
   std::filesystem::path exe_;
+  bool update_ = false;  // the game plays with its title update: these are that one's saves (GameDataFolder)
   std::filesystem::path background_;
   std::vector<SaveSlot> slots_;
   std::vector<SaveCopy> copies_;  // of the chosen save

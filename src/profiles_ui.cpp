@@ -16,6 +16,7 @@
 #include "imgui.h"
 #include "imgui_internal.h"  // ImTextCharToUtf8
 #include "platform.h"
+#include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
 #include "textures.h"
 
@@ -70,7 +71,7 @@ float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* but
   return x + TextWidth(font, size, label) + size * 1.2f;
 }
 
-// The figure files in a profile's folder, as the games count them (not their backup copies).
+// The figure files in a profile's folder, as the games count them (not their copies of real toys, see RealToys).
 std::vector<fs::path> FigureFiles(const Profile& p) {
   std::vector<fs::path> files;
   std::error_code ec;
@@ -138,14 +139,15 @@ void ProfilesScreen::Load() {
   for (const Profile& p : profiles_) {
     uint32_t score = 0;
     int platinums = 0;
-    for (const Game& game : AllGames()) {
-      const GameAchievements a = LoadAchievements(game, p);
+    for (size_t i = 0; i < AllGames().size(); ++i) {
+      const GameAchievements a = LoadAchievements(
+          AllGames()[i], p, found_ && i < found_->size() ? (*found_)[i].exe : std::filesystem::path());
       score += a.gamerscore;
       platinums += a.platinum ? 1 : 0;
     }
     gamerscores_.push_back(score);
     platinums_.push_back(platinums);
-    figure_counts_.push_back(int(FigureFiles(p).size()));
+    figure_counts_.push_back(int(FigureFiles(p).size() + RealToys(p).size()));
     std::string saves;
     for (size_t i = 0; found_ && i < found_->size() && i < AllGames().size(); ++i) {
       if ((*found_)[i].exe.empty() || !HasSave(p, (*found_)[i].exe)) continue;
@@ -163,7 +165,8 @@ void ProfilesScreen::Message(const std::string& text) {
 }
 
 void ProfilesScreen::StartPictureChoice() {
-  // The profile's own Skylanders first, then each game's hero: those a game has left a picture of.
+  // The profile's own Skylanders first (its files, then the real toys the games have seen on a portal, Core of Light
+  // #247), then each game's hero: those a game has left a picture of.
   const Profile& p = profiles_[selected_];
   std::vector<std::pair<uint16_t, uint16_t>> candidates;
   for (const fs::path& file : FigureFiles(p)) {
@@ -171,24 +174,184 @@ void ProfilesScreen::StartPictureChoice() {
       candidates.emplace_back(sp::ReadFigureId(*data), sp::ReadFigureVariant(*data));
     }
   }
+  for (const auto& toy : RealToys(p)) candidates.push_back(toy);
   for (const Game& game : AllGames()) candidates.emplace_back(game.hero_id, game.hero_variant);
-  pictures_.clear();
+  const auto all = AllFigurePictures();
+  auto choice = [&](uint16_t id, uint16_t variant, PictureTab& tab) {
+    const auto it = all.find({id, variant});
+    const fs::path file = it != all.end() ? it->second : FigurePicture(id, variant);
+    if (file.empty()) return;
+    const auto* info = sp::FindSkylander(id, variant);
+    tab.pictures.push_back({id, variant, info ? std::string(info->name) : std::string(), file});
+  };
+  picture_tabs_.clear();
+  PictureTab own{german_ ? "Deine Figuren" : "Your figures", {}};
   std::set<std::pair<uint16_t, uint16_t>> seen;
   for (const auto& c : candidates) {
-    if (!seen.insert(c).second || FigurePicture(c.first, c.second).empty()) continue;
-    pictures_.push_back(c);
+    if (seen.insert(c).second) choice(c.first, c.second, own);
   }
-  if (pictures_.empty()) {
+  if (!own.pictures.empty()) picture_tabs_.push_back(std::move(own));
+  // Then every figure the games have a picture of, each under its own game, in the catalog's order (Core of Light
+  // #247, the owner: no need to have had the figure on the portal).
+  for (const Game& game : AllGames()) {
+    PictureTab tab{german_ ? game.name_de : game.name_en, {}};
+    for (const auto& info : sp::AllSkylanders()) {
+      if (info.game != game.name_en || info.category == "Unreleased" || !all.contains({info.id, info.variant})) continue;
+      choice(info.id, info.variant, tab);
+    }
+    if (!tab.pictures.empty()) picture_tabs_.push_back(std::move(tab));
+  }
+  if (picture_tabs_.empty()) {
     Message(german_ ? "Noch keine Bilder: jedes Spiel legt die Bilder seiner Figuren ab, wenn es einmal "
                       "ein paar Minuten lief."
                     : "No pictures yet: each game leaves its figures' pictures once it ran for a few minutes.");
     return;
   }
-  picture_ = 0;
-  for (size_t i = 0; i < pictures_.size(); ++i) {
-    if (p.has_picture && pictures_[i] == std::make_pair(p.picture_id, p.picture_variant)) picture_ = i;
+  // On the picture it has, in the first tab that shows it.
+  picture_tab_ = 0;
+  picture_ = picture_scroll_ = 0;
+  bool found = !p.has_picture;
+  for (size_t t = 0; t < picture_tabs_.size() && !found; ++t) {
+    const auto& pictures = picture_tabs_[t].pictures;
+    for (size_t i = 0; i < pictures.size() && !found; ++i) {
+      if (pictures[i].id != p.picture_id || pictures[i].variant != p.picture_variant) continue;
+      picture_tab_ = t;
+      picture_ = int(i);
+      found = true;
+    }
   }
   mode_ = Mode::kPicture;
+}
+
+void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height, float u) {
+  if (picture_tabs_.empty() || selected_ >= profiles_.size()) {
+    mode_ = Mode::kList;
+    return;
+  }
+  const ImGuiIO& io = ImGui::GetIO();
+  auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
+  auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
+  auto inside = [&](ImVec2 a, ImVec2 b) {
+    return io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y;
+  };
+  const bool click = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+
+  // Over the whole screen: the cards would leave room for one row.
+  dl->AddRectFilledMultiColor({0, 0}, {width, height}, Rgba(10, 22, 60), Rgba(10, 22, 60), Rgba(3, 7, 22),
+                              Rgba(3, 7, 22));
+  const float left = 48 * u, grid_w = width - 96 * u;
+  Text(dl, bold_, 22 * u, {left, 34 * u}, kDim, Fit(bold_, 22 * u, profiles_[selected_].name, grid_w));
+  Text(dl, bold_, 44 * u, {left - 2 * u, 60 * u}, kGold, german_ ? "Bild ausw\xC3\xA4hlen" : "Choose a picture");
+
+  // The tabs, in smaller letters when the window is too narrow for them.
+  const size_t tabs = picture_tabs_.size();
+  size_t tab = picture_tab_;
+  if (tabs > 1) {
+    if (pressed(ImGuiKey_GamepadL1) || pressed(ImGuiKey_Q) || pressed(ImGuiKey_PageUp)) tab = (tab + tabs - 1) % tabs;
+    if (pressed(ImGuiKey_GamepadR1) || pressed(ImGuiKey_E) || pressed(ImGuiKey_PageDown)) tab = (tab + 1) % tabs;
+  }
+  float ts = 20 * u, pad = 18 * u, need = 0;
+  for (const PictureTab& t : picture_tabs_) need += TextWidth(bold_, ts, t.label) + 2 * pad + 8 * u;
+  if (need > grid_w) {
+    ts *= grid_w / need;
+    pad *= grid_w / need;
+  }
+  const float tab_y = 126 * u, tab_h = 40 * u;
+  float tx = left;
+  for (size_t t = 0; t < tabs; ++t) {
+    const float tw = TextWidth(bold_, ts, picture_tabs_[t].label) + 2 * pad;
+    const ImVec2 a{tx, tab_y}, b{tx + tw, tab_y + tab_h};
+    if (click && inside(a, b)) tab = t;
+    const bool on = t == tab;
+    dl->AddRectFilled(a, b, on ? kGold : inside(a, b) ? Rgba(70, 80, 150, 245) : Rgba(36, 44, 96, 235), 20 * u);
+    Text(dl, bold_, ts, {a.x + pad, a.y + (tab_h - ts) * 0.5f - 1 * u}, on ? Rgba(60, 35, 0) : kWhite,
+         picture_tabs_[t].label);
+    tx += tw + 8 * u;
+  }
+  if (tab != picture_tab_) {
+    picture_tab_ = tab;
+    picture_ = picture_scroll_ = 0;
+  }
+
+  // The grid: the pictures only, the chosen one's name under it.
+  const std::vector<PictureChoice>& pictures = picture_tabs_[picture_tab_].pictures;
+  const int n = int(pictures.size());
+  const float gap = 12 * u, top = 190 * u, bottom = height - 138 * u;
+  const int cols = std::max(1, int(std::ceil((grid_w + gap) / (118 * u + gap))));
+  const float tile = (grid_w + gap) / cols - gap;  // the whole width
+  const int rows_visible = std::max(1, int((bottom - top + gap) / (tile + gap)));
+  if (pressed(ImGuiKey_LeftArrow) || pressed(ImGuiKey_GamepadDpadLeft) || pressed(ImGuiKey_GamepadLStickLeft)) {
+    --picture_;
+  }
+  if (pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight)) {
+    ++picture_;
+  }
+  if (pressed(ImGuiKey_UpArrow) || pressed(ImGuiKey_GamepadDpadUp) || pressed(ImGuiKey_GamepadLStickUp)) {
+    picture_ -= picture_ >= cols ? cols : 0;
+  }
+  if (pressed(ImGuiKey_DownArrow) || pressed(ImGuiKey_GamepadDpadDown) || pressed(ImGuiKey_GamepadLStickDown)) {
+    // Into a shorter last row: its last picture; on the last row it stays.
+    if (picture_ / cols < (n - 1) / cols) picture_ = std::min(picture_ + cols, n - 1);
+  }
+  if (io.MouseWheel != 0) picture_ -= int(io.MouseWheel) * cols;
+  if (pressed(ImGuiKey_Home)) picture_ = 0;
+  if (pressed(ImGuiKey_End)) picture_ = n - 1;
+  picture_ = std::clamp(picture_, 0, n - 1);
+  // The rows follow the chosen picture only when it leaves them, as on the figures screen.
+  const int row = picture_ / cols, rows = (n + cols - 1) / cols;
+  picture_scroll_ = std::clamp(picture_scroll_, row - rows_visible + 1, row);
+  picture_scroll_ = std::clamp(picture_scroll_, 0, std::max(0, rows - rows_visible));
+  bool taken = false;
+  for (int i = picture_scroll_ * cols; i < std::min(n, (picture_scroll_ + rows_visible) * cols); ++i) {
+    const ImVec2 a{left + (i % cols) * (tile + gap), top + (i / cols - picture_scroll_) * (tile + gap)};
+    const ImVec2 b{a.x + tile, a.y + tile};
+    if (inside(a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0 || click)) {
+      picture_ = i;
+      taken = click && io.MouseClickedCount[0] == 1;  // not a double-click's second one on the card's button
+    }
+    const bool chosen = i == picture_;
+    dl->AddRectFilled(a, b, chosen ? Rgba(60, 70, 140, 240) : Rgba(24, 30, 70, 235), 16 * u);
+    if (const ImTextureID texture = LoadTexture(pictures[size_t(i)].file)) {
+      const float in = 6 * u;
+      dl->AddImageRounded(texture, {a.x + in, a.y + in}, {b.x - in, b.y - in}, {0, 0}, {1, 1}, kWhite, 12 * u);
+    }
+    if (chosen) dl->AddRect(a, b, kGold, 16 * u, 0, 4 * u);
+  }
+  if (rows > rows_visible) {
+    const float bar_x = width - 30 * u, bar_h = rows_visible * (tile + gap) - gap;
+    const float knob = std::max(24 * u, bar_h * rows_visible / rows);
+    const float at = top + (bar_h - knob) * picture_scroll_ / float(rows - rows_visible);
+    dl->AddRectFilled({bar_x, top}, {bar_x + 6 * u, top + bar_h}, Rgba(36, 44, 96, 235), 3 * u);
+    dl->AddRectFilled({bar_x, at}, {bar_x + 6 * u, at + knob}, kDim, 3 * u);
+  }
+  const PictureChoice& now = pictures[size_t(picture_)];
+  char count[32];
+  std::snprintf(count, sizeof(count), "%d / %d", picture_ + 1, n);
+  const float cw = TextWidth(regular_, 18 * u, count);
+  Text(dl, bold_, 24 * u, {left, height - 116 * u}, kWhite, Fit(bold_, 24 * u, now.name, grid_w - cw - 24 * u));
+  Text(dl, regular_, 18 * u, {left + grid_w - cw, height - 112 * u}, kDim, count);
+
+  const bool take = taken || once(ImGuiKey_Enter) || once(ImGuiKey_KeypadEnter) || once(ImGuiKey_GamepadFaceDown);
+  if (take || once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X)) {
+    Profile p = profiles_[selected_];
+    p.has_picture = take;
+    if (take) {
+      p.picture_id = now.id;
+      p.picture_variant = now.variant;
+    }
+    SaveProfile(p);
+    if (p.id == ActiveProfile().id) changed_ = true;
+    Load();
+    mode_ = Mode::kList;
+  } else if (once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight)) {
+    mode_ = Mode::kList;
+  }
+  float hx = left;
+  const float hy = height - 52 * u;
+  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Nehmen" : "Take it");
+  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Kein Bild" : "No picture");
+  if (tabs > 1) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Spiel" : "Game");
+  Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
 }
 
 void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, bool selected) {
@@ -617,58 +780,9 @@ void ProfilesScreen::Draw(float width, float height) {
       hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
       break;
     }
-    case Mode::kPicture: {
-      if (pictures_.empty()) {
-        mode_ = Mode::kList;
-        break;
-      }
-      if (left) picture_ = (picture_ + pictures_.size() - 1) % pictures_.size();
-      if (right) picture_ = (picture_ + 1) % pictures_.size();
-      draw_panel(330 * u);
-      const float x = panel.x + 28 * u, w = panel_w - 56 * u;
-      Text(dl, bold_, 28 * u, {x, panel.y + 22 * u}, kGold, german_ ? "Bild des Profils" : "The profile's picture");
-      // The chosen picture big, its neighbours small at the sides.
-      const float cy = panel.y + 180 * u;
-      const int m = int(pictures_.size());
-      for (int d = -2; d <= 2; ++d) {
-        // Each picture once: with few, not on both sides.
-        if (d != 0 && (d < 0 ? -2 * d >= m : 2 * d > m)) continue;
-        const size_t i = size_t(((int(picture_) + d) % m + m) % m);
-        const float radius = d == 0 ? 90 * u : 46 * u;
-        const ImVec2 c{panel.x + panel_w * 0.5f + d * 150 * u, cy};
-        const fs::path file = FigurePicture(pictures_[i].first, pictures_[i].second);
-        dl->AddCircleFilled(c, radius, Rgba(40, 50, 100));
-        if (const ImTextureID texture = LoadTexture(file)) {
-          dl->AddImageRounded(texture, {c.x - radius, c.y - radius}, {c.x + radius, c.y + radius}, {0, 0}, {1, 1},
-                              d == 0 ? kWhite : Rgba(255, 255, 255, 120), radius);
-        }
-        if (d == 0) dl->AddCircle(c, radius, kGold, 64, 4 * u);
-      }
-      char count[32];
-      std::snprintf(count, sizeof(count), "%zu / %zu", picture_ + 1, pictures_.size());
-      Centered(dl, regular_, 18 * u, panel.x, panel_w, panel.y + 290 * u, kDim, count);
-      (void)w;
-      if (confirm || once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X)) {
-        Profile p = profiles_[selected_];
-        if (confirm) {
-          p.has_picture = true;
-          p.picture_id = pictures_[picture_].first;
-          p.picture_variant = pictures_[picture_].second;
-        } else {
-          p.has_picture = false;
-        }
-        SaveProfile(p);
-        if (p.id == ActiveProfile().id) changed_ = true;
-        Load();
-        mode_ = Mode::kList;
-      } else if (back) {
-        mode_ = Mode::kList;
-      }
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Nehmen" : "Take it");
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Kein Bild" : "No picture");
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    case Mode::kPicture:
+      DrawPictureChoice(dl, width, height, u);
       break;
-    }
     case Mode::kDelete: {
       draw_panel(270 * u);
       const float x = panel.x + 28 * u, w = panel_w - 56 * u;

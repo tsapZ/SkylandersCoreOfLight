@@ -100,18 +100,20 @@ void AchievementsScreen::Init(ImFont* regular, ImFont* bold, bool german) {
   german_ = german;
 }
 
-void AchievementsScreen::Open(size_t game) {
+void AchievementsScreen::Open(size_t game, const std::vector<Found>* found) {
+  found_ = found;
   game_ = std::min(game, AllGames().size() - 1);
   open_ = true;
   Load();
 }
 
 void AchievementsScreen::Load() {
-  list_ = LoadAchievements(AllGames()[game_], ActiveProfile());
+  const std::filesystem::path exe = found_ && game_ < found_->size() ? (*found_)[game_].exe : std::filesystem::path();
+  list_ = LoadAchievements(AllGames()[game_], ActiveProfile(), exe);
   selected_ = 0;
   scroll_ = 0;
   info_ = false;
-  gem_list_ = LoadSoulGems(AllGames()[game_], ActiveProfile());
+  gem_list_ = LoadSoulGems(AllGames()[game_], ActiveProfile(), exe);
   gem_slot_ = 0;
 }
 

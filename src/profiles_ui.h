@@ -12,6 +12,7 @@
 #include "games.h"
 #include "profiles.h"
 
+struct ImDrawList;
 struct ImFont;
 
 namespace coreoflight {
@@ -31,6 +32,7 @@ class ProfilesScreen {
   void Load();
   void DrawCard(size_t index, float x, float y, float w, float h, bool selected);
   void StartPictureChoice();
+  void DrawPictureChoice(ImDrawList* dl, float width, float height, float u);
   void Message(const std::string& text);
 
   ImFont* regular_ = nullptr;
@@ -53,8 +55,19 @@ class ProfilesScreen {
   // The on-screen keyboard of kName: the key the pad is on, capitals (on for the first letter).
   int osk_row_ = 1, osk_col_ = 0;
   bool osk_caps_ = true;
-  std::vector<std::pair<uint16_t, uint16_t>> pictures_;  // the choice for kPicture
-  size_t picture_ = 0;
+  // The choice for kPicture: the profile's own figures, then every figure of a game, a tab each.
+  struct PictureChoice {
+    uint16_t id, variant;
+    std::string name;
+    std::filesystem::path file;
+  };
+  struct PictureTab {
+    std::string label;
+    std::vector<PictureChoice> pictures;
+  };
+  std::vector<PictureTab> picture_tabs_;
+  size_t picture_tab_ = 0;
+  int picture_ = 0, picture_scroll_ = 0;
   std::string message_;
   double message_until_ = 0;
 };

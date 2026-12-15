@@ -204,6 +204,18 @@ void FindRom(const fs::path& exe, fs::path& workdir, fs::path& rom) {
   rom = workdir / "rom";
 }
 
+}  // namespace
+
+bool HasTitleUpdate(const fs::path& exe) {
+  if (!exe.has_parent_path()) return false;
+  if (!IsFile(exe.parent_path() / ((fs::path(exe.stem()) += "_update") += exe.extension()))) return false;
+  fs::path workdir, rom;
+  FindRom(exe, workdir, rom);
+  return IsFile(workdir / "update" / "default.xexp");
+}
+
+namespace {
+
 // Where the game's installer put it: InstallLocation of its uninstall entry (per user, else for
 // everyone), wherever that is (a library folder, a folder chosen in the setup).
 fs::path InstalledByEntry(const Game& game) {
@@ -813,6 +825,37 @@ fs::path FigurePicture(uint16_t id, uint16_t variant) {
     }
   }
   return {};
+}
+
+std::map<std::pair<uint16_t, uint16_t>, fs::path> AllFigurePictures() {
+  // The folders read once each (asking FigurePicture for every figure there is would be thousands of file checks).
+  std::map<std::pair<uint16_t, uint16_t>, fs::path> pictures;
+  const fs::path roots[] = {ProfilePicturesDir(ActiveProfile()), MainFiguresDir().parent_path() / "Pictures"};
+  for (size_t i = kGames.size(); i-- > 0;) {
+    for (const fs::path& root : roots) {
+      std::error_code ec;
+      for (fs::directory_iterator it(root / PathFromUtf8(kGames[i].name_en), ec), end; !ec && it != end;
+           it.increment(ec)) {
+        unsigned id = 0, variant = 0;
+        int read = 0;
+        const std::string name = PathUtf8(it->path().filename());
+        if (std::sscanf(name.c_str(), "%u-%u.png%n", &id, &variant, &read) != 2 || size_t(read) != name.size() ||
+            id > 0xFFFF || variant > 0xFFFF) {
+          continue;
+        }
+        // FigurePicture's order: the figure's own game, then the newest game's (read first here).
+        const std::pair<uint16_t, uint16_t> key{uint16_t(id), uint16_t(variant)};
+        const auto* info = skylanders::portal::FindSkylander(key.first, key.second);
+        const auto known = pictures.find(key);
+        if (known == pictures.end()) {
+          pictures.emplace(key, it->path());
+        } else if (info && info->game == kGames[i].name_en && known->second.parent_path().filename() != it->path().parent_path().filename()) {
+          known->second = it->path();
+        }
+      }
+    }
+  }
+  return pictures;
 }
 
 int CountFigures() {

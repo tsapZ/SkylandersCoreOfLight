@@ -59,7 +59,9 @@ bool RestoreSave(const Profile& p, const Game& game, const SaveSlot& slot, const
 int AutoBackup(const Profile& p, const Game& game, const std::filesystem::path& exe, size_t keep = 10);
 // Why the last copy or restore failed, for the message.
 std::string LastSaveError();
-// Where the launcher's copies of the profile's saves of the game are.
-std::filesystem::path BackupsDir(const Profile& p, const Game& game);
+// Where the launcher's copies of the profile's saves of the game are. `update`: the copies of the saves it plays with
+// its title update, in a folder of their own ("imaginators update"): a save the update changed doesn't load without
+// it, and the saves of both have the same names.
+std::filesystem::path BackupsDir(const Profile& p, const Game& game, bool update);
 
 }  // namespace coreoflight

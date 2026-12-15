@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "portal/figure_file.h"
@@ -50,6 +51,12 @@ bool DeleteProfile(const Profile& p, bool to_recycle_bin = true);
 // The profile's figure folder and its games' picture folder (Skylanders\Pictures).
 std::filesystem::path ProfileFiguresDir(const Profile& p);
 std::filesystem::path ProfilePicturesDir(const Profile& p);
+// The folder the game keeps the profile's saves, achievements and Soul Gems in now: "<game> Update" beside the
+// game's own when it plays with its title update (HasTitleUpdate) and that folder has its save folder, which the
+// update's first start copies from the game's; else the game's own.
+std::filesystem::path GameDataFolder(const Profile& p, const std::filesystem::path& exe);
+// Whether a folder, or a save folder below one, is a title update's ("<game> Update").
+bool InUpdateFolder(const Profile& p, const std::filesystem::path& folder);
 // Whether the profile has a save of the game (its user data's save folder has something).
 bool HasSave(const Profile& p, const std::filesystem::path& exe);
 // When the profile last saved the game: the newest file in that save folder, as a Windows file
@@ -66,6 +73,10 @@ void AddPlaySeconds(const Profile& p, const std::string& game_key, uint64_t seco
 // new figures (the same Skylanders back at the start, new serial numbers). Figures already there
 // stay. The number copied.
 int CopyFigures(const Profile& from, const Profile& to, bool as_new);
+// The real toys the games have read from a portal for this profile, as figure id and variant, one per toy and in id
+// order: the games keep a copy of each in Figures/real, sometimes more than one (a chase copy), told apart by the
+// toy's number. Each copy is read once; a toy's number and id never change.
+std::vector<std::pair<uint16_t, uint16_t>> RealToys(const Profile& p);
 
 // A figure as it comes out of the box: a blank figure of the same toy and variant, with its serial
 // or a new one (`new_serial`, for a new profile's copies). An Imaginators toy is signed by its maker,

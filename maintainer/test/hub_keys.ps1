@@ -13,6 +13,10 @@
 param([Parameter(Mandatory = $true)][string]$Docs, [Parameter(Mandatory = $true)][string]$Out,
       [Parameter(Mandatory = $true)][string]$Keys, [string]$Extra = "", [string]$Exe = "",
       [string]$Size = "", [int]$X = 0)
+# An unknown key name ended a run in the middle, its later pictures missing (RETURN for ENTER, 2026-12-15): said first.
+$known = "^(LEFT|UP|RIGHT|DOWN|ENTER|ESC|BACK|SPACE|TAB|HOME|END|PAGEUP|PAGEDOWN|F2|[A-Z0-9]|\d+|(shot|wait|move|click|rclick|wheel):.+)$"
+$bad = @($Keys.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ -notmatch $known })
+if ($bad) { throw "unknown keys: $($bad -join ', ') (names: LEFT UP RIGHT DOWN ENTER ESC BACK SPACE TAB HOME END PAGEUP PAGEDOWN F2, a letter, a key number)" }
 $exe = if ($Exe) { $Exe } else { (Resolve-Path (Join-Path $PSScriptRoot "..\..\out\build\release\coreoflight.exe")).Path }
 if ($Docs -match '\\Documents\\?$') { throw "-Docs must be a scratch folder, not the real Documents" }
 Add-Type -AssemblyName System.Drawing
@@ -66,7 +70,8 @@ function Shot([string]$name) {
   [W5]::PrintWindow($h, $dc, 3) | Out-Null
   $g.ReleaseHdc($dc); $g.Dispose(); $bmp.Save((Join-Path $Out "$name.png")); $bmp.Dispose()
 }
-$names = @{ "LEFT" = 37; "UP" = 38; "RIGHT" = 39; "DOWN" = 40; "ENTER" = 13; "ESC" = 27; "BACK" = 8; "SPACE" = 32; "TAB" = 9 }
+$names = @{ "LEFT" = 37; "UP" = 38; "RIGHT" = 39; "DOWN" = 40; "ENTER" = 13; "ESC" = 27; "BACK" = 8; "SPACE" = 32; "TAB" = 9;
+            "HOME" = 36; "END" = 35; "PAGEUP" = 33; "PAGEDOWN" = 34; "F2" = 113 }
 foreach ($k in $Keys.Split(",")) {
   $k = $k.Trim()
   if ($k.StartsWith("shot:")) { Start-Sleep -Milliseconds 700; Shot $k.Substring(5); continue }

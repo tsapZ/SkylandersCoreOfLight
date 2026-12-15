@@ -27,9 +27,10 @@ namespace {
 // again are left out: shader caches, pictures, HD texture packs.
 constexpr std::string_view kDataFolders[] = {"Figures", "Backups", "Profiles", "Spyro's Adventure", "Giants",
                                              "Swap Force", "Trap Team", "SuperChargers", "Imaginators",
-                                             // Imaginators' title update keeps its saves apart (skylanders-portal
-                                             // xex/title_update.h, 2026-12-15).
-                                             "Imaginators Update"};
+                                             // The title updates keep their saves apart (skylanders-portal
+                                             // xex/title_update.h, 2026-12-15): the games that have an update exe
+                                             // (maintainer/skylanders.py, "_update").
+                                             "Trap Team Update", "SuperChargers Update", "Imaginators Update"};
 constexpr std::string_view kDataFiles[] = {"coreoflight.toml", "playtime.txt", "owned.txt"};
 // .one_copy.lock: the Linux claim of a game's folder (skylanders-portal one_copy), the pid of a copy that ran.
 constexpr std::string_view kLeftOut[] = {"cache", "Pictures", "Textures", ".one_copy.lock"};
@@ -288,7 +289,7 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
   const Profile profile = ActiveProfile();
   const Game info = AllGames()[game];
   const fs::path exe = found.exe;
-  const fs::path user_data = profile.root / GameFolderName(exe);
+  const fs::path user_data = GameDataFolder(profile, exe);
   const fs::path figures_dir = figures ? ProfileFiguresDir(profile) : fs::path();
   std::thread([shared, profile, info, exe, user_data, figures_dir, german] {
     std::string summary;
@@ -508,7 +509,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     }
     one_game_exe_ = games[size_t(one_game_)].exe;
     const Profile profile = ActiveProfile();
-    const fs::path user_data = profile.root / GameFolderName(one_game_exe_);
+    const fs::path user_data = GameDataFolder(profile, one_game_exe_);
     std::vector<std::string> in_file;  // the save folders in the file: <title id>/00000001/<save>
     for (Item& item : items_) {
       if (!item.save) continue;
@@ -581,7 +582,7 @@ void DataTransfer::StartImport(bool replace_settings) {
     if (one_game >= 0) {
       const Game& game = AllGames()[size_t(one_game)];
       const std::vector<SaveSlot> slots = ListSaves(profile, one_game_exe);
-      const fs::path user_data = profile.root / GameFolderName(one_game_exe);
+      const fs::path user_data = GameDataFolder(profile, one_game_exe);
       const fs::path stage = user_data / "import-new", holding = user_data / "import-old";
       auto entry = [&](const Item& item) -> const char* {  // an entry's bytes in `zip`, nullptr if it doesn't fit
         const auto* bytes = reinterpret_cast<const unsigned char*>(zip.data());

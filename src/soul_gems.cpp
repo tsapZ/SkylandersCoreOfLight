@@ -12,11 +12,12 @@
 
 namespace coreoflight {
 
-SoulGemList LoadSoulGems(const Game& game, const Profile& profile) {
+SoulGemList LoadSoulGems(const Game& game, const Profile& profile, const std::filesystem::path& exe) {
   namespace fs = std::filesystem;
   char title[16];
   std::snprintf(title, sizeof(title), "%08X", game.title_id);
-  const fs::path file = profile.root / GameFolderName(fs::path(game.exe)) / "soul_gems" / (std::string(title) + ".txt");
+  const fs::path data = GameDataFolder(profile, exe.empty() ? fs::path(game.exe) : exe);
+  const fs::path file = data / "soul_gems" / (std::string(title) + ".txt");
   std::ifstream in(file, std::ios::binary);
   if (!in) return {};
   const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());

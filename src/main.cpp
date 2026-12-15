@@ -912,6 +912,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     g_context->OMSetRenderTargets(1, &g_target, nullptr);
     g_context->ClearRenderTargetView(g_target, clear);
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+    coreoflight::DropUnusedTextures();
     g_swap_chain->Present(1, 0);
     if (void* started = ui.TakeStartedProcess()) {
       game = static_cast<HANDLE>(started);  // hidden once its window is up (above)
@@ -1271,6 +1272,7 @@ int main(int argc, char* argv[]) {
     glClearColor(0.01f, 0.03f, 0.09f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    coreoflight::DropUnusedTextures();
     SDL_GL_SwapWindow(window);
 
     if (void* started = ui->TakeStartedProcess()) {
