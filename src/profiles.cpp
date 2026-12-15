@@ -198,15 +198,28 @@ fs::path ProfilePicturesDir(const Profile& p) {
   return IsMainProfile(p) ? MainFiguresDir().parent_path() / "Pictures" : p.root / "Pictures";
 }
 
+fs::path GameDataFolder(const Profile& p, const fs::path& exe) {
+  const fs::path folder = p.root / GameFolderName(exe);
+  if (!HasTitleUpdate(exe)) return folder;
+  const fs::path update = fs::path(folder) += " Update";
+  std::error_code ec;
+  return fs::is_directory(update / kSaveFolder, ec) ? update : folder;
+}
+
+bool InUpdateFolder(const Profile& p, const fs::path& folder) {
+  const fs::path relative = folder.lexically_relative(p.root);
+  return !relative.empty() && PathUtf8(*relative.begin()).ends_with(" Update");
+}
+
 bool HasSave(const Profile& p, const fs::path& exe) {
   std::error_code ec;
-  const fs::path saves = p.root / GameFolderName(exe) / kSaveFolder;
+  const fs::path saves = GameDataFolder(p, exe) / kSaveFolder;
   return fs::is_directory(saves, ec) && !fs::is_empty(saves, ec);
 }
 
 uint64_t LastSaved(const Profile& p, const fs::path& exe) {
   std::error_code ec;
-  const fs::path saves = p.root / GameFolderName(exe) / kSaveFolder;
+  const fs::path saves = GameDataFolder(p, exe) / kSaveFolder;
   uint64_t newest = 0;
   for (fs::recursive_directory_iterator it(saves, ec), end; it != end; it.increment(ec)) {
     if (ec) break;

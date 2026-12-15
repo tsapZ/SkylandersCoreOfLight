@@ -138,8 +138,9 @@ void ProfilesScreen::Load() {
   for (const Profile& p : profiles_) {
     uint32_t score = 0;
     int platinums = 0;
-    for (const Game& game : AllGames()) {
-      const GameAchievements a = LoadAchievements(game, p);
+    for (size_t i = 0; i < AllGames().size(); ++i) {
+      const GameAchievements a = LoadAchievements(
+          AllGames()[i], p, found_ && i < found_->size() ? (*found_)[i].exe : std::filesystem::path());
       score += a.gamerscore;
       platinums += a.platinum ? 1 : 0;
     }

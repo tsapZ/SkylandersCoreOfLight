@@ -217,5 +217,9 @@ std::string StoredFolder(const std::filesystem::path& dir);
 std::filesystem::path FolderFromStored(const std::string& text);
 // A game's folder in it, by its exe ("Spyro's Adventure" for ssarecompiled.exe).
 std::filesystem::path GameFolderName(const std::filesystem::path& exe);
+// Whether the game hands over to its title update's exe when it starts, as far as files tell: <exe>_update beside it
+// and a default.xexp in update\ beside its rom folder (skylanders-portal xex/title_update.h; the game also checks
+// both files' hashes). `exe` with its folder; a bare name is no.
+bool HasTitleUpdate(const std::filesystem::path& exe);
 
 }  // namespace coreoflight

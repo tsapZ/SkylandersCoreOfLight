@@ -5,8 +5,10 @@
 // switch the game, Y shows the game's Soul Gems per save slot instead.
 
 #include <cstddef>
+#include <vector>
 
 #include "achievements.h"
+#include "games.h"
 #include "soul_gems.h"
 
 struct ImFont;
@@ -21,8 +23,8 @@ void DrawPlatinumTrophy(ImDrawList* dl, float x, float y, float size, bool earne
 class AchievementsScreen {
  public:
   void Init(ImFont* regular, ImFont* bold, bool german);
-  // Opens on a game (its index in AllGames), read again from the files.
-  void Open(size_t game);
+  // Opens on a game (its index in AllGames), read again from the files. `found`: where the games are, kept.
+  void Open(size_t game, const std::vector<Found>* found);
   bool is_open() const { return open_; }
   void Draw(float width, float height);
 
@@ -34,6 +36,7 @@ class AchievementsScreen {
   bool german_ = false;
   bool open_ = false;
   size_t game_ = 0;
+  const std::vector<Found>* found_ = nullptr;
   GameAchievements list_;
   int selected_ = 0, scroll_ = 0;
   bool info_ = false;  // the chosen achievement shown large (A; B closes it)

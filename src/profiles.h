@@ -51,6 +51,12 @@ bool DeleteProfile(const Profile& p, bool to_recycle_bin = true);
 // The profile's figure folder and its games' picture folder (Skylanders\Pictures).
 std::filesystem::path ProfileFiguresDir(const Profile& p);
 std::filesystem::path ProfilePicturesDir(const Profile& p);
+// The folder the game keeps the profile's saves, achievements and Soul Gems in now: "<game> Update" beside the
+// game's own when it plays with its title update (HasTitleUpdate) and that folder has its save folder, which the
+// update's first start copies from the game's; else the game's own.
+std::filesystem::path GameDataFolder(const Profile& p, const std::filesystem::path& exe);
+// Whether a folder, or a save folder below one, is a title update's ("<game> Update").
+bool InUpdateFolder(const Profile& p, const std::filesystem::path& folder);
 // Whether the profile has a save of the game (its user data's save folder has something).
 bool HasSave(const Profile& p, const std::filesystem::path& exe);
 // When the profile last saved the game: the newest file in that save folder, as a Windows file

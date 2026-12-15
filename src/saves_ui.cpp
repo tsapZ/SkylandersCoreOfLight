@@ -134,6 +134,7 @@ void SavesScreen::Open(size_t game, const std::filesystem::path& exe, std::files
 }
 
 void SavesScreen::Load() {
+  update_ = InUpdateFolder(ActiveProfile(), GameDataFolder(ActiveProfile(), exe_));
   slots_ = ListSaves(ActiveProfile(), exe_);
   slot_ = std::clamp(slot_, 0, std::max(0, int(slots_.size()) - 1));
   copy_counts_.clear();
@@ -172,6 +173,10 @@ void SavesScreen::Draw(float width, float height) {
        german_ ? "Hier sicherst du deine Spielst\xC3\xA4nde und holst bei Bedarf eine \xC3\xA4ltere Version zur\xC3\xBC" "ck."
                : "Back up your saves here, or bring back an older version when you need it.",
        width - 96 * u);
+  if (update_) {
+    const std::string note = german_ ? "Die Spielst\xC3\xA4nde mit dem Titel-Update" : "The saves with the title update";
+    Text(dl, bold_, 19 * u, {width - 48 * u - TextWidth(bold_, 19 * u, note), 106 * u}, kGold, note);
+  }
 
   const float left = 48 * u, top = 150 * u, bottom = height - 80 * u;
   const float col_w = (width - 2 * left - 24 * u) * 0.5f;
@@ -210,7 +215,8 @@ void SavesScreen::Draw(float width, float height) {
     // Y: the backups' folder in Explorer.
     if (Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_Y)) {
       std::error_code ec;
-      const std::filesystem::path dir = BackupsDir(ActiveProfile(), game);
+      const bool update = InUpdateFolder(ActiveProfile(), GameDataFolder(ActiveProfile(), exe_));
+      const std::filesystem::path dir = BackupsDir(ActiveProfile(), game, update);
       std::filesystem::create_directories(dir, ec);
       OpenInFileManager(dir);
     }

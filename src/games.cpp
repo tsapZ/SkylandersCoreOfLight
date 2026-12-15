@@ -204,6 +204,18 @@ void FindRom(const fs::path& exe, fs::path& workdir, fs::path& rom) {
   rom = workdir / "rom";
 }
 
+}  // namespace
+
+bool HasTitleUpdate(const fs::path& exe) {
+  if (!exe.has_parent_path()) return false;
+  if (!IsFile(exe.parent_path() / ((fs::path(exe.stem()) += "_update") += exe.extension()))) return false;
+  fs::path workdir, rom;
+  FindRom(exe, workdir, rom);
+  return IsFile(workdir / "update" / "default.xexp");
+}
+
+namespace {
+
 // Where the game's installer put it: InstallLocation of its uninstall entry (per user, else for
 // everyone), wherever that is (a library folder, a folder chosen in the setup).
 fs::path InstalledByEntry(const Game& game) {
