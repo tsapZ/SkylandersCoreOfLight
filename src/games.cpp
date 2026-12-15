@@ -19,6 +19,7 @@
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
+#include "portal/one_copy.h"
 #ifndef _WIN32
 #include "game_install.h"
 #endif
@@ -367,6 +368,53 @@ bool StartGame(const Found& game, std::string& error, void** process) {
   }
   *process = spawned;
   return true;
+}
+
+void* TakeRunningGame(const Found& game, bool& running) {
+  // The folder the game itself claims: --user_data_root from ProfileArgs, else its own default, which is the main
+  // profile's root (SkylandersDir) and the game's folder name there. A title update's exe (Imaginators) claims
+  // "<folder> Update" beside it, and the normal exe lets its own claim go when it hands over to that one.
+  const fs::path folder = ActiveProfile().root / GameFolderName(game.exe);
+  skylanders::DataFolderHolder holder = skylanders::FindDataFolderHolder(folder);
+  if (!holder.held) holder = skylanders::FindDataFolderHolder(fs::path(folder) += " Update");
+  running = holder.held;
+  if (!holder.held || !holder.pid) return nullptr;
+#ifdef _WIN32
+  // What the launcher's watch needs: its id, its end and its exit code.
+  HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, holder.pid);
+  if (!process) return nullptr;
+  // Its window: the games draw into an SDL window ("SDL_app").
+  struct Find {
+    DWORD pid;
+    HWND window;
+  } find{holder.pid, nullptr};
+  EnumWindows(
+      [](HWND hwnd, LPARAM p) -> BOOL {
+        auto* f = reinterpret_cast<Find*>(p);
+        DWORD owner = 0;
+        GetWindowThreadProcessId(hwnd, &owner);
+        wchar_t name[32] = L"";
+        if (owner != f->pid || !GetClassNameW(hwnd, name, 32) || std::wcscmp(name, L"SDL_app") != 0) return TRUE;
+        f->window = hwnd;
+        return FALSE;
+      },
+      reinterpret_cast<LPARAM>(&find));
+  // Without its window the copy is on its way out (a slow save, Wine hanging on exit, the old process of an F4
+  // restart): taken, the launcher would hide and wait for a process with no window to come back on (code review
+  // 2026-12-15). So the start goes the normal way: the new copy's own guard waits the old one out, or says it hangs.
+  if (!find.window) {
+    CloseHandle(process);
+    running = false;
+    return nullptr;
+  }
+  // To the front, out of the taskbar if minimized. The launcher is the foreground program (the press that started
+  // this), so Windows lets it hand that on.
+  if (IsIconic(find.window)) ShowWindow(find.window, SW_RESTORE);
+  SetForegroundWindow(find.window);
+  return process;
+#else
+  return nullptr;
+#endif
 }
 
 void SetInstallDir(const fs::path& dir) { g_install_dir = dir; }
