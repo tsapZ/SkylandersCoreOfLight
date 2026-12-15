@@ -126,6 +126,7 @@ set(COREOFLIGHT_SOURCES
   src/zip_extract.cpp
   src/wua_unpack.cpp
   src/wiiu_figures.cpp
+  src/wiiu_manifest.cpp
   ${IMGUI_DIR}/imgui.cpp
   ${IMGUI_DIR}/imgui_draw.cpp
   ${IMGUI_DIR}/imgui_tables.cpp
@@ -208,6 +209,11 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME disc_id COMMAND coreoflight_disc_id_test)
   # Which DLLs a game's exe needs and which are gone (Core of Light #146): synthetic PE images.
+  add_executable(coreoflight_wiiu_manifest_test tests/wiiu_manifest_test.cpp src/wiiu_manifest.cpp)
+  target_include_directories(coreoflight_wiiu_manifest_test PRIVATE src)
+  target_compile_features(coreoflight_wiiu_manifest_test PRIVATE cxx_std_20)
+  add_test(NAME wiiu_manifest COMMAND coreoflight_wiiu_manifest_test)
+
   add_executable(coreoflight_pe_imports_test tests/pe_imports_test.cpp src/pe_imports.cpp)
   target_include_directories(coreoflight_pe_imports_test PRIVATE src)
   target_compile_features(coreoflight_pe_imports_test PRIVATE cxx_std_20)

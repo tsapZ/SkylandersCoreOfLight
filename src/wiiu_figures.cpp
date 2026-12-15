@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <fstream>
 #include <functional>
+#include <iterator>
+#include <optional>
 #include <string_view>
 #include <thread>
 #include <utility>
@@ -471,14 +473,29 @@ bool WiiuFigures::LooksLikeWiiuGame(const fs::path& folder) {
          folder.filename() == "archives";
 }
 
-bool WiiuFigures::Replaced(const fs::path& rom, const std::string& path) {
-  std::error_code ec;
-  const fs::path game = rom.parent_path();
-  const fs::path rel = fs::path("rom") / fs::path(std::u8string(path.begin(), path.end()));
-  for (WiiuFigures::Game g : {Game::kSuperChargers, Game::kImaginators}) {
-    if (fs::is_regular_file(game / ToolFor(g).backup / rel, ec)) return true;
+const WiiuFigures::Changes::File* WiiuFigures::Changes::Find(const std::string& path) const {
+  for (const File& file : files) {
+    if (file.path == path) return &file;
   }
-  return false;
+  return nullptr;
+}
+
+bool WiiuFigures::Changes::Wrote(const std::string& path, const fs::path& file) const {
+  const File* changed = Find(path);
+  return changed && !changed->new_sha256.empty() && Sha256FileHex(file) == changed->new_sha256;
+}
+
+WiiuFigures::Changes WiiuFigures::ChangesIn(const fs::path& rom) {
+  Changes changes;
+  const fs::path game = rom.parent_path();
+  for (WiiuFigures::Game g : {Game::kSuperChargers, Game::kImaginators}) {
+    const fs::path backup = game / ToolFor(g).backup;
+    std::ifstream in(backup / "manifest.json", std::ios::binary);
+    if (!in) continue;
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    ParseWiiuManifest(text, backup, changes.files);
+  }
+  return changes;
 }
 
 bool WiiuFigures::Installed(const fs::path& rom) {
