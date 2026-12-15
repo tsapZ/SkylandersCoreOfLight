@@ -307,7 +307,7 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
     const ImVec2 b{a.x + tile, a.y + tile};
     if (inside(a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0 || click)) {
       picture_ = i;
-      taken = click;
+      taken = click && io.MouseClickedCount[0] == 1;  // not a double-click's second one on the card's button
     }
     const bool chosen = i == picture_;
     dl->AddRectFilled(a, b, chosen ? Rgba(60, 70, 140, 240) : Rgba(24, 30, 70, 235), 16 * u);
