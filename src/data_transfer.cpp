@@ -27,9 +27,10 @@ namespace {
 // again are left out: shader caches, pictures, HD texture packs.
 constexpr std::string_view kDataFolders[] = {"Figures", "Backups", "Profiles", "Spyro's Adventure", "Giants",
                                              "Swap Force", "Trap Team", "SuperChargers", "Imaginators",
-                                             // Imaginators' title update keeps its saves apart (skylanders-portal
-                                             // xex/title_update.h, 2026-12-15).
-                                             "Imaginators Update"};
+                                             // The title updates keep their saves apart (skylanders-portal
+                                             // xex/title_update.h, 2026-12-15): the games that have an update exe
+                                             // (maintainer/skylanders.py, "_update").
+                                             "Trap Team Update", "SuperChargers Update", "Imaginators Update"};
 constexpr std::string_view kDataFiles[] = {"coreoflight.toml", "playtime.txt", "owned.txt"};
 // .one_copy.lock: the Linux claim of a game's folder (skylanders-portal one_copy), the pid of a copy that ran.
 constexpr std::string_view kLeftOut[] = {"cache", "Pictures", "Textures", ".one_copy.lock"};
