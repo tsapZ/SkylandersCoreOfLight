@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <fstream>
 #include <functional>
+#include <iterator>
+#include <optional>
 #include <string_view>
 #include <thread>
 #include <utility>
@@ -471,6 +473,31 @@ bool WiiuFigures::LooksLikeWiiuGame(const fs::path& folder) {
          folder.filename() == "archives";
 }
 
+const WiiuFigures::Changes::File* WiiuFigures::Changes::Find(const std::string& path) const {
+  for (const File& file : files) {
+    if (file.path == path) return &file;
+  }
+  return nullptr;
+}
+
+bool WiiuFigures::Changes::Wrote(const std::string& path, const fs::path& file) const {
+  const File* changed = Find(path);
+  return changed && !changed->new_sha256.empty() && Sha256FileHex(file) == changed->new_sha256;
+}
+
+WiiuFigures::Changes WiiuFigures::ChangesIn(const fs::path& rom) {
+  Changes changes;
+  const fs::path game = rom.parent_path();
+  for (WiiuFigures::Game g : {Game::kSuperChargers, Game::kImaginators}) {
+    const fs::path backup = game / ToolFor(g).backup;
+    std::ifstream in(backup / "manifest.json", std::ios::binary);
+    if (!in) continue;
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    ParseWiiuManifest(text, backup, changes.files);
+  }
+  return changes;
+}
+
 bool WiiuFigures::Installed(const fs::path& rom) {
   std::error_code ec;
   const fs::path game = rom.parent_path();
@@ -600,6 +627,11 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     };
     std::string error;
     if (!EnsurePackage(*s, german, error)) return Finish(*s, error);
+    // The title update's own package list back first (ImaginatorsRecomp #19); it gets the new conversion's below.
+    if (!UndoWiiuUpdateList(rom)) {
+      return end(german ? std::string(tool.name_de) + " l\xC3\xA4sst sich gerade nicht \xC3\xA4ndern (l\xC3\xA4uft es noch?)."
+                        : std::string(tool.name_en) + " can't be changed right now (is it still running?).");
+    }
     fs::path source = wiiu;
     float tool_from = 0.3f;
     if (IsWuaFile(wiiu)) {
@@ -680,8 +712,13 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
       const int texts = PointWiiuTextAtImport(rom);
       HubLog("Wii U figures: " + std::to_string(texts) + " text(s) in " + imported);
     }
-    end(german ? std::string("Die Wii-U-Figuren sind in ") + tool.name_de + ": im Portalmen\xC3\xBC unter Nintendo."
-               : std::string("The Wii U figures are in ") + tool.name_en + ": in the portal menu under Nintendo.");
+    // A title update reads its own package list: it gets the Wii U characters' entries too (ImaginatorsRecomp #19).
+    // If that fails (the game running), the next start from here does it.
+    const bool update_list = SyncWiiuUpdateList(rom) >= 0;
+    end(german ? std::string("Die Wii-U-Figuren sind in ") + tool.name_de + ": im Portalmen\xC3\xBC unter Nintendo." +
+                     (update_list ? "" : " Das Titel-Update bekommt sie beim n\xC3\xA4" "chsten Start von hier.")
+               : std::string("The Wii U figures are in ") + tool.name_en + ": in the portal menu under Nintendo." +
+                     (update_list ? "" : " The title update gets them at the next start from here."));
   }).detach();
 }
 
@@ -701,6 +738,11 @@ void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& e
     if (game == Game::kImaginators && !UndoWiiuText(rom)) {
       return Finish(*s, german ? "Imaginators l\xC3\xA4sst sich gerade nicht \xC3\xA4ndern (l\xC3\xA4uft es noch?)."
                                : "Imaginators can't be changed right now (is it still running?).");
+    }
+    // The title update's own package list back too (ImaginatorsRecomp #19): it names the Wii U characters' files.
+    if (!UndoWiiuUpdateList(rom)) {
+      return Finish(*s, german ? std::string(tool.name_de) + " l\xC3\xA4sst sich gerade nicht \xC3\xA4ndern (l\xC3\xA4uft es noch?)."
+                               : std::string(tool.name_en) + " can't be changed right now (is it still running?).");
     }
     SetStep(*s, german ? "Lege die Originaldateien zur\xC3\xBC" "ck" : "Putting the original files back");
     ToolOutput out{*s, 0.3f, 0.99f, {}};

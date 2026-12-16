@@ -51,7 +51,17 @@ REPOS = [g.repo for g in GAMES] + [HUB]
 # (set up once: a clone or worktree of the game with its submodules); `release.py build` brings it to the main
 # checkout's commits, builds it and puts the exe in out\siblings\<triple>\, where the package recipes take it.
 # 2026-11-26: SuperChargers' French / Dutch and Scandinavian discs (Core of Light #135, #118).
-SIBLINGS = {"SuperChargersRecomp": ["superchargersrecompiled_fr_nl_nordic"]}
+# 2026-12-14: Imaginators' title update 1.1.0 (skylanders-portal src/xex/title_update.h): its exe is built from a
+# checkout whose rom\ holds the US disc and the update's default.xexp.
+SIBLINGS = {"SuperChargersRecomp": ["superchargersrecompiled_fr_nl_nordic", "superchargersrecompiled_update"],
+            "ImaginatorsRecomp": ["imaginatorsrecompiled_update"],
+            "TrapTeamRecomp": ["trapteamrecompiled_update"]}
+# A sibling made from a title update's code: the game's hooks name the disc's addresses, so after each sync its
+# config\ and src\ are moved to the update's code with this map from the game's repository
+# (maintainer/tools/title_update_addresses.py; an address without a line stops the build).
+SIBLING_ADDRESS_MAPS = {"imaginatorsrecompiled_update": "config/title_update_addresses.txt",
+                        "superchargersrecompiled_update": "config/title_update_addresses.txt",
+                        "trapteamrecompiled_update": "config/title_update_addresses.txt"}
 
 # The shared submodules and the branch each repository follows.
 SUBMODULES = {

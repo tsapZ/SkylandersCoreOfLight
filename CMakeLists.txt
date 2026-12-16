@@ -11,7 +11,7 @@ endif()
 
 # The launcher's version: the problem report names it, tools/package_installer.ps1 builds the
 # installer with it, and updates from GitHub Releases (#17) will compare against it.
-set(COREOFLIGHT_VERSION "0.7.0-beta.2")
+set(COREOFLIGHT_VERSION "0.7.0-beta.6")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -125,9 +125,11 @@ set(COREOFLIGHT_SOURCES
   src/gpu_tier.cpp
   src/portable.cpp
   src/language_import.cpp
+  src/package_list.cpp
   src/zip_extract.cpp
   src/wua_unpack.cpp
   src/wiiu_figures.cpp
+  src/wiiu_manifest.cpp
   ${IMGUI_DIR}/imgui.cpp
   ${IMGUI_DIR}/imgui_draw.cpp
   ${IMGUI_DIR}/imgui_tables.cpp
@@ -210,6 +212,11 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME disc_id COMMAND coreoflight_disc_id_test)
   # Which DLLs a game's exe needs and which are gone (Core of Light #146): synthetic PE images.
+  add_executable(coreoflight_wiiu_manifest_test tests/wiiu_manifest_test.cpp src/wiiu_manifest.cpp)
+  target_include_directories(coreoflight_wiiu_manifest_test PRIVATE src)
+  target_compile_features(coreoflight_wiiu_manifest_test PRIVATE cxx_std_20)
+  add_test(NAME wiiu_manifest COMMAND coreoflight_wiiu_manifest_test)
+
   add_executable(coreoflight_pe_imports_test tests/pe_imports_test.cpp src/pe_imports.cpp)
   target_include_directories(coreoflight_pe_imports_test PRIVATE src)
   target_compile_features(coreoflight_pe_imports_test PRIVATE cxx_std_20)
@@ -224,6 +231,12 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_exit_code_text_test PRIVATE src)
   target_compile_features(coreoflight_exit_code_text_test PRIVATE cxx_std_20)
   add_test(NAME exit_code_text COMMAND coreoflight_exit_code_text_test)
+  # The games' package list (package_list.h, ImaginatorsRecomp #19): a hand-made list read, written back, grown;
+  # real lists can be given as arguments.
+  add_executable(coreoflight_package_list_test tests/package_list_test.cpp src/package_list.cpp)
+  target_include_directories(coreoflight_package_list_test PRIVATE src)
+  target_compile_features(coreoflight_package_list_test PRIVATE cxx_std_20)
+  add_test(NAME package_list COMMAND coreoflight_package_list_test)
   # Which Linux graphics card is the games' one: an NVIDIA card over a Ryzen's graphics (#163).
   add_executable(coreoflight_gpu_card_pick_test tests/gpu_card_pick_test.cpp)
   target_include_directories(coreoflight_gpu_card_pick_test PRIVATE src)

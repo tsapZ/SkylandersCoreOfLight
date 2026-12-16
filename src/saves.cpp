@@ -31,7 +31,7 @@ uint64_t NewestFile(const fs::path& dir) {
   return newest;
 }
 
-fs::path UserData(const Profile& p, const fs::path& exe) { return p.root / GameFolderName(exe); }
+fs::path UserData(const Profile& p, const fs::path& exe) { return GameDataFolder(p, exe); }
 
 // The save folder and its header as the SDK's manifest names them, relative to the user data.
 std::string RelativeSave(const SaveSlot& slot) {
@@ -80,8 +80,9 @@ std::string NowName() {
 
 std::string LastSaveError() { return g_error; }
 
-fs::path BackupsDir(const Profile& p, const Game& game) {
-  return SkylandersDir() / "Backups" / game.key / (p.id.empty() ? fs::path("main") : Utf8Path(p.id));
+fs::path BackupsDir(const Profile& p, const Game& game, bool update) {
+  return SkylandersDir() / "Backups" / (std::string(game.key) + (update ? " update" : "")) /
+         (p.id.empty() ? fs::path("main") : Utf8Path(p.id));
 }
 
 int SaveFolderNumber(const std::string& name) {
@@ -142,7 +143,8 @@ std::vector<SaveCopy> ListCopies(const Profile& p, const Game& game, const fs::p
     copies.push_back({previous, NewestFile(previous / "package"), true, false, false});
   }
   std::vector<SaveCopy> own;
-  for (fs::directory_iterator it(BackupsDir(p, game) / slot.folder.filename(), ec), end; it != end; it.increment(ec)) {
+  const fs::path backups = BackupsDir(p, game, InUpdateFolder(p, slot.folder));
+  for (fs::directory_iterator it(backups / slot.folder.filename(), ec), end; it != end; it.increment(ec)) {
     if (ec) break;
     if (!fs::is_directory(it->path() / "package", ec)) continue;
     own.push_back({it->path(), NewestFile(it->path() / "package"), false,
@@ -158,9 +160,10 @@ bool BackupSave(const Profile& p, const Game& game, const SaveSlot& slot, const 
   std::error_code ec;
   // Two copies of saves with the same name in the same second (the same save name under two title ids,
   // backed up one after the other by an import) get their own folders (code review t18, 2026-11-26).
-  fs::path to = BackupsDir(p, game) / slot.folder.filename() / Utf8Path(NowName());
+  const fs::path backups = BackupsDir(p, game, InUpdateFolder(p, slot.folder));
+  fs::path to = backups / slot.folder.filename() / Utf8Path(NowName());
   for (int n = 2; fs::exists(to, ec) && n < 100; ++n) {
-    to = BackupsDir(p, game) / slot.folder.filename() / Utf8Path(NowName() + " (" + std::to_string(n) + ")");
+    to = backups / slot.folder.filename() / Utf8Path(NowName() + " (" + std::to_string(n) + ")");
   }
   // A copy that fails half way is deleted again: ListCopies would offer its empty package as a copy to put back.
   auto failed = [&](const std::error_code& why, const fs::path& path) {

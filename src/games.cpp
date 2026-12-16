@@ -19,6 +19,7 @@
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
+#include "portal/one_copy.h"
 #ifndef _WIN32
 #include "game_install.h"
 #endif
@@ -203,6 +204,18 @@ void FindRom(const fs::path& exe, fs::path& workdir, fs::path& rom) {
   rom = workdir / "rom";
 }
 
+}  // namespace
+
+bool HasTitleUpdate(const fs::path& exe) {
+  if (!exe.has_parent_path()) return false;
+  if (!IsFile(exe.parent_path() / ((fs::path(exe.stem()) += "_update") += exe.extension()))) return false;
+  fs::path workdir, rom;
+  FindRom(exe, workdir, rom);
+  return IsFile(workdir / "update" / "default.xexp");
+}
+
+namespace {
+
 // Where the game's installer put it: InstallLocation of its uninstall entry (per user, else for
 // everyone), wherever that is (a library folder, a folder chosen in the setup).
 fs::path InstalledByEntry(const Game& game) {
@@ -367,6 +380,53 @@ bool StartGame(const Found& game, std::string& error, void** process) {
   }
   *process = spawned;
   return true;
+}
+
+void* TakeRunningGame(const Found& game, bool& running) {
+  // The folder the game itself claims: --user_data_root from ProfileArgs, else its own default, which is the main
+  // profile's root (SkylandersDir) and the game's folder name there. A title update's exe (Imaginators) claims
+  // "<folder> Update" beside it, and the normal exe lets its own claim go when it hands over to that one.
+  const fs::path folder = ActiveProfile().root / GameFolderName(game.exe);
+  skylanders::DataFolderHolder holder = skylanders::FindDataFolderHolder(folder);
+  if (!holder.held) holder = skylanders::FindDataFolderHolder(fs::path(folder) += " Update");
+  running = holder.held;
+  if (!holder.held || !holder.pid) return nullptr;
+#ifdef _WIN32
+  // What the launcher's watch needs: its id, its end and its exit code.
+  HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, holder.pid);
+  if (!process) return nullptr;
+  // Its window: the games draw into an SDL window ("SDL_app").
+  struct Find {
+    DWORD pid;
+    HWND window;
+  } find{holder.pid, nullptr};
+  EnumWindows(
+      [](HWND hwnd, LPARAM p) -> BOOL {
+        auto* f = reinterpret_cast<Find*>(p);
+        DWORD owner = 0;
+        GetWindowThreadProcessId(hwnd, &owner);
+        wchar_t name[32] = L"";
+        if (owner != f->pid || !GetClassNameW(hwnd, name, 32) || std::wcscmp(name, L"SDL_app") != 0) return TRUE;
+        f->window = hwnd;
+        return FALSE;
+      },
+      reinterpret_cast<LPARAM>(&find));
+  // Without its window the copy is on its way out (a slow save, Wine hanging on exit, the old process of an F4
+  // restart): taken, the launcher would hide and wait for a process with no window to come back on (code review
+  // 2026-12-15). So the start goes the normal way: the new copy's own guard waits the old one out, or says it hangs.
+  if (!find.window) {
+    CloseHandle(process);
+    running = false;
+    return nullptr;
+  }
+  // To the front, out of the taskbar if minimized. The launcher is the foreground program (the press that started
+  // this), so Windows lets it hand that on.
+  if (IsIconic(find.window)) ShowWindow(find.window, SW_RESTORE);
+  SetForegroundWindow(find.window);
+  return process;
+#else
+  return nullptr;
+#endif
 }
 
 void SetInstallDir(const fs::path& dir) { g_install_dir = dir; }
@@ -765,6 +825,37 @@ fs::path FigurePicture(uint16_t id, uint16_t variant) {
     }
   }
   return {};
+}
+
+std::map<std::pair<uint16_t, uint16_t>, fs::path> AllFigurePictures() {
+  // The folders read once each (asking FigurePicture for every figure there is would be thousands of file checks).
+  std::map<std::pair<uint16_t, uint16_t>, fs::path> pictures;
+  const fs::path roots[] = {ProfilePicturesDir(ActiveProfile()), MainFiguresDir().parent_path() / "Pictures"};
+  for (size_t i = kGames.size(); i-- > 0;) {
+    for (const fs::path& root : roots) {
+      std::error_code ec;
+      for (fs::directory_iterator it(root / PathFromUtf8(kGames[i].name_en), ec), end; !ec && it != end;
+           it.increment(ec)) {
+        unsigned id = 0, variant = 0;
+        int read = 0;
+        const std::string name = PathUtf8(it->path().filename());
+        if (std::sscanf(name.c_str(), "%u-%u.png%n", &id, &variant, &read) != 2 || size_t(read) != name.size() ||
+            id > 0xFFFF || variant > 0xFFFF) {
+          continue;
+        }
+        // FigurePicture's order: the figure's own game, then the newest game's (read first here).
+        const std::pair<uint16_t, uint16_t> key{uint16_t(id), uint16_t(variant)};
+        const auto* info = skylanders::portal::FindSkylander(key.first, key.second);
+        const auto known = pictures.find(key);
+        if (known == pictures.end()) {
+          pictures.emplace(key, it->path());
+        } else if (info && info->game == kGames[i].name_en && known->second.parent_path().filename() != it->path().parent_path().filename()) {
+          known->second = it->path();
+        }
+      }
+    }
+  }
+  return pictures;
 }
 
 int CountFigures() {

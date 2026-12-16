@@ -38,6 +38,8 @@
 #include "imgui_impl_sdl3.h"
 #endif
 #include "disc_report.h"
+#include "game_files.h"
+#include "games.h"
 #include "gpu_tier.h"
 #include "hints.h"
 #include "hub_log.h"
@@ -91,6 +93,8 @@ struct LaunchOptions {
   std::string sc_language;
   std::string im_language;
   std::string wiiu_figures;
+  std::filesystem::path wiiu_update_list;
+  std::string check_game_files;
   bool fullscreen_arg = false;
   bool test_crash = false;
 };
@@ -119,6 +123,8 @@ constexpr const char* kUsage =
     "  --sc_language=<spec>      SuperChargers language import (test)\n"
     "  --im_language=<spec>      Imaginators language import (test)\n"
     "  --wiiu_figures=<spec>     Wii U figures test\n"
+    "  --wiiu_update_list=<dir>  the title update's package list in step with the Wii U figures (test)\n"
+    "  --check_game_files=<spec> Check game files test\n"
     "  --ds3_package_zip=<zip>   a 3DS screen game package from a local ZIP\n"
     "  --test_crash              crash on purpose, to see the crash lines (test)\n"
     "  --                        everything after it is a positional disc path\n";
@@ -181,6 +187,12 @@ ParseResult ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts,
         // A test of the Wii U figures (wiiu_figures.h) without the window: "<sc|im>|<Wii U folder>|<game folder>" or
         // "<sc|im>|restore|<game folder>".
         opts.wiiu_figures = arg.substr(15);
+      } else if (arg.starts_with("--wiiu_update_list=")) {
+        // The title update's package list (language_import.h SyncWiiuUpdateList) for a game folder, without the window.
+        opts.wiiu_update_list = coreoflight::PathFromUtf8(arg.substr(19));
+      } else if (arg.starts_with("--check_game_files=")) {
+        // "Check game files" (game_files.h) without the window: "<game key>|<disc folder>" (a key as in coreoflight.ini).
+        opts.check_game_files = arg.substr(19);
       } else if (arg == "--fullscreen") {
         // Fullscreen for this start, whatever the setting says (Steam's launch options on a
         // handheld or a TV setup such as Bazzite; a colleague's wish, 2026-10-23).
@@ -298,6 +310,28 @@ int RunHeadlessTools(const LaunchOptions& opts) {
     coreoflight::HubLog(tag + summary);
     return summary.empty() ? 1 : 0;
   }
+  if (!opts.check_game_files.empty()) {
+    const std::string& spec = opts.check_game_files;
+    const size_t bar = spec.find('|');
+    const std::string key = spec.substr(0, bar);
+    const coreoflight::Game* game = nullptr;
+    for (const coreoflight::Game& g : coreoflight::AllGames()) {
+      if (key == g.key) game = &g;
+    }
+    if (bar == std::string::npos || !game) {
+      coreoflight::HubLog("check game files test: --check_game_files=\"<game key>|<disc folder>\"");
+      return 1;
+    }
+    const coreoflight::GameFilesCheck check =
+        coreoflight::CheckGameFiles(coreoflight::PathFromUtf8(spec.substr(bar + 1)), game->xex_sha256);
+    std::string names;
+    for (const std::string& m : check.missing) names += " missing:" + m;
+    for (const std::string& c : check.changed) names += " changed:" + c;
+    coreoflight::HubLog("check game files test: " + std::string(check.ok() ? "ok" : "NOT OK") + ", " +
+                        std::to_string(check.files) + " files, list " + (check.had_list ? "there" : "made") +
+                        ", xex " + (check.xex_ok ? "ok" : "not ok") + names);
+    return check.ok() ? 0 : 2;
+  }
   if (!opts.wiiu_figures.empty()) {
     const std::string& spec = opts.wiiu_figures;
     const size_t a = spec.find('|'), b = a == std::string::npos ? a : spec.find('|', a + 1);
@@ -327,6 +361,11 @@ int RunHeadlessTools(const LaunchOptions& opts) {
     const std::string summary = job.TakeSummary();
     coreoflight::HubLog("wiiu figures test: " + summary);
     return summary.empty() ? 1 : 0;
+  }
+  if (!opts.wiiu_update_list.empty()) {
+    const int added = coreoflight::SyncWiiuUpdateList(opts.wiiu_update_list / "rom");
+    coreoflight::HubLog("wiiu update list test: " + std::to_string(added));
+    return added < 0 ? 1 : 0;
   }
   return -1;
 }
@@ -904,6 +943,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     g_context->OMSetRenderTargets(1, &g_target, nullptr);
     g_context->ClearRenderTargetView(g_target, clear);
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+    coreoflight::DropUnusedTextures();
     g_swap_chain->Present(1, 0);
     if (void* started = ui.TakeStartedProcess()) {
       game = static_cast<HANDLE>(started);  // hidden once its window is up (above)
@@ -1263,6 +1303,7 @@ int main(int argc, char* argv[]) {
     glClearColor(0.01f, 0.03f, 0.09f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    coreoflight::DropUnusedTextures();
     SDL_GL_SwapWindow(window);
 
     if (void* started = ui->TakeStartedProcess()) {

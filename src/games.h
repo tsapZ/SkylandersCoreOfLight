@@ -6,10 +6,12 @@
 #include <atomic>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace coreoflight {
@@ -119,6 +121,11 @@ void FindGames(std::vector<Found>& found, const std::filesystem::path& launcher_
 // Starts a game's exe in its own folder; false (and `error`) if the OS refused.
 bool StartGame(const Found& game, std::string& error, void** process);
 
+// A copy of the game that runs already on the active profile's data (the games keep one copy per data folder,
+// skylanders-portal one_copy.h): its process, as StartGame gives one, with its window brought to the front; nullptr
+// when none runs, or when it can't be taken (Linux, or a copy with more rights). `running`: a copy runs at all.
+void* TakeRunningGame(const Found& game, bool& running);
+
 
 // Installing a game from the launcher (the owner's wish, 2026-10-23): its own setup
 // (<Repo>Setup-<version>.exe), found in the launcher's games\ folder or, for a developer, in the
@@ -189,6 +196,8 @@ int CountFigures();
 // Series 1 Spyro from Spyro's Adventure, a Series 2 one from Giants), then the newest game's;
 // empty if no game has left one yet.
 std::filesystem::path FigurePicture(uint16_t id, uint16_t variant);
+// Every figure picture the games have left, by id and variant: the same file FigurePicture gives for each.
+std::map<std::pair<uint16_t, uint16_t>, std::filesystem::path> AllFigurePictures();
 
 // "key = value" lines of an ini file (";" and "#" start a comment, a byte order mark is skipped).
 std::unordered_map<std::string, std::string> ReadIni(const std::filesystem::path& path);
@@ -212,5 +221,9 @@ std::string StoredFolder(const std::filesystem::path& dir);
 std::filesystem::path FolderFromStored(const std::string& text);
 // A game's folder in it, by its exe ("Spyro's Adventure" for ssarecompiled.exe).
 std::filesystem::path GameFolderName(const std::filesystem::path& exe);
+// Whether the game hands over to its title update's exe when it starts, as far as files tell: <exe>_update beside it
+// and a default.xexp in update\ beside its rom folder (skylanders-portal xex/title_update.h; the game also checks
+// both files' hashes). `exe` with its folder; a bare name is no.
+bool HasTitleUpdate(const std::filesystem::path& exe);
 
 }  // namespace coreoflight

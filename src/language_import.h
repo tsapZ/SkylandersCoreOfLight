@@ -61,6 +61,14 @@ std::string ImportedLanguage(const std::filesystem::path& rom);
 // archive couldn't be written (the game running).
 int PointWiiuTextAtImport(const std::filesystem::path& rom);
 bool UndoWiiuText(const std::filesystem::path& rom);
+// The title update's own package list (ImaginatorsRecomp #19, package_list.h): while the Wii U figures are in `rom`,
+// update\archives\update.pak beside it gets the entries of rom's list it lacks, else the update's game leaves the Wii U
+// characters' files unloaded and refuses their figures; without the Wii U figures it is put back. Run after the Wii U
+// figures go in or out and before SuperChargers or Imaginators starts (an update set up later). The entries added (0:
+// nothing to do), -1 when an archive couldn't be read or written (the game running). UndoWiiuUpdateList puts the
+// update's own list back (before the Wii U figures are converted again); false when it couldn't be written.
+int SyncWiiuUpdateList(const std::filesystem::path& rom);
+bool UndoWiiuUpdateList(const std::filesystem::path& rom);
 
 class LanguageImport {
  public:

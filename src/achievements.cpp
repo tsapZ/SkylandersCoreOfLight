@@ -63,7 +63,7 @@ std::map<uint32_t, uint64_t> ReadUnlocked(const fs::path& path) {
 
 }  // namespace
 
-GameAchievements LoadAchievements(const Game& game, const Profile& profile) {
+GameAchievements LoadAchievements(const Game& game, const Profile& profile, const fs::path& exe) {
   GameAchievements out;
   const fs::path game_dir = Utf8Path(game.name_en);
   // The list from the profile's picture folder, else the main profile's (the same disc).
@@ -95,7 +95,7 @@ GameAchievements LoadAchievements(const Game& game, const Profile& profile) {
   out.known = !out.items.empty();
   if (!out.known || title.empty()) return out;
   const fs::path toml =
-      profile.root / GameFolderName(fs::path(game.exe)) / "achievements" / Utf8Path(title + ".toml");
+      GameDataFolder(profile, exe.empty() ? fs::path(game.exe) : exe) / "achievements" / Utf8Path(title + ".toml");
   const auto unlocked = ReadUnlocked(toml);
   for (Achievement& a : out.items) {
     out.gamerscore_total += a.gamerscore;

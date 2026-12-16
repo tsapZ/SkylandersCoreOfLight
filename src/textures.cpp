@@ -31,6 +31,7 @@ IWICImagingFactory* g_wic = nullptr;
 struct Entry {
   ID3D11ShaderResourceView* view = nullptr;
   std::chrono::steady_clock::time_point tried;
+  std::chrono::steady_clock::time_point used{};  // LoadTexture's last time; 0 for the others, which stay
 };
 std::unordered_map<std::wstring, Entry> g_textures;
 
@@ -123,6 +124,7 @@ bool g_gl_ready = false;
 struct Entry {
   GLuint tex = 0;
   std::chrono::steady_clock::time_point tried;
+  std::chrono::steady_clock::time_point used{};  // LoadTexture's last time; 0 for the others, which stay
 };
 std::unordered_map<std::string, Entry> g_textures;
 
@@ -202,6 +204,7 @@ ImTextureID LoadTexture(const std::filesystem::path& path) {
 #ifdef _WIN32
   auto [it, added] = g_textures.try_emplace(path.wstring());
   Entry& e = it->second;
+  e.used = now;
   if (!e.view && (added || now - e.tried > std::chrono::seconds(10))) {
     e.tried = now;
     std::error_code ec;
@@ -211,6 +214,7 @@ ImTextureID LoadTexture(const std::filesystem::path& path) {
 #else
   auto [it, added] = g_textures.try_emplace(PathUtf8(path));
   Entry& e = it->second;
+  e.used = now;
   if (!e.tex && (added || now - e.tried > std::chrono::seconds(10))) {
     e.tried = now;
     std::error_code ec;
@@ -312,6 +316,25 @@ ImTextureID LoadUiTexture(int resource_id) {
   (void)resource_id;
   return ImTextureID{};
 #endif
+}
+
+void DropUnusedTextures() {
+  constexpr size_t kKeep = 160;
+  if (g_textures.size() <= kKeep) return;
+  const auto now = std::chrono::steady_clock::now();
+  for (auto it = g_textures.begin(); it != g_textures.end();) {
+    Entry& e = it->second;
+    if (e.used == std::chrono::steady_clock::time_point{} || now - e.used < std::chrono::seconds(10)) {
+      ++it;
+      continue;
+    }
+#ifdef _WIN32
+    if (e.view) e.view->Release();
+#else
+    if (e.tex) glDeleteTextures(1, &e.tex);
+#endif
+    it = g_textures.erase(it);
+  }
 }
 
 void ReleaseTextures() {

@@ -12,12 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Games you install from here start in your system's language (French, Spanish, Italian and more, where the disc has it) while the launcher's language is on Automatic (#239).",
-     "Spiele, die du hier installierst, starten in der Sprache deines Systems (Franz\xC3\xB6" "sisch, Spanisch, Italienisch und mehr, wenn die Disc sie hat), solange die Sprache des Launchers auf Automatisch steht (#239)."},
-    {"Installing several games in a row works again: the queue no longer drops a setup that has just finished downloading (#236).",
-     "Mehrere Spiele nacheinander installieren klappt wieder: Die Warteschlange verliert kein gerade heruntergeladenes Setup mehr (#236)."},
-    {"Profile names that start with an accented or Cyrillic letter show that letter on the start screen's badge.",
-     "Profilnamen, die mit einem Akzent- oder kyrillischen Buchstaben beginnen, zeigen ihn im Abzeichen auf dem Startbildschirm."},
+    {"On Linux the launcher updates itself again: \"Update now\" called every new version damaged (#253).",
+     "Unter Linux aktualisiert sich der Launcher wieder selbst: \"Jetzt aktualisieren\" hielt jede neue Version f\xC3\xBCr besch\xC3\xA4" "digt (#253)."},
+    {"On Linux a game's update on a slow drive, such as an SD card, isn't stopped after five minutes any more (#253).",
+     "Unter Linux bricht das Update eines Spiels auf einem langsamen Laufwerk, etwa einer SD-Karte, nicht mehr nach f\xC3\xBCnf Minuten ab (#253)."},
+    {"Since 0.7.0-beta.5 a profile's picture can be any figure of the games you've set up (#247).",
+     "Seit 0.7.0-beta.5 kann das Bild eines Profils jede Figur der Spiele sein, die du eingerichtet hast (#247)."},
 };
 
 }  // namespace coreoflight

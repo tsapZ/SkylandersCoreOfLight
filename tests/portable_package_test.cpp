@@ -1,6 +1,8 @@
 // portable.cpp's ReadZipFiles, on synthetic ZIPs only: the launcher's portable update package as the
 // packaging lays it out, a folder entry (skipped), an unsafe ".." member, a broken CRC and a broken
-// central directory. Nothing here needs a real release asset.
+// central directory. Then ApplyPortableUpdate as a whole, from the ZIP and (Linux) from the tarball: the
+// new files in, the player's own left alone, nothing changed by a broken package (#253). Nothing here
+// needs a real release asset.
 
 #include <cstdint>
 #include <cstdio>
@@ -10,9 +12,15 @@
 #include <utility>
 #include <vector>
 
+#ifndef _WIN32
+#include <archive.h>
+#include <archive_entry.h>
+#endif
+
 #include "portable.h"
 
 namespace fs = std::filesystem;
+using coreoflight::ApplyPortableUpdate;
 using coreoflight::ReadZipFiles;
 using coreoflight::ZipFile;
 
@@ -102,6 +110,72 @@ void Write(const fs::path& p, const std::string& data) {
 
 std::string Text(const std::vector<char>& data) { return std::string(data.begin(), data.end()); }
 
+std::string ReadBack(const fs::path& p) {
+  std::ifstream in(p, std::ios::binary);
+  return std::string((std::istreambuf_iterator<char>(in)), {});
+}
+
+// Files that only an update in progress leaves: a <name>.new after it is a half-done one.
+bool AnyNew(const fs::path& dir) {
+  for (const fs::directory_entry& e : fs::recursive_directory_iterator(dir)) {
+    if (e.path().extension() == ".new") return true;
+  }
+  return false;
+}
+
+// An installed launcher with a file of the player's next to it.
+fs::path OldLauncher(const fs::path& dir, const std::string& exe) {
+  fs::create_directories(dir / "fonts");
+  Write(dir / exe, "old exe");
+  Write(dir / "fonts" / "NotoSans-Regular.ttf", "old font");
+  Write(dir / "notes of mine.txt", "mine");
+  return dir;
+}
+
+void CheckUpdated(const fs::path& dir, const std::string& exe, const std::string& new_exe) {
+  CHECK(ReadBack(dir / exe) == new_exe);
+  CHECK(ReadBack(dir / "fonts" / "NotoSans-Regular.ttf") == "font bytes");
+  CHECK(ReadBack(dir / "notes of mine.txt") == "mine");
+  CHECK(!AnyNew(dir));
+#ifdef _WIN32
+  CHECK(ReadBack(dir / (exe + ".old")) == "old exe");  // it may still run
+  coreoflight::RemoveUpdateLeftovers(dir);
+#endif
+  CHECK(!fs::exists(dir / (exe + ".old")));
+  CHECK(!fs::exists(dir / "fonts" / "NotoSans-Regular.ttf.old"));
+  CHECK(fs::exists(dir / exe));
+}
+
+void CheckUntouched(const fs::path& dir, const std::string& exe) {
+  CHECK(ReadBack(dir / exe) == "old exe");
+  CHECK(ReadBack(dir / "fonts" / "NotoSans-Regular.ttf") == "old font");
+  CHECK(!AnyNew(dir));
+}
+
+#ifndef _WIN32
+// A .tar.gz as tools/package_linux.sh makes it: every member below one folder, the folders themselves in it too.
+bool PackageTar(const fs::path& file, const std::vector<Stored>& files) {
+  struct archive* a = archive_write_new();
+  archive_write_add_filter_gzip(a);
+  archive_write_set_format_pax_restricted(a);
+  bool ok = archive_write_open_filename(a, file.c_str()) == ARCHIVE_OK;
+  for (const Stored& f : files) {
+    struct archive_entry* e = archive_entry_new();
+    archive_entry_set_pathname(e, f.name.c_str());
+    const bool folder = f.name.back() == '/';
+    archive_entry_set_filetype(e, folder ? AE_IFDIR : AE_IFREG);
+    archive_entry_set_perm(e, 0755);
+    archive_entry_set_size(e, folder ? 0 : la_int64_t(f.data.size()));
+    ok = ok && archive_write_header(a, e) == ARCHIVE_OK;
+    if (ok && !folder) ok = archive_write_data(a, f.data.data(), f.data.size()) == la_ssize_t(f.data.size());
+    archive_entry_free(e);
+  }
+  ok = archive_write_close(a) == ARCHIVE_OK && ok;
+  archive_write_free(a);
+  return ok;
+}
+#endif
+
 }  // namespace
 
 int main() {
@@ -170,6 +244,83 @@ int main() {
     std::string error;
     CHECK(!ReadZipFiles(zip, files, false, error));
   }
+
+  // The whole update from the portable ZIP, and one whose second file is damaged.
+  {
+    const std::vector<Stored> package = {
+        {"portable.txt", ""}, {"coreoflight.exe", "new exe"}, {"fonts/NotoSans-Regular.ttf", "font bytes"}};
+    const fs::path zip = base / "update.zip", damaged = base / "update_damaged.zip";
+    Write(zip, StoredZip(package));
+    Write(damaged, StoredZip(package, /*sabotage_crc=*/true));
+    const fs::path dir = OldLauncher(base / "zip_launcher", "coreoflight.exe");
+    std::string error;
+    CHECK(!ApplyPortableUpdate(damaged, dir, "coreoflight.exe", false, error));
+    CHECK(!error.empty());
+    CheckUntouched(dir, "coreoflight.exe");
+    error.clear();
+    CHECK(ApplyPortableUpdate(zip, dir, "coreoflight.exe", false, error));
+    CHECK(error.empty());
+    CheckUpdated(dir, "coreoflight.exe", "new exe");
+  }
+
+#ifndef _WIN32
+  // The same from the Linux tarball (#253: every one was refused as damaged). An exe larger than any read buffer, an
+  // empty file, and the package cut off in the middle.
+  {
+    const std::string root = "coreoflight-linux-amd64-release/";
+    std::string new_exe;
+    for (int i = 0; i < 300000; ++i) new_exe += char(i * 7 + i / 251);
+    const fs::path tar = base / "CoreOfLight-linux-amd64.tar.gz", cut = base / "cut.tar.gz", bare = base / "bare.tar.gz";
+    CHECK(PackageTar(tar, {{root, ""},
+                           {root + "LICENSE", ""},
+                           {root + "coreoflight", new_exe},
+                           {root + "fonts/", ""},
+                           {root + "fonts/NotoSans-Regular.ttf", "font bytes"},
+                           {root + "libSDL3.so.0", "library"}}));
+    const std::string whole = ReadBack(tar);
+    Write(cut, whole.substr(0, whole.size() / 2));
+    CHECK(PackageTar(bare, {{root, ""}, {root + "LICENSE", "text"}}));
+    const fs::path dir = OldLauncher(base / "tar_launcher", "coreoflight");
+    std::string error;
+    CHECK(!ApplyPortableUpdate(cut, dir, "coreoflight", false, error));
+    CHECK(!error.empty());
+    CheckUntouched(dir, "coreoflight");
+    error.clear();
+    CHECK(!ApplyPortableUpdate(bare, dir, "coreoflight", false, error));  // no launcher in it
+    CHECK(!error.empty());
+    CheckUntouched(dir, "coreoflight");
+    error.clear();
+    CHECK(ApplyPortableUpdate(tar, dir, "coreoflight", false, error));
+    CHECK(error.empty());
+    CHECK(fs::exists(dir / "LICENSE") && fs::file_size(dir / "LICENSE") == 0);
+    CHECK(ReadBack(dir / "libSDL3.so.0") == "library");
+    CHECK((fs::status(dir / "coreoflight").permissions() & fs::perms::owner_exec) != fs::perms::none);
+    CheckUpdated(dir, "coreoflight", new_exe);
+
+    // The next package among files of the player's: a backup they made of the launcher, and a file the package has only
+    // now. Both stay; what the first package brought goes.
+    const fs::path next = base / "next.tar.gz";
+    CHECK(PackageTar(next, {{root, ""},
+                            {root + "coreoflight", "newer exe"},
+                            {root + "fonts/", ""},
+                            {root + "fonts/NotoSans-Regular.ttf", "newer font"},
+                            {root + "README.md", "the launcher's"}}));
+    Write(dir / "coreoflight.old", "my backup");
+    Write(dir / "README.md", "my readme");
+    CHECK(ApplyPortableUpdate(next, dir, "coreoflight", false, error));
+    CHECK(ReadBack(dir / "coreoflight") == "newer exe");
+    CHECK(ReadBack(dir / "coreoflight.old") == "my backup");
+    CHECK(!fs::exists(dir / "coreoflight.old2"));
+    CHECK(ReadBack(dir / "README.md") == "the launcher's");
+    CHECK(ReadBack(dir / "README.md.old") == "my readme");
+    CHECK(!fs::exists(dir / "fonts" / "NotoSans-Regular.ttf.old"));
+    // And once more: the README is the launcher's now.
+    CHECK(ApplyPortableUpdate(next, dir, "coreoflight", false, error));
+    CHECK(ReadBack(dir / "README.md.old") == "my readme");
+    CHECK(!fs::exists(dir / "README.md.old2"));
+    CHECK(!AnyNew(dir));
+  }
+#endif
 
   fs::remove_all(base, ec);
   if (g_failures == 0) std::printf("portable_zip: all tests passed\n");

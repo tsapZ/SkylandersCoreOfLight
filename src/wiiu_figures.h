@@ -20,6 +20,9 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <vector>
+
+#include "wiiu_manifest.h"
 
 namespace coreoflight {
 
@@ -31,6 +34,18 @@ class WiiuFigures {
   static bool LooksLikeWiiuGame(const std::filesystem::path& folder);
   // Whether the Wii U figures are in the game whose disc folder is `rom` (the tool's backup manifest is in its parent).
   static bool Installed(const std::filesystem::path& rom);
+  // What the tools changed in the disc folder `rom`, from their manifest.json (wiiu_manifest.h; ImaginatorsRecomp #19:
+  // "Check game files" called the files they replaced wrong, and putting the originals back took the figures out).
+  // Empty when the figures aren't in (the take-out removes the backup folder and its manifest).
+  struct Changes {
+    using File = WiiuChangedFile;
+    std::vector<File> files;
+    const File* Find(const std::string& path) const;
+    // Whether the file at `file` (the disc folder's `path`) is the one the tool wrote: a size the setup's list doesn't
+    // know is then on purpose. Hashes the file, so only for files whose size already differs.
+    bool Wrote(const std::string& path, const std::filesystem::path& file) const;
+  };
+  static Changes ChangesIn(const std::filesystem::path& rom);
   // `--wiiu_check` (#173): the package as the button gets it, then both tools' --help through the same runner; a
   // line per step to stdout, 0 when both answer. Blocks; no window.
   static int SelfCheck();

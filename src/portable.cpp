@@ -23,6 +23,30 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr char kMarker[] = "portable.txt";
+#ifndef _WIN32
+// The files of the package the last update put here, one path below the launcher's folder per line.
+constexpr char kPackageList[] = "coreoflight_files.txt";
+
+// Whether `rel` is the launcher's: a file the installed package brought. Without a list (no update yet) that is what every
+// Linux tarball so far held (tools/package_linux.sh). Anything else of the same name is the player's: they may have
+// unpacked the launcher among their own files.
+bool IsPackageFile(const fs::path& launcher_dir, const fs::path& rel, const fs::path& exe_name) {
+  const std::string name = GenericPathUtf8(rel);
+  std::ifstream list(launcher_dir / kPackageList, std::ios::binary);
+  if (list) {
+    for (std::string line; std::getline(list, line);) {
+      if (line == name) return true;
+    }
+    return false;
+  }
+  for (const char* known : {"libSDL3.so.0", "LICENSE", "LICENSE-SDL3.txt", "70-portal-of-power.rules",
+                            "fonts/NotoSans-Regular.ttf", "fonts/NotoSans-Bold.ttf", "fonts/OFL.txt",
+                            "licenses/imgui.txt", "licenses/zstd.txt", "licenses/zarchive.txt"}) {
+    if (name == known) return true;
+  }
+  return rel == exe_name;
+}
+#endif
 
 uint32_t Get16(const unsigned char* p) { return uint32_t(p[0]) | uint32_t(p[1]) << 8; }
 uint32_t Get32(const unsigned char* p) { return Get16(p) | Get16(p + 2) << 16; }
@@ -178,6 +202,7 @@ bool ReadTarArchive(const fs::path& archive_file, std::vector<Entry>& entries, b
       },
       archive_error);
   if (!ok) {
+    HubWarn("portable update: can't unpack " + PathUtf8(archive_file) + " (" + archive_error + ")");
     fs::remove_all(stage, ec);
     error = broken;
     return false;
@@ -239,14 +264,14 @@ bool ReadTarArchive(const fs::path& archive_file, std::vector<Entry>& entries, b
     } else {
       e.path = rel;
     }
+    // The whole file or nothing, by its size: an istreambuf_iterator never sets eofbit, and a check for it refused every
+    // update (#253).
+    std::error_code size_ec;
+    const uintmax_t size = fs::file_size(disk, size_ec);
     std::ifstream in(disk, std::ios::binary);
-    if (!in) {
-      fs::remove_all(stage, ec);
-      error = broken;
-      return false;
-    }
-    e.data.assign(std::istreambuf_iterator<char>(in), {});
-    if (in.bad() || !in.eof()) {
+    if (!size_ec) e.data.resize(size_t(size));
+    if (size_ec || !in || (size > 0 && !in.read(e.data.data(), std::streamsize(size)))) {
+      HubWarn("portable update: can't read the unpacked " + PathUtf8(rel));
       fs::remove_all(stage, ec);
       error = broken;
       return false;
@@ -373,9 +398,14 @@ bool ApplyPortableUpdate(const fs::path& archive, const fs::path& launcher_dir, 
     const fs::path target = launcher_dir / e.path;
     Swap swap{target, {}};
     if (fs::exists(target, ec)) {
-      // An .old one from an earlier update that is still in use can't go: then .old2, .old3 ...
       fs::path old = WithSuffix(target, ".old");
+#ifdef _WIN32
+      // An .old one from an earlier update that is still in use can't go: then .old2, .old3 ...
       for (int n = 2; fs::exists(old, ec) && !fs::remove(old, ec) && n < 100; ++n) {
+#else
+      // An .old one is the player's here (an update deletes its own below): the next free name.
+      for (int n = 2; fs::exists(old, ec) && n < 100; ++n) {
+#endif
         old = WithSuffix(target, ".old" + std::to_string(n));
       }
       if (!MoveFileNewAside(target, old)) {
@@ -395,6 +425,26 @@ bool ApplyPortableUpdate(const fs::path& archive, const fs::path& launcher_dir, 
     }
     if (e.path == exe_name || EndsWithNoCase(PathUtf8(e.path), ".sh")) MakeExecutable(target);
   }
+#ifndef _WIN32
+  // Linux lets a running program's file go at once, so the old ones don't wait for the next start as on Windows. A file
+  // that was not the launcher's stays as <name>.old.
+  for (const Swap& s : swapped) {
+    if (s.old.empty()) continue;
+    if (IsPackageFile(launcher_dir, s.target.lexically_relative(launcher_dir), exe_name)) {
+      fs::remove(s.old, ec);
+    } else {
+      HubLog("portable update: " + Utf8(s.target) + " was not the launcher's, kept as " + Utf8(s.old.filename()));
+    }
+  }
+  std::ofstream list(launcher_dir / kPackageList, std::ios::binary | std::ios::trunc);
+  for (const Entry& e : entries) list << GenericPathUtf8(e.path) << '\n';
+  list.close();
+  if (!list) {
+    // Half a list would take the launcher's own files for the player's.
+    fs::remove(launcher_dir / kPackageList, ec);
+    HubWarn("portable update: can't write " + Utf8(launcher_dir / kPackageList));
+  }
+#endif
   HubLog("portable update: " + std::to_string(entries.size()) + " files replaced in " + Utf8(launcher_dir));
   return true;
 }

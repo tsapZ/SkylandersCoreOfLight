@@ -420,7 +420,19 @@ def build_siblings(repo, d, value, logs, preset):
         sib = (sk.WORK / "siblings" / name).resolve()
         if not (sib / "rom" / "default.xex").exists():
             raise SystemExit(f"{repo}: {name} needs its checkout at {sib}, with a disc of that build in rom\\")
+        address_map = sk.SIBLING_ADDRESS_MAPS.get(name)
+        if address_map:
+            # The last build's moved addresses out first: the sync's checkout refuses changed files.
+            sk.git(sib, "checkout", "-q", "HEAD", "--", "config", "src")
         sync_sibling(d, sib)
+        if address_map:
+            tool = pathlib.Path(__file__).resolve().parent / "tools" / "title_update_addresses.py"
+            r = subprocess.run([sys.executable, "-I", str(tool), "apply", str(sib), str(sib / address_map)],
+                               capture_output=True, text=True)
+            print("\n".join(f"{repo}: {name}: {line}" for line in (r.stdout + r.stderr).splitlines()))
+            if r.returncode:
+                raise SystemExit(f"{repo}: {name}: addresses the map lacks ({address_map}): add them first "
+                                 "(maintainer/tools/title_update_addresses.py says how)")
         print(f"{repo}: {name} from {sib} at {sk.git(sib, 'rev-parse', '--short', 'HEAD')}")
         for step, command in (("configure", in_vs(f"cmake --preset {preset} -DSKYLANDERS_PGO_PROFILE={value}")),
                               ("build", in_vs(f"cmake --build --preset {preset}"))):
@@ -535,6 +547,23 @@ def user_name_patterns(user):
     return [rf"\b{name}\b"]
 
 
+def undeclared_siblings(repo, cmake_text):
+    """The other builds a game's CMakeLists.txt names (SIBLINGS "<exe>@<pin>", UPDATES "<exe>@<sha>@<sha>") that
+    sk.SIBLINGS doesn't list, or that lack their address map in sk.SIBLING_ADDRESS_MAPS (a title update's build), as
+    problem strings. Without the entry `release.py build` never makes that exe, and the installer's
+    skipifsourcedoesntexist ships the setup without it (2026-12-15: the reviews of TT's and SC's title update branches
+    found both missing). The game's own exe ends in "recompiled" and is left out."""
+    problems = []
+    for name in sorted(set(re.findall(r'"(\w+recompiled_\w+)@', cmake_text))):
+        if name not in sk.SIBLINGS.get(repo, []):
+            problems.append(f"CMakeLists.txt names the build {name}, but maintainer/skylanders.py SIBLINGS doesn't: "
+                            "release.py would not build it and the setup would ship without it")
+        elif name.endswith("_update") and name not in sk.SIBLING_ADDRESS_MAPS:
+            problems.append(f"{name} is a title update's build without its map in "
+                            "maintainer/skylanders.py SIBLING_ADDRESS_MAPS")
+    return problems
+
+
 def check_repo(repo, history=False):
     """The problems that stop a release of `repo`, as a list of strings."""
     d = sk.repo_dir(repo)
@@ -592,6 +621,9 @@ def check_repo(repo, history=False):
     stale = stale_whats_new(repo, f"v{sk.read_version(repo)}")
     if stale:
         problems.append(f"src/whats_new.h is unchanged since {stale}: rewrite it for this release")
+    cmake = d / "CMakeLists.txt"
+    if cmake.exists():
+        problems += undeclared_siblings(repo, cmake.read_text(encoding="utf-8", errors="replace"))
     scan_roots = [d / "installer" / "staging"]
     scan_roots += [p for p in (d / "dist").glob("*-linux-*-release") if p.is_dir()]
     # The other builds' exes (sk.SIBLINGS) in every package: the game names them in its disc check.

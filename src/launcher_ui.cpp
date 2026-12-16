@@ -321,7 +321,8 @@ void LauncherUi::CountAchievements() {
   last_saved_.clear();
   play_seconds_.clear();
   for (size_t i = 0; i < AllGames().size(); ++i) {
-    achievements_.push_back(LoadAchievements(AllGames()[i], ActiveProfile()));
+    achievements_.push_back(
+        LoadAchievements(AllGames()[i], ActiveProfile(), i < found_.size() ? found_[i].exe : std::filesystem::path()));
     play_seconds_.push_back(PlaySeconds(ActiveProfile(), AllGames()[i].key));
     last_saved_.push_back(i < found_.size() && !found_[i].exe.empty() ? LastSaved(ActiveProfile(), found_[i].exe)
                                                                         : 0);
@@ -347,13 +348,22 @@ void LauncherUi::UpdateImport() {
   import_seen_ = phase;
 }
 
+// How long a game's install may run before it counts as stuck. A Windows setup can wait for an answer nobody sees; the
+// Linux script (game_install.h) asks nothing and only a slow drive holds it up: SuperChargers' update on a Steam Deck's
+// SD card was stopped after five minutes (#253's report).
+#ifdef _WIN32
+constexpr double kInstallLimitSeconds = 300.0;
+#else
+constexpr double kInstallLimitSeconds = 1800.0;
+#endif
+
 // A game's setup running from its card: when it ends, the games are looked for again; the card
 // then asks for the disc ("Disc einlesen" on A). It copies about 100 MB, a few seconds.
 void LauncherUi::UpdateInstall() {
   if (!install_process_) return;
   int64_t code = 3;
   if (IsProcessRunning(install_process_, 0, &code)) {
-    if (ImGui::GetTime() - install_since_ < 300.0) return;
+    if (ImGui::GetTime() - install_since_ < kInstallLimitSeconds) return;
     TerminateAndCloseProcess(install_process_);
     code = 3;
   } else {
@@ -665,6 +675,32 @@ void LauncherUi::Start(size_t index) {
     say("Die Wii-U-Figuren werden gerade eingebaut", "The Wii U figures are being put in");
     return;
   }
+  // What the launcher keeps of a game it runs, started here or taken over below.
+  auto track = [&](void* process) {
+    started_ = process;
+    ds3_process_ = false;
+    starting_ = true;
+    starting_game_ = index;
+    starting_since_ = ImGui::GetTime();
+    running_key_ = AllGames()[index].key;
+    running_profile_ = ActiveProfile();
+    running_since_ = MonotonicMs();
+    running_game_ = index;
+    last_auto_backup_ = running_since_;
+  };
+  // A copy of this game runs already on this profile's saves (started from a shortcut, say: Core of Light #241). A
+  // second one would only bring it to the front and end (the games keep one copy per data folder), and the launcher
+  // would stay over it. So that one is the started game: in front, the launcher hidden until it ends; no update
+  // question and no backup of saves it is writing.
+  if (bool running = false; void* process = TakeRunningGame(found_[index], running)) {
+    music_.Stop();
+    HubLog("game: runs already, process " + std::to_string(ProcessHandleId(process)) + ", taken as the started game");
+    track(process);
+    return;
+  } else if (running) {
+    say("Das Spiel l\xC3\xA4uft schon", "The game is already running");
+    return;
+  }
   // A newer setup than the installed game: ask first (once a launch; "Erst spielen" plays).
   if (UpdateAvailable(index) && !install_process_ && index < update_put_off_.size() && !update_put_off_[index]) {
     ask_update_ = int(index);
@@ -685,21 +721,15 @@ void LauncherUi::Start(size_t index) {
       return;
   }
   music_.Stop();
+  // The title update's package list in step with the Wii U figures (ImaginatorsRecomp #19): an update set up after
+  // them, or the figures put in by an older launcher. Two short reads; a write only when they differ.
+  if (index == ImaginatorsIndex() || index == SuperChargersIndex()) SyncWiiuUpdateList(found_[index].rom);
   void* process = nullptr;
   std::string error;
   // The saves as they are before the game touches them (unchanged ones aren't copied again).
   if (hub_.auto_backup) AutoBackup(ActiveProfile(), AllGames()[index], found_[index].exe);
   if (StartGame(found_[index], error, &process)) {
-    started_ = process;
-    ds3_process_ = false;
-    starting_ = true;
-    starting_game_ = index;
-    starting_since_ = ImGui::GetTime();
-    running_key_ = AllGames()[index].key;
-    running_profile_ = ActiveProfile();
-    running_since_ = MonotonicMs();
-    running_game_ = index;
-    last_auto_backup_ = running_since_;
+    track(process);
   } else {
     error_ = (german_ ? "Konnte nicht starten: " : "Could not start: ") + error;
     error_until_ = ImGui::GetTime() + 6.0;
@@ -1151,31 +1181,42 @@ bool LauncherUi::LanguageLabel() {
       de = languages[i].name_de;
     }
   }
-  // SuperChargers (#77): the install's own two, or the imported one and in whose place.
+  // SuperChargers (#77): the install's own two, or the imported one and in whose place. The disc's own ones by
+  // their English (German) names, as Imaginators' above (ImaginatorsRecomp #19: the two named French two
+  // ways).
   std::string sc_en = "SuperChargers isn't set up", sc_de = "SuperChargers ist nicht eingerichtet";
   if (SuperChargersReady()) {
     const std::filesystem::path& rom = found_[SuperChargersIndex()].rom;
     const std::string now = ImportedLanguage(rom), place = ImportedPlace(rom);
     size_t n = 0;
     const LanguageImport::Language* six = LanguageImport::SuperChargersLanguages(&n);
-    const auto own_name = [&](const std::string& code) -> std::string {
+    const auto name = [&](const std::string& code, bool german) -> std::string {
       for (size_t i = 0; i < n; ++i) {
-        if (code == six[i].code) return six[i].own;
+        if (code == six[i].code) return german ? six[i].name_de : six[i].name_en;
       }
       return code;
     };
     if (now.empty()) {
-      std::string names;
-      for (const std::string& code : SuperChargersInstallLanguages(rom)) names += (names.empty() ? "" : ", ") + own_name(code);
-      sc_en = "The disc's own (" + names + ")";
-      sc_de = "Wie die Disc (" + names + ")";
+      std::string names_en, names_de;
+      for (const std::string& code : SuperChargersInstallLanguages(rom)) {
+        names_en += (names_en.empty() ? "" : ", ") + name(code, false);
+        names_de += (names_de.empty() ? "" : ", ") + name(code, true);
+      }
+      sc_en = names_en.empty() ? "The disc's own" : "The disc's own (" + names_en + ")";
+      sc_de = names_de.empty() ? "Wie die Disc" : "Wie die Disc (" + names_de + ")";
     } else if (now == "?") {
       // An import without a note (tools/german_text.py's, or one that didn't finish): as Imaginators says it.
       sc_en = "Changed (by a tool)";
       sc_de = "Ge\xC3\xA4ndert (mit einem Werkzeug)";
     } else {
-      sc_en = own_name(now) + " (as " + own_name(place) + ")";
-      sc_de = own_name(now) + " (als " + own_name(place) + ")";
+      // The language it took the place of by its own name, as the game's F4 > Game > Language menu and the
+      // import's message show it (language_import.h).
+      std::string place_own = place;
+      for (size_t i = 0; i < n; ++i) {
+        if (place == six[i].code) place_own = six[i].own;
+      }
+      sc_en = place_own.empty() ? name(now, false) : name(now, false) + " (as " + place_own + ")";
+      sc_de = place_own.empty() ? name(now, true) : name(now, true) + " (als " + place_own + ")";
     }
   }
   const bool sc_done = hub_screen_.SetActionLabel("sc_language", sc_en, sc_de);
@@ -3123,6 +3164,7 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
         why = german_ ? "Das neue Core of Light lie\xC3\x9F sich nicht starten; starte es bitte selbst."
                       : "Couldn't start the new launcher; please start it yourself.";
       }
+      HubWarn("updates: Core of Light not updated: " + why);
       error_ = why;
       error_until_ = ImGui::GetTime() + 8.0;
       hub_update_put_off_ = true;
@@ -3531,7 +3573,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
       const std::filesystem::path exe = found_[settings_game_].exe;
       std::error_code ec;
       uintmax_t removed = 0;
-      for (const std::filesystem::path& dir : {SkylandersDir() / GameFolderName(exe) / "cache" / "shaders",
+      const std::filesystem::path folder = SkylandersDir() / GameFolderName(exe);
+      for (const std::filesystem::path& dir : {folder / "cache" / "shaders",
+                                               (std::filesystem::path(folder) += " Update") / "cache" / "shaders",
                                                DocumentsDir() / UserDataName(exe) / "cache" / "shaders"}) {
         const uintmax_t n = std::filesystem::remove_all(dir, ec);
         if (!ec && n != static_cast<uintmax_t>(-1)) removed += n;
@@ -3699,7 +3743,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   // RB / E: the chosen game's achievements (achievements_ui.h).
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false) || ImGui::IsKeyPressed(ImGuiKey_E, false)) {
-    achievements_screen_.Open(selected_);
+    achievements_screen_.Open(selected_, &found_);
   }
   // RT / S: the chosen game's saves and their copies (saves_ui.h).
   if ((ImGui::IsKeyPressed(ImGuiKey_GamepadR2, false) || ImGui::IsKeyPressed(ImGuiKey_S, false)) &&
