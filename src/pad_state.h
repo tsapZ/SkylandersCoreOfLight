@@ -464,6 +464,25 @@ inline bool InputHeld(bool keys = true) {
   return false;
 }
 
+// The co-op lobby's button during a hosted game: Back + LB on any controller, or F10 (the games use neither: their
+// own are back+start, back+x, back+y, back+rb and F2-F9, F11, F12).
+inline bool LobbyKeyHeld() {
+  constexpr WORD kChord = XINPUT_GAMEPAD_BACK | XINPUT_GAMEPAD_LEFT_SHOULDER;
+  for (DWORD pad = 0; PadGetState() && pad < XUSER_MAX_COUNT; ++pad) {
+    XINPUT_STATE state = {};
+    if (!g_pad_connected[pad] || PadGetState()(pad, &state) != ERROR_SUCCESS) continue;
+    if ((state.Gamepad.wButtons & kChord) == kChord) return true;
+  }
+  GenericPad generic[16];
+  GenericPadsNow(generic);
+  for (UINT id = 0; id < 16; ++id) {
+    if (!generic[id].connected || generic[id].skip) continue;
+    XINPUT_GAMEPAD g;
+    if (ReadGenericPad(id, generic[id], g) && (g.wButtons & kChord) == kChord) return true;
+  }
+  return (GetAsyncKeyState(VK_F10) & 0x8000) != 0;
+}
+
 inline size_t ExtraPadCount() {
   GenericPad generic[16];
   GenericPadsNow(generic);

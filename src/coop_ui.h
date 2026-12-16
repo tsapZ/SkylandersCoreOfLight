@@ -51,6 +51,11 @@ class CoopScreen {
   // the friend's connection dropped, so the code screen opens and asks to be shown over the game (wants_front).
   void PollWhileHidden();
   bool wants_front() const { return front_; }
+  // A hosted game runs: the launcher, hidden, listens for the lobby's key (F10, Back + LB; main.cpp) and then calls
+  // OpenOverGame: the lobby comes up over the game, to invite a friend, invite one again or send one home (the owner,
+  // 2026-12-16).
+  bool hosting() const { return mode_ == Mode::kHost && game_started_ && !game_over_; }
+  void OpenOverGame();
   // The guest's add-on ended (the launcher waited for it as for a game): after a drop the screen offers "Join again".
   void GuestEnded();
   // The hosted game ended: an "Invite friend again" screen over it has nothing left to invite to.
@@ -68,6 +73,14 @@ class CoopScreen {
   // The shown slot's add-on (the guest's: slot 0), or nullptr.
   Addon* addon() const { return addons_[slot_].get(); }
   bool lobby() const { return mode_ == Mode::kHost && friend_slots_ > 1; }
+  // The shown friend slot has nobody and can be invited: a lobby's, or the one friend's while the game runs.
+  bool FreeSlot() const { return !addon() && (lobby() || hosting()); }
+  // That slot's friend is connected and playing (or waiting for the start).
+  bool InSlot(int slot) const;
+  // Sends that friend home: the add-on says goodbye and ends ("END"), the others play on; the slot is free again.
+  void Kick(int slot);
+  // Add-ons still saying goodbye: let go of once they ended, at the latest after a moment.
+  void DropLeaving();
   // The shown slot's add-on was connected and its connection dropped (its "ENDED connection closed|failed").
   bool Dropped() const { return DroppedSlot(slot_); }
   bool DroppedSlot(int slot) const;
@@ -111,7 +124,13 @@ class CoopScreen {
   // (saving is the default, the owner's choice 2026-12-08).
   bool figure_no_save_ = false;
   bool game_started_ = false;  // host: the game went up once the friend was connected
-  bool front_ = false;  // host: shown over the running game after a drop, until the friend is back or B (#65)
+  bool front_ = false;  // host: shown over the running game: after a drop (#65) or with the lobby's key, until B
+  int returning_slot_ = -1;  // host: invited over the running game; once they are in, back to the game by itself
+  bool game_over_ = false;   // host: the hosted game ended (hosting() is false then)
+  int kick_slot_ = -1;       // host: Kick was pressed once for this slot; a second press until kick_until_ does it
+  double kick_until_ = 0;
+  struct Leaving;
+  std::vector<std::unique_ptr<Leaving>> leaving_;
   bool handed_over_ = false;   // guest: the add-on went to the launcher as the running "game" (TakeStartedProcess)
   int friend_slots_ = 1;  // Host's friend_slots
   int slot_ = 0;          // the friend slot shown (the lobby's tab)

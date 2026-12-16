@@ -507,6 +507,22 @@ bool HasGameWindow(DWORD pid) {
   return find.found;
 }
 
+// Waits for the running game's end like WaitForSingleObject(game, 250). While a co-op game is hosted it also looks for
+// the lobby's key (F10, Back + LB) every few milliseconds, with the game in front, and opens the lobby over it.
+DWORD WaitForGame(HANDLE game, coreoflight::LauncherUi& ui) {
+  if (!ui.CoopHosting()) return WaitForSingleObject(game, 250);
+  for (int i = 0; i < 16; ++i) {
+    if (WaitForSingleObject(game, 15) == WAIT_OBJECT_0) return WAIT_OBJECT_0;
+    if (!coreoflight::LobbyKeyHeld()) continue;
+    const HWND front = GetForegroundWindow();
+    if (front && OwnedByGame(front, GameProcessIds(GetProcessId(game)))) {
+      ui.OpenCoopOverGame();
+      break;
+    }
+  }
+  return WAIT_TIMEOUT;
+}
+
 void CreateTarget() {
   ID3D11Texture2D* back = nullptr;
   g_swap_chain->GetBuffer(0, IID_PPV_ARGS(&back));
@@ -827,13 +843,16 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         ShowWindow(hwnd, SW_SHOW);
         if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
         TakeForeground(hwnd);
+        // The buttons that were down in the game (the lobby's own, an attack) are no press here: until they are up,
+        // at most a second.
+        for (int i = 0; i < 40 && (coreoflight::InputHeld() || coreoflight::LobbyKeyHeld()); ++i) Sleep(25);
         ImGui::GetIO().ClearEventsQueue();
         ImGui::GetIO().ClearInputKeys();
       } else {
         ShowWindow(hwnd, SW_MINIMIZE);
         ShowWindow(hwnd, SW_HIDE);
       }
-      coreoflight::HubLog(coop_front ? "launcher: shown over the running game (co-op drop)"
+      coreoflight::HubLog(coop_front ? "launcher: shown over the running game (co-op)"
                                      : "launcher: hidden again, the game goes on");
     }
     const bool over_game = game && game_shown && coop_front && WaitForSingleObject(game, 0) == WAIT_TIMEOUT;
@@ -846,7 +865,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
       // launcher back while the game still ran (2026-10-24), when only a visible window counted.
       DWORD code = 0;
       bool still_running = false;
-      if (WaitForSingleObject(game, 250) == WAIT_TIMEOUT) {
+      if (WaitForGame(game, ui) == WAIT_TIMEOUT) {
         static ULONGLONG gone_since = 0;
         if (HasGameWindow(GetProcessId(game))) {
           if (!window_seen) coreoflight::HubLog("game: game window found");

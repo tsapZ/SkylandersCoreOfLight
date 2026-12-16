@@ -63,6 +63,9 @@ class LauncherUi {
   void GameRunning();
   // A co-op friend dropped while the hosted game runs (#65): main.cpp shows the launcher over the game meanwhile.
   bool CoopWantsFront() const { return coop_screen_.wants_front(); }
+  // A co-op game is hosted: main.cpp listens for the lobby's key meanwhile and opens the lobby over the game.
+  bool CoopHosting() const { return coop_screen_.hosting(); }
+  void OpenCoopOverGame() { coop_screen_.OpenOverGame(); }
   // How the game ended: a message when it wasn't the usual way (exit code 0). still_running: its window
   // went away while its process stayed (main.cpp's 5 s fallback), so `code` is no exit code.
   void GameExitCode(unsigned long code, bool still_running = false);
