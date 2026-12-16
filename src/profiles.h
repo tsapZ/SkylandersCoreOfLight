@@ -37,6 +37,8 @@ std::vector<Profile> LoadProfiles(bool german);
 // The profile the launcher uses; read again by LoadProfiles.
 const Profile& ActiveProfile();
 bool IsMainProfile(const Profile& p);
+// Its name when the player gave it one; "" for the main profile's "Main profile".
+std::string GivenName(const Profile& p);
 // Makes it the one used (remembered in Profiles\profiles.ini).
 void SetActiveProfile(const Profile& p);
 

@@ -32,6 +32,10 @@ class CoopScreen {
   void Init(ImFont* regular, ImFont* bold, bool german);
   // The launcher's "Animations" setting: off, every card shows its end state at once.
   void SetAnimations(bool on) { animations_ = on; }
+  // Friends see this profile's name and figure picture on their seats (the add-on's --me=); Y on the Host / Join screen
+  // switches it, the launcher keeps it (show_me after Draw).
+  void SetShowMe(bool on) { show_me_ = on; }
+  bool show_me() const { return show_me_; }
   // The start screen's "Play together" (its button, L3 / C): Host or Join first, with no game yet (the owner,
   // 2026-12-13: the host picks the game after, the guest none). A running add-on shows where it is.
   void OpenTogether(std::filesystem::path background);
@@ -104,11 +108,20 @@ class CoopScreen {
     std::string code, ended, error;
     bool waiting = false, connected = false, given = false, check_slow = false, copied = false;
     int check_rtt = -1;
-    bool running() const { return there && ended.empty() && error.empty(); }
+    std::string name;  // the other player's, "" without one
+    uint16_t picture_id = 0, picture_variant = 0;
+    // Not with a look at `error`: after a wrong code the add-on waits for another one, and after the connection it
+    // plays on (a figure that can't be read, a check that failed); one that can't go on ends.
+    bool running() const { return there && ended.empty(); }
     bool in() const { return connected && running(); }
     // The connection dropped after it was up ("ENDED connection closed|failed").
     bool dropped() const { return connected && ended.rfind("connection", 0) == 0; }
     bool host_quit() const { return ended.rfind("the host ended", 0) == 0; }
+    // Played, then ended here: the guest closed their window, the host's game is over, or the launcher asked for it.
+    bool over() const {
+      return connected && (ended.rfind("the window closed", 0) == 0 || ended.rfind("the game's window", 0) == 0 ||
+                           ended.rfind("by the launcher", 0) == 0);
+    }
   };
   SlotState ReadSlot(int slot) const;
   // A button's hint in the bar at the bottom.
@@ -166,6 +179,7 @@ class CoopScreen {
   bool message_on_card_ = false;  // the card being invited shows it, the bar doesn't
   double leave_until_ = 0;  // host: B was pressed once with friends in the lobby; a second press until then ends it
   bool animations_ = true;
+  bool show_me_ = true;
   std::unique_ptr<SeatRow> seats_;
   int seats_frame_ = -10;  // the last frame the seats were drawn in
 };

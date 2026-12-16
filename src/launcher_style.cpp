@@ -184,7 +184,6 @@ constexpr float kLightU0 = 0.425f, kLightU1 = 0.575f, kLightV0 = 0.898f, kLightV
 float StoneCard::BottomY(float v) const { return b.y - bottom_h + (v - kBottomV) / (1.0f - kBottomV) * bottom_h; }
 
 bool StoneCardAt(ImVec2 a, ImVec2 b, StoneCard* card) {
-  if (!LoadUiTexture(kUiCardBase)) return false;
   const float w = b.x - a.x, h = b.y - a.y, frame_h = w * kFrameAspect;
   card->a = a;
   card->b = b;
@@ -194,7 +193,7 @@ bool StoneCardAt(ImVec2 a, ImVec2 b, StoneCard* card) {
   card->win_a = {a.x + 0.049f * w, a.y + 0.026f * frame_h};
   card->win_b = {a.x + 0.951f * w, a.y + 0.403f * frame_h};
   card->light = {a.x + w * 0.5f, card->BottomY(0.942f)};
-  return h > card->top_h + card->bottom_h;
+  return LoadUiTexture(kUiCardBase) && h > card->top_h + card->bottom_h;
 }
 
 void DrawStoneFrame(ImDrawList* dl, const StoneCard& card) {

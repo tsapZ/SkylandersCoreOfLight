@@ -144,6 +144,10 @@ const Profile& ActiveProfile() {
 
 bool IsMainProfile(const Profile& p) { return p.id.empty(); }
 
+std::string GivenName(const Profile& p) {
+  return IsMainProfile(p) && (p.name == "Hauptprofil" || p.name == "Main profile") ? std::string() : p.name;
+}
+
 void SetActiveProfile(const Profile& p) {
   for (size_t i = 0; i < g_profiles.size(); ++i) {
     if (g_profiles[i].id == p.id) g_active = i;

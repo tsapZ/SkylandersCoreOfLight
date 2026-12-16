@@ -3352,7 +3352,12 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   if (coop_screen_.is_open()) {
     coop_screen_.SetAnimations(hub_.animations);
+    coop_screen_.SetShowMe(hub_.coop_show_me);
     coop_screen_.Draw(width, height);
+    if (coop_screen_.show_me() != hub_.coop_show_me) {
+      hub_.coop_show_me = coop_screen_.show_me();
+      WriteGameSetting(HubSettingsFile(), "Hub", "coop_show_me", "bool", hub_.coop_show_me ? "true" : "false");
+    }
     return true;
   }
   if (achievements_screen_.is_open()) {
