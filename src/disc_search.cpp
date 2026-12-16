@@ -33,8 +33,11 @@ constexpr uintmax_t kSmallestIso = 100ull << 20;
 const char* const kSkipFolders[] = {"windows", "program files", "program files (x86)", "programdata",
                                     "appdata", "node_modules",  "recovery",            "perflogs"};
 
-// Calls `on_disc` for every .iso file under `dir` and every folder with a default.xex (an
-// unpacked disc), `depth` folder levels down, until `stop`. A disc folder itself is one level
+// An Xbox 360's USB drive or a copy of it: Content/0000000000000000/<title>/<kind>/<package>.
+constexpr int kContentDepth = 3;
+
+// Calls `on_disc` for every .iso file under `dir`, every installed game's package and every folder
+// with a default.xex (an unpacked disc), `depth` folder levels down, until `stop`. A disc folder itself is one level
 // below the limit too: the setup's look next to a disc chosen by hand finds the others there.
 void FindDiscs(const fs::path& dir, int depth, const std::atomic<bool>& stop, std::atomic<int>& folders,
                const std::function<bool(const fs::path&)>& on_disc) {
@@ -67,12 +70,12 @@ void FindDiscs(const fs::path& dir, int depth, const std::atomic<bool>& stop, st
       if (!FindDiscXex(p).empty() && on_disc(p)) continue;
       if (depth <= 0) continue;
       if (std::find(std::begin(kSkipFolders), std::end(kSkipFolders), name) != std::end(kSkipFolders)) continue;
-      FindDiscs(p, depth - 1, stop, folders, on_disc);
+      FindDiscs(p, name == "content" ? std::max(depth - 1, kContentDepth) : depth - 1, stop, folders, on_disc);
     } else {
       const std::u8string u8_ext = p.extension().u8string();
       std::string ext(u8_ext.begin(), u8_ext.end());
       for (char& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-      if (ext == ".iso" && it->file_size(type_ec) >= kSmallestIso) {
+      if (ext == ".iso" ? it->file_size(type_ec) >= kSmallestIso : ext.empty() && IsPackedGame(p)) {
         on_disc(p);
       }
     }
@@ -140,8 +143,9 @@ std::shared_ptr<DiscSearch> StartDiscSearch(std::vector<std::pair<fs::path, int>
       uint64_t bytes = 0;
       if (!ReadDiscXex(disc, data, &bytes)) {
         if (chosen) {
+          const NotADisc why = WhyNotADisc(disc);
           std::lock_guard lock(search->mutex);
-          search->found.push_back({-1, disc, false, 0, true});
+          search->found.push_back({-1, disc, false, 0, true, why});
           return false;
         }
         if (folder || !IsImaginatorsPs3Disc(disc)) return false;

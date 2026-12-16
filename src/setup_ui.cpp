@@ -208,8 +208,7 @@ void SetupScreen::TakeSearchResults() {
     if (picked) pending_disc_.clear();
     if (d.unreadable) {
       if (picked) {
-        message_ = german_ ? "Das ist keine Xbox-360-Disc (ISO oder entpackter Ordner)."
-                           : "That isn't an Xbox 360 disc (ISO or unpacked folder).";
+        message_ = NotADiscText(d.why, german_);
       }
       continue;
     }
@@ -323,8 +322,8 @@ void SetupScreen::DrawWelcome(float width, float height) {
                  "need and installs the games for them.",
        left + wrap);
   Text(dl, regular_, 20 * u, {left, 270 * u}, kDim,
-       german_ ? "Spieldaten sind nicht dabei: es braucht deine eigenen Discs als ISO oder entpackten Ordner."
-               : "No game data comes with it: it needs your own discs as ISOs or unpacked folders.",
+       german_ ? "Spieldaten sind nicht dabei: es braucht deine eigenen Discs als ISO, entpackten Ordner oder von der Xbox 360 installiert."
+               : "No game data comes with it: it needs your own discs as ISOs, unpacked folders or installed by an Xbox 360.",
        left + wrap);
   // The language, left / right.
   const float y = 320 * u;

@@ -6,6 +6,15 @@
 // size, u8 attributes (0x10 a directory), u8 name length, the name. A full dump of an Xbox 360 disc
 // (XGD2, 8,738,846,720 bytes) has the game partition 0xFD90000 into the image; XGD3 discs at
 // 0x2080000, the first Xbox's at 0x18300000, a trimmed image at 0.
+//
+// A game installed from its disc ("SVOD", as Xenia reads it): the package file holds only a header,
+// "LIVE", "PIRS" or "CON " at its start, all numbers big-endian: the parts' number (u32) at 0x39D,
+// the kind (u32) at 0x3A9, 1 for this one, the title (UTF-16) at 0x411 and at 0x379 a descriptor with
+// the flags at +0x18 and the first data block (u24, little-endian) at +0x1C. The disc's sectors are
+// in <package>.data, Data0000 and on: 0x14388 sectors to a part, which begins with a checksum table
+// of 0x1000 bytes, and before every 0x198 sectors another one of that size. The first data block
+// counts pairs of sectors that were left out at the disc's start; with flag 0x40 the data begins
+// one pair later. The volume descriptor is at sector 32 here as well.
 
 #include "xiso.h"
 
@@ -34,8 +43,16 @@ constexpr uint64_t kSector = 2048;
 constexpr char kMagic[] = "MICROSOFT*XBOX*MEDIA";
 constexpr uint64_t kPartitions[] = {0xFD90000, 0x2080000, 0x18300000, 0};
 
+constexpr uint64_t kPartSectors = 0x14388;  // of an installed game's Data file
+constexpr uint64_t kGroupSectors = 0x198;   // behind each checksum table
+constexpr uint64_t kTable = 0x1000;
+constexpr size_t kMaxParts = 100;  // 17 GB; a disc has 8.7
+constexpr size_t kPackageHeader = 0x511;  // up to the title's end
+
 uint16_t U16(const uint8_t* p) { return uint16_t(p[0] | p[1] << 8); }
 uint32_t U32(const uint8_t* p) { return uint32_t(p[0] | p[1] << 8 | p[2] << 16 | uint32_t(p[3]) << 24); }
+
+uint32_t BigU32(const uint8_t* p) { return uint32_t(p[0]) << 24 | uint32_t(p[1] << 16 | p[2] << 8 | p[3]); }
 
 std::string Lower(std::string s) {
   for (char& c : s) c = char(std::tolower(static_cast<unsigned char>(c)));
@@ -49,13 +66,49 @@ bool SafeName(const std::string& name) {
          std::none_of(name.begin(), name.end(), [](char c) { return static_cast<unsigned char>(c) < 0x20; });
 }
 
+// The start of an Xbox 360 package, or empty if the file is none.
+std::vector<uint8_t> PackageHeader(const fs::path& path) {
+  std::ifstream in(path, std::ios::binary);
+  std::vector<uint8_t> header(kPackageHeader);
+  if (!in.read(reinterpret_cast<char*>(header.data()), std::streamsize(header.size()))) return {};
+  for (const char* magic : {"LIVE", "PIRS", "CON "}) {
+    if (std::memcmp(header.data(), magic, 4) == 0) return header;
+  }
+  return {};
+}
+
+bool IsDiscPackage(const std::vector<uint8_t>& header) { return !header.empty() && BigU32(&header[0x3A9]) == 1; }
+
+fs::path PartsFolder(const fs::path& package) {
+  fs::path folder = package;
+  folder += ".data";
+  return folder;
+}
+
+// The parts in their order (Data0000, Data0001, ...): the files in the folder by name.
+std::vector<fs::path> PartFiles(const fs::path& folder) {
+  std::vector<fs::path> files;
+  std::error_code ec;
+  for (fs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
+    std::error_code type_ec;
+    const std::u8string u8 = it->path().filename().u8string();
+    if (Lower(std::string(u8.begin(), u8.end())).starts_with("data") && it->is_regular_file(type_ec)) {
+      files.push_back(it->path());
+    }
+  }
+  std::sort(files.begin(), files.end());
+  return files;
+}
+
 }  // namespace
 
 std::unique_ptr<XisoImage> XisoImage::Open(const fs::path& path) {
   auto image = std::unique_ptr<XisoImage>(new XisoImage());
   image->file_.open(path, std::ios::binary);
   if (!image->file_) return nullptr;
+  const bool packed = image->OpenPackage(path);
   for (const uint64_t partition : kPartitions) {
+    if (packed && partition) continue;  // the parts hold the game partition alone
     uint8_t volume[kSector];
     if (!image->ReadAt(partition + 32 * kSector, volume, sizeof(volume))) continue;
     if (std::memcmp(volume, kMagic, sizeof(kMagic) - 1) != 0) continue;
@@ -66,7 +119,51 @@ std::unique_ptr<XisoImage> XisoImage::Open(const fs::path& path) {
   return nullptr;
 }
 
+bool XisoImage::OpenPackage(const fs::path& path) {
+  const std::vector<uint8_t> header = PackageHeader(path);
+  if (!IsDiscPackage(header)) return false;
+  const std::vector<fs::path> files = PartFiles(PartsFolder(path));
+  if (files.empty() || files.size() > kMaxParts || files.size() != BigU32(&header[0x39D])) return false;
+  for (const fs::path& file : files) {
+    parts_.emplace_back(file, std::ios::binary);
+    if (!parts_.back()) {
+      parts_.clear();
+      return false;
+    }
+  }
+  const uint8_t* descriptor = &header[0x379];
+  const uint32_t first_block = descriptor[0x1C] | descriptor[0x1D] << 8 | descriptor[0x1E] << 16;
+  const bool later = (descriptor[0x18] & 0x40) != 0;
+  first_sector_ = uint64_t(first_block) * 2;
+  if (later) first_sector_ = first_sector_ >= 2 ? first_sector_ - 2 : 0;
+  return true;
+}
+
+bool XisoImage::ReadPackedAt(uint64_t offset, void* out, size_t size) {
+  char* to = static_cast<char*>(out);
+  while (size) {
+    const uint64_t sector = offset / kSector, within = offset % kSector;
+    if (sector < first_sector_) return false;
+    const uint64_t part = (sector - first_sector_) / kPartSectors, in_part = (sector - first_sector_) % kPartSectors;
+    if (part >= parts_.size()) return false;
+    const uint64_t group = in_part / kGroupSectors;
+    // As much as lies in one piece: up to the next checksum table.
+    const uint64_t piece = (kGroupSectors - in_part % kGroupSectors) * kSector - within;
+    const size_t n = size_t(std::min<uint64_t>(size, piece));
+    std::ifstream& file = parts_[size_t(part)];
+    file.clear();
+    file.seekg(std::streamoff(kTable + (group + 1) * kTable + in_part * kSector + within));
+    file.read(to, std::streamsize(n));
+    if (size_t(file.gcount()) != n) return false;
+    to += n;
+    offset += n;
+    size -= n;
+  }
+  return true;
+}
+
 bool XisoImage::ReadAt(uint64_t offset, void* out, size_t size) {
+  if (!parts_.empty()) return ReadPackedAt(offset, out, size);
   file_.clear();
   file_.seekg(std::streamoff(offset));
   file_.read(static_cast<char*>(out), std::streamsize(size));
@@ -129,6 +226,70 @@ bool XisoImage::Read(const Entry& entry, std::vector<uint8_t>& out) {
   if (entry.directory || entry.size > (512ull << 20)) return false;
   out.resize(size_t(entry.size));
   return ReadAt(entry.offset, out.data(), out.size());
+}
+
+bool IsPackedGame(const fs::path& path) {
+  std::error_code ec;
+  return fs::is_directory(PartsFolder(path), ec) && IsDiscPackage(PackageHeader(path));
+}
+
+std::string PackedGameTitle(const fs::path& path) {
+  const std::vector<uint8_t> header = PackageHeader(path);
+  std::string title;
+  for (size_t at = 0x411; !header.empty() && at + 1 < header.size(); at += 2) {
+    const uint32_t c = uint32_t(header[at] << 8 | header[at + 1]);
+    if (!c) break;
+    if (c < 0x20 || (c >= 0xD800 && c < 0xE000)) continue;
+    if (c < 0x80) {
+      title += char(c);
+    } else if (c < 0x800) {
+      title += char(0xC0 | c >> 6);
+      title += char(0x80 | (c & 0x3F));
+    } else {
+      title += char(0xE0 | c >> 12);
+      title += char(0x80 | (c >> 6 & 0x3F));
+      title += char(0x80 | (c & 0x3F));
+    }
+  }
+  return title;
+}
+
+NotADisc WhyNotADisc(const fs::path& path) {
+  std::error_code ec;
+  if (fs::is_directory(path, ec)) {
+    // The PC's own drive with the disc in it, or its files copied into a folder.
+    return IsVideoPart(path) ? NotADisc::kVideoPart : NotADisc::kOther;
+  }
+  const std::vector<uint8_t> header = PackageHeader(path);
+  if (!header.empty()) return IsDiscPackage(header) ? NotADisc::kPackedParts : NotADisc::kPackedOther;
+  std::ifstream in(path, std::ios::binary);
+  // An ordinary disc's file system (ISO 9660: "CD001" in sector 16) and no Xbox partition.
+  char volume[5] = {};
+  in.seekg(16 * kSector + 1);
+  if (in.read(volume, sizeof(volume)) && std::memcmp(volume, "CD001", sizeof(volume)) == 0) return NotADisc::kVideoPart;
+  return NotADisc::kOther;
+}
+
+std::string NotADiscText(NotADisc why, bool german) {
+  switch (why) {
+    case NotADisc::kVideoPart:
+      return german ? "Da ist kein Xbox-360-Spiel drin. Ein normales PC-Laufwerk liest von einer Xbox-360-Disc nur den "
+                      "kleinen Videoteil. Installiere das Spiel auf der Xbox 360 auf einen USB-Stick und kopiere es von dort."
+                    : "There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 "
+                      "disc. Install the game to a USB drive on the Xbox 360 and copy it from there.";
+    case NotADisc::kPackedParts:
+      return german ? "Das installierte Spiel ist nicht vollst\xC3\xA4ndig: Der Ordner mit demselben Namen und .data am "
+                      "Ende muss mit allen Dateien daneben liegen."
+                    : "The installed game isn't complete: the folder with the same name and .data at its end has to be "
+                      "next to it, with all its files.";
+    case NotADisc::kPackedOther:
+      return german ? "Das ist ein Xbox-360-Paket, aber kein Spiel von einer Disc (ein Update oder ein Zusatz)."
+                    : "That's an Xbox 360 package, but not a disc's game (an update or an add-on).";
+    case NotADisc::kOther:
+      break;
+  }
+  return german ? "Das ist keine Xbox-360-Disc (ISO, entpackter Ordner oder installiertes Spiel)."
+                : "That isn't an Xbox 360 disc (ISO, unpacked folder or installed game).";
 }
 
 bool MakeDirs(const fs::path& dir) {
@@ -271,9 +432,17 @@ std::string Sha256Hex(const void* data, size_t size) {
   return out;
 }
 
+bool IsVideoPart(const fs::path& folder) {
+  std::error_code ec;
+  if (!fs::is_directory(folder / "VIDEO_TS", ec)) return false;
+  // Both parts of a disc copied into one folder: the game is there.
+  const uintmax_t size = fs::file_size(folder / "default.xex", ec);
+  return ec || size < (1ull << 20);
+}
+
 fs::path FindDiscXex(const fs::path& folder) {
   std::error_code ec;
-  if (!fs::is_directory(folder, ec)) return {};
+  if (!fs::is_directory(folder, ec) || IsVideoPart(folder)) return {};
   // The plain name first (the usual case, no listing needed), then any other case of it. A link is
   // declined here as in the scan below: a disc root is a real file, not one pointing elsewhere.
   const fs::path plain = folder / "default.xex";

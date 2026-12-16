@@ -2,7 +2,9 @@
 
 // Reading an Xbox 360 disc image (xiso.cpp): the game partition's XDVDFS file system, as a full
 // dump (the partition 0xFD90000 into the image, XGD2) or a trimmed image (at 0) has it. A disc
-// unpacked into a folder (default.xex in it) is read the same way, file by file.
+// unpacked into a folder (default.xex in it) is read the same way, file by file. So is a game that
+// was installed from its disc onto an Xbox 360's hard drive or USB drive, as it lies there: a
+// package file without an extension and a folder of the same name plus ".data" beside it.
 
 #include <cstdint>
 #include <filesystem>
@@ -24,7 +26,7 @@ class XisoImage {
     bool directory = false;
   };
 
-  // nullptr if the file isn't an Xbox disc image (or can't be read).
+  // nullptr if the file is neither an Xbox disc image nor an installed game's package (or can't be read).
   static std::unique_ptr<XisoImage> Open(const std::filesystem::path& path);
 
   const std::vector<Entry>& entries() const { return entries_; }
@@ -44,20 +46,44 @@ class XisoImage {
 
  private:
   bool ReadAt(uint64_t offset, void* out, size_t size);
+  bool ReadPackedAt(uint64_t offset, void* out, size_t size);
   bool ReadDirectory(uint32_t sector, uint32_t size, const std::string& prefix, int depth);
+  bool OpenPackage(const std::filesystem::path& path);
 
   std::ifstream file_;
+  // An installed game: its Data0000, Data0001, ... and where the disc's sectors begin in them.
+  std::vector<std::ifstream> parts_;
+  uint64_t first_sector_ = 0;
   uint64_t partition_ = 0;
   std::vector<Entry> entries_;
 };
 
+// Whether `path` is the package file of a game installed on an Xbox 360, with its .data folder beside it.
+bool IsPackedGame(const std::filesystem::path& path);
+// The title in its header ("Skylanders Giants"), UTF-8; empty if there is none.
+std::string PackedGameTitle(const std::filesystem::path& path);
+
+// Why a file or folder somebody chose holds no disc, for a message that helps.
+enum class NotADisc {
+  kOther,        // nothing known about it
+  kVideoPart,    // a PC drive's copy of an Xbox 360 disc: only the disc's small video part (or another kind of disc)
+  kPackedParts,  // an installed game whose .data folder is missing or incomplete
+  kPackedOther,  // an Xbox 360 package that is no disc game (an update, an add-on)
+};
+NotADisc WhyNotADisc(const std::filesystem::path& path);
+std::string NotADiscText(NotADisc why, bool german);
+
 // SHA-256 of a buffer, lower-case hex (Windows' CNG).
 std::string Sha256Hex(const void* data, size_t size);
+
+// Whether `folder` is all a PC drive shows of an Xbox 360 disc (or a copy of that): the small video part, VIDEO_TS
+// and AUDIO_TS with a default.xex of 16 KB beside them, which is no game (the six games' have 7 MB and more).
+bool IsVideoPart(const std::filesystem::path& folder);
 
 // An unpacked disc's default.xex in `folder`: the plain file named default.xex, in any case (a
 // case-sensitive file system's DEFAULT.XEX is the same disc), or empty when there is none. A link
 // is not taken (the search skips linked entries), and only `folder`'s own children are looked at,
-// so the result never leaves it. The one place a disc root is recognised.
+// so the result never leaves it. Empty for a disc's video part too. The one place a disc root is recognised.
 std::filesystem::path FindDiscXex(const std::filesystem::path& folder);
 
 // The default.xex of a disc: an ISO image's, or an unpacked folder's (one with default.xex in it),
