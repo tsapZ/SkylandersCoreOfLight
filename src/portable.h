@@ -6,7 +6,7 @@
 // setup: the new files are written next to the old ones first (<name>.new), then the old ones,
 // the running exe and its DLLs included, are renamed to <name>.old (Windows lets a running program
 // be renamed, not overwritten) and the new ones put in their place; the next start deletes the
-// .old files. The data stays where it always is (Documents\Skylanders).
+// .old files, on Linux the update itself. The data stays where it always is (Documents\Skylanders).
 
 #include <filesystem>
 #include <string>

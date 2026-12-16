@@ -496,13 +496,22 @@ void LauncherUi::UpdateImport() {
   import_seen_ = phase;
 }
 
+// How long a game's install may run before it counts as stuck. A Windows setup can wait for an answer nobody sees; the
+// Linux script (game_install.h) asks nothing and only a slow drive holds it up: SuperChargers' update on a Steam Deck's
+// SD card was stopped after five minutes (#253's report).
+#ifdef _WIN32
+constexpr double kInstallLimitSeconds = 300.0;
+#else
+constexpr double kInstallLimitSeconds = 1800.0;
+#endif
+
 // A game's setup running from its card: when it ends, the games are looked for again; the card
 // then asks for the disc ("Disc einlesen" on A). It copies about 100 MB, a few seconds.
 void LauncherUi::UpdateInstall() {
   if (!install_process_) return;
   int64_t code = 3;
   if (IsProcessRunning(install_process_, 0, &code)) {
-    if (ImGui::GetTime() - install_since_ < 300.0) return;
+    if (ImGui::GetTime() - install_since_ < kInstallLimitSeconds) return;
     TerminateAndCloseProcess(install_process_);
     code = 3;
   } else {
@@ -3227,6 +3236,7 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
         why = german_ ? "Das neue Core of Light lie\xC3\x9F sich nicht starten; starte es bitte selbst."
                       : "Couldn't start the new launcher; please start it yourself.";
       }
+      HubWarn("updates: Core of Light not updated: " + why);
       error_ = why;
       error_until_ = ImGui::GetTime() + 8.0;
       hub_update_put_off_ = true;
