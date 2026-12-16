@@ -581,7 +581,6 @@ void DataTransfer::StartImport(bool replace_settings) {
     //  5. "import-old" and "import-new" deleted.
     if (one_game >= 0) {
       const Game& game = AllGames()[size_t(one_game)];
-      const std::vector<SaveSlot> slots = ListSaves(profile, one_game_exe);
       const fs::path user_data = GameDataFolder(profile, one_game_exe);
       const fs::path stage = user_data / "import-new", holding = user_data / "import-old";
       auto entry = [&](const Item& item) -> const char* {  // an entry's bytes in `zip`, nullptr if it doesn't fit
@@ -602,9 +601,13 @@ void DataTransfer::StartImport(bool replace_settings) {
              "Nichts importiert: Die Datei ist besch\xC3\xA4" "digt.");
         return;
       }
+      // A save the game crashed writing: the whole one first, so that is what the backup has, and the game's next
+      // start has nothing to put over the imported ones (#255).
+      const bool whole = PutBackUnfinishedSaves(profile, one_game_exe);
+      const std::vector<SaveSlot> slots = ListSaves(profile, one_game_exe);
       for (const SaveSlot& slot : slots) {
         if (slot.options) continue;
-        if (!BackupSave(profile, game, slot, "before-import")) {
+        if (!whole || !BackupSave(profile, game, slot, "before-import")) {
           stop("a backup failed (" + LastSaveError() + ")",
                "Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.",
                "Nichts importiert: Deine Spielst\xC3\xA4nde lie\xC3\x9F" "en sich nicht erst sichern. L\xC3\xA4uft das "

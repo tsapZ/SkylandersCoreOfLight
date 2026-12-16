@@ -135,7 +135,7 @@ void SavesScreen::Open(size_t game, const std::filesystem::path& exe, std::files
 
 void SavesScreen::Load() {
   update_ = InUpdateFolder(ActiveProfile(), GameDataFolder(ActiveProfile(), exe_));
-  slots_ = ListSaves(ActiveProfile(), exe_);
+  slots_ = ListSavesWithCopies(ActiveProfile(), AllGames()[game_], exe_);
   slot_ = std::clamp(slot_, 0, std::max(0, int(slots_.size()) - 1));
   copy_counts_.clear();
   for (const SaveSlot& s : slots_) {
@@ -258,7 +258,9 @@ void SavesScreen::Draw(float width, float height) {
     dl->AddRectFilled(a, b, chosen ? kChosen : kPanel, 16 * u);
     if (chosen) dl->AddRect(a, b, column_ == 0 ? kGold : Rgba(255, 255, 255, 120), 16 * u, 0, (column_ == 0 ? 3 : 1.5f) * u);
     Text(dl, bold_, (s.options ? 21 : 24) * u, {a.x + 18 * u, y + 10 * u}, s.options ? kDim : kWhite, SlotName(s, german_));
-    const std::string saved = (german_ ? "Zuletzt gespeichert: " : "Last saved: ") + When(s.written, german_);
+    const std::string saved = !s.written ? (german_ ? "Nicht mehr da, aber \xC3\xA4ltere Versionen gibt es noch"
+                                                    : "Gone, but its older versions are still here")
+                                         : (german_ ? "Zuletzt gespeichert: " : "Last saved: ") + When(s.written, german_);
     Text(dl, regular_, 18 * u, {a.x + 18 * u, y + 44 * u}, kDim, saved);
     // How many older versions there are, at the right.
     const size_t count = size_t(i) < copy_counts_.size() ? copy_counts_[size_t(i)] : 0;
@@ -318,7 +320,10 @@ void SavesScreen::Draw(float width, float height) {
     Text(dl, regular_, 17 * u, {a.x + 18 * u, vy + 38 * u}, c.previous ? Rgba(150, 210, 255) : kDim, kind, col_w - 36 * u);
   }
 
-  if (backup_now && !slots_.empty()) {
+  if (backup_now && !slots_.empty() && !slots_[size_t(slot_)].written) {
+    Message(german_ ? "Dieser Spielstand ist nicht mehr da: erst eine \xC3\xA4ltere Version zur\xC3\xBC" "ckholen"
+                    : "This save is gone: bring an older version back first");
+  } else if (backup_now && !slots_.empty()) {
     // The name first: Load() makes the list anew.
     const std::string name = SlotName(slots_[size_t(slot_)], german_);
     const bool ok = BackupSave(ActiveProfile(), game, slots_[size_t(slot_)]);
@@ -356,10 +361,12 @@ void SavesScreen::Draw(float width, float height) {
     const std::string what = german_ ? SlotName(s, true) + " wird durch den Stand von " + When(c.written, true) + " ersetzt."
                                      : SlotName(s, false) + " is replaced with the save as of " + When(c.written, false) + ".";
     Text(dl, regular_, 21 * u, {a.x + 28 * u, a.y + 70 * u}, kWhite, what, pw - 56 * u);
-    Text(dl, regular_, 19 * u, {a.x + 28 * u, a.y + 110 * u}, kDim,
-         german_ ? "Dein jetziger Stand wird vorher gesichert, du kannst also jederzeit zur\xC3\xBC" "ck."
-                 : "Your save as it is now is kept first, so you can always go back.",
-         pw - 56 * u);
+    if (s.written) {
+      Text(dl, regular_, 19 * u, {a.x + 28 * u, a.y + 110 * u}, kDim,
+           german_ ? "Dein jetziger Stand wird vorher gesichert, du kannst also jederzeit zur\xC3\xBC" "ck."
+                   : "Your save as it is now is kept first, so you can always go back.",
+           pw - 56 * u);
+    }
     float bx = a.x + 28 * u;
     bx = Hint(dl, bold_, 22 * u, {bx, b.y - 52 * u}, "A", Rgba(70, 170, 70), german_ ? "Zur\xC3\xBC" "ckholen" : "Bring it back");
     bx = Hint(dl, bold_, 22 * u, {bx, b.y - 52 * u}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");

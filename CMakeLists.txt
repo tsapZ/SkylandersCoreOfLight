@@ -254,6 +254,16 @@ if(BUILD_TESTING)
     target_link_libraries(coreoflight_archive_extract_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
     add_test(NAME archive_extract COMMAND coreoflight_archive_extract_test)
   endif()
+  # Saves and their copies (saves.cpp) after a crash in the middle of saving (#255): folders the test makes itself.
+  add_executable(coreoflight_saves_test tests/saves_test.cpp src/saves.cpp ${COREOFLIGHT_PLATFORM_SOURCES})
+  target_include_directories(coreoflight_saves_test PRIVATE src ${PORTAL_DIR}/src)
+  target_compile_features(coreoflight_saves_test PRIVATE cxx_std_20)
+  if(WIN32)
+    target_link_libraries(coreoflight_saves_test PRIVATE bcrypt)
+  else()
+    target_link_libraries(coreoflight_saves_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
+  endif()
+  add_test(NAME saves COMMAND coreoflight_saves_test)
   # The portable update's ZIP reader (portable.cpp ReadZipFiles): synthetic ZIPs only.
   add_executable(coreoflight_portable_zip_test tests/portable_package_test.cpp src/portable.cpp
                  ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp)

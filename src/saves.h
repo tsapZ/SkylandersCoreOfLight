@@ -8,6 +8,8 @@
 // package\ (the save folder's files), header and manifest.txt (the two paths, relative to the user
 // data). The launcher's own copies have the same layout, in
 // Documents\Skylanders\Backups\<game key>\<profile id, "main" for the main profile>\<save>\<date>.
+// While a save is being written its old version is in <user data>\save-backup\pending\... instead, in the same layout;
+// a game that stopped then puts it back at its next start.
 
 #include <cstdint>
 #include <filesystem>
@@ -31,7 +33,7 @@ struct SaveSlot {
 struct SaveCopy {
   std::filesystem::path folder;  // with package\, header and manifest.txt
   uint64_t written = 0;          // its save's newest file
-  bool previous = false;         // the SDK's version before the last save
+  bool previous = false;         // the SDK's version before the last save (or before one that was never finished)
   bool before_restore = false;   // made by a restore, of the save it replaced
   bool automatic = false;        // made by AutoBackup
 };
@@ -45,17 +47,24 @@ int SaveFolderNumber(const std::string& name);
 
 // The profile's saves of the game (exe: which game), games first by number, then the options.
 std::vector<SaveSlot> ListSaves(const Profile& p, const std::filesystem::path& exe);
-// The copies of a save: the SDK's previous version first, then the launcher's, newest first.
+// The same, with the saves that are gone but have a copy to bring back (`written` is 0): for the Saves screen.
+std::vector<SaveSlot> ListSavesWithCopies(const Profile& p, const Game& game, const std::filesystem::path& exe);
+// The copies of a save: the SDK's versions first, then the launcher's, newest first.
 std::vector<SaveCopy> ListCopies(const Profile& p, const Game& game, const std::filesystem::path& exe,
                                  const SaveSlot& slot);
 // Copies the save into the launcher's backups; `mark` names a marker file in the copy
 // ("before-restore", "auto") that says how it was made.
 bool BackupSave(const Profile& p, const Game& game, const SaveSlot& slot, const char* mark = nullptr);
-// Puts the copy back as the save; the save as it is now is backed up first (before_restore).
+// Puts the last whole version of every save the game crashed writing back in its place, as the game's next start does:
+// before saves are replaced (a restore does it for its own), else that start puts them over the new ones. Not while
+// the game runs. False when one couldn't be moved (LastSaveError).
+bool PutBackUnfinishedSaves(const Profile& p, const std::filesystem::path& exe);
+// Puts the copy back as the save; the save as it is now is backed up first (before_restore). Not while the game runs.
 bool RestoreSave(const Profile& p, const Game& game, const SaveSlot& slot, const SaveCopy& copy);
 // The automatic copies (the owner's wish, 2026-10-23: in case a save breaks): each save that changed
 // since its last automatic copy is copied (marked "auto"), and only the newest `keep` automatic
-// copies of a save stay. A save is about 100 KB. How many were copied.
+// copies of a save stay. A save is about 100 KB. Half a save (the game crashed writing it) is left out. How many
+// were copied.
 int AutoBackup(const Profile& p, const Game& game, const std::filesystem::path& exe, size_t keep = 10);
 // Why the last copy or restore failed, for the message.
 std::string LastSaveError();
