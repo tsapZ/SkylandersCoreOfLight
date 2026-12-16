@@ -12,14 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"A profile's picture can be any figure now: all the pictures of the games you've set up, your own figures first, then each game's (#247).",
-     "Das Bild eines Profils kann jetzt jede Figur sein: alle Bilder der Spiele, die du eingerichtet hast, zuerst deine eigenen Figuren, dann die jedes Spiels (#247)."},
-    {"Profiles count your real toys too, every one you have had on the portal in a game (#247).",
-     "Profile z\xC3\xA4hlen jetzt auch deine echten Figuren mit, jede, die in einem Spiel auf dem Portal stand (#247)."},
-    {"\"Export my data\" also takes the saves of Trap Team's and SuperChargers' title updates.",
-     "\"Meine Daten exportieren\" nimmt jetzt auch die Spielst\xC3\xA4nde der Titel-Updates von Trap Team und SuperChargers mit."},
-    {"With a game's title update, Saves, the automatic backups and the achievements show what you play with the update.",
-     "Mit dem Titel-Update eines Spiels zeigen Spielst\xC3\xA4nde, automatische Sicherungen und Erfolge das, was du mit dem Update spielst."},
+    {"On Linux the launcher updates itself again: \"Update now\" called every new version damaged (#253).",
+     "Unter Linux aktualisiert sich der Launcher wieder selbst: \"Jetzt aktualisieren\" hielt jede neue Version f\xC3\xBCr besch\xC3\xA4" "digt (#253)."},
+    {"On Linux a game's update on a slow drive, such as an SD card, isn't stopped after five minutes any more (#253).",
+     "Unter Linux bricht das Update eines Spiels auf einem langsamen Laufwerk, etwa einer SD-Karte, nicht mehr nach f\xC3\xBCnf Minuten ab (#253)."},
+    {"Since 0.7.0-beta.5 a profile's picture can be any figure of the games you've set up (#247).",
+     "Seit 0.7.0-beta.5 kann das Bild eines Profils jede Figur der Spiele sein, die du eingerichtet hast (#247)."},
 };
 
 }  // namespace coreoflight
