@@ -1,4 +1,5 @@
 #include "coop_ui.h"
+#include "coop_seats.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -17,6 +18,7 @@
 #include "nxe_art.h"
 #include "platform.h"
 #include "portal/figure_file.h"
+#include "profiles.h"
 #include "textures.h"
 
 #ifdef _WIN32
@@ -31,7 +33,6 @@ ImU32 Rgba(int r, int g, int b, int a = 255) { return IM_COL32(r, g, b, a); }
 const ImU32 kGold = Rgba(255, 204, 64);
 const ImU32 kWhite = Rgba(255, 255, 255);
 const ImU32 kDim = Rgba(180, 190, 215);
-const ImU32 kGreen = Rgba(120, 200, 90);
 const ImU32 kRed = Rgba(240, 110, 110);
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
@@ -55,12 +56,6 @@ bool Pressed(ImGuiKey pad, ImGuiKey key) { return ImGui::IsKeyPressed(pad, false
 
 bool Inside(const ImGuiIO& io, ImVec2 a, ImVec2 b) {
   return io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y;
-}
-
-// A code as the screen shows it: its start and end (they are long).
-std::string ShortCode(const std::string& code) {
-  if (code.size() <= 30) return code;
-  return code.substr(0, 12) + " ... " + code.substr(code.size() - 12);
 }
 
 // The pasted text as one code: no spaces or line breaks (a chat may wrap it).
@@ -87,122 +82,12 @@ bool LooksLikeCode(const std::string& text) {
   });
 }
 
-// The look (research/col-coop-ui-rework.md, the owner 2026-12-08): the start screen's frames, title band and bar
-// (launcher_style.h), and one picture of these screens' own, the link between two portals.
+// The look (the owner, 2026-12-16): the start screen's sky, stone cards, title band and bar (launcher_style.h), the
+// players as a row of seats (coop_seats.h).
 const ImU32 kGameSide = Rgba(255, 225, 90);  // the portal where the game runs: a chosen card's medallion
 const ImU32 kGameCore = Rgba(150, 100, 20);
 const ImU32 kOtherSide = Rgba(120, 155, 210);  // the other one: a card's medallion
 const ImU32 kOtherCore = Rgba(26, 46, 96);
-const ImU32 kLinkOff = Rgba(64, 86, 136);
-const ImU32 kBoxFill = Rgba(10, 20, 48, 235);
-const ImU32 kBoxRim = Rgba(118, 160, 222, 170);
-
-// The link between two portals: you on the left, your friend on the right, the gold one where the game runs.
-// `steps` stretches (1 on the choice cards, 3 on the code screen), the first `lit` of them gold; along the stretch
-// `active` (-1: none) a spark runs the way that step's code goes. Once `connected` all of it is green, and sparks run
-// from the game's side to the other: its picture going over.
-struct Link {
-  int steps = 1;
-  int lit = 0;
-  int active = -1;
-  bool rightwards = true;
-  bool connected = false;
-  bool game_left = true;
-};
-
-void DrawLink(ImDrawList* dl, ImFont* font, ImVec2 l, ImVec2 r, float radius, const Link& link, const char* left_name,
-              const char* right_name, float u) {
-  const float t = float(ImGui::GetTime());
-  const float x0 = l.x + radius * 1.6f, x1 = r.x - radius * 1.6f, y = l.y, seg = (x1 - x0) / float(link.steps);
-  for (int k = 0; k < link.steps; ++k) {
-    const float a = x0 + float(k) * seg, b = a + seg;
-    const bool on = link.connected || k < link.lit;
-    dl->AddLine({a, y}, {b, y}, link.connected ? kGreen : on ? kGold : kLinkOff, (on ? 5.0f : 3.0f) * u);
-    if (k == link.active && !link.connected) {
-      const float len = b - a - 16 * u;
-      const float head = std::fmod(t * 220 * u, len + 80 * u);  // a run, then a short pause past the end
-      const bool right = link.rightwards;
-      if (head <= len) {
-        DrawComet(dl, [&](float d) { return ImVec2{right ? a + 8 * u + std::max(d, 0.0f) : b - 8 * u - std::max(d, 0.0f), y}; },
-                  head, 5 * u, 8, 3.2f * u);
-      }
-    }
-  }
-  for (int k = 1; k < link.steps; ++k) {  // the joints between the stretches
-    const ImVec2 c{x0 + float(k) * seg, y};
-    const bool on = link.connected || k <= link.lit;
-    const ImU32 col = link.connected ? kGreen : on ? kGold : kLinkOff;
-    dl->AddCircleFilled(c, 7 * u, on ? col : Rgba(30, 50, 92), 20);
-    dl->AddCircle(c, 7 * u, col, 20, 2 * u);
-  }
-  if (link.connected) {
-    const float len = x1 - x0;
-    const bool right = link.game_left;
-    for (int s = 0; s < 3; ++s) {
-      const float head = std::fmod(t * 160 * u + float(s) * len / 3.0f, len);
-      DrawComet(dl, [&](float d) { return ImVec2{right ? x0 + std::max(d, 0.0f) : x1 - std::max(d, 0.0f), y}; }, head,
-                5 * u, 7, 2.6f * u);
-    }
-  }
-  const ImVec2 game = link.game_left ? l : r, other = link.game_left ? r : l;
-  // A gold ring round the game's portal (a filled glow came out as a grey disc on the navy, 2026-12-08 pictures).
-  dl->AddCircle(game, radius * 1.42f, Rgba(255, 215, 110, 70), 48, 2 * u);
-  dl->AddCircle(game, radius * 1.25f, Rgba(255, 215, 110, 170), 48, 3 * u);
-  DrawPortalEmblem(dl, game, radius, kGameSide, kGameCore);
-  DrawPortalEmblem(dl, other, radius, kOtherSide, kOtherCore);
-  const float size = 16 * u;
-  Text(dl, font, size, {l.x - TextWidth(font, size, left_name) * 0.5f, l.y + radius * 1.42f + 6 * u}, kWhite, left_name);
-  Text(dl, font, size, {r.x - TextWidth(font, size, right_name) * 0.5f, r.y + radius * 1.42f + 6 * u}, kWhite,
-       right_name);
-}
-
-// A code's box: solid once it holds a code (green once that step is done), dashed while it waits for one.
-void DrawBox(ImDrawList* dl, ImVec2 a, ImVec2 b, bool solid, bool done, bool hover, float u) {
-  const float r = 12 * u;
-  dl->AddRectFilled(a, b, hover ? Rgba(30, 50, 92, 240) : kBoxFill, r);
-  if (solid) {
-    dl->AddRect(a, b, done ? kGreen : kBoxRim, r, 0, 2 * u);
-    return;
-  }
-  const float total = 2 * (b.x - a.x - 2 * r + b.y - a.y - 2 * r) + 4 * 1.5707963f * r;
-  if (u <= 0) return;  // a 0x0 display (minimized on SDL): the dashes would never advance (code review 2026-12-08)
-  for (float d = 0; d + 9 * u <= total; d += 16 * u) {
-    dl->AddLine(AlongRoundedRect(a, b, r, d), AlongRoundedRect(a, b, r, d + 9 * u), kBoxRim, 2 * u);
-  }
-}
-
-void Spinner(ImDrawList* dl, ImVec2 c, float r, float u) {
-  const float a0 = float(ImGui::GetTime()) * 5.0f;
-  dl->PathArcTo(c, r, a0, a0 + 4.2f, 24);
-  dl->PathStroke(kGold, 0, 2.5f * u);
-}
-
-void Tick(ImDrawList* dl, ImVec2 c, float r, ImU32 col, float u) {
-  const ImVec2 pts[3] = {{c.x - r * 0.8f, c.y}, {c.x - r * 0.2f, c.y + r * 0.6f}, {c.x + r * 0.9f, c.y - r * 0.7f}};
-  dl->AddPolyline(pts, 3, col, 0, 3 * u);
-}
-
-// A button at the right end of a box, taking its own clicks: the controller button (or key) and what it does, or a
-// tick and `done_label` once done (a click still does it again). True when clicked.
-bool BoxButton(ImDrawList* dl, ImFont* font, float size, ImVec2 box_a, ImVec2 box_b, const char* button, ImU32 col,
-               const char* label, const char* done_label, bool done, float u) {
-  const float pad = 14 * u, h = box_b.y - box_a.y - 16 * u;
-  const char* text = done ? done_label : label;
-  const float glyph = done ? size * 1.1f : HintGlyphWidth(font, size, button);
-  const float w = pad + glyph + size * 0.45f + TextWidth(font, size, text) + pad;
-  const ImVec2 a{box_b.x - 8 * u - w, box_a.y + 8 * u}, b{box_b.x - 8 * u, box_a.y + 8 * u + h};
-  const bool hover = Inside(ImGui::GetIO(), a, b);
-  dl->AddRectFilled(a, b, done ? Rgba(30, 80, 50, 230) : hover ? Rgba(70, 110, 178) : Rgba(44, 74, 134), h * 0.5f);
-  const float ty = a.y + (h - size) * 0.5f;
-  if (done) {
-    Tick(dl, {a.x + pad + size * 0.5f, a.y + h * 0.5f}, size * 0.5f, kGreen, u);
-  } else {
-    HintGlyph(dl, font, size, {a.x + pad, ty}, button, col);
-  }
-  Text(dl, font, size, {a.x + pad + glyph + size * 0.45f, ty}, done ? kGreen : kWhite, text);
-  return hover && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
-}
-
 }  // namespace
 
 namespace {
@@ -342,7 +227,7 @@ struct CoopScreen::Leaving {
   std::chrono::steady_clock::time_point until;
 };
 
-CoopScreen::CoopScreen() = default;
+CoopScreen::CoopScreen() : seats_(std::make_unique<SeatRow>()) {}
 CoopScreen::~CoopScreen() = default;
 
 void CoopScreen::Init(ImFont* regular, ImFont* bold, bool german) {
@@ -382,7 +267,6 @@ void CoopScreen::Host(size_t game, const std::filesystem::path& exe, std::filesy
   // 2026-12-14: an old slot showed "Ended" and couldn't invite, and a dropped one brought the launcher up).
   for (auto& a : addons_) a.reset();
   for (auto& c : copied_) c.clear();
-  for (auto& p : pasted_) p.clear();
   front_ = false;
   has_game_ = true;
   game_ = game;
@@ -489,7 +373,6 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   }
   std::erase_if(leaving_, [slot](const auto& l) { return l->slot == slot; });
   copied_[slot].clear();
-  pasted_[slot].clear();
   addons_[slot] = std::make_unique<Addon>();
   std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
   // Friend 2 and 3: their own pad block, players 3 and 4 (SkylandersCoop --slot). Slot 0 without it, as before.
@@ -521,7 +404,6 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
 void CoopScreen::StopAddon() {
   for (auto& a : addons_) a.reset();
   for (auto& c : copied_) c.clear();
-  for (auto& p : pasted_) p.clear();
   slot_ = 0;
   mode_ = Mode::kChoose;
 }
@@ -565,7 +447,6 @@ void CoopScreen::SayGoodbye(int slot) {
   leaving->addon->Write("END");
   leaving_.push_back(std::move(leaving));
   copied_[slot].clear();
-  pasted_[slot].clear();
 }
 
 void CoopScreen::DropLeaving() {
@@ -587,7 +468,6 @@ void CoopScreen::ForgetDropped() {
     if (!DroppedSlot(slot)) continue;
     addons_[slot].reset();
     copied_[slot].clear();
-    pasted_[slot].clear();
   }
 }
 
@@ -644,7 +524,6 @@ void CoopScreen::StartLobbyGame() {
     }
     a.reset();
     copied_[slot].clear();
-    pasted_[slot].clear();
   }
   HubLog("coop: the host starts the game with " + std::to_string(in) + (in == 1 ? " friend" : " friends"));
   if (start_game_ && !start_game_()) StopAddon();  // the launcher says why
@@ -714,7 +593,6 @@ void* CoopScreen::TakeStartedProcess() {
 }
 
 void CoopScreen::Draw(float width, float height) {
-  const ImGuiIO& io = ImGui::GetIO();
   ImGui::SetNextWindowPos({0, 0});
   ImGui::SetNextWindowSize({width, height});
   ImGui::Begin("coop", nullptr,
@@ -722,20 +600,21 @@ void CoopScreen::Draw(float width, float height) {
                    ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav);
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
-  DrawBackdrop(dl, width, height, background_);
-  // The screen's name on the launcher's band, the game under it.
-  const char* name = mode_ == Mode::kHost   ? (german_ ? "Gastgeber sein" : "Host this game")
-                     : mode_ == Mode::kChoose ? (german_ ? "Zusammen spielen" : "Play together")
-                                              : (german_ ? "Bei einem Freund mitspielen" : "Join a friend");
-  const float band_bottom = DrawTitleTag(dl, bold_, 34 * u, 22 * u, 30 * u, u, name);
-  if (has_game_) {
-    const Game& game = AllGames()[game_];
-    Text(dl, bold_, 20 * u, {50 * u, band_bottom + 8 * u}, kDim, german_ ? game.name_de : game.name_en);
+  // The start screen's sky; over the running game a dark page instead, so it is plain that the game goes on.
+  if (front_ || !DrawSky(dl, width, height)) {
+    DrawBackdrop(dl, width, height, background_);
+    if (front_) dl->AddRectFilled({0, 0}, {width, height}, Rgba(4, 8, 22, 150));
   }
-  const float top = band_bottom + 46 * u;
+  const Game* const game = has_game_ && mode_ != Mode::kJoin && mode_ != Mode::kSave ? &AllGames()[game_] : nullptr;
+  const char* title = front_   ? (german_ ? "Das Spiel l\xC3\xA4uft weiter" : "The game goes on")
+                      : game   ? (german_ ? game->name_de : game->name_en)
+                      : mode_ == Mode::kChoose ? (german_ ? "Zusammen spielen" : "Play together")
+                                               : (german_ ? "Bei einem Freund mitspielen" : "Join a friend");
+  const float band_bottom = DrawTitleTagCentered(dl, bold_, width * 0.5f, 24 * u, 32 * u, u, title);
+  const float top = band_bottom + 58 * u;
   // The bar at the bottom, as on the start screen.
   const float bar_l = 40 * u, bar_r = width - 40 * u, bar_t = height - 112 * u, bar_b = height - 36 * u;
-  const float bottom = bar_t - 20 * u;
+  const float bottom = bar_t - 18 * u;
   const bool back = Pressed(ImGuiKey_GamepadFaceRight, ImGuiKey_Escape);
   // Invited over the running game and in: the launcher hides again (main.cpp).
   if (front_ && returning_slot_ >= 0 && InSlot(returning_slot_)) {
@@ -744,520 +623,512 @@ void CoopScreen::Draw(float width, float height) {
     front_ = false;
     open_ = false;
   }
+  if (leave_until_ > 0 && ImGui::GetTime() >= leave_until_) leave_until_ = 0;
 
-  if (mode_ == Mode::kChoose) {
-    // Two framed cards side by side (stacked when the window is narrow, handheld mode): the link's picture, the
-    // gold portal where the game runs, the sparks its picture going over; a name and one line.
-    struct Choice {
-      const char* title_de;
-      const char* title_en;
-      const char* text_de;
-      const char* text_en;
-    };
-    static const Choice kChoices[] = {
-        {"Gastgeber sein", "Host a game",
-         "Das Spiel l\xC3\xA4uft hier. Dein Freund sieht es und spielt als Spieler 2 mit.",
-         "The game runs here. Your friend sees it and plays along as player 2."},
-        {"Bei einem Freund mitspielen", "Join a friend",
-         "Das Spiel l\xC3\xA4uft bei deinem Freund. Du siehst es hier und spielst mit deinem Controller mit.",
-         "The game runs at your friend's. You see it here and play along with your controller."},
-    };
-    const float avail_w = width - 80 * u, avail_h = bottom - top, gap = 32 * u;
-    const bool side = avail_w >= 860 * u;
-    const float card_w = side ? std::min((avail_w - gap) * 0.5f, 520 * u) : std::min(avail_w, 720 * u);
-    const float card_h = side ? std::min(avail_h, 300 * u) : std::min((avail_h - gap * 0.5f) * 0.5f, 250 * u);
-    const float x0 = side ? (width - 2 * card_w - gap) * 0.5f : (width - card_w) * 0.5f;
-    const float y0 = top + (avail_h - (side ? card_h : 2 * card_h + gap * 0.5f)) * 0.4f;
-    if (Pressed(ImGuiKey_GamepadDpadLeft, ImGuiKey_LeftArrow) || Pressed(ImGuiKey_GamepadDpadUp, ImGuiKey_UpArrow)) {
-      choice_ = 0;
-    }
-    if (Pressed(ImGuiKey_GamepadDpadRight, ImGuiKey_RightArrow) ||
-        Pressed(ImGuiKey_GamepadDpadDown, ImGuiKey_DownArrow)) {
-      choice_ = 1;
-    }
-    bool go = Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter);
-    for (int i = 0; i < 2; ++i) {
-      const ImVec2 a = side ? ImVec2{x0 + float(i) * (card_w + gap), y0} : ImVec2{x0, y0 + float(i) * (card_h + gap * 0.5f)};
-      const ImVec2 b{a.x + card_w, a.y + card_h};
-      if (Inside(io, a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) choice_ = i;
-      if (Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-        choice_ = i;
-        go = true;
-      }
-      const bool chosen = choice_ == i;
-      const float s = card_h / 420.0f;
-      DrawCardFrame(dl, a, b, 26 * s, s, chosen);
-      const float pad = 30 * u, pic_h = card_h * 0.48f;
-      const float radius = std::min(pic_h * 0.32f, card_w * 0.09f), cy = a.y + pad + pic_h * 0.42f;
-      Link link;
-      link.active = chosen ? 0 : -1;
-      link.game_left = i == 0;
-      link.rightwards = i == 0;
-      DrawLink(dl, bold_, {a.x + card_w * 0.22f, cy}, {b.x - card_w * 0.22f, cy}, radius, link, german_ ? "Du" : "You",
-               german_ ? "Dein Freund" : "Your friend", u);
-      const float ty = a.y + pad + pic_h + 12 * u;
-      Text(dl, bold_, 26 * u, {a.x + pad, ty}, kWhite, german_ ? kChoices[i].title_de : kChoices[i].title_en);
-      Text(dl, regular_, 18 * u, {a.x + pad, ty + 38 * u}, kDim, german_ ? kChoices[i].text_de : kChoices[i].text_en,
-           card_w - 2 * pad);
-    }
-    // Host: the game first, with the start screen's cards (the launcher asks TakeHostPick); one picked already
-    // (the add-on didn't start for it) starts again.
-    if (go && choice_ == 0 && has_game_) StartAddon(true);
-    if (go && choice_ == 0 && !has_game_) {
-      host_pick_ = true;
-      open_ = false;
-      HubLog("coop: host, the game is picked on the start screen");
-    }
-    if (go && choice_ == 1) {
-      save_choice_ = 0;
-      mode_ = Mode::kSave;
-    }
-    if (back) open_ = false;
-  } else if (mode_ == Mode::kSave) {
-    DrawSaveChoice(width, top, bottom, u, back);
-  } else if (lobby()) {
-    const float tabs_bottom = DrawSlotTabs(width, top, u);
-    if (addon()) {
-      DrawCodes(width, tabs_bottom, bottom, u, back);
-    } else {
-      DrawInvite(width, tabs_bottom, bottom, u, back);
-    }
-    // Y: the game starts with the friends who are in (not over a running game: a drop's invitation is for one slot).
-    if (mode_ == Mode::kHost && !game_started_ && AnyConnected() && Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_S)) {
-      StartLobbyGame();
-    }
-    // A friend after a free slot waits in the game until someone plays the player before theirs (Spyro's Adventure:
-    // player 3 joins after player 2; code review 2026-12-14). Y still starts: a controller here may play that one.
-    if (const int gap = game_started_ ? -1 : LobbyGap(); gap >= 0) {
-      const std::string player = std::to_string(gap + 2), mate = std::to_string(gap + 1);
-      const std::string note =
-          german_ ? "Erst kommt Spieler " + player + ": spiel ihn mit einem Controller hier oder lad Freund " + mate +
-                        " ein."
-                  : "Player " + player + " comes first: play them with a controller here, or invite friend " + mate +
-                        ".";
-      const float ns = 19 * u;
-      Text(dl, bold_, ns, {(width - TextWidth(bold_, ns, note)) * 0.5f, bar_t - 48 * u}, kGold, note);
-    }
-  } else if (addon()) {
-    DrawCodes(width, top, bottom, u, back);
-  } else if (FreeSlot()) {  // one friend, sent home or let go of while the game runs
-    DrawInvite(width, top, bottom, u, back);
-  } else {
+  std::vector<BarHint> hints;
+  // The cards come in anew when the screen opens, or opens again over the game.
+  if (ImGui::GetFrameCount() > seats_frame_ + 1) seats_->Reset();
+  bool seats = mode_ == Mode::kHost || mode_ == Mode::kJoin;
+  if (seats && !addon() && !FreeSlot()) {
     mode_ = Mode::kChoose;
+    seats = false;
   }
+  if (mode_ == Mode::kChoose) {
+    DrawChoice(width, band_bottom + 34 * u, bottom, u, back);
+    hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose"});
+  } else if (mode_ == Mode::kSave) {
+    DrawSaveChoice(width, band_bottom + 34 * u, bottom, u, back);
+    hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose"});
+  } else if (seats) {
+    seats_frame_ = ImGui::GetFrameCount();
+    DrawSeats(width, band_bottom + 12 * u, top, bottom, u, back, hints);
+  }
+  hints.push_back({"B", nullptr, Rgba(200, 60, 60),
+                   leave_until_ > 0 ? (german_ ? "Noch mal: alle trennen" : "Again: disconnect everyone")
+                   : front_         ? (german_ ? "Zur\xC3\xBC" "ck zum Spiel" : "Back to the game")
+                                    : (german_ ? "Zur\xC3\xBC" "ck" : "Back")});
 
   DrawBottomBar(dl, {bar_l, bar_t}, {bar_r, bar_b}, u);
   static HintRowFit hint_row;
   const float hs = hint_row.Size(22 * u);
   const float hy = bar_t + (bar_b - bar_t - hs * 1.05f) * 0.5f, hx0 = bar_l + 28 * u;
   float hx = hx0;
-  if (mode_ == Mode::kChoose || mode_ == Mode::kSave) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
-  } else if (FreeSlot()) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Einladen" : "Invite");
-  } else if (Dropped()) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
-              mode_ == Mode::kHost ? (german_ ? "Freund erneut einladen" : "Invite friend again")
-                                   : (german_ ? "Wieder mitspielen" : "Join again"));
-  }
-  if (lobby() && !game_started_ && AnyConnected()) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Spiel starten" : "Start the game", "S");
-  }
-  if (lobby()) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "LB", Rgba(80, 90, 140), german_ ? "Freunde" : "Friends");
-  }
-  if (mode_ == Mode::kHost && InSlot(slot_)) {
-    const bool sure = kick_slot_ == slot_ && ImGui::GetTime() < kick_until_;
-    hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
-              sure ? (german_ ? "Noch mal: wirklich rauswerfen" : "Again: really kick") : (german_ ? "Rauswerfen" : "Kick"),
-              "K");
-  }
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
-            front_ ? (german_ ? "Zur\xC3\xBC" "ck zum Spiel" : "Back to the game")
-                   : (german_ ? "Zur\xC3\xBC" "ck" : "Back"));
+  for (const BarHint& hint : hints) hx = Hint(dl, bold_, hs, {hx, hy}, hint.button, hint.color, hint.label.c_str(), hint.key);
   hint_row.End(hx0, hx, bar_r - 28 * u);
-  // A short note (a paste without a code, a missing add-on) at the bar's right end.
-  if (!message_.empty() && ImGui::GetTime() < message_until_) {
+  // A short note (a missing add-on) at the bar's right end; on a card being invited it stands on the card.
+  if (!message_.empty() && ImGui::GetTime() < message_until_ && !message_on_card_) {
     const float ms = 19 * u;
     Text(dl, bold_, ms, {bar_r - 30 * u - TextWidth(bold_, ms, message_), hy + (hs - ms) * 0.5f}, kGold, message_);
   }
   ImGui::End();
 }
 
-// The code screen. The link on top is the progress: its three stretches light up as the codes go back and forth
-// (a spark runs the way the code being waited for goes), then all of it green once connected. Under it the two
-// codes' boxes in the order they are used: ours (made by the add-on, A or a click copies it) and the friend's
-// (dashed while empty; X, V, Ctrl+V or a click pastes it). Under them what to do next, or how it went.
-void CoopScreen::DrawCodes(float width, float top, float bottom, float u, bool back) {
+// Host or Join: two wide cards side by side (stacked when the window is narrow, handheld mode), each with a picture:
+// the game that runs here, or a portal with the light of someone else's.
+void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool back) {
   const ImGuiIO& io = ImGui::GetIO();
   ImDrawList* dl = ImGui::GetWindowDrawList();
-  std::string code, ended, error;
-  bool waiting, connected, given, check_slow;
-  int check_rtt;
-  Addon* const shown = addon();
-  std::string& copied_code = copied_[slot_];
-  std::string& pasted_code = pasted_[slot_];
-  {
-    std::lock_guard lock(shown->mutex);
-    check_rtt = shown->check_rtt;
-    check_slow = shown->check_slow;
-    code = shown->code;
-    ended = shown->ended;
-    error = shown->error;
-    waiting = shown->waiting;
-    connected = shown->connected;
-    given = shown->given;
+  struct Choice {
+    const char* title_de;
+    const char* title_en;
+    const char* text_de;
+    const char* text_en;
+  };
+  static const Choice kChoices[] = {
+      {"Gastgeber sein", "Host a game", "Das Spiel l\xC3\xA4uft hier. Deine Freunde sehen es und spielen mit.",
+       "The game runs here. Your friends see it and play along."},
+      {"Bei einem Freund mitspielen", "Join a friend",
+       "Das Spiel l\xC3\xA4uft bei deinem Freund. Du siehst es hier und spielst mit deinem Controller mit.",
+       "The game runs at your friend's. You see it here and play along with your controller."},
+  };
+  const float avail_w = width - 80 * u, avail_h = bottom - top, gap = 32 * u;
+  const bool side = avail_w >= 860 * u;
+  const float card_w = side ? std::min((avail_w - gap) * 0.5f, 490 * u) : std::min(avail_w, 720 * u);
+  const float card_h = side ? std::min(avail_h, 384 * u) : std::min((avail_h - gap * 0.5f) * 0.5f, 250 * u);
+  const float x0 = side ? (width - 2 * card_w - gap) * 0.5f : (width - card_w) * 0.5f;
+  const float y0 = top + (avail_h - (side ? card_h : 2 * card_h + gap * 0.5f)) * 0.4f;
+  if (Pressed(ImGuiKey_GamepadDpadLeft, ImGuiKey_LeftArrow) || Pressed(ImGuiKey_GamepadDpadUp, ImGuiKey_UpArrow)) {
+    choice_ = 0;
   }
+  if (Pressed(ImGuiKey_GamepadDpadRight, ImGuiKey_RightArrow) ||
+      Pressed(ImGuiKey_GamepadDpadDown, ImGuiKey_DownArrow)) {
+    choice_ = 1;
+  }
+  bool go = Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter);
+  for (int i = 0; i < 2; ++i) {
+    const ImVec2 a = side ? ImVec2{x0 + float(i) * (card_w + gap), y0} : ImVec2{x0, y0 + float(i) * (card_h + gap * 0.5f)};
+    const ImVec2 b{a.x + card_w, a.y + card_h};
+    if (Inside(io, a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) choice_ = i;
+    if (Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+      choice_ = i;
+      go = true;
+    }
+    const bool chosen = choice_ == i;
+    DrawCardFrame(dl, a, b, 28 * u, u, chosen);
+    // The picture, inside the frame's dark line.
+    const float in = 9.5f * u, round = 28 * u - in;
+    const ImVec2 pa{a.x + in, a.y + in}, pb{b.x - in, a.y + card_h * 0.52f};
+    ImTextureID picture{};
+    if (i == 0 && !background_.empty()) picture = LoadTexture(background_);
+    if (picture) {
+      // A wide picture (16:9) covering it, what hangs over cut off evenly.
+      const float want = (pb.x - pa.x) / std::max(1.0f, pb.y - pa.y), have = 16.0f / 9.0f;
+      ImVec2 uv0{0, 0}, uv1{1, 1};
+      if (want > have) {
+        uv0.y = (1 - have / want) * 0.5f;
+        uv1.y = 1 - uv0.y;
+      } else {
+        uv0.x = (1 - want / have) * 0.5f;
+        uv1.x = 1 - uv0.x;
+      }
+      dl->AddImageRounded(picture, pa, pb, uv0, uv1, kWhite, round, ImDrawFlags_RoundCornersTop);
+    } else {
+      dl->AddRectFilled(pa, pb, i == 0 ? Rgba(34, 92, 88) : Rgba(22, 40, 88), round, ImDrawFlags_RoundCornersTop);
+      const ImVec2 c{(pa.x + pb.x) * 0.5f, (pa.y + pb.y) * 0.5f};
+      const float r = (pb.y - pa.y) * 0.5f;
+      dl->PushClipRect(pa, pb, true);
+      for (int k = 9; k > 0; --k) {
+        dl->AddCircleFilled(c, r * (0.45f + 0.16f * float(k)),
+                            i == 0 ? Rgba(120, 220, 150, 12) : Rgba(110, 180, 255, 18), 64);
+      }
+      dl->PopClipRect();
+      const float t = animations_ && chosen ? float(ImGui::GetTime()) : 0.0f;
+      DrawPortalEmblem(dl, c, r * (0.66f + 0.02f * std::sin(t * 2.5f)), Rgba(255, 233, 168),
+                       i == 0 ? Rgba(34, 92, 88) : Rgba(40, 78, 150));
+    }
+    // It fades into the card's panel.
+    dl->AddRectFilledMultiColor({pa.x, pb.y - 34 * u}, {pb.x, pb.y + 1}, Rgba(30, 50, 92, 0), Rgba(30, 50, 92, 0),
+                                Rgba(30, 50, 92), Rgba(30, 50, 92));
+    const float pad = 28 * u, tw = card_w - 2 * pad, ty = pb.y + 8 * u;
+    const char* name = german_ ? kChoices[i].title_de : kChoices[i].title_en;
+    const float ns = std::min(28 * u, 28 * u * tw / std::max(1.0f, TextWidth(bold_, 28 * u, name)));
+    Text(dl, bold_, ns, {a.x + pad, ty}, kWhite, name);
+    Text(dl, regular_, 18 * u, {a.x + pad, ty + 42 * u}, Rgba(200, 210, 232),
+         german_ ? kChoices[i].text_de : kChoices[i].text_en, tw);
+  }
+  // Host: the game first, with the start screen's cards (the launcher asks TakeHostPick); one picked already (the
+  // add-on didn't start for it) starts again.
+  if (go && choice_ == 0 && has_game_) StartAddon(true);
+  if (go && choice_ == 0 && !has_game_) {
+    host_pick_ = true;
+    open_ = false;
+    HubLog("coop: host, the game is picked on the start screen");
+  }
+  if (go && choice_ == 1) {
+    save_choice_ = 0;
+    mode_ = Mode::kSave;
+  }
+  if (back) open_ = false;
+}
+
+CoopScreen::SlotState CoopScreen::ReadSlot(int slot) const {
+  SlotState s;
+  const auto& a = addons_[slot];
+  if (!a) return s;
+  std::lock_guard lock(a->mutex);
+  s.there = true;
+  s.code = a->code;
+  s.ended = a->ended;
+  s.error = a->error;
+  s.waiting = a->waiting;
+  s.connected = a->connected;
+  s.given = a->given;
+  s.check_rtt = a->check_rtt;
+  s.check_slow = a->check_slow;
+  s.copied = !s.code.empty() && copied_[slot] == s.code;
+  return s;
+}
+
+// The lobby, the one-friend invitation and the guest's side, all as a row of seats (coop_seats.h): the host first,
+// then the friends; the guest sees the friend and themselves. A friend's card turns round for the codes, one step at a
+// time. `line` is where the sentence under the title goes, the cards stand between `top` and `bottom`.
+void CoopScreen::DrawSeats(float width, float line, float top, float bottom, float u, bool back,
+                           std::vector<BarHint>& hints) {
+  ImDrawList* dl = ImGui::GetWindowDrawList();
   const bool host = mode_ == Mode::kHost;
+  const ImU32 kA = Rgba(70, 170, 70), kX = Rgba(50, 120, 220), kY = Rgba(220, 180, 40);
+  if (lobby()) {
+    const int before = slot_;
+    if (Pressed(ImGuiKey_GamepadL1, ImGuiKey_LeftArrow) || Pressed(ImGuiKey_GamepadDpadLeft, ImGuiKey_PageUp)) {
+      slot_ = (slot_ + friend_slots_ - 1) % friend_slots_;
+    }
+    if (Pressed(ImGuiKey_GamepadR1, ImGuiKey_RightArrow) || Pressed(ImGuiKey_GamepadDpadRight, ImGuiKey_PageDown)) {
+      slot_ = (slot_ + 1) % friend_slots_;
+    }
+    if (slot_ != before) message_until_ = 0;
+  }
+  const SlotState s = ReadSlot(slot_);
   // One friend: the game starts as soon as they are in. The lobby starts it by hand (Y, StartLobbyGame).
-  if (host && !lobby() && connected && ended.empty() && error.empty() && !game_started_) {
+  if (host && !lobby() && s.in() && !game_started_) {
     game_started_ = true;
     if (start_game_ && !start_game_()) {  // the launcher says why
       StopAddon();
       return;
     }
   }
-  // #65: the friend's connection dropped after it was up: the host invites again with a new code while the game
-  // goes on, the guest joins again.
-  const bool dropped = connected && ended.rfind("connection", 0) == 0;
-  const bool host_quit = !host && ended.rfind("the host ended", 0) == 0;  // the friend ended on purpose
-  const bool running = error.empty() && ended.empty();
-  const bool copied = !code.empty() && copied_code == code;
   // Not once the add-on has ended (code review 2026-12-08: after its 30 s timeout an ERROR reset 'given' and the paste
-  // box came back over a dead pipe); a wrong code's ERROR alone leaves it waiting for another, so that may paste again.
-  const bool copy_now = !code.empty() && !connected && ended.empty();
-  const bool paste_now = ended.empty() && (host ? !code.empty() && !given && !connected : !given && !connected);
+  // button came back over a dead pipe); a wrong code's ERROR alone leaves it waiting for another, so that may paste
+  // again.
+  const bool copy_now = !s.code.empty() && !s.connected && s.ended.empty();
+  const bool paste_now = s.there && s.ended.empty() && !s.given && !s.connected && (!host || !s.code.empty());
+  const bool host_quit = s.host_quit() && !host;                   // the friend ended on purpose
+  const bool failed = s.there && !s.ended.empty() && !s.dropped() && !host_quit;  // it never got going, or broke off
+  const bool free = !s.there;
+  const bool sure = host && kick_slot_ == slot_ && ImGui::GetTime() < kick_until_;
 
-  const float pw = std::min(width - 80 * u, 900 * u), px = (width - pw) * 0.5f, pad = 36 * u;
-  // As high as its content: the link, two boxes, the status line, and the check's line once connected.
-  const bool check_line = connected && running && check_rtt >= 0;
-  const float panel_h = std::min(bottom - top, (392 + (check_line ? 30 : 0)) * u);
-  const ImVec2 pa{px, top}, pb{px + pw, top + panel_h};
-  DrawCardFrame(dl, pa, pb, 26 * u, u, false);
+  // What each card shows.
+  auto text = [&](const char* de, const char* en) { return std::string(german_ ? de : en); };
+  auto player = [&](int number) { return text("Spieler ", "Player ") + std::to_string(number); };
+  auto button = [&](const char* glyph, const char* key, ImU32 color, std::string label, SeatLook::Button::State state) {
+    return SeatLook::Button{glyph, key, color, std::move(label), state};
+  };
+  using ButtonState = SeatLook::Button::State;
+  const bool note = !message_.empty() && ImGui::GetTime() < message_until_;
+  message_on_card_ = false;
 
-  // The link: you on the left, your friend on the right; the game runs at the host's.
-  Link link;
-  link.steps = 3;
-  link.game_left = host;
-  link.connected = connected && running;
-  link.lit = connected ? 3 : host ? (given ? 2 : copied ? 1 : 0) : (given && copied ? 2 : given ? 1 : 0);
-  // The step being waited for, and the way its code goes: the host's code out, the reply back, then the game's
-  // picture from the host's side; the guest's the other way round.
-  if (running && !link.connected && !(host && code.empty())) {
-    link.active = link.lit;
-    link.rightwards = host ? link.lit != 1 : link.lit == 1;
+  SeatLook you;
+  you.face = SeatLook::Face::kPlayer;
+  you.name = text("Du", "You");
+  if (const Profile& p = ActiveProfile(); p.has_picture) {
+    if (const std::filesystem::path path = FigurePicture(p.picture_id, p.picture_variant); !path.empty()) {
+      you.picture = LoadTexture(path);
+    }
   }
-  const float radius = 30 * u, ly = pa.y + pad + 34 * u;
-  const ImVec2 l{pa.x + pad + 56 * u, ly}, r{pb.x - pad - 56 * u, ly};
-  DrawLink(dl, bold_, l, r, radius, link, german_ ? "Du" : "You", german_ ? "Dein Freund" : "Your friend", u);
-  static const char* const kHostSteps[2][3] = {{"Send your code", "Paste the reply", "Connected"},
-                                               {"Code schicken", "Antwort einf\xC3\xBCgen", "Verbunden"}};
-  static const char* const kJoinSteps[2][3] = {{"Paste the code", "Send your reply", "Connected"},
-                                               {"Code einf\xC3\xBCgen", "Antwort schicken", "Verbunden"}};
-  const float x0 = l.x + radius * 1.6f, seg = (r.x - radius * 1.6f - x0) / 3.0f;
-  for (int k = 0; k < 3; ++k) {
-    const char* step = (host ? kHostSteps : kJoinSteps)[german_ ? 1 : 0][k];
-    const bool done = k < link.lit, now = k == link.lit && running;
-    ImFont* font = now ? bold_ : regular_;
-    const float size = 16 * u;
-    Text(dl, font, size, {x0 + seg * (float(k) + 0.5f) - TextWidth(font, size, step) * 0.5f, ly + 14 * u},
-         done ? kGreen : now ? kWhite : kDim, step);
-  }
-
-  // The boxes.
-  float y = ly + 78 * u;
-  const float bx0 = pa.x + pad, bx1 = pb.x - pad, box_h = 52 * u, code_size = 22 * u, small = 18 * u;
-  bool copy = false, paste = false;
-  auto label = [&](const char* text) {
-    Text(dl, bold_, 17 * u, {bx0 + 4 * u, y}, kDim, text);
-    y += 26 * u;
-  };
-  auto ours = [&](const char* title) {
-    label(title);
-    const ImVec2 a{bx0, y}, b{bx1, y + box_h};
-    y += box_h + 18 * u;
-    if (code.empty()) {
-      DrawBox(dl, a, b, false, false, false, u);
-      const bool making = running && (host || given);
-      if (making) Spinner(dl, {a.x + 26 * u, a.y + box_h * 0.5f}, 9 * u, u);
-      Text(dl, regular_, small, {a.x + (making ? 46 : 18) * u, a.y + (box_h - small) * 0.5f}, kDim,
-           making ? (german_ ? "Wird erstellt ..." : "Being made ...")
-                  : (german_ ? "Kommt, sobald du den Code deines Freundes eingef\xC3\xBCgt hast"
-                             : "Appears once you've pasted your friend's code"));
-      return;
-    }
-    DrawBox(dl, a, b, true, copied, false, u);
-    Text(dl, bold_, code_size, {a.x + 18 * u, a.y + (box_h - code_size) * 0.5f}, kWhite, ShortCode(code));
-    if (copy_now || copied) {
-      copy = BoxButton(dl, bold_, small, a, b, "A", Rgba(70, 170, 70), german_ ? "Kopieren" : "Copy",
-                       german_ ? "Kopiert" : "Copied", copied, u);
-    }
-  };
-  auto theirs = [&](const char* title, bool ready) {
-    label(title);
-    const ImVec2 a{bx0, y}, b{bx1, y + box_h};
-    y += box_h + 18 * u;
-    if (given) {
-      DrawBox(dl, a, b, true, true, false, u);
-      Text(dl, bold_, code_size, {a.x + 18 * u, a.y + (box_h - code_size) * 0.5f}, kWhite, ShortCode(pasted_code));
-      const char* done = german_ ? "Eingef\xC3\xBCgt" : "Pasted";
-      const float dw = TextWidth(bold_, small, done);
-      Tick(dl, {b.x - 22 * u - dw - 18 * u, a.y + box_h * 0.5f}, 9 * u, kGreen, u);
-      Text(dl, bold_, small, {b.x - 22 * u - dw, a.y + (box_h - small) * 0.5f}, kGreen, done);
-      return;
-    }
-    const bool hover = ready && paste_now && Inside(io, a, b);
-    DrawBox(dl, a, b, false, false, hover, u);
-    if (!ready || !paste_now) {
-      Text(dl, regular_, small, {a.x + 18 * u, a.y + (box_h - small) * 0.5f}, kDim,
-           german_ ? "Kommt von deinem Freund, sobald er deinen Code hat" : "Comes from your friend once they have your code");
-      return;
-    }
-    // The paste button in the box's middle: X or V; a click anywhere in the box.
-    const char* what = german_ ? "Einf\xC3\xBCgen" : "Paste";
-    const float gw = HintGlyphWidth(bold_, small, "X", "V"), w = gw + small * 0.45f + TextWidth(bold_, small, what);
-    const float gx = (a.x + b.x - w) * 0.5f, gy = a.y + (box_h - small) * 0.5f;
-    HintGlyph(dl, bold_, small, {gx, gy}, "X", Rgba(50, 120, 220), "V");
-    Text(dl, bold_, small, {gx + gw + small * 0.45f, gy}, kWhite, what);
-    paste = hover && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
-  };
+  you.host = host;
   if (host) {
-    ours(german_ ? "Dein Code" : "Your code");
-    theirs(german_ ? "Antwort-Code deines Freundes" : "Your friend's reply code", !code.empty());
+    you.light = SeatLook::Light::kOn;
+    you.line1 = player(1);
+    you.line2 = text("Das Spiel l\xC3\xA4uft hier", "The game runs here");
   } else {
-    theirs(german_ ? "Code deines Freundes" : "Your friend's code", true);
-    ours(german_ ? "Dein Antwort-Code" : "Your reply code");
+    you.light = s.in() ? SeatLook::Light::kOn : SeatLook::Light::kOff;
+    you.line1 = text("Du spielst mit", "You play along");
+    if (s.in() && s.check_rtt >= 0) {
+      you.line2 = std::to_string(s.check_rtt) + " ms" + (s.check_slow ? text(", langsam", ", slow") : "");
+      if (s.check_slow) you.line2_color = kRed;
+    }
   }
 
-  // What to do next, or how it went.
+  auto friend_look = [&](int slot) {
+    const SlotState f = slot == slot_ ? s : ReadSlot(slot);
+    const bool chosen = slot == slot_, one = friend_slots_ == 1;
+    SeatLook look;
+    look.host = !host;
+    look.name = one || !host ? text("Dein Freund", "Your friend")
+                             : text("Freund ", "Friend ") + std::to_string(slot + 1);
+    look.line1 = host ? player(slot + 2) : text("Das Spiel l\xC3\xA4uft dort", "The game runs there");
+    if (!f.there) {
+      look.face = SeatLook::Face::kFree;
+      look.name = text("Frei", "Free");
+      if (chosen) look.buttons = {button("A", nullptr, kA, text("Einladen", "Invite"), ButtonState::kNow)};
+      return look;
+    }
+    if (f.in()) {
+      look.face = SeatLook::Face::kPlayer;
+      look.light = SeatLook::Light::kOn;
+      if (chosen && sure) {
+        look.line2 = text("Noch mal X: wirklich rauswerfen?", "X again: really kick them?");
+        look.line2_color = kRed;
+      } else if (f.check_rtt >= 0 && host) {
+        look.line2 = std::to_string(f.check_rtt) + " ms" + (f.check_slow ? text(", langsam", ", slow") : "");
+        if (f.check_slow) look.line2_color = kRed;
+      }
+      return look;
+    }
+    if (f.dropped() || (!host && f.host_quit())) {
+      look.face = SeatLook::Face::kPlayer;
+      const bool lost = f.dropped();
+      look.light = lost ? SeatLook::Light::kLost : SeatLook::Light::kOff;
+      look.line2 = lost ? text("Verbindung weg", "Connection lost") : text("Hat das Spiel beendet", "Ended the game");
+      if (lost) look.line2_color = kRed;
+      if (chosen && lost) {
+        look.buttons = {button("A", nullptr, kA, host ? text("Wieder einladen", "Invite again")
+                                                      : text("Wieder mitspielen", "Join again"), ButtonState::kNow)};
+      }
+      return look;
+    }
+    look.face = SeatLook::Face::kSteps;
+    look.step = host ? player(slot + 2) : text("Dein Freund", "Your friend");
+    if (!f.ended.empty()) {
+      look.todo = text("Das hat nicht geklappt", "That didn't work");
+      look.problem = f.error.empty() ? f.ended : f.error;
+      if (chosen) look.buttons = {button("A", nullptr, kA, text("Noch mal", "Try again"), ButtonState::kNow)};
+      return look;
+    }
+    look.light = SeatLook::Light::kTurning;
+    auto step = [&](int number) {
+      return text(", Schritt ", ", step ") + std::to_string(number) + text(" von 2", " of 2");
+    };
+    if (host) {
+      if (f.code.empty()) {
+        look.todo = text("Dein Code wird gemacht ...", "Making your code ...");
+      } else if (f.given) {
+        look.todo = f.waiting ? text("Warte auf das Spielfenster ...", "Waiting for the game's window ...")
+                              : text("Verbinde ...", "Connecting ...");
+      } else {
+        look.step += step(f.copied ? 2 : 1);
+        look.todo = f.copied ? text("F\xC3\xBCg die Antwort deines Freundes ein", "Paste your friend's reply")
+                             : text("Schick deinem Freund diesen Code", "Send this code to your friend");
+        look.buttons = {button("A", nullptr, kA, f.copied ? text("Kopiert", "Copied") : text("Kopieren", "Copy code"),
+                               f.copied ? ButtonState::kDone : ButtonState::kNow),
+                        button("X", "V", kX, text("Einf\xC3\xBCgen", "Paste"),
+                               f.copied ? ButtonState::kNow : ButtonState::kLater)};
+      }
+    } else if (!f.given) {
+      look.step += step(1);
+      look.todo = text("F\xC3\xBCg den Code deines Freundes ein", "Paste your friend's code");
+      look.buttons = {button("X", "V", kX, text("Einf\xC3\xBCgen", "Paste"), ButtonState::kNow)};
+    } else if (f.code.empty()) {
+      look.todo = text("Deine Antwort wird gemacht ...", "Making your reply ...");
+    } else {
+      look.step += step(2);
+      look.todo = f.copied ? text("Warte, bis dein Freund sie eingef\xC3\xBCgt hat ...",
+                                  "Waiting for your friend to paste it ...")
+                           : text("Schick deinem Freund diese Antwort", "Send this reply to your friend");
+      look.buttons = {button("A", nullptr, kA, f.copied ? text("Kopiert", "Copied") : text("Kopieren", "Copy reply"),
+                             f.copied ? ButtonState::kDone : ButtonState::kNow)};
+    }
+    if (chosen && note) {
+      look.problem = message_;
+      message_on_card_ = true;
+    } else if (!f.error.empty()) {
+      look.problem = f.error;
+    }
+    return look;
+  };
+  std::vector<SeatLook> looks;
+  if (host) looks.push_back(you);
+  for (int slot = 0; slot < (host ? friend_slots_ : 1); ++slot) looks.push_back(friend_look(slot));
+  if (!host) looks.push_back(you);
+
+  // The sentence under the title: what to do next, or how it went.
   std::string status;
-  ImU32 status_col = kDim;
-  int icon = 0;  // 1 a spinner, 2 a tick
-  if (dropped) {
-    status = host ? (german_ ? "Dein Freund ist nicht mehr verbunden. Das Spiel l\xC3\xA4uft weiter: lad ihn mit einem "
-                               "neuen Code wieder ein."
-                             : "Your friend isn't connected any more. The game goes on: invite them again with a new "
-                               "code.")
-                  : (german_ ? "Die Verbindung zu deinem Freund ist beendet. Lass dir einen neuen Code schicken, um "
-                               "wieder mitzuspielen."
-                             : "The connection to your friend has ended. Ask them for a new code to join again.");
+  ImU32 status_col = Rgba(224, 234, 250);
+  const int gap = host && lobby() && !game_started_ ? LobbyGap() : -1;
+  if (s.dropped()) {
+    status = host ? text("Dein Freund ist nicht mehr verbunden. Das Spiel l\xC3\xA4uft weiter: lad ihn mit einem neuen "
+                         "Code wieder ein.",
+                         "Your friend isn't connected any more. The game goes on: invite them again with a new code.")
+                  : text("Die Verbindung zu deinem Freund ist beendet. Lass dir einen neuen Code schicken, um wieder "
+                         "mitzuspielen.",
+                         "The connection to your friend has ended. Ask them for a new code to join again.");
     status_col = kGold;
   } else if (host_quit) {
-    status = german_ ? "Dein Freund hat das Spiel beendet." : "Your friend ended the session.";
-  } else if (!error.empty()) {
-    status = (german_ ? "Fehler: " : "Error: ") + error;
-    status_col = kRed;
-  } else if (!ended.empty()) {
-    status = (german_ ? "Beendet: " : "Ended: ") + ended;
-  } else if (connected) {
-    const std::string player = std::to_string(slot_ + 2);
-    status = host && lobby() && !game_started_
-                 ? (german_ ? "Dein Freund ist dabei, als Spieler " + player + ". Lad noch jemanden ein oder starte das "
-                              "Spiel. Im Spiel \xC3\xB6" "ffnest du das hier mit F10 oder Back + LB."
-                            : "Your friend is in, as player " + player + ". Invite someone else or start the game. "
-                              "During the game, F10 or Back + LB opens this.")
-             : host ? (german_ ? "Dein Freund ist dabei, als Spieler " + player + ". Im Spiel \xC3\xB6" "ffnest du das hier "
-                                 "mit F10 oder Back + LB."
-                               : "Your friend is in, as player " + player + ". During the game, F10 or Back + LB opens "
-                                 "this.")
-                  : (german_ ? "Verbunden: das Spiel l\xC3\xA4uft im eigenen Fenster."
-                             : "Connected: the game is in its own window.");
-    status_col = kGreen;
-    icon = 2;
-  } else if (waiting) {
-    status = german_ ? "Warte auf das Spielfenster ..." : "Waiting for the game's window ...";
-    icon = 1;
-  } else if (host) {
-    if (!code.empty() && !copied) {
-      status = german_ ? "Kopier deinen Code und schick ihn deinem Freund, egal wie: Chat, Discord, Mail."
-                       : "Copy your code and send it to your friend any way you like: a chat, Discord, a mail.";
-    } else if (copied && !given) {
-      // Within about 30 s of it showing on the friend's side: the add-on's ICE gives up 39.5 s after it has both
-      // codes (libjuice), the first two-machine test ran out with a text file between the PCs (2026-12-08).
-      status = german_ ? "F\xC3\xBCg den Antwort-Code ein, den dein Freund dir zur\xC3\xBC" "ckschickt: innerhalb von "
-                         "etwa 30 Sekunden, nachdem er ihn bekommen hat."
-                       : "Paste the reply code your friend sends back, within about 30 seconds of them getting it.";
-    } else if (given) {
-      status = german_ ? "Verbinde ..." : "Connecting ...";
-      icon = 1;
-    }
-  } else {
-    if (!given) {
-      status = german_ ? "Kopier den Code deines Freundes und f\xC3\xBCg ihn hier ein."
-                       : "Copy your friend's code and paste it here.";
-    } else if (!code.empty() && !copied) {
-      status = german_ ? "Kopier deinen Antwort-Code und schick ihn deinem Freund zur\xC3\xBC" "ck: Er muss ihn in "
-                         "etwa 30 Sekunden einf\xC3\xBCgen."
-                       : "Copy your reply code and send it back to your friend: they have about 30 seconds to paste it.";
-    } else if (copied) {
-      status = german_ ? "Warte, bis dein Freund ihn eingef\xC3\xBCgt hat ..." : "Waiting for your friend to paste it ...";
-      icon = 1;
-    }
+    status = text("Dein Freund hat das Spiel beendet.", "Your friend ended the session.");
+  } else if (gap >= 0 && (free || s.in())) {
+    // A friend after a free seat waits in the game until someone plays the player before theirs (Spyro's Adventure:
+    // player 3 joins after player 2; code review 2026-12-14). Y still starts: a controller here may play that one.
+    const std::string missing = std::to_string(gap + 2), mate = std::to_string(gap + 1);
+    status = german_ ? "Erst kommt Spieler " + missing + ": spiel ihn mit einem Controller hier oder lad Freund " + mate +
+                           " ein."
+                     : "Player " + missing + " comes first: play them with a controller here, or invite friend " + mate +
+                           ".";
+    status_col = kGold;
+  } else if (s.in()) {
+    status = !host ? text("Verbunden: das Spiel l\xC3\xA4uft im eigenen Fenster.", "Connected: the game is in its own window.")
+             : lobby() && !game_started_
+                 ? text("Lad noch jemanden ein oder starte das Spiel. Im Spiel \xC3\xB6" "ffnest du das hier mit F10 oder "
+                        "Back + LB.",
+                        "Invite someone else or start the game. During the game, F10 or Back + LB opens this.")
+                 : text("Im Spiel \xC3\xB6" "ffnest du das hier mit F10 oder Back + LB.",
+                        "During the game, F10 or Back + LB opens this.");
+  } else if (free) {
+    status = game_started_    ? text("Lad noch einen Freund ein: er spielt mit seinem eigenen Controller mit.",
+                                     "Invite one more friend: they play along with their own controller.")
+             : AnyConnected() ? text("Lad noch jemanden ein oder starte das Spiel.", "Invite someone else or start the game.")
+                              : text("Lad deine Freunde ein: jeder bekommt seinen eigenen Code.",
+                                     "Invite your friends: each of them gets a code of their own.");
+  } else if (failed) {
+    status = text("Mach einen neuen Code und versuch es noch mal.", "Make a new code and try again.");
+    if (!host) status = text("Lass dir einen neuen Code schicken und versuch es noch mal.", "Ask for a new code and try again.");
+  } else if (host && !s.given) {
+    // Within about 30 s of it showing on the friend's side: the add-on's ICE gives up 39.5 s after it has both codes
+    // (libjuice), the first two-machine test ran out with a text file between the PCs (2026-12-08).
+    status = s.copied ? text("Die Antwort muss hier sein, etwa 30 Sekunden nachdem dein Freund sie bekommen hat.",
+                             "The reply has to be here within about 30 seconds of your friend getting it.")
+                      : text("Egal wie: Chat, Discord, Mail.", "Any way you like: a chat, Discord, a mail.");
+  } else if (!host && !s.given) {
+    status = text("Dein Freund w\xC3\xA4hlt \"Gastgeber sein\" und schickt dir seinen Code.",
+                  "Your friend chooses \"Host a game\" and sends you their code.");
+  } else if (!host && !s.code.empty()) {
+    status = text("Dein Freund muss sie in etwa 30 Sekunden einf\xC3\xBCgen.", "Your friend has about 30 seconds to paste it.");
   }
-  const float ss = 18 * u, sx = bx0 + (icon ? 30 * u : 4 * u);
-  if (icon == 1) Spinner(dl, {bx0 + 12 * u, y + ss * 0.6f}, 8 * u, u);
-  if (icon == 2) Tick(dl, {bx0 + 12 * u, y + ss * 0.6f}, 9 * u, kGreen, u);
-  Text(dl, bold_, ss, {sx, y}, status_col, status, bx1 - sx);
-  // The connection check's result under it (the add-on measured the line before the game's picture).
-  if (check_line) {
-    const std::string rtt = std::to_string(check_rtt);
-    const std::string line =
-        check_slow ? (german_ ? "Die Verbindung ist langsam (" + rtt + " ms): das Bild kann ruckeln."
-                              : "The connection is slow (" + rtt + " ms): the picture may stutter.")
-                   : (german_ ? "Verbindung gepr\xC3\xBC" "ft: " + rtt + " ms." : "Connection checked: " + rtt + " ms.");
-    Text(dl, regular_, 16 * u, {sx, y + 28 * u}, check_slow ? kRed : kDim, line, bx1 - sx);
+  if (!status.empty()) CenteredText(dl, regular_, 18 * u, width * 0.5f, line, width - 120 * u, status_col, status, 1.2f);
+
+  const SeatRow::Click click = seats_->Draw(dl, regular_, bold_, width, top, bottom, u, looks, host ? slot_ + 1 : 0, animations_);
+  bool a_pressed = Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter);
+  bool x_pressed = Pressed(ImGuiKey_GamepadFaceLeft, ImGuiKey_V);
+  if (click.seat >= (host ? 1 : 0)) {
+    const int slot = host ? click.seat - 1 : 0;
+    if (slot != slot_ && slot < friend_slots_ && host) {
+      slot_ = slot;  // only chosen: its buttons are for the next click
+      message_until_ = 0;
+      return;
+    }
+    if (click.button >= 0 && size_t(click.button) < looks[click.seat].buttons.size()) {
+      (looks[click.seat].buttons[click.button].glyph[0] == 'X' ? x_pressed : a_pressed) = true;
+    }
   }
 
+  // The bar's hints, what each button does now.
+  if (free) {
+    hints.push_back({"A", nullptr, kA, text("Einladen", "Invite")});
+  } else if (s.dropped()) {
+    hints.push_back({"A", nullptr, kA, host ? text("Freund wieder einladen", "Invite friend again")
+                                            : text("Wieder mitspielen", "Join again")});
+  } else if (failed) {
+    hints.push_back({"A", nullptr, kA, text("Noch mal", "Try again")});
+  } else {
+    if (copy_now) hints.push_back({"A", nullptr, kA, host ? text("Code kopieren", "Copy code") : text("Antwort kopieren", "Copy reply")});
+    if (paste_now) hints.push_back({"X", "V", kX, text("Einf\xC3\xBCgen", "Paste")});
+  }
+  if (lobby() && !game_started_ && AnyConnected()) {
+    hints.push_back({"Y", "S", kY, text("Spiel starten", "Start the game")});
+  }
+  if (lobby()) hints.push_back({"LB", nullptr, Rgba(80, 90, 140), text("Freunde", "Friends")});
+  if (host && s.in()) {
+    hints.push_back({"X", "K", kX, sure ? text("Noch mal: wirklich rauswerfen", "Again: really kick") : text("Rauswerfen", "Kick")});
+  }
+
+  // Y: the game starts with the friends who are in (not over a running game: a drop's invitation is for one seat).
+  if (lobby() && !game_started_ && AnyConnected() && Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_S)) {
+    StartLobbyGame();
+    return;
+  }
   // Kick: X twice, so a slip sends nobody home.
-  if (host && connected && running && Pressed(ImGuiKey_GamepadFaceLeft, ImGuiKey_K)) {
-    if (kick_slot_ == slot_ && ImGui::GetTime() < kick_until_) {
+  if (host && s.in() && Pressed(ImGuiKey_GamepadFaceLeft, ImGuiKey_K)) {
+    if (sure) {
       Kick(slot_);
       return;
     }
     kick_slot_ = slot_;
     kick_until_ = ImGui::GetTime() + 4.0;
   }
-  // #65: A invites again (host: a new add-on on the running game, a new code) or joins again (guest).
-  if (dropped && Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
+  if (a_pressed && free) {
+    // Over the running game the add-on takes the game's window at once.
+    HubLog("coop: invite friend " + std::to_string(slot_ + 1) + (game_started_ ? ", the game runs" : ""));
+    StartAddon(true, game_started_, slot_);
+    return;
+  }
+  // #65: A invites again (host: a new add-on, on the running game, a new code) or joins again (guest); the same after a
+  // try that went wrong.
+  if (a_pressed && (s.dropped() || failed)) {
     HubLog(host ? "coop: invite friend again" : "coop: join again");
     StartAddon(host, host && game_started_, slot_);
     return;
   }
-  if (copy_now && (copy || Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter))) {
-    ImGui::SetClipboardText(code.c_str());
-    copied_code = code;
+  if (a_pressed && copy_now) {
+    ImGui::SetClipboardText(s.code.c_str());
+    copied_[slot_] = s.code;
+    message_until_ = 0;
   }
-  if (paste_now && (paste || Pressed(ImGuiKey_GamepadFaceLeft, ImGuiKey_V))) {
+  if (x_pressed && paste_now) {
     const std::string pasted = CleanCode(ImGui::GetClipboardText());
     if (!LooksLikeCode(pasted)) {
-      Message(german_ ? "In der Zwischenablage ist kein Code" : "There is no code on the clipboard");
-    } else if (pasted == code) {
-      Message(german_ ? "Das ist dein eigener Code: f\xC3\xBCg den deines Freundes ein"
-                      : "That's your own code: paste your friend's");
+      Message(text("In der Zwischenablage ist kein Code", "There is no code on the clipboard"));
+    } else if (pasted == s.code) {
+      Message(text("Das ist dein eigener Code: f\xC3\xBCg den deines Freundes ein", "That's your own code: paste your friend's"));
     } else {
       // 'given' first: the add-on answers a bad code at once, and its ERROR (OnLine: given = false) must not be
       // overwritten by this (code review 2026-12-08: "Connecting ..." for ever).
+      Addon* const shown = addon();
       {
         std::lock_guard lock(shown->mutex);
         shown->given = true;
         shown->error.clear();
       }
-      pasted_code = pasted;
+      message_until_ = 0;
       shown->Write(pasted);
     }
   }
-  // B: back to the choice; a running connection stays (the game or the guest's window goes on), anything else stops.
-  if (back) {
-    if (front_) {
-      // Over the running game (#65): back to it. Whoever dropped is let go of, the others play on, and an invitation
-      // on its way stays (the lobby's key brings its code back to paste the reply).
-      if (!running) {
-        addons_[slot_].reset();
-        copied_code.clear();
-        pasted_code.clear();
-      }
-      ForgetDropped();
-      open_ = false;
-      front_ = false;
-      HubLog("coop: back to the game");
-    } else if (lobby() && !game_started_) {
-      StopAddon();  // the lobby is called off: every friend's add-on ends
-    } else if (connected && ended.empty()) {
-      open_ = false;
-    } else if (lobby() && game_started_) {
-      // An ended slot of a running lobby game: only this one goes, the other friends play on (code review
-      // 2026-12-14: B here ended every friend's add-on).
-      addons_[slot_].reset();
-      copied_code.clear();
-      pasted_code.clear();
-      open_ = false;
+  if (back) Back(s);
+}
+
+// B on the seats: back to the choice or to the running game; a running connection stays (the game or the guest's window
+// goes on), anything else stops.
+void CoopScreen::Back(const SlotState& s) {
+  auto let_go = [&](int slot) {
+    addons_[slot].reset();
+    copied_[slot].clear();
+  };
+  if (front_) {
+    // Over the running game (#65): back to it. Whoever dropped is let go of, the others play on, and an invitation on
+    // its way stays (the lobby's key brings its code back to paste the reply).
+    if (s.there && !s.running()) let_go(slot_);
+    ForgetDropped();
+    open_ = false;
+    front_ = false;
+    HubLog("coop: back to the game");
+  } else if (lobby() && !game_started_) {
+    // An invitation on its way is called off first, its seat is free again; then the lobby, and with friends in it only
+    // after a second press: it sends all of them home.
+    bool others = false;
+    for (int slot = 0; slot < friend_slots_; ++slot) others = others || (slot != slot_ && addons_[slot]);
+    if (s.there && !s.in() && others) {
+      let_go(slot_);
+      HubLog("coop: the invitation of friend " + std::to_string(slot_ + 1) + " was called off");
+    } else if (AnyConnected() && leave_until_ <= 0) {
+      leave_until_ = ImGui::GetTime() + 4.0;
     } else {
+      leave_until_ = 0;
+      for (int slot = 0; slot < friend_slots_; ++slot) {
+        if (InSlot(slot)) SayGoodbye(slot);  // a planned end at the friend's, no dropped connection
+      }
       StopAddon();
     }
-  }
-}
-
-float CoopScreen::DrawSlotTabs(float width, float top, float u) {
-  const ImGuiIO& io = ImGui::GetIO();
-  ImDrawList* dl = ImGui::GetWindowDrawList();
-  if (Pressed(ImGuiKey_GamepadL1, ImGuiKey_LeftArrow) || Pressed(ImGuiKey_GamepadDpadLeft, ImGuiKey_PageUp)) {
-    slot_ = (slot_ + friend_slots_ - 1) % friend_slots_;
-  }
-  if (Pressed(ImGuiKey_GamepadR1, ImGuiKey_RightArrow) || Pressed(ImGuiKey_GamepadDpadRight, ImGuiKey_PageDown)) {
-    slot_ = (slot_ + 1) % friend_slots_;
-  }
-  // As wide as the code panel under them (DrawCodes), split into one tab per slot.
-  const float pw = std::min(width - 80 * u, 900 * u), px = (width - pw) * 0.5f, gap = 14 * u, h = 58 * u;
-  const float tw = (pw - gap * float(friend_slots_ - 1)) / float(friend_slots_);
-  for (int slot = 0; slot < friend_slots_; ++slot) {
-    const ImVec2 a{px + float(slot) * (tw + gap), top}, b{a.x + tw, top + h};
-    const bool chosen = slot == slot_;
-    if (Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) slot_ = slot;
-    // How far this friend is: 0 nobody yet, 1 codes going back and forth, 2 in, 3 dropped.
-    int state = 0;
-    if (Addon* const a = addons_[slot].get()) {
-      std::lock_guard lock(a->mutex);
-      state = a->connected && a->ended.rfind("connection", 0) == 0 ? 3
-              : a->connected && a->ended.empty() && a->error.empty() ? 2
-              : a->ended.empty() && a->error.empty()                 ? 1
-                                                                     : 0;
-    }
-    DrawBox(dl, a, b, chosen || state == 2, state == 2, !chosen && Inside(io, a, b), u);
-    if (chosen) dl->AddRect({a.x - 3 * u, a.y - 3 * u}, {b.x + 3 * u, b.y + 3 * u}, kGold, 14 * u, 0, 2.5f * u);
-    const ImVec2 dot{a.x + 22 * u, a.y + h * 0.5f};
-    if (state == 1) {
-      Spinner(dl, dot, 8 * u, u);
-    } else if (state == 2) {
-      Tick(dl, dot, 8 * u, kGreen, u);
-    } else {
-      dl->AddCircle(dot, 7 * u, state == 3 ? kRed : kDim, 20, 2 * u);
-    }
-    const std::string name = (german_ ? "Freund " : "Friend ") + std::to_string(slot + 1);
-    const std::string player = (german_ ? "Spieler " : "Player ") + std::to_string(slot + 2);
-    const float x = a.x + 42 * u;
-    Text(dl, bold_, 19 * u, {x, a.y + 8 * u}, chosen ? kWhite : kDim, name);
-    const char* what = state == 3   ? (german_ ? "nicht mehr verbunden" : "not connected any more")
-                       : state == 2 ? (german_ ? "dabei" : "in")
-                       : state == 1 ? (german_ ? "Codes ..." : "codes ...")
-                                    : (german_ ? "frei" : "free");
-    Text(dl, regular_, 15 * u, {x, a.y + 32 * u}, state == 2 ? kGreen : state == 3 ? kRed : kDim,
-         player + ", " + what);
-  }
-  return top + h + 22 * u;
-}
-
-void CoopScreen::DrawInvite(float width, float top, float bottom, float u, bool back) {
-  ImDrawList* dl = ImGui::GetWindowDrawList();
-  const float pw = std::min(width - 80 * u, 900 * u), px = (width - pw) * 0.5f, pad = 36 * u;
-  const float panel_h = std::min(bottom - top, 236 * u);
-  const ImVec2 pa{px, top}, pb{px + pw, top + panel_h};
-  DrawCardFrame(dl, pa, pb, 26 * u, u, false);
-  Link link;
-  link.game_left = true;
-  const float radius = 30 * u, ly = pa.y + pad + 34 * u;
-  DrawLink(dl, bold_, {pa.x + pad + 56 * u, ly}, {pb.x - pad - 56 * u, ly}, radius, link, german_ ? "Du" : "You",
-           german_ ? "Noch ein Freund" : "One more friend", u);
-  const std::string player = std::to_string(slot_ + 2);
-  const std::string text =
-      german_ ? "Lad noch einen Freund ein: Er spielt als Spieler " + player + " mit, mit seinem eigenen Controller."
-              : "Invite one more friend: they play along as player " + player + ", with their own controller.";
-  Text(dl, bold_, 19 * u, {pa.x + pad, ly + 100 * u}, kWhite, text, pw - 2 * pad);
-  // Over the running game the add-on takes the game's window at once.
-  if (Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
-    HubLog("coop: invite friend " + std::to_string(slot_ + 1) + (game_started_ ? ", the game runs" : ""));
-    StartAddon(true, game_started_, slot_);
-    return;
-  }
-  if (back) {
-    if (game_started_) {
-      // A free slot over a running game: back to it, the friends in it play on, the dropped ones are let go of
-      // (code review 2026-12-14, two rounds).
-      ForgetDropped();
-      open_ = false;
-      front_ = false;
-    } else {
-      StopAddon();  // the lobby is called off
-    }
+  } else if (!s.there) {
+    // A free seat over a running game: back to it, the friends in it play on, the dropped ones are let go of (code
+    // review 2026-12-14, two rounds).
+    ForgetDropped();
+    open_ = false;
+  } else if (s.connected && s.ended.empty()) {
+    open_ = false;
+  } else if (lobby()) {
+    // An ended seat of a running lobby game: only this one goes, the other friends play on (code review 2026-12-14: B
+    // here ended every friend's add-on).
+    let_go(slot_);
+    open_ = false;
+  } else {
+    StopAddon();
   }
 }
 

@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-struct ImFont;
+#include "imgui.h"
 
 namespace coreoflight {
 
@@ -23,11 +23,15 @@ namespace coreoflight {
 std::filesystem::path CoopAddonPath();
 void SetCoopAddonPath(const std::filesystem::path& exe);
 
+class SeatRow;
+
 class CoopScreen {
  public:
   CoopScreen();
   ~CoopScreen();
   void Init(ImFont* regular, ImFont* bold, bool german);
+  // The launcher's "Animations" setting: off, every card shows its end state at once.
+  void SetAnimations(bool on) { animations_ = on; }
   // The start screen's "Play together" (its button, L3 / C): Host or Join first, with no game yet (the owner,
   // 2026-12-13: the host picks the game after, the guest none). A running add-on shows where it is.
   void OpenTogether(std::filesystem::path background);
@@ -94,18 +98,37 @@ class CoopScreen {
   // Back to the running game without inviting anyone again: every dropped friend's slot is let go of (else the next
   // PollWhileHidden brings the launcher straight back for it).
   void ForgetDropped();
-  // The lobby: a tab per friend slot under the title (their player, how far each is); returns the tabs' bottom.
-  float DrawSlotTabs(float width, float top, float u);
-  // The lobby's empty slot: invite one more friend (A).
-  void DrawInvite(float width, float top, float bottom, float u, bool back);
+  // How far a friend's add-on is, read once for a frame.
+  struct SlotState {
+    bool there = false;  // an add-on runs (or ran) for this seat
+    std::string code, ended, error;
+    bool waiting = false, connected = false, given = false, check_slow = false, copied = false;
+    int check_rtt = -1;
+    bool running() const { return there && ended.empty() && error.empty(); }
+    bool in() const { return connected && running(); }
+    // The connection dropped after it was up ("ENDED connection closed|failed").
+    bool dropped() const { return connected && ended.rfind("connection", 0) == 0; }
+    bool host_quit() const { return ended.rfind("the host ended", 0) == 0; }
+  };
+  SlotState ReadSlot(int slot) const;
+  // A button's hint in the bar at the bottom.
+  struct BarHint {
+    const char* button;
+    const char* key;  // nullptr: the launcher's usual key for that button
+    ImU32 color;
+    std::string label;
+  };
+  // Host or Join, two picture cards.
+  void DrawChoice(float width, float top, float bottom, float u, bool back);
+  // Everyone's seats, the codes on the back of the card being invited (coop_seats.h).
+  void DrawSeats(float width, float line, float top, float bottom, float u, bool back, std::vector<BarHint>& hints);
+  // B on the seats.
+  void Back(const SlotState& s);
   // The lobby's Y: the game starts with the friends who are in; slots still swapping codes stop (the launcher hides
   // with the game, so nobody could finish them).
   void StartLobbyGame();
   // The save question between the title and the bar (`top`, `bottom`): two framed cards.
   void DrawSaveChoice(float width, float top, float bottom, float u, bool back);
-  // The code screen (kHost / kJoin): the link between the two portals as the progress, the two codes' boxes, what to
-  // do next or how it went.
-  void DrawCodes(float width, float top, float bottom, float u, bool back);
   void StopAddon();
   void Message(const std::string& text);
 
@@ -135,13 +158,16 @@ class CoopScreen {
   bool handed_over_ = false;   // guest: the add-on went to the launcher as the running "game" (TakeStartedProcess)
   int friend_slots_ = 1;  // Host's friend_slots
   int slot_ = 0;          // the friend slot shown (the lobby's tab)
-  // Per slot: our code as it was last copied (the box says "copied" while it is still the code), the friend's code as
-  // it was pasted (its box shows it), the add-on.
+  // Per slot: our code as it was last copied (the card says "copied" while it is still the code), the add-on.
   std::string copied_[kFriendSlots];
-  std::string pasted_[kFriendSlots];
   std::unique_ptr<Addon> addons_[kFriendSlots];
   std::string message_;
   double message_until_ = 0;
+  bool message_on_card_ = false;  // the card being invited shows it, the bar doesn't
+  double leave_until_ = 0;  // host: B was pressed once with friends in the lobby; a second press until then ends it
+  bool animations_ = true;
+  std::unique_ptr<SeatRow> seats_;
+  int seats_frame_ = -10;  // the last frame the seats were drawn in
 };
 
 }  // namespace coreoflight

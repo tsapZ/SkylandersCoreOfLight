@@ -1,5 +1,6 @@
 #include "launcher_style.h"
 
+#include <algorithm>
 #include <cfloat>
 #include <cmath>
 #include <functional>
@@ -145,6 +146,107 @@ float DrawTitleTag(ImDrawList* dl, ImFont* bold, float left, float top, float si
   DrawTitleBand(dl, cx, half, [&](float) { return top; }, [&](float) { return top + h; }, u);
   GoldText(dl, bold, size, {cx - tw * 0.5f, top + (h - size) * 0.5f}, u, text);
   return top + h;
+}
+
+float DrawTitleTagCentered(ImDrawList* dl, ImFont* bold, float cx, float top, float size, float u, const char* text) {
+  const float tw = TextWidth(bold, size, text), h = size * 1.48f, half = tw * 0.5f + size * 0.74f;
+  DrawTitleBand(dl, cx, half, [&](float) { return top; }, [&](float) { return top + h; }, u);
+  GoldText(dl, bold, size, {cx - tw * 0.5f, top + (h - size) * 0.5f}, u, text);
+  return top + h;
+}
+
+void DrawSkyShade(ImDrawList* dl, float width, float height) {
+  dl->AddRectFilledMultiColor({0, 0}, {width, height * 0.28f}, Rgba(6, 16, 44, 80), Rgba(6, 16, 44, 80),
+                              Rgba(6, 16, 44, 0), Rgba(6, 16, 44, 0));
+  dl->AddRectFilledMultiColor({0, height * 0.72f}, {width, height}, Rgba(4, 10, 30, 0), Rgba(4, 10, 30, 0),
+                              Rgba(4, 10, 30, 150), Rgba(4, 10, 30, 150));
+}
+
+bool DrawSky(ImDrawList* dl, float width, float height) {
+  const ImTextureID art = LoadUiTexture(kUiBackground);
+  if (!art) return false;
+  const float scale = std::max(width / 1920.0f, height / 1080.0f), bw = 1920 * scale, bh = 1080 * scale;
+  dl->AddImage(art, {(width - bw) * 0.5f, (height - bh) * 0.5f}, {(width + bw) * 0.5f, (height + bh) * 0.5f});
+  DrawSkyShade(dl, width, height);
+  return true;
+}
+
+namespace {
+constexpr float kFrameAspect = 959.0f / 491.0f;   // card_base.png's height / width
+constexpr float kTopV = 0.42f, kBottomV = 0.80f;  // where its stretchable middle begins and ends
+// The medallion's inner circle: 42.5-57.5 % across, 89.8-98.5 % down the picture, where card_base and card_light match
+// but for the glow. Cut round, not as the rectangle around it: outside the circle card_light differs from card_base
+// (light specks at the corners, a darker box below the rim), which showed as a rectangle round the light (the owner,
+// 2026-11-20).
+constexpr float kLightU0 = 0.425f, kLightU1 = 0.575f, kLightV0 = 0.898f, kLightV1 = 0.985f;
+}  // namespace
+
+float StoneCard::BottomY(float v) const { return b.y - bottom_h + (v - kBottomV) / (1.0f - kBottomV) * bottom_h; }
+
+bool StoneCardAt(ImVec2 a, ImVec2 b, StoneCard* card) {
+  if (!LoadUiTexture(kUiCardBase)) return false;
+  const float w = b.x - a.x, h = b.y - a.y, frame_h = w * kFrameAspect;
+  card->a = a;
+  card->b = b;
+  card->top_h = frame_h * kTopV;
+  card->bottom_h = frame_h * (1.0f - kBottomV);
+  card->clear_a = {a.x + 0.061f * w, a.y + 0.033f * frame_h};
+  card->win_a = {a.x + 0.049f * w, a.y + 0.026f * frame_h};
+  card->win_b = {a.x + 0.951f * w, a.y + 0.403f * frame_h};
+  card->light = {a.x + w * 0.5f, card->BottomY(0.942f)};
+  return h > card->top_h + card->bottom_h;
+}
+
+void DrawStoneFrame(ImDrawList* dl, const StoneCard& card) {
+  const ImTextureID frame = LoadUiTexture(kUiCardBase);
+  if (!frame) return;
+  const ImVec2 a = card.a, b = card.b;
+  const float y1 = a.y + card.top_h, y2 = b.y - card.bottom_h;
+  dl->AddImage(frame, a, {b.x, y1}, {0, 0}, {1, kTopV});
+  dl->AddImage(frame, {a.x, y1}, {b.x, y2}, {0, kTopV}, {1, kBottomV});
+  dl->AddImage(frame, {a.x, y2}, b, {0, kBottomV}, {1, 1});
+}
+
+void DrawStoneLight(ImDrawList* dl, const StoneCard& card, ImU32 halo, ImU32 tint, float pulse) {
+  const float w = card.width();
+  for (int k = 5; k > 0; --k) {
+    dl->AddCircleFilled(card.light, w * (0.06f + 0.022f * k),
+                        (halo & ~IM_COL32_A_MASK) | (ImU32(8 + 9 * pulse) << IM_COL32_A_SHIFT), 40);
+  }
+  if (const ImTextureID lit = LoadUiTexture(kUiCardLight)) {
+    const ImVec2 a{card.a.x + w * kLightU0, card.BottomY(kLightV0)}, b{card.a.x + w * kLightU1, card.BottomY(kLightV1)};
+    dl->AddImageRounded(lit, a, b, {kLightU0, kLightV0}, {kLightU1, kLightV1},
+                        (tint & ~IM_COL32_A_MASK) | (ImU32(255 * (0.55f + 0.45f * pulse)) << IM_COL32_A_SHIFT),
+                        0.5f * std::min(b.x - a.x, b.y - a.y), ImDrawFlags_RoundCornersAll);
+  }
+}
+
+void DrawStonePetals(ImDrawList* dl, const StoneCard& card, const float (&bright)[6]) {
+  const ImTextureID lit = LoadUiTexture(kUiCardLight);
+  if (!lit) return;
+  const float w = card.width();
+  const ImVec2 c{card.a.x + w * 0.5f, (card.BottomY(kLightV0) + card.BottomY(kLightV1)) * 0.5f};
+  const ImVec2 r{w * (kLightU1 - kLightU0) * 0.5f, (card.BottomY(kLightV1) - card.BottomY(kLightV0)) * 0.5f};
+  const ImVec2 uv{0.5f, (kLightV0 + kLightV1) * 0.5f}, ur{(kLightU1 - kLightU0) * 0.5f, (kLightV1 - kLightV0) * 0.5f};
+  constexpr int kSteps = 8;  // per petal, a sixth of the circle
+  dl->PushTexture(lit);
+  for (int k = 0; k < 6; ++k) {
+    const int alpha = int(255 * std::clamp(bright[k], 0.0f, 1.0f));
+    if (!alpha) continue;
+    const ImU32 col = IM_COL32(255, 255, 255, alpha);
+    dl->PrimReserve(kSteps * 3, kSteps + 2);
+    const unsigned base = dl->_VtxCurrentIdx;
+    dl->PrimWriteVtx(c, uv, col);
+    for (int i = 0; i <= kSteps; ++i) {
+      const float t = (float(k) - 0.5f + float(i) / float(kSteps)) * 1.0471976f;  // 0: up, clockwise
+      const float sx = std::sin(t), sy = -std::cos(t);
+      dl->PrimWriteVtx({c.x + sx * r.x, c.y + sy * r.y}, {uv.x + sx * ur.x, uv.y + sy * ur.y}, col);
+    }
+    for (int i = 0; i < kSteps; ++i) {
+      for (const unsigned v : {base, base + 1 + unsigned(i), base + 2 + unsigned(i)}) dl->PrimWriteIdx(ImDrawIdx(v));
+    }
+  }
+  dl->PopTexture();
 }
 
 // The bar at the bottom: a long plate with cut corners, a light rim and a dark line inside it.

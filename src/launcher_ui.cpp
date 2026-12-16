@@ -753,20 +753,7 @@ void SetStartBackdropFromGame(bool on) { g_backdrop_from_game = on; }
 void LauncherUi::DrawStartBackdrop(ImDrawList* dl, float width, float height) {
   // morpheus284's background (#78, CC BY 4.0, built into the exe; made from scratch, no game picture as
   // its reference), filling the window, with the same light shade as below.
-  auto shade = [&] {
-    dl->AddRectFilledMultiColor({0, 0}, {width, height * 0.28f}, Rgba(6, 16, 44, 80), Rgba(6, 16, 44, 80),
-                                Rgba(6, 16, 44, 0), Rgba(6, 16, 44, 0));
-    dl->AddRectFilledMultiColor({0, height * 0.72f}, {width, height}, Rgba(4, 10, 30, 0), Rgba(4, 10, 30, 0),
-                                Rgba(4, 10, 30, 150), Rgba(4, 10, 30, 150));
-  };
-  if (!g_backdrop_from_game) {
-    if (const ImTextureID art = LoadUiTexture(kUiBackground)) {
-      const float scale = std::max(width / 1920.0f, height / 1080.0f), bw = 1920 * scale, bh = 1080 * scale;
-      dl->AddImage(art, {(width - bw) * 0.5f, (height - bh) * 0.5f}, {(width + bw) * 0.5f, (height + bh) * 0.5f});
-      shade();
-      return;
-    }
-  }
+  if (!g_backdrop_from_game && DrawSky(dl, width, height)) return;
   // --start_backdrop=game, or without it: the chosen game's picture, else any game's (the first with
   // one), else the deep blue alone.
   auto picture_of = [&](size_t game) -> std::filesystem::path {
@@ -796,7 +783,7 @@ void LauncherUi::DrawStartBackdrop(ImDrawList* dl, float width, float height) {
   if (fade < 1.0f) draw(picture_of(backdrop_from_), 1.0f);
   draw(picture_of(backdrop_game_), fade);
   // A light shade only: at the top for the title, at the bottom for the bar.
-  shade();
+  DrawSkyShade(dl, width, height);
 }
 
 void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool selected) {
@@ -820,19 +807,10 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   // Without it (or on a card too short for it) the frame drawn from shapes, as before.
   // The chosen card has the plain frame too: only its medallion lights up, pulsing (the owner, 2026-11-13:
   // no glow round the whole card), from card_light's petals below.
-  const ImTextureID frame = LoadUiTexture(kUiCardBase);
-  constexpr float kFrameAspect = 959.0f / 491.0f;  // card_base.png's height / width
-  constexpr float kTopV = 0.42f, kBottomV = 0.80f;  // where its stretchable middle begins and ends
-  const float frame_h = w * kFrameAspect;
-  const float top_h = frame_h * kTopV, bottom_h = frame_h * (1.0f - kBottomV);
-  const bool framed = frame && h > top_h + bottom_h;
-  // Its picture window, from the frame's alpha (2026-11-12): x 6.1-93.9 %, y 3.3-40.3 % of the picture where it
-  // is clear. The rim's soft inner shadow (alpha 233 down to 5) lies outside that on the left, right and top, so
-  // the picture reaches under it, to where the rim is solid (x 4.9-95.1 %, y 2.6 %): else the window's edge
-  // showed the start screen's sky through the shadow as a light line (the owner, 2026-11-20). The year stays on
-  // the clear window (`clear_a`).
-  const ImVec2 clear_a{x + 0.061f * w, y + 0.033f * frame_h};
-  const ImVec2 win_a{x + 0.049f * w, y + 0.026f * frame_h}, win_b{x + 0.951f * w, y + 0.403f * frame_h};
+  // The co-op screens draw the same card (launcher_style.h StoneCard).
+  StoneCard stone;
+  const bool framed = StoneCardAt({x, y}, {x + w, y + h}, &stone);
+  const ImVec2 clear_a = stone.clear_a, win_a = stone.win_a, win_b = stone.win_b;
   // The frame (#78): a thick steel-blue rim, a gold line inside it on the chosen card.
   if (!framed) DrawCardFrame(dl, {x, y}, {x + w, y + h}, r, s, selected);
   // Two sparks running round the chosen card's border (the owner's wish for more life, 2026-10-24).
@@ -880,29 +858,12 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
     dl->AddRectFilled({clear_a.x + 6 * s, clear_a.y + 6 * s}, {clear_a.x + 18 * s + yw, clear_a.y + 10 * s + ys},
                       Rgba(10, 14, 40, 170), 8 * s);
     Text(dl, bold_, ys, {clear_a.x + 12 * s, clear_a.y + 8 * s}, kWhite, year);
-    const float mid_h = h - top_h - bottom_h;
-    dl->AddImage(frame, {x, y}, {x + w, y + top_h}, {0, 0}, {1, kTopV});
-    dl->AddImage(frame, {x, y + top_h}, {x + w, y + top_h + mid_h}, {0, kTopV}, {1, kBottomV});
-    dl->AddImage(frame, {x, y + h - bottom_h}, {x + w, y + h}, {0, kBottomV}, {1, 1});
+    DrawStoneFrame(dl, stone);
     if (selected) {
-      // Only the medallion lights up on the chosen card, pulsing (the owner, 2026-11-13): a soft golden
-      // light round it and card_light's glowing petals (its inner circle: 42.5-57.5 % across, 89.8-98.5 %
-      // down the picture, where both frames match but for the glow) over the plain ones.
-      auto frame_y = [&](float fy) { return y + h - bottom_h + (fy - kBottomV) / (1.0f - kBottomV) * bottom_h; };
+      // Only the medallion lights up on the chosen card, pulsing (the owner, 2026-11-13): a soft golden light round
+      // it and card_light's glowing petals over the plain ones.
       const float pulse = hub_.animations ? 0.5f + 0.5f * std::sin(float(ImGui::GetTime()) * 3.5f) : 1.0f;
-      const ImVec2 c{x + w * 0.5f, frame_y(0.942f)};
-      for (int k = 5; k > 0; --k) {
-        dl->AddCircleFilled(c, w * (0.06f + 0.022f * k), Rgba(255, 205, 90, int(8 + 9 * pulse)), 40);
-      }
-      if (const ImTextureID lit = LoadUiTexture(kUiCardLight)) {
-        // Cut round, not as the rectangle around the medallion: outside its circle card_light differs from
-        // card_base (light specks at the corners, a darker box below the rim), which showed as a rectangle
-        // round the light (the owner, 2026-11-20).
-        const ImVec2 la{x + w * 0.425f, frame_y(0.898f)}, lb{x + w * 0.575f, frame_y(0.985f)};
-        dl->AddImageRounded(lit, la, lb, {0.425f, 0.898f}, {0.575f, 0.985f},
-                            IM_COL32(255, 255, 255, int(255 * (0.55f + 0.45f * pulse))),
-                            0.5f * std::min(lb.x - la.x, lb.y - la.y), ImDrawFlags_RoundCornersAll);
-      }
+      DrawStoneLight(dl, stone, Rgba(255, 205, 90), kWhite, pulse);
     }
     content_y = win_b.y + 14 * s;
   } else if (tile) {
@@ -3390,6 +3351,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     top_focus_ = -1;
   }
   if (coop_screen_.is_open()) {
+    coop_screen_.SetAnimations(hub_.animations);
     coop_screen_.Draw(width, height);
     return true;
   }

@@ -43,6 +43,41 @@ void GoldText(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, float u, con
 // bottom.
 float DrawTitleTag(ImDrawList* dl, ImFont* bold, float left, float top, float size, float u, const char* text);
 
+// The same band in the middle of the window, for the screens whose content is centred.
+float DrawTitleTagCentered(ImDrawList* dl, ImFont* bold, float cx, float top, float size, float u, const char* text);
+
+// morpheus284's sky over the whole window (#78, CC BY 4.0, built into the exe), with the light shade at the top and
+// the bottom; false (nothing drawn) without it.
+bool DrawSky(ImDrawList* dl, float width, float height);
+// That shade alone: at the top for the title, at the bottom for the bar.
+void DrawSkyShade(ImDrawList* dl, float width, float height);
+
+// morpheus284's stone card (#78, built into the exe): its top (the rim and the picture's window) and its bottom (the
+// rim and the medallion) keep their shape at the card's width, the text area between them stretches with its height.
+struct StoneCard {
+  ImVec2 a, b;
+  // Its picture window, from the frame's alpha (2026-11-12): x 6.1-93.9 %, y 3.3-40.3 % of the picture where it is
+  // clear. The rim's soft inner shadow (alpha 233 down to 5) lies outside that on the left, right and top, so a
+  // picture reaches under it, to where the rim is solid (win_a, win_b): else the window's edge showed the sky through
+  // the shadow as a light line (the owner, 2026-11-20). What belongs on the clear window starts at `clear_a`.
+  ImVec2 clear_a, win_a, win_b;
+  ImVec2 light;                 // the medallion's centre
+  float top_h = 0, bottom_h = 0;
+
+  float width() const { return b.x - a.x; }
+  // Where a height of the frame's picture (0.80 .. 1, its bottom part) lands on the card.
+  float BottomY(float v) const;
+};
+// The card from `a` to `b`; false where it can't be drawn (no picture, or a card too short for its two ends).
+bool StoneCardAt(ImVec2 a, ImVec2 b, StoneCard* card);
+// Its frame, over what is in the window.
+void DrawStoneFrame(ImDrawList* dl, const StoneCard& card);
+// The medallion lit: a soft light round it in `halo`'s colour, the glowing petals over the plain ones in `tint`
+// (white: their own gold). `pulse` 0 .. 1.
+void DrawStoneLight(ImDrawList* dl, const StoneCard& card, ImU32 halo, ImU32 tint, float pulse);
+// Its six petals one by one, clockwise from the top one, each 0 .. 1.
+void DrawStonePetals(ImDrawList* dl, const StoneCard& card, const float (&bright)[6]);
+
 // The bar at the bottom: a long plate with cut corners, a light rim and a dark line inside it (morpheus284's bar).
 void DrawBottomBar(ImDrawList* dl, ImVec2 a, ImVec2 b, float u);
 

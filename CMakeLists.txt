@@ -117,6 +117,7 @@ set(COREOFLIGHT_SOURCES
   src/problem_report.cpp
   src/saves.cpp
   src/saves_ui.cpp
+  src/coop_seats.cpp
   src/coop_ui.cpp
   src/data_move.cpp
   src/data_transfer.cpp
