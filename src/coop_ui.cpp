@@ -384,7 +384,6 @@ void CoopScreen::Host(size_t game, const std::filesystem::path& exe, std::filesy
   for (auto& c : copied_) c.clear();
   for (auto& p : pasted_) p.clear();
   front_ = false;
-  game_over_ = false;
   has_game_ = true;
   game_ = game;
   exe_ = exe;
@@ -551,6 +550,12 @@ bool CoopScreen::AnyConnected() const {
 void CoopScreen::Kick(int slot) {
   if (!addons_[slot]) return;
   HubLog("coop: friend " + std::to_string(slot + 1) + " was sent home by the host");
+  SayGoodbye(slot);
+  kick_slot_ = -1;
+  if (returning_slot_ == slot) returning_slot_ = -1;
+}
+
+void CoopScreen::SayGoodbye(int slot) {
   auto leaving = std::make_unique<Leaving>();
   leaving->addon = std::move(addons_[slot]);
   leaving->slot = slot;
@@ -561,8 +566,6 @@ void CoopScreen::Kick(int slot) {
   leaving_.push_back(std::move(leaving));
   copied_[slot].clear();
   pasted_[slot].clear();
-  kick_slot_ = -1;
-  if (returning_slot_ == slot) returning_slot_ = -1;
 }
 
 void CoopScreen::DropLeaving() {
@@ -610,6 +613,9 @@ void CoopScreen::PollWhileHidden() {
     front_ = true;
     open_ = true;
     slot_ = slot;
+    // Not an invitation from before that came in meanwhile: Draw would hide the launcher again at once, for ever.
+    returning_slot_ = -1;
+    kick_slot_ = -1;
     std::string why;
     {
       std::lock_guard lock(addons_[slot]->mutex);
@@ -672,25 +678,14 @@ void CoopScreen::GuestEnded() {
 }
 
 void CoopScreen::HostGameEnded() {
-  if (mode_ != Mode::kHost) return;
-  game_over_ = true;
-  returning_slot_ = -1;
-  if (!front_) {
-    // A friend invited during the game who never came in: their add-on would wait on for a reply code, and the next
-    // Host would find it still running.
-    for (int slot = 0; slot < kFriendSlots; ++slot) {
-      const auto& a = addons_[slot];
-      if (!a) continue;
-      bool in = false;
-      {
-        std::lock_guard lock(a->mutex);
-        in = a->connected;
-      }
-      if (!in) addons_[slot].reset();
-    }
-    return;
+  if (!hosting()) return;
+  // The add-ons see the game's window go and end by themselves; asked to as well, so that nobody's friend sees a
+  // dropped connection. One still waiting for a reply code has nobody to tell.
+  for (int slot = 0; slot < kFriendSlots; ++slot) {
+    if (InSlot(slot)) SayGoodbye(slot);
   }
   StopAddon();
+  returning_slot_ = -1;
   open_ = false;
   front_ = false;
 }
@@ -742,7 +737,6 @@ void CoopScreen::Draw(float width, float height) {
   const float bar_l = 40 * u, bar_r = width - 40 * u, bar_t = height - 112 * u, bar_b = height - 36 * u;
   const float bottom = bar_t - 20 * u;
   const bool back = Pressed(ImGuiKey_GamepadFaceRight, ImGuiKey_Escape);
-  DropLeaving();
   // Invited over the running game and in: the launcher hides again (main.cpp).
   if (front_ && returning_slot_ >= 0 && InSlot(returning_slot_)) {
     HubLog("coop: friend " + std::to_string(returning_slot_ + 1) + " is in, back to the game");
@@ -1248,9 +1242,8 @@ void CoopScreen::DrawInvite(float width, float top, float bottom, float u, bool 
       german_ ? "Lad noch einen Freund ein: Er spielt als Spieler " + player + " mit, mit seinem eigenen Controller."
               : "Invite one more friend: they play along as player " + player + ", with their own controller.";
   Text(dl, bold_, 19 * u, {pa.x + pad, ly + 100 * u}, kWhite, text, pw - 2 * pad);
-  // Over the running game the add-on takes the game's window at once. Not once the hosted game is over: the next one
-  // is hosted from the start screen.
-  if (!game_over_ && Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
+  // Over the running game the add-on takes the game's window at once.
+  if (Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
     HubLog("coop: invite friend " + std::to_string(slot_ + 1) + (game_started_ ? ", the game runs" : ""));
     StartAddon(true, game_started_, slot_);
     return;

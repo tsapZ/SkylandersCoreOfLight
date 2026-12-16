@@ -3378,6 +3378,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   // The guest's add-on, once connected: main.cpp waits for it as for a game (hidden, so the friend's controller reaches
   // the guest window only); taken also with the co-op screen closed (B keeps a running connection).
+  coop_screen_.DropLeaving();
   if (void* p = coop_screen_.TakeStartedProcess()) {
     started_ = p;
     coop_process_ = true;

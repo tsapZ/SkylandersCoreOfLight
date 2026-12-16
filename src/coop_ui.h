@@ -54,12 +54,14 @@ class CoopScreen {
   // A hosted game runs: the launcher, hidden, listens for the lobby's key (F10, Back + LB; main.cpp) and then calls
   // OpenOverGame: the lobby comes up over the game, to invite a friend, invite one again or send one home (the owner,
   // 2026-12-16).
-  bool hosting() const { return mode_ == Mode::kHost && game_started_ && !game_over_; }
+  bool hosting() const { return mode_ == Mode::kHost && game_started_; }
   void OpenOverGame();
   // The guest's add-on ended (the launcher waited for it as for a game): after a drop the screen offers "Join again".
   void GuestEnded();
-  // The hosted game ended: an "Invite friend again" screen over it has nothing left to invite to.
+  // The hosted game ended, and the lobby with it: the friends' add-ons say goodbye, back to the start screen.
   void HostGameEnded();
+  // Add-ons still saying goodbye: let go of once they ended, at the latest after a moment (every frame).
+  void DropLeaving();
 
  private:
   // kSave: join's first step, whether the guest's figures keep their progress (decision #64: the figure itself is
@@ -77,10 +79,10 @@ class CoopScreen {
   bool FreeSlot() const { return !addon() && (lobby() || hosting()); }
   // That slot's friend is connected and playing (or waiting for the start).
   bool InSlot(int slot) const;
-  // Sends that friend home: the add-on says goodbye and ends ("END"), the others play on; the slot is free again.
+  // Sends that friend home, the others play on; the slot is free again.
   void Kick(int slot);
-  // Add-ons still saying goodbye: let go of once they ended, at the latest after a moment.
-  void DropLeaving();
+  // Ends a slot's add-on on purpose ("END"): it tells the friend's side before it goes, and the slot is free at once.
+  void SayGoodbye(int slot);
   // The shown slot's add-on was connected and its connection dropped (its "ENDED connection closed|failed").
   bool Dropped() const { return DroppedSlot(slot_); }
   bool DroppedSlot(int slot) const;
@@ -126,7 +128,6 @@ class CoopScreen {
   bool game_started_ = false;  // host: the game went up once the friend was connected
   bool front_ = false;  // host: shown over the running game: after a drop (#65) or with the lobby's key, until B
   int returning_slot_ = -1;  // host: invited over the running game; once they are in, back to the game by itself
-  bool game_over_ = false;   // host: the hosted game ended (hosting() is false then)
   int kick_slot_ = -1;       // host: Kick was pressed once for this slot; a second press until kick_until_ does it
   double kick_until_ = 0;
   struct Leaving;
