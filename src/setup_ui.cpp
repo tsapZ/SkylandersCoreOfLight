@@ -506,7 +506,11 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
   const std::string go = chosen ? (german_ ? "Einrichten" : "Set up")
                                 : (german_ ? "Ohne Disc weiter" : "Continue without a disc");
   const float go_y = sy + (room ? 44 : 64) * u;
-  if (!message_.empty()) Text(dl, regular_, 19 * u, {left + 340 * u, go_y + 12 * u}, kRed, message_);
+  if (!message_.empty()) {  // two or three lines for why a file is no disc, level with the button
+    const float mx = left + 340 * u, wrap = right - mx;
+    const float lines = regular_->CalcTextSizeA(19 * u, FLT_MAX, wrap, message_.c_str()).y;
+    Text(dl, regular_, 19 * u, {mx, std::max(go_y + 26 * u - lines * 0.5f, sy + 24 * u)}, kRed, message_, wrap);
+  }
   Button(dl, bold_, u, left, go_y, 320 * u, go, selected_ == n + 1, room);
 
   if (Up() && selected_ > 0) --selected_;

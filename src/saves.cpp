@@ -1,6 +1,7 @@
 #include "saves.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -85,19 +86,29 @@ bool Unfinished(const SaveSlot& slot) {
 }
 
 // Puts the last whole version of such a save in its place, as the game's next start does. What stands there is half a
-// save. When it fails, the game still finds its copy in save-backup\pending.
+// save. The package moves last: when a step fails, save-backup\pending is still complete, for another try here or for
+// the game's next start, and the half save is where it was.
 bool PutBackUnfinished(const SaveSlot& slot) {
-  const fs::path pending = SdkCopy(slot, "pending");
+  const fs::path pending = SdkCopy(slot, "pending"), half = pending / "half";
   std::error_code ec;
-  fs::remove_all(slot.folder, ec);
-  if (ec) return Failed(ec, slot.folder);
-  fs::create_directories(slot.folder.parent_path(), ec);
-  fs::rename(pending / "package", slot.folder, ec);
-  if (ec) return Failed(ec, slot.folder);
   if (fs::exists(pending / "header", ec)) {
     fs::create_directories(slot.header.parent_path(), ec);
     fs::copy_file(pending / "header", slot.header, fs::copy_options::overwrite_existing, ec);
     if (ec) return Failed(ec, slot.header);
+  }
+  fs::remove_all(half, ec);  // left by a try that was cut off
+  const bool there = fs::exists(slot.folder, ec);
+  if (there) {
+    fs::rename(slot.folder, half, ec);
+    if (ec) return Failed(ec, slot.folder);
+  } else {
+    fs::create_directories(slot.folder.parent_path(), ec);
+  }
+  fs::rename(pending / "package", slot.folder, ec);
+  if (ec) {
+    const std::error_code why = ec;
+    if (there) fs::rename(half, slot.folder, ec);
+    return Failed(why, slot.folder);
   }
   fs::remove_all(pending, ec);  // without its package the game's next start ignores and deletes it
   return true;
@@ -253,10 +264,20 @@ std::vector<SaveCopy> ListCopies(const Profile& p, const Game& game, const fs::p
     }
   }
   std::vector<SaveCopy> own;
+  // The launcher's copies are kept by the save's name alone, and two title ids can have a save of that name: only this
+  // one's. A copy whose manifest can't be read is offered as before.
+  auto same_title = [&](const fs::path& copy) {
+    std::string title, save;
+    if (!ManifestSave(copy / "manifest.txt", title, save)) return true;
+    const std::string mine = PathUtf8(slot.folder.parent_path().parent_path().filename());
+    return std::equal(title.begin(), title.end(), mine.begin(), mine.end(), [](unsigned char a, unsigned char b) {
+      return std::tolower(a) == std::tolower(b);
+    });
+  };
   const fs::path backups = BackupsDir(p, game, InUpdateFolder(p, slot.folder));
   for (fs::directory_iterator it(backups / slot.folder.filename(), ec), end; it != end; it.increment(ec)) {
     if (ec) break;
-    if (!fs::is_directory(it->path() / "package", ec)) continue;
+    if (!fs::is_directory(it->path() / "package", ec) || !same_title(it->path())) continue;
     own.push_back({it->path(), NewestFile(it->path() / "package"), false,
                    fs::exists(it->path() / "before-restore", ec), fs::exists(it->path() / "auto", ec)});
   }

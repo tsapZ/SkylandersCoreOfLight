@@ -7,6 +7,7 @@
 #include <fstream>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <thread>
 #include <unordered_map>
@@ -208,6 +209,7 @@ class SourceDisc {
   bool ReadPart(const std::string& name, uint64_t offset, size_t size, uint8_t* out) {
     auto it = files_.find(name);
     if (it == files_.end() || offset + size > it->second.size) return false;
+    if (it->second.entry) return image_->ReadPart(*it->second.entry, offset, out, size);
     if (!it->second.path.empty()) {
       std::ifstream f(it->second.path, std::ios::binary);
       f.seekg(std::streamoff(offset));
@@ -232,7 +234,8 @@ class SourceDisc {
  private:
   struct Place {
     uint64_t offset = 0, size = 0;
-    fs::path path;  // a folder's file; empty in an .iso
+    fs::path path;  // a folder's file; empty in an image
+    const XisoImage::Entry* entry = nullptr;  // a file of `image_`
   };
   struct DirEntry {
     std::string name;  // lower case, without ";1"
@@ -296,19 +299,15 @@ class SourceDisc {
     return !files_.empty();
   }
 
-  // An Xbox 360 disc image (another 360 disc of SuperChargers): its archives folder, through
-  // xiso.h (whose entries have their bytes' offset in the image file).
+  // An Xbox 360 disc image or an installed game (another 360 disc of SuperChargers): its archives folder, read through
+  // xiso.h, which knows where an installed game's parts have a file.
   bool OpenXiso(const fs::path& path) {
-    auto image = XisoImage::Open(path);
-    if (!image) return false;
-    iso_.close();
-    iso_.clear();
-    iso_.open(path, std::ios::binary);
-    if (!iso_) return false;
-    for (const XisoImage::Entry& e : image->entries()) {
+    image_ = XisoImage::Open(path);
+    if (!image_) return false;
+    for (const XisoImage::Entry& e : image_->entries()) {
       const std::string lower = Lower(e.path);
       if (!e.directory && lower.rfind("archives/", 0) == 0 && lower.find('/', 9) == std::string::npos) {
-        files_[lower.substr(9)] = {e.offset, e.size, {}};
+        files_[lower.substr(9)] = {0, e.size, {}, &e};
       }
     }
     return !files_.empty();
@@ -369,6 +368,7 @@ class SourceDisc {
   }
 
   std::ifstream iso_;
+  std::unique_ptr<XisoImage> image_;
   bool joliet_ = false;
   std::unordered_map<std::string, Place> files_;
 };
@@ -1469,14 +1469,6 @@ std::string ImportedPlace(const fs::path& rom) {
   std::string place = text.substr(first + 1);
   while (!place.empty() && (place.back() == '\n' || place.back() == '\r' || place.back() == ' ')) place.pop_back();
   return place;
-}
-
-bool IsPs3Disc(const fs::path& iso) {
-  std::ifstream f(iso, std::ios::binary);
-  char pvd[2048];
-  f.seekg(16 * 2048);
-  if (!f.read(pvd, sizeof(pvd))) return false;
-  return pvd[0] == 1 && std::memcmp(pvd + 1, "CD001", 5) == 0 && std::memcmp(pvd + 40, "PS3VOLUME", 9) == 0;
 }
 
 bool IsImaginatorsPs3Disc(const fs::path& source) {

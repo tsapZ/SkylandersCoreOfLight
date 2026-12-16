@@ -32,6 +32,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iterator>
+#include <string_view>
 #include <system_error>
 
 namespace coreoflight {
@@ -228,6 +229,11 @@ bool XisoImage::Read(const Entry& entry, std::vector<uint8_t>& out) {
   return ReadAt(entry.offset, out.data(), out.size());
 }
 
+bool XisoImage::ReadPart(const Entry& entry, uint64_t at, void* out, size_t size) {
+  if (entry.directory || at > entry.size || size > entry.size - at) return false;
+  return ReadAt(entry.offset + at, out, size);
+}
+
 bool IsPackedGame(const fs::path& path) {
   std::error_code ec;
   return fs::is_directory(PartsFolder(path), ec) && IsDiscPackage(PackageHeader(path));
@@ -254,20 +260,52 @@ std::string PackedGameTitle(const fs::path& path) {
   return title;
 }
 
+namespace {
+
+// An ordinary disc's image (ISO 9660: "CD001" in sector 16) by what its top folder holds: an Xbox 360 disc's video part
+// has VIDEO_TS there, as a DVD film does.
+NotADisc OrdinaryDisc(std::ifstream& in) {
+  uint8_t volume[190] = {};
+  in.clear();
+  in.seekg(16 * kSector);
+  if (!in.read(reinterpret_cast<char*>(volume), sizeof(volume)) || volume[0] != 1 ||
+      std::memcmp(volume + 1, "CD001", 5) != 0) {
+    return NotADisc::kOther;
+  }
+  if (std::memcmp(volume + 40, "PS3VOLUME", 9) == 0) return NotADisc::kPs3;
+  const uint8_t* root = volume + 156;
+  std::vector<uint8_t> folder(std::min<uint32_t>(U32(root + 10), 64 * 1024));
+  in.seekg(std::streamoff(uint64_t(U32(root + 2)) * kSector));
+  in.read(reinterpret_cast<char*>(folder.data()), std::streamsize(folder.size()));
+  folder.resize(size_t(std::max<std::streamsize>(in.gcount(), 0)));
+  for (size_t at = 0; at + 34 <= folder.size();) {
+    const size_t length = folder[at], name = folder[at + 32];
+    if (!length) {  // the rest of this sector is empty
+      at = (at / kSector + 1) * kSector;
+      continue;
+    }
+    if (at + 33 + name <= folder.size() &&
+        std::string_view(reinterpret_cast<const char*>(&folder[at + 33]), name) == "VIDEO_TS") {
+      return NotADisc::kVideoPart;
+    }
+    at += length;
+  }
+  return NotADisc::kOther;
+}
+
+}  // namespace
+
 NotADisc WhyNotADisc(const fs::path& path) {
   std::error_code ec;
   if (fs::is_directory(path, ec)) {
+    if (fs::is_directory(path / "PS3_GAME", ec)) return NotADisc::kPs3;
     // The PC's own drive with the disc in it, or its files copied into a folder.
     return IsVideoPart(path) ? NotADisc::kVideoPart : NotADisc::kOther;
   }
   const std::vector<uint8_t> header = PackageHeader(path);
   if (!header.empty()) return IsDiscPackage(header) ? NotADisc::kPackedParts : NotADisc::kPackedOther;
   std::ifstream in(path, std::ios::binary);
-  // An ordinary disc's file system (ISO 9660: "CD001" in sector 16) and no Xbox partition.
-  char volume[5] = {};
-  in.seekg(16 * kSector + 1);
-  if (in.read(volume, sizeof(volume)) && std::memcmp(volume, "CD001", sizeof(volume)) == 0) return NotADisc::kVideoPart;
-  return NotADisc::kOther;
+  return in ? OrdinaryDisc(in) : NotADisc::kOther;
 }
 
 std::string NotADiscText(NotADisc why, bool german) {
@@ -277,6 +315,11 @@ std::string NotADiscText(NotADisc why, bool german) {
                       "kleinen Videoteil. Installiere das Spiel auf der Xbox 360 auf einen USB-Stick und kopiere es von dort."
                     : "There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 "
                       "disc. Install the game to a USB drive on the Xbox 360 and copy it from there.";
+    case NotADisc::kPs3:
+      return german ? "Das ist eine PS3-Disc. Die Spiele brauchen ihre Xbox-360-Disc; eine PS3-Disc hilft nur Imaginators, "
+                      "f\xC3\xBCr seine Sprachen (Einstellungen von Core of Light > Imaginators-Sprache)."
+                    : "That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its "
+                      "languages (Launcher settings > Imaginators language).";
     case NotADisc::kPackedParts:
       return german ? "Das installierte Spiel ist nicht vollst\xC3\xA4ndig: Der Ordner mit demselben Namen und .data am "
                       "Ende muss mit allen Dateien daneben liegen."
@@ -432,17 +475,11 @@ std::string Sha256Hex(const void* data, size_t size) {
   return out;
 }
 
-bool IsVideoPart(const fs::path& folder) {
-  std::error_code ec;
-  if (!fs::is_directory(folder / "VIDEO_TS", ec)) return false;
-  // Both parts of a disc copied into one folder: the game is there.
-  const uintmax_t size = fs::file_size(folder / "default.xex", ec);
-  return ec || size < (1ull << 20);
-}
+namespace {
 
-fs::path FindDiscXex(const fs::path& folder) {
+// The default.xex in `folder`, in any case, the game's or the video part's.
+fs::path XexIn(const fs::path& folder) {
   std::error_code ec;
-  if (!fs::is_directory(folder, ec) || IsVideoPart(folder)) return {};
   // The plain name first (the usual case, no listing needed), then any other case of it. A link is
   // declined here as in the scan below: a disc root is a real file, not one pointing elsewhere.
   const fs::path plain = folder / "default.xex";
@@ -458,6 +495,24 @@ fs::path FindDiscXex(const fs::path& folder) {
     if (name == u8"default.xex") return it->path();
   }
   return {};
+}
+
+}  // namespace
+
+bool IsVideoPart(const fs::path& folder) {
+  std::error_code ec;
+  if (!fs::is_directory(folder / "VIDEO_TS", ec)) return false;
+  // Both parts of a disc copied into one folder: the game is there.
+  const fs::path xex = XexIn(folder);
+  if (xex.empty()) return true;
+  const uintmax_t size = fs::file_size(xex, ec);
+  return ec || size < (1ull << 20);
+}
+
+fs::path FindDiscXex(const fs::path& folder) {
+  std::error_code ec;
+  if (!fs::is_directory(folder, ec) || IsVideoPart(folder)) return {};
+  return XexIn(folder);
 }
 
 bool ReadDiscXex(const fs::path& disc, std::vector<uint8_t>& out, uint64_t* bytes) {

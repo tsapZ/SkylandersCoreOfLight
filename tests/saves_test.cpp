@@ -138,6 +138,44 @@ int main() {
     CHECK(!fs::exists(data / "save-backup" / "pending" / kId));
   }
 
+  {  // A step that fails leaves the game's copy whole for the next try: here the header's place is taken.
+    const Profile p = start("blocked");
+    const fs::path data = p.root / "Trap Team";
+    const fs::path pending = data / "save-backup" / "pending" / kId;
+    const fs::path header = data / kTitle / "Headers" / "00000001" / "Save_Slot_1.header";
+    Write(save_file(p), "ha");
+    Write(header / "in the way", "x");
+    SdkWrites(data, "pending", "whole");
+    CHECK(!PutBackUnfinishedSaves(p, exe));
+    CHECK(Read(pending / "package" / "save.xsg") == "whole");
+    CHECK(Read(pending / "header") == "whole header");
+    CHECK(Read(save_file(p)) == "ha");
+    fs::remove_all(header, ec);
+    CHECK(PutBackUnfinishedSaves(p, exe));
+    CHECK(Read(save_file(p)) == "whole");
+    CHECK(Read(header) == "whole header");
+    CHECK(!fs::exists(pending));
+  }
+
+  {  // Two title ids with a save of the same name: each is offered its own copies only.
+    const Profile p = start("titles");
+    const fs::path data = p.root / "Trap Team";
+    const fs::path other = data / "B13EBABEBABEBABE" / "41560999" / "00000001" / "Save_Slot_1";
+    Write(save_file(p), "first");
+    Write(other / "save.xsg", "second");
+    CHECK(AutoBackup(p, game, exe) == 2);
+    fs::remove_all(other, ec);
+    const auto slots = ListSavesWithCopies(p, game, exe);
+    CHECK(slots.size() == 2);
+    for (const auto& slot : slots) {
+      const auto copies = ListCopies(p, game, exe, slot);
+      CHECK(copies.size() == 1);
+      if (copies.size() == 1) {
+        CHECK(Read(copies[0].folder / "package" / "save.xsg") == (slot.folder == other ? "second" : "first"));
+      }
+    }
+  }
+
   {  // The save's folder is gone, a copy of the launcher's is left.
     const Profile p = start("gone");
     Write(save_file(p), "whole");

@@ -44,6 +44,9 @@ class XisoImage {
   // Whether `path` ("$SystemUpdate/su20076000_00000000") is in the top folder `folder`, any case.
   static bool InFolder(const std::string& path, const std::string& folder);
 
+  // `size` bytes from `at` on in the file `entry`; false when it doesn't hold that much.
+  bool ReadPart(const Entry& entry, uint64_t at, void* out, size_t size);
+
  private:
   bool ReadAt(uint64_t offset, void* out, size_t size);
   bool ReadPackedAt(uint64_t offset, void* out, size_t size);
@@ -66,7 +69,8 @@ std::string PackedGameTitle(const std::filesystem::path& path);
 // Why a file or folder somebody chose holds no disc, for a message that helps.
 enum class NotADisc {
   kOther,        // nothing known about it
-  kVideoPart,    // a PC drive's copy of an Xbox 360 disc: only the disc's small video part (or another kind of disc)
+  kVideoPart,    // a PC drive's copy of an Xbox 360 disc: only the disc's small video part
+  kPs3,          // a PlayStation 3 disc
   kPackedParts,  // an installed game whose .data folder is missing or incomplete
   kPackedOther,  // an Xbox 360 package that is no disc game (an update, an add-on)
 };

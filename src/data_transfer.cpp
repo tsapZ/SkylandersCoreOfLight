@@ -603,15 +603,21 @@ void DataTransfer::StartImport(bool replace_settings) {
       }
       // A save the game crashed writing: the whole one first, so that is what the backup has, and the game's next
       // start has nothing to put over the imported ones (#255).
-      const bool whole = PutBackUnfinishedSaves(profile, one_game_exe);
+      auto no_backup = [&] {
+        stop("a backup failed (" + LastSaveError() + ")",
+             "Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.",
+             "Nichts importiert: Deine Spielst\xC3\xA4nde lie\xC3\x9F" "en sich nicht erst sichern. L\xC3\xA4uft das "
+             "Spiel? Schlie\xC3\x9F" "e es und versuch es noch einmal.");
+      };
+      if (!PutBackUnfinishedSaves(profile, one_game_exe)) {
+        no_backup();
+        return;
+      }
       const std::vector<SaveSlot> slots = ListSaves(profile, one_game_exe);
       for (const SaveSlot& slot : slots) {
         if (slot.options) continue;
-        if (!whole || !BackupSave(profile, game, slot, "before-import")) {
-          stop("a backup failed (" + LastSaveError() + ")",
-               "Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.",
-               "Nichts importiert: Deine Spielst\xC3\xA4nde lie\xC3\x9F" "en sich nicht erst sichern. L\xC3\xA4uft das "
-               "Spiel? Schlie\xC3\x9F" "e es und versuch es noch einmal.");
+        if (!BackupSave(profile, game, slot, "before-import")) {
+          no_backup();
           return;
         }
         ++backed_up;

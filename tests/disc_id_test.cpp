@@ -342,6 +342,15 @@ int main() {
       CHECK(image->Extract(out, {}, error));
       std::ifstream in(out / "big.bin", std::ios::binary);
       CHECK(std::string(std::istreambuf_iterator<char>(in), {}) == big);
+      // A piece of a file that lies across two of the parts' blocks, as the language import reads an archive.
+      const XisoImage::Entry* entry = image->Find("big.bin");
+      CHECK(entry != nullptr);
+      if (entry) {
+        const size_t at = big.size() / 2 - 100;
+        std::string piece(200, 0);
+        CHECK(image->ReadPart(*entry, at, piece.data(), piece.size()) && piece == big.substr(at, piece.size()));
+        CHECK(!image->ReadPart(*entry, big.size() - 10, piece.data(), 11));
+      }
     }
     image.reset();
     // A part missing: no disc, and the message says what is wrong.
@@ -358,7 +367,25 @@ int main() {
     CHECK(WriteAt(dir / "TU_0001", 0, update));
     CHECK(!coreoflight::IsPackedGame(dir / "TU_0001"));
     CHECK(coreoflight::WhyNotADisc(dir / "TU_0001") == NotADisc::kPackedOther);
-    CHECK(WriteAt(dir / "video.iso", 16 * 2048, std::string("\1CD001\1", 7)));
+    // ISO 9660 as far as the check reads it: the volume in sector 16, its top folder in sector 20.
+    auto ordinary = [&](const fs::path& iso, const std::string& label, const std::string& folder) {
+      std::string volume(2048, '\0'), top(2048, '\0');
+      volume.replace(0, 7, std::string("\1CD001\1", 7));
+      volume.replace(40, label.size(), label);
+      volume[156 + 2] = 20;
+      volume[156 + 11] = 8;  // 2048 bytes
+      top[0] = 34;           // the folder itself, named by a zero byte
+      top[32] = 1;
+      top[34] = char(34 + folder.size());
+      top[34 + 32] = char(folder.size());
+      top.replace(34 + 33, folder.size(), folder);
+      return WriteAt(iso, 16 * 2048, volume) && WriteAt(iso, 20 * 2048, top);
+    };
+    CHECK(ordinary(dir / "ps3.iso", "PS3VOLUME", "PS3_GAME"));
+    CHECK(coreoflight::WhyNotADisc(dir / "ps3.iso") == NotADisc::kPs3);
+    CHECK(ordinary(dir / "photos.iso", "PHOTOS", "PICTURES"));
+    CHECK(coreoflight::WhyNotADisc(dir / "photos.iso") == NotADisc::kOther);
+    CHECK(ordinary(dir / "video.iso", "GAME", "VIDEO_TS"));
     CHECK(XisoImage::Open(dir / "video.iso") == nullptr);
     CHECK(coreoflight::WhyNotADisc(dir / "video.iso") == NotADisc::kVideoPart);
     fs::create_directories(dir / "drive" / "VIDEO_TS", ec);

@@ -371,12 +371,17 @@ void SavesScreen::Draw(float width, float height) {
     bx = Hint(dl, bold_, 22 * u, {bx, b.y - 52 * u}, "A", Rgba(70, 170, 70), german_ ? "Zur\xC3\xBC" "ckholen" : "Bring it back");
     bx = Hint(dl, bold_, 22 * u, {bx, b.y - 52 * u}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
     if (Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
-      const std::string name = SlotName(s, german_);  // before Load() makes the list anew
-      const bool ok = RestoreSave(ActiveProfile(), game, s, c);
       confirm_ = false;
-      Load();
-      Message(ok ? name + (german_ ? " zur\xC3\xBC" "ckgeholt" : " brought back")
-                 : (german_ ? "Konnte nicht zur\xC3\xBC" "ckholen: " : "Could not bring it back: ") + LastSaveError());
+      if (running_game_ == int(game_)) {
+        Message(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : "Close ") + (german_ ? game.name_de : game.name_en) +
+                (german_ ? "." : " first."));
+      } else {
+        const std::string name = SlotName(s, german_);  // before Load() makes the list anew
+        const bool ok = RestoreSave(ActiveProfile(), game, s, c);
+        Load();
+        Message(ok ? name + (german_ ? " zur\xC3\xBC" "ckgeholt" : " brought back")
+                   : (german_ ? "Konnte nicht zur\xC3\xBC" "ckholen: " : "Could not bring it back: ") + LastSaveError());
+      }
     } else if (back) {
       confirm_ = false;
     }

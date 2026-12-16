@@ -24,6 +24,9 @@ class SavesScreen {
   void Init(ImFont* regular, ImFont* bold, bool german);
   void Open(size_t game, const std::filesystem::path& exe, std::filesystem::path background);
   bool is_open() const { return open_; }
+  // The game the launcher has running, by its place in AllGames(); -1 for none. Its saves aren't replaced meanwhile: it
+  // would write over the version brought back, or be in the middle of saving.
+  void set_running_game(int game) { running_game_ = game; }
   void Draw(float width, float height);
 
  private:
@@ -35,6 +38,7 @@ class SavesScreen {
   bool german_ = false;
   bool open_ = false;
   size_t game_ = 0;
+  int running_game_ = -1;
   std::filesystem::path exe_;
   bool update_ = false;  // the game plays with its title update: these are that one's saves (GameDataFolder)
   std::filesystem::path background_;

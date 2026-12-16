@@ -3445,6 +3445,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     return true;
   }
   if (saves_screen_.is_open()) {
+    saves_screen_.set_running_game(running_key_.empty() ? -1 : int(running_game_));
     saves_screen_.Draw(width, height);
     return true;
   }
