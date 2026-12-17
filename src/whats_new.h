@@ -12,12 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"On Linux the launcher updates itself again: \"Update now\" called every new version damaged (#253).",
-     "Unter Linux aktualisiert sich der Launcher wieder selbst: \"Jetzt aktualisieren\" hielt jede neue Version f\xC3\xBCr besch\xC3\xA4" "digt (#253)."},
-    {"On Linux a game's update on a slow drive, such as an SD card, isn't stopped after five minutes any more (#253).",
-     "Unter Linux bricht das Update eines Spiels auf einem langsamen Laufwerk, etwa einer SD-Karte, nicht mehr nach f\xC3\xBCnf Minuten ab (#253)."},
-    {"Since 0.7.0-beta.5 a profile's picture can be any figure of the games you've set up (#247).",
-     "Seit 0.7.0-beta.5 kann das Bild eines Profils jede Figur der Spiele sein, die du eingerichtet hast (#247)."},
+    {"A game an Xbox 360 installed to a USB drive can be added like a disc: choose the file with the long name.",
+     "Ein Spiel, das eine Xbox 360 auf ein USB-Laufwerk installiert hat, l\xC3\xA4sst sich wie eine Disc einlesen: w\xC3\xA4hle die Datei mit dem langen Namen."},
+    {"When a disc isn't accepted, you can read why, in its own panel above the games.",
+     "Wird eine Disc nicht angenommen, steht der Grund lesbar in einem eigenen Feld \xC3\xBC" "ber den Spielen."},
+    {"If a game crashed while saving, the last whole save is put back first. Lost saves with older versions are listed (#255).",
+     "Ist ein Spiel beim Speichern abgest\xC3\xBCrzt, wird zuerst der letzte ganze Spielstand zur\xC3\xBC" "ckgeholt. Verlorene mit \xC3\xA4lteren Versionen stehen in der Liste (#255)."},
 };
 
 }  // namespace coreoflight
