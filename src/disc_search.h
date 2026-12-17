@@ -1,7 +1,8 @@
 #pragma once
 
-// Looking for the owner's discs (disc_search.cpp): every .iso of 100 MB and more and every folder
-// with a default.xex in it (an unpacked disc) in Downloads, Desktop and Documents (four folder
+// Looking for the owner's discs (disc_search.cpp): every .iso of 100 MB and more, every folder
+// with a default.xex in it (an unpacked disc) and every game installed on an Xbox 360 (a package
+// file with its .data folder, xiso.h) in Downloads, Desktop and Documents (four folder
 // levels down) and on the fixed and removable drives (two levels), each read like a disc being set
 // up: its default.xex, known by its SHA-256. On a thread of its own; the file browser's "Discs
 // suchen" (Y) and the first-run setup use it.
@@ -13,6 +14,8 @@
 #include <mutex>
 #include <utility>
 #include <vector>
+
+#include "xiso.h"
 
 namespace coreoflight {
 
@@ -26,6 +29,7 @@ struct FoundDisc {
   bool languages = false;
   uint64_t bytes = 0;
   bool unreadable = false;  // a disc chosen by hand that couldn't be read (no default.xex)
+  NotADisc why = NotADisc::kOther;  // then: what it is instead
 };
 
 struct DiscSearch {

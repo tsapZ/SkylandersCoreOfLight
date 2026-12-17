@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <mutex>
 #include <thread>
 #include <string_view>
@@ -343,7 +344,7 @@ void LauncherUi::UpdateImport() {
     if (game >= 0 && size_t(game) < export_tried_.size()) export_tried_[size_t(game)] = false;
   }
   if (phase == DiscImport::Phase::kDone || phase == DiscImport::Phase::kFailed) {
-    import_shown_until_ = ImGui::GetTime() + 10.0;
+    import_shown_until_ = ImGui::GetTime() + (phase == DiscImport::Phase::kFailed ? 30.0 : 10.0);  // why not: to read
   }
   import_seen_ = phase;
 }
@@ -399,12 +400,10 @@ void LauncherUi::UpdateInstall() {
 
 namespace {
 
-// The game's own message when it stopped with one (exit code 2: its Fatal(), a message box and an
-// "[error]" line in its log): the last error line of its newest log, continued lines joined.
-std::string GameErrorMessage(const Found& found) {
+// A game's newest log file and when it was written last; empty without one.
+std::filesystem::path NewestGameLog(const Found& found, std::filesystem::file_time_type& newest_time) {
   namespace fs = std::filesystem;
   fs::path newest;
-  fs::file_time_type newest_time{};
   std::error_code ec;
   for (const fs::path& dir : {found.workdir / "logs", found.exe.parent_path() / "logs"}) {
     for (const auto& entry : fs::directory_iterator(dir, ec)) {
@@ -416,6 +415,31 @@ std::string GameErrorMessage(const Found& found) {
       }
     }
   }
+  return newest;
+}
+
+// Whether the game that just ended lost the graphics device: the end of its log, if that is from the last two minutes
+// (a game that ends before it has a log leaves an older run's as the newest).
+bool GameLostGraphics(const Found& found) {
+  std::filesystem::file_time_type time{};
+  const std::filesystem::path log = NewestGameLog(found, time);
+  if (log.empty() || std::filesystem::file_time_type::clock::now() - time > std::chrono::minutes(2)) return false;
+  std::ifstream in(log, std::ios::binary);
+  in.seekg(0, std::ios::end);
+  const std::streamoff size = in.tellg(), part = std::min<std::streamoff>(size, 64 * 1024);
+  if (size <= 0) return false;
+  std::string end(size_t(part), '\0');
+  in.seekg(size - part);
+  in.read(end.data(), part);
+  end.resize(size_t(std::max<std::streamsize>(in.gcount(), 0)));
+  return coreoflight::LogSaysGraphicsLost(end);
+}
+
+// The game's own message when it stopped with one (exit code 2: its Fatal(), a message box and an
+// "[error]" line in its log): the last error line of its newest log, continued lines joined.
+std::string GameErrorMessage(const Found& found) {
+  std::filesystem::file_time_type time{};
+  const std::filesystem::path newest = NewestGameLog(found, time);
   if (newest.empty()) return {};
   std::ifstream in(newest, std::ios::binary);
   std::string message;
@@ -477,6 +501,7 @@ void LauncherUi::GameExitCode(unsigned long code, bool still_running) {
       crash_missing_dlls_ += (crash_missing_dlls_.empty() ? "" : ", ") + dll;
     }
   }
+  crash_graphics_lost_ = code != 2 && game < found_.size() && GameLostGraphics(found_[game]);
   if (code == 2 && game < found_.size()) {
     const std::string message = GameErrorMessage(found_[game]);
     HubWarn("game: " + name + " stopped with a message: " + (message.empty() ? "(none in its log)" : message));
@@ -485,7 +510,8 @@ void LauncherUi::GameExitCode(unsigned long code, bool still_running) {
     std::snprintf(line, sizeof(line), " ended with an error (exit code 0x%08lX%s)", code,
                   coreoflight::ExitCodeKind(code, coreoflight::kLinuxBuild));
     HubError("game: " + name + line +
-             (crash_missing_dlls_.empty() ? "" : "; missing in its folder: " + crash_missing_dlls_));
+             (crash_missing_dlls_.empty() ? "" : "; missing in its folder: " + crash_missing_dlls_) +
+             (crash_graphics_lost_ ? "; its log says the graphics device was lost" : ""));
   }
   // A newer game may be out that fixes it, or that takes the disc (a refused pressing, 2026-10-31).
   RequestUpdateCheck(name + " ended with an error");
@@ -524,6 +550,11 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
                        : "Windows blocked the game before it started, usually Smart App Control.";
     av_line = german_ ? "Windows-Sicherheit > App- und Browsersteuerung > Intelligente App-Steuerung"
                       : "Windows Security > App & browser control > Smart App Control";
+  } else if (crash_graphics_lost_) {
+    dll_line = german_ ? "Der Grafiktreiber wurde aktualisiert oder neu gestartet, w\xC3\xA4hrend das Spiel lief."
+                       : "The graphics driver was updated or restarted while the game ran.";
+    av_line = german_ ? "Starte das Spiel einfach neu. Passiert es \xC3\xB6" "fter, melde das Problem."
+                      : "Just start the game again. If it happens often, report it.";
   } else if (coreoflight::ExitCodeIsBusError(crash_code_, coreoflight::kLinuxBuild)) {
     // Linux, a bus error: older game versions left their memory in /dev/shm after every run, and a full
     // /dev/shm stops the next start at once (#135). The report line stays below it.
@@ -1521,7 +1552,7 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
        p.name.c_str());
   bool drawn = false;
   if (p.has_picture) {
-    const std::filesystem::path picture = FigurePicture(p.picture_id, p.picture_variant);
+    const std::filesystem::path picture = ProfilePicture(p);
     if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
       dl->AddCircleFilled(c, radius, Rgba(40, 50, 100));
       dl->AddImageRounded(texture, {c.x - radius, c.y - radius}, {c.x + radius, c.y + radius}, {0, 0}, {1, 1},
@@ -3334,6 +3365,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     return true;
   }
   if (saves_screen_.is_open()) {
+    saves_screen_.set_running_game(running_key_.empty() ? -1 : int(running_game_));
     saves_screen_.Draw(width, height);
     return true;
   }
@@ -3738,8 +3770,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
     std::filesystem::path folder;
     if (DiscImport::PickFolder(folder, german_)) import_.Start(folder, found_, german_);
   }
-  // No game ready yet (the first start): say how to set one up, with a button for the mouse.
-  {
+  // The disc being set up, or what came of it, and a message (a game that didn't start, an update): DrawNotice below.
+  const DiscImport::Phase phase = import_.phase();  // UpdateImport follows it
+  const bool import_shown =
+      import_.running() || (phase != DiscImport::Phase::kIdle && ImGui::GetTime() < import_shown_until_);
+  const bool error_shown = !error_.empty() && ImGui::GetTime() < error_until_;
+  // No game ready yet (the first start): say how to set one up, with a button for the mouse. Above the cards: under
+  // them is the bar at the bottom, which hid it.
+  if (!import_shown && !error_shown) {
     bool any_ready = false, checking = false;
     for (const Found& g : found_) {
       if (g.exe.empty()) continue;
@@ -3748,14 +3786,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
       checking = checking || state == DiscState::kChecking;
     }
     if (!any_ready && !checking && !import_.running()) {
-      const float bw = std::min(760 * u, width - 96 * u), bh = 64 * u;
-      const ImVec2 a{(width - bw) * 0.5f, y0 + rows_h + 18 * u}, b{a.x + bw, a.y + bh};
+      const float bw = std::min(760 * u, width - 96 * u), bh = 56 * u;
+      const ImVec2 a{(width - bw) * 0.5f, y0 - 24 * u - bh}, b{a.x + bw, a.y + bh};
       const bool over = io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y;
       dl->AddRectFilled(a, b, over ? Rgba(70, 80, 150, 245) : Rgba(24, 30, 70, 240), 20 * u);
       dl->AddRect(a, b, kGold, 20 * u, 0, 3 * u);
       const char* line = german_ ? "Noch keine Disc eingelesen  \xC2\xB7  X: Disc einlesen (ISO oder Ordner)"
                                  : "No disc set up yet  \xC2\xB7  X: add a disc (ISO or folder)";
-      Text(dl, bold_, 22 * u, {a.x + (bw - TextWidth(bold_, 22 * u, line)) * 0.5f, a.y + 19 * u}, kWhite, line);
+      Text(dl, bold_, 22 * u, {a.x + (bw - TextWidth(bold_, 22 * u, line)) * 0.5f, a.y + 14 * u}, kWhite, line);
       if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) browser_.Open();
     }
   }
@@ -3819,7 +3857,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // While a game writes its pictures (UpdatePictureExport), a note above the bar's right end: the
   // game runs for it in the background, and should its window show for a moment, it isn't a pop-up
   // to close (a colleague did, 2026-10-23).
-  if (pictures_process_ && pictures_game_ < AllGames().size()) {
+  if (pictures_process_ && pictures_game_ < AllGames().size() && !import_shown && !error_shown) {
     const Game& game = AllGames()[pictures_game_];
     const std::string note =
         german_ ? std::string(game.name_de) + ": Bilder werden von der Disc gelesen. L\xC3\xA4uft im Hintergrund und endet von selbst."
@@ -3871,32 +3909,42 @@ bool LauncherUi::DrawScreens(float width, float height) {
             import_.running() ? (german_ ? "Einlesen abbrechen" : "Stop") : (german_ ? "Beenden" : "Quit"));
   hint_row.End(bar_l + 28 * u, hx, bar_r - 28 * u);
   }
-  // The disc being set up: what happens, and how far the unpacking is (above the bar).
-  const DiscImport::Phase phase = import_.phase();  // UpdateImport follows it
-  if (import_.running() || (phase != DiscImport::Phase::kIdle && ImGui::GetTime() < import_shown_until_)) {
-    const float bx = width * 0.5f, by = bar_t - 86 * u, bw = width * 0.5f - 48 * u;
+  // A message in a panel between the title and the cards, over them when it is long; it was plain text across the
+  // cards, hardly readable. progress: a bar under the text when 0..1.
+  auto DrawNotice = [&](const std::string& text, ImU32 edge, float progress) {
+    if (text.empty()) return;  // an import that has only begun
+    const float size = 20 * u, pad = 22 * u;
+    const float most = std::min(1000 * u, width - 96 * u) - 2 * pad;
+    const float wrap = progress >= 0 ? std::max(std::min(most, 600 * u), std::min(most, TextWidth(regular_, size, text.c_str())))
+                                     : std::min(most, TextWidth(regular_, size, text.c_str()) + 1);
+    const float text_h = regular_->CalcTextSizeA(size, FLT_MAX, wrap, text.c_str()).y;
+    const float h = text_h + 24 * u + (progress >= 0 ? 20 * u : 0.0f), w = wrap + 2 * pad;
+    const ImVec2 a{(width - w) * 0.5f, std::max(122 * u, y0 - 24 * u - h)}, b{a.x + w, a.y + h};
+    dl->AddRectFilled(a, b, Rgba(20, 26, 64, 250), 18 * u);
+    dl->AddRect(a, b, edge, 18 * u, 0, 3 * u);
+    Text(dl, regular_, size, {a.x + pad, a.y + 11 * u}, kWhite, text.c_str(), wrap);
+    if (progress < 0) return;
+    char percent[16];
+    std::snprintf(percent, sizeof(percent), "%d %%", int(progress * 100));
+    const float y = a.y + 11 * u + text_h + 8 * u, right = b.x - pad - 52 * u;
+    dl->AddRectFilled({a.x + pad, y}, {right, y + 12 * u}, Rgba(40, 50, 100), 6 * u);
+    dl->AddRectFilled({a.x + pad, y}, {a.x + pad + (right - a.x - pad) * progress, y + 12 * u}, kGold, 6 * u);
+    Text(dl, bold_, 18 * u, {b.x - pad - TextWidth(bold_, 18 * u, percent), y - 6 * u}, kWhite, percent);
+  };
+  // "B again" comes first: it waits for an answer.
+  const bool asking = import_.running() && ImGui::GetTime() < cancel_import_until_;
+  if (error_shown && !asking) {
+    DrawNotice(error_, kGold, -1.0f);  // good news too ("was updated"), so no red
+  } else if (import_shown) {
     std::string text = import_.message();
-    if (ImGui::GetTime() < cancel_import_until_) {
+    if (asking) {
       text = german_ ? "Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet)."
                      : "B again: stop setting up the disc (it isn't set up then).";
     }
-    const ImU32 col = phase == DiscImport::Phase::kFailed ? Rgba(240, 110, 110)
-                      : phase == DiscImport::Phase::kDone ? Rgba(110, 220, 110)
-                                                          : kWhite;
-    Text(dl, regular_, 19 * u, {bx, by - 4 * u}, col, text.c_str(), bw);
-    if (phase == DiscImport::Phase::kUnpacking) {
-      const float p = std::clamp(import_.progress(), 0.0f, 1.0f);
-      dl->AddRectFilled({bx, by + 46 * u}, {bx + bw, by + 60 * u}, Rgba(40, 50, 100), 7 * u);
-      dl->AddRectFilled({bx, by + 46 * u}, {bx + bw * p, by + 60 * u}, kGold, 7 * u);
-      char percent[16];
-      std::snprintf(percent, sizeof(percent), "%d %%", int(p * 100));
-      Text(dl, bold_, 18 * u, {bx + bw - TextWidth(bold_, 18 * u, percent), by + 64 * u}, kDim, percent);
-    }
-  }
-  // A message (a game that didn't start, a disc that isn't set up): above the hints, where the
-  // figure line is (the hints fill the row's width).
-  if (!error_.empty() && ImGui::GetTime() < error_until_) {
-    Text(dl, regular_, 20 * u, {48 * u, height - 124 * u}, Rgba(240, 110, 110), error_.c_str(), width - 96 * u);
+    const ImU32 edge = phase == DiscImport::Phase::kFailed ? Rgba(240, 110, 110)
+                       : phase == DiscImport::Phase::kDone ? Rgba(110, 220, 110)
+                                                           : kGold;
+    DrawNotice(text, edge, phase == DiscImport::Phase::kUnpacking ? std::clamp(import_.progress(), 0.0f, 1.0f) : -1.0f);
   }
   // A new platinum trophy: a banner at the top, fading in and out.
   if (platinum_new_ >= 0 && size_t(platinum_new_) < AllGames().size() && ImGui::GetTime() < platinum_until_) {

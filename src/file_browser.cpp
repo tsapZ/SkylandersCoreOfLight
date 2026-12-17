@@ -238,8 +238,12 @@ void FileBrowser::List(const fs::path& folder) {
   }
   // A folder with an unpacked disc can be taken as it is.
   if (!folders_only_ && !for_backup_ && IsFile(folder / "default.xex")) {
+    // A PC drive with the disc in it has a default.xex too (xiso.h IsVideoPart): said here already; taking it says why.
     entries_.push_back({Entry::Kind::kThisFolder,
-                        german_ ? "Diesen Ordner einlesen (entpackte Disc)" : "Take this folder (an unpacked disc)",
+                        IsVideoPart(folder) ? (german_ ? "Hier ist kein Spiel, nur der Videoteil der Disc"
+                                                       : "No game here, only the disc's video part")
+                        : german_           ? "Diesen Ordner einlesen (entpackte Disc)"
+                                            : "Take this folder (an unpacked disc)",
                         folder});
   }
   std::vector<std::pair<std::string, fs::path>> folders, isos;
@@ -263,6 +267,12 @@ void FileBrowser::List(const fs::path& folder) {
       // Cemu's compressed Wii U games (.wua, wua_unpack.h, #166) next to the folders.
       if (for_wiiu_ ? ext == ".wua" : ext == (for_backup_ ? ".zip" : ".iso") && !folders_only_) {
         isos.emplace_back(name, p);
+      } else if (ext.empty() && !for_wiiu_ && !for_backup_ && !folders_only_ && IsPackedGame(p)) {
+        // A game installed on an Xbox 360: its package is named by 40 digits, so the title in it stands for it.
+        const std::string title = PackedGameTitle(p);
+        isos.emplace_back((title.empty() ? name : title) +
+                              (german_ ? " (installiertes Xbox-360-Spiel)" : " (installed Xbox 360 game)"),
+                          p);
       }
     }
   }
@@ -500,8 +510,8 @@ void FileBrowser::Draw(float width, float height) {
                                       : "Its .iso or unpacked folder, another build too; the disc itself stays as it is.")
          : for_language_ ? (german_ ? "Eine entschl\xC3\xBCsselte .iso oder ihr entpackter Ordner; sie selbst bleibt, wie sie ist."
                                   : "A decrypted .iso or its unpacked folder; the disc itself stays as it is.")
-         : german_ ? "Die ISO wird in den rom-Ordner entpackt, ein Ordner dorthin kopiert."
-                   : "An ISO is unpacked into the game's rom folder, a folder copied there.");
+         : german_ ? "ISO, entpackte Disc oder von der Xbox 360 installiertes Spiel (mit seinem .data-Ordner)."
+                   : "An ISO, an unpacked disc or a game installed by an Xbox 360 (with its .data folder).");
   }
   ImGui::End();
 }

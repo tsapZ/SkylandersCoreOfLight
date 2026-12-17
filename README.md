@@ -96,8 +96,8 @@ game's logo and background, and every figure, hat and achievement its picture.</
 What you need:
 
 - Windows 10 or 11 (64-bit) and a graphics card with DirectX 12
-- your own Xbox 360 discs of the games, as ISOs or extracted folders; each game's page says which
-  disc it runs
+- your own Xbox 360 discs of the games, as ISOs, extracted folders or installed games (see
+  [Help](#help)); each game's page says which disc it runs
 - a controller (Xbox or compatible); keyboard and mouse work too. A real Portal of Power is optional.
 
 The setup isn't signed, so Windows may say "Windows protected your PC": click **More info**, then
@@ -114,13 +114,13 @@ figures should go too.
 
 ## The six games
 
-| Game | Page | Story run (2026-12-07) | Played so far (me and players' reports) |
+| Game | Page | Story run (2026-12-15) | Played so far (me and players' reports) |
 |---|---|---|---|
 | **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | finished by players, story and Heroic Challenges; two players up to the Lair of Kaos |
-| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | the intro and Chapter 1; real 5.1 sound |
-| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | the tutorial and Woodburrow; swappers, real USB portals |
-| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | Chapter 1 and the Academy, with traps and villains; Chapter 1 on a real Traptanium portal |
-| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first level and the ship; all three European discs |
+| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | by players up to the final level, with the arenas; real 5.1 sound |
+| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | by a player up to the final level; swappers, real USB portals |
+| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | by players up to Chapter 17 of 18, with traps and villains; Chapter 1 on a real Traptanium portal |
+| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first levels and the Academy; all three European discs |
 | **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | finished by a player; English, German or French from your PS3 disc |
 
 The story run is a script: after every bigger change it loads each story level from a copy of a real
@@ -162,7 +162,7 @@ Trap Team and SuperChargers Racing ([tsapZ/3dsrecomp](https://github.com/tsapZ/3
 
 Show it your discs once and it does the rest: checks each disc, unpacks it (or copies the unpacked
 folder) and installs the game, on any drive you like. **Y** in its file browser finds your discs
-(ISOs and unpacked folders) on your PC by itself. When a game has a new version, its card says so;
+(ISOs, unpacked folders and installed games) on your PC by itself. When a game has a new version, its card says so;
 *Update all* does every game in one go, and the launcher updates itself too. Saves, figures and
 settings stay.
 
@@ -251,6 +251,8 @@ drag that file in. After a crash the launcher offers it by itself.
 
 **Can I use my real portal and figures?** Yes. Plug it in: the games find it by themselves (Portal is *Automatic* in each game's settings and F4 menu), read your figures and save their progress on them, and the portal menu still has the figures you don't own. Every figure you put on gets a backup file. *Real USB portal only* leaves the menu out. The PS3, Wii and PC portals work as they are, the wireless Spyro's Adventure portal too (plug in its USB receiver; a player tested it in all six); an Xbox 360 portal needs the WinUSB driver (Zadig), as for Xenia. Xbox One portals don't work yet.
 
+**How do I get my disc onto the PC?** Not with the PC's own drive: that only reads the small video part of an Xbox 360 disc, so an ISO made with it has no game in it. An Xbox 360 does it, also an unmodified one: install the game from the disc to a USB drive there, then copy it from the USB drive to the PC with a tool that reads Xbox 360 drives. You get a file with a long name and a folder of the same name ending in `.data`; keep them side by side and choose the file. A full ISO or a folder with the disc's files (`default.xex` in it) works too.
+
 **Can I use figure files from an emulator?** Yes: RPCS3's, Dolphin's and Cemu's figure files (.sky) and 1 KB .bin dumps go into the Figures folder as they are, and the library and the games' portal menus show them under their game.
 
 **Does my Wii or PS3 copy work?** No: these are the Xbox 360 games, set up from your own Xbox 360 discs (each game's page says which disc).
@@ -260,6 +262,10 @@ AppImage) for x86-64 and ARM64, and the six games build and run natively with cl
 both. ARM64 (a Steam Frame, for example) is the newest path, built and tested there, and less tested
 than x86-64. The games need a graphics driver with Vulkan and, on x86-64, a processor with SSE4.1
 (most from 2011 on); without them they stop at the start.
+The tarball updates itself from the launcher; the AppImage doesn't, the launcher shows the release page
+when there is a new one. If you'd rather have that done for you: Quiver Launcher and the AppImage manager
+AM (`am -i skylanderscoreoflight`) have Core of Light in their lists. Other people keep those up, so a
+new version can take a while to show there.
 
 **Why do the screenshots look so plain?** The games' artwork belongs to Activision, so the
 pictures here leave it out. The banner at the top is our own drawing.

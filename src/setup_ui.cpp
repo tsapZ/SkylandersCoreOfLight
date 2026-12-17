@@ -208,8 +208,7 @@ void SetupScreen::TakeSearchResults() {
     if (picked) pending_disc_.clear();
     if (d.unreadable) {
       if (picked) {
-        message_ = german_ ? "Das ist keine Xbox-360-Disc (ISO oder entpackter Ordner)."
-                           : "That isn't an Xbox 360 disc (ISO or unpacked folder).";
+        message_ = NotADiscText(d.why, german_);
       }
       continue;
     }
@@ -323,8 +322,8 @@ void SetupScreen::DrawWelcome(float width, float height) {
                  "need and installs the games for them.",
        left + wrap);
   Text(dl, regular_, 20 * u, {left, 270 * u}, kDim,
-       german_ ? "Spieldaten sind nicht dabei: es braucht deine eigenen Discs als ISO oder entpackten Ordner."
-               : "No game data comes with it: it needs your own discs as ISOs or unpacked folders.",
+       german_ ? "Spieldaten sind nicht dabei: es braucht deine eigenen Discs als ISO, entpackten Ordner oder von der Xbox 360 installiert."
+               : "No game data comes with it: it needs your own discs as ISOs, unpacked folders or installed by an Xbox 360.",
        left + wrap);
   // The language, left / right.
   const float y = 320 * u;
@@ -507,7 +506,11 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
   const std::string go = chosen ? (german_ ? "Einrichten" : "Set up")
                                 : (german_ ? "Ohne Disc weiter" : "Continue without a disc");
   const float go_y = sy + (room ? 44 : 64) * u;
-  if (!message_.empty()) Text(dl, regular_, 19 * u, {left + 340 * u, go_y + 12 * u}, kRed, message_);
+  if (!message_.empty()) {  // two or three lines for why a file is no disc, level with the button
+    const float mx = left + 340 * u, wrap = right - mx;
+    const float lines = regular_->CalcTextSizeA(19 * u, FLT_MAX, wrap, message_.c_str()).y;
+    Text(dl, regular_, 19 * u, {mx, std::max(go_y + 26 * u - lines * 0.5f, sy + 24 * u)}, kRed, message_, wrap);
+  }
   Button(dl, bold_, u, left, go_y, 320 * u, go, selected_ == n + 1, room);
 
   if (Up() && selected_ > 0) --selected_;

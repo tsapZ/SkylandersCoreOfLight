@@ -194,10 +194,14 @@ int CountFigures();
 // A figure's picture as one of the games left it (Pictures\<game>\<id>-<variant>.png next to the
 // figure folder; the active profile's, then the main profile's): the figure's own game's first (a
 // Series 1 Spyro from Spyro's Adventure, a Series 2 one from Giants), then the newest game's;
-// empty if no game has left one yet.
-std::filesystem::path FigurePicture(uint16_t id, uint16_t variant);
-// Every figure picture the games have left, by id and variant: the same file FigurePicture gives for each.
-std::map<std::pair<uint16_t, uint16_t>, std::filesystem::path> AllFigurePictures();
+// empty if no game has left one yet. `game` (a name_en): that game's picture before all of these.
+std::filesystem::path FigurePicture(uint16_t id, uint16_t variant, const std::string& game = {});
+// The figure pictures by id and variant.
+using FigurePictures = std::map<std::pair<uint16_t, uint16_t>, std::filesystem::path>;
+// What each game has left, in AllGames' order.
+std::vector<FigurePictures> FigurePicturesByGame();
+// Of those one for each figure: the same file FigurePicture gives without a game.
+FigurePictures AllFigurePictures(const std::vector<FigurePictures>& by_game);
 
 // "key = value" lines of an ini file (";" and "#" start a comment, a byte order mark is skipped).
 std::unordered_map<std::string, std::string> ReadIni(const std::filesystem::path& path);

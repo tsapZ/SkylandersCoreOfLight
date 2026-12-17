@@ -49,8 +49,6 @@ std::vector<std::string> SuperChargersInstallLanguages(const std::filesystem::pa
 std::vector<std::string> ImaginatorsInstallLanguages(const std::filesystem::path& rom);
 // The install's language whose place an import into `rom` took ("es"), empty if none (or Imaginators').
 std::string ImportedPlace(const std::filesystem::path& rom);
-// Whether the file is a PS3 disc image of any game (its volume is "PS3VOLUME").
-bool IsPs3Disc(const std::filesystem::path& iso);
 
 // The language imported into Imaginators' disc folder (`rom`): "en", "de", "?" for an import
 // without a note (the Python tool's, or one that didn't finish), empty when the disc is as it came.

@@ -265,6 +265,10 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     const bool folder = fs::is_directory(iso, ec);
     std::unique_ptr<XisoImage> image;
     std::vector<uint8_t> xex;
+    if (folder && IsVideoPart(iso)) {
+      say(NotADiscText(NotADisc::kVideoPart, german), Phase::kFailed);
+      return;
+    }
     if (folder) {
       std::ifstream in(iso / "default.xex", std::ios::binary);
       xex.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
@@ -276,16 +280,8 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       }
     } else {
       image = XisoImage::Open(iso);
-      if (!image && IsPs3Disc(iso)) {
-        say(german ? "Das ist eine PS3-Disc. Die Spiele brauchen ihre Xbox-360-Disc; eine PS3-Disc hilft nur "
-                     "Imaginators, f\xC3\xBCr seine Sprachen (Einstellungen von Core of Light > Imaginators-Sprache)."
-                   : "That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, "
-                     "for its languages (Launcher settings > Imaginators language).",
-            Phase::kFailed);
-        return;
-      }
       if (!image) {
-        say(german ? "Das ist keine Xbox-360-Disc (ISO)." : "That isn't an Xbox 360 disc (ISO).", Phase::kFailed);
+        say(NotADiscText(WhyNotADisc(iso), german), Phase::kFailed);
         return;
       }
       const XisoImage::Entry* entry = image->Find("default.xex");

@@ -55,9 +55,11 @@ class ProfilesScreen {
   // The on-screen keyboard of kName: the key the pad is on, capitals (on for the first letter).
   int osk_row_ = 1, osk_col_ = 0;
   bool osk_caps_ = true;
-  // The choice for kPicture: the profile's own figures, then every figure of a game, a tab each.
+  // The choice for kPicture: the profile's own figures, then a tab for each game: its own figures, and the older ones
+  // as this game shows them.
   struct PictureChoice {
     uint16_t id, variant;
+    std::string game;  // Profile::picture_game
     std::string name;
     std::filesystem::path file;
   };

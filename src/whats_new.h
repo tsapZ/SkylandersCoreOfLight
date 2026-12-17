@@ -12,12 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"On Linux the launcher updates itself again: \"Update now\" called every new version damaged (#253).",
-     "Unter Linux aktualisiert sich der Launcher wieder selbst: \"Jetzt aktualisieren\" hielt jede neue Version f\xC3\xBCr besch\xC3\xA4" "digt (#253)."},
-    {"On Linux a game's update on a slow drive, such as an SD card, isn't stopped after five minutes any more (#253).",
-     "Unter Linux bricht das Update eines Spiels auf einem langsamen Laufwerk, etwa einer SD-Karte, nicht mehr nach f\xC3\xBCnf Minuten ab (#253)."},
-    {"Since 0.7.0-beta.5 a profile's picture can be any figure of the games you've set up (#247).",
-     "Seit 0.7.0-beta.5 kann das Bild eines Profils jede Figur der Spiele sein, die du eingerichtet hast (#247)."},
+    {"Profile pictures: each game's tab also has the older Skylanders now, the way that game shows them (#258).",
+     "Profilbilder: Im Reiter jedes Spiels stehen jetzt auch die \xC3\xA4lteren Skylanders, so wie dieses Spiel sie zeigt (#258)."},
+    {"Since 0.7.0-beta.7 a game an Xbox 360 installed to a USB drive can be added like a disc: choose the file with the long name.",
+     "Seit 0.7.0-beta.7 l\xC3\xA4sst sich ein Spiel, das eine Xbox 360 auf ein USB-Laufwerk installiert hat, wie eine Disc einlesen: w\xC3\xA4hle die Datei mit dem langen Namen."},
+    {"Since 0.7.0-beta.7, if a game crashed while saving, the last whole save is put back first (#255).",
+     "Seit 0.7.0-beta.7 wird zuerst der letzte ganze Spielstand zur\xC3\xBC" "ckgeholt, wenn ein Spiel beim Speichern abgest\xC3\xBCrzt ist (#255)."},
 };
 
 }  // namespace coreoflight

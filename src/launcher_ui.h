@@ -141,6 +141,8 @@ class LauncherUi {
   unsigned long crash_code_ = 0;
   // With 0xC0000135: the DLLs missing from the game's folder (pe_imports.h), comma-separated.
   std::string crash_missing_dlls_;
+  // Its log says the graphics driver went away under it (exit_code_text.h LogSaysGraphicsLost).
+  bool crash_graphics_lost_ = false;
   std::string crash_key_;
   bool DrawCrashReport(float width, float height);
   std::vector<uint64_t> play_seconds_;  // per game, the active profile's (PlaySeconds)

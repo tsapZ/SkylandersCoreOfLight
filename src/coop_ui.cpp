@@ -874,7 +874,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   you.face = SeatLook::Face::kPlayer;
   you.name = text("Du", "You");
   if (const Profile& p = ActiveProfile(); p.has_picture) {
-    if (const std::filesystem::path path = FigurePicture(p.picture_id, p.picture_variant); !path.empty()) {
+    if (const std::filesystem::path path = ProfilePicture(p); !path.empty()) {
       you.picture = LoadTexture(path);
     }
   }

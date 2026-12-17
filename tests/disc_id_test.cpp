@@ -131,6 +131,60 @@ static fs::path WriteXiso(const fs::path& path, uint64_t partition, const std::s
   return ok ? path : fs::path();
 }
 
+// Where a disc's sector lies in an installed game's parts, counted the way such a game is written: part after part, each
+// with its table, then table and 0x198 sectors in turns. (The reader works it out by division.)
+static std::pair<size_t, uint64_t> PackedPlace(uint64_t sector) {
+  for (size_t part = 0;; ++part) {
+    uint64_t at = 0x1000;  // the part's own table
+    for (int group = 0; group < 0xCB; ++group) {
+      at += 0x1000;  // the group's
+      if (sector < 0x198) return {part, at + sector * 2048};
+      sector -= 0x198;
+      at += 0x198 * 2048;
+    }
+    CHECK(at == 0xA290000);  // a full part's size on a real drive
+  }
+}
+
+// The same small disc as WriteXiso, installed: the package's header and its Data files. `left_out` sectors at the disc's
+// start are not in it. `big` lies over the border of the first two parts and over a table.
+static fs::path WritePacked(const fs::path& path, const std::string& xex, const std::string& big, uint32_t big_sector,
+                            uint32_t left_out, bool flag) {
+  static constexpr uint64_t kSector = 2048;
+  std::string header(0x971A, '\0');
+  header.replace(0, 4, "LIVE");
+  PutBe32(header, 0x39D, 2);  // parts
+  PutBe32(header, 0x3A9, 1);  // installed from a disc
+  header[0x379] = 0x24;
+  header[0x379 + 0x18] = flag ? 0x40 : 0;
+  header[0x379 + 0x1C] = char(left_out / 2 + (flag ? 1 : 0));
+  const std::string title = "Test Game";
+  for (size_t i = 0; i < title.size(); ++i) header[0x411 + 2 * i + 1] = title[i];
+  std::string root(kSector, '\xFF');
+  PutEntry(root, 0, 100, uint32_t(xex.size()), 0, "default.xex");
+  root[2] = 8;  // its right neighbour, in 4-byte units
+  PutEntry(root, 32, big_sector, uint32_t(big.size()), 0, "big.bin");
+  std::string descriptor(kSector, '\0');
+  descriptor.replace(0, 20, "MICROSOFT*XBOX*MEDIA");
+  PutLe32(descriptor, 0x14, 33);
+  PutLe32(descriptor, 0x18, kSector);
+  std::error_code ec;
+  const fs::path folder = path.string() + ".data";
+  fs::create_directories(folder, ec);
+  bool ok = WriteAt(path, 0, header);
+  auto put = [&](uint32_t sector, const std::string& data) {
+    for (size_t i = 0; i < data.size(); i += kSector) {
+      const auto [part, at] = PackedPlace(sector - left_out + i / kSector);
+      ok = ok && WriteAt(folder / ("Data000" + std::to_string(part)), at, data.substr(i, kSector));
+    }
+  };
+  put(32, descriptor);
+  put(33, root);
+  put(100, xex);
+  put(big_sector, big);
+  return ok ? path : fs::path();
+}
+
 int main() {
   std::error_code ec;
   const fs::path dir = fs::temp_directory_path() / "coreoflight_disc_id_test";
@@ -264,6 +318,92 @@ int main() {
     CHECK(coreoflight::GameForTitleIdIn(games, 0x41560911) == 0);
     CHECK(coreoflight::GameForTitleIdIn(games, 0) == -1);
     CHECK(coreoflight::GameForTitleIdIn(games, 0x12345678) == -1);
+  }
+
+  // A game installed on an Xbox 360: both ways the data can begin, a file over a checksum table and over two parts.
+  for (const bool flag : {false, true}) {
+    std::string big(uint64_t(0x1A0) * 2048 + 77, '\0');
+    for (size_t i = 0; i < big.size(); ++i) big[i] = char((i * 7 + i / 2048) & 0xFF);
+    const uint32_t border = 0x14388 + 32 - 5;  // five sectors before the second part
+    const fs::path packed = WritePacked(dir / (flag ? "AB12F" : "AB12"), a, big, border, 32, flag);
+    CHECK(!packed.empty());
+    CHECK(coreoflight::IsPackedGame(packed));
+    CHECK(coreoflight::PackedGameTitle(packed) == "Test Game");
+    std::vector<uint8_t> read;
+    uint64_t bytes = 0;
+    CHECK(ReadDiscXex(packed, read, &bytes));
+    CHECK(std::string(read.begin(), read.end()) == a);
+    CHECK(bytes == a.size() + big.size());
+    auto image = XisoImage::Open(packed);
+    CHECK(image != nullptr);
+    if (image) {
+      std::string error;
+      const fs::path out = dir / (flag ? "packed_f" : "packed");
+      CHECK(image->Extract(out, {}, error));
+      std::ifstream in(out / "big.bin", std::ios::binary);
+      CHECK(std::string(std::istreambuf_iterator<char>(in), {}) == big);
+      // A piece of a file that lies across two of the parts' blocks, as the language import reads an archive.
+      const XisoImage::Entry* entry = image->Find("big.bin");
+      CHECK(entry != nullptr);
+      if (entry) {
+        const size_t at = big.size() / 2 - 100;
+        std::string piece(200, 0);
+        CHECK(image->ReadPart(*entry, at, piece.data(), piece.size()) && piece == big.substr(at, piece.size()));
+        CHECK(!image->ReadPart(*entry, big.size() - 10, piece.data(), 11));
+      }
+    }
+    image.reset();
+    // A part missing: no disc, and the message says what is wrong.
+    fs::remove(packed.string() + ".data/Data0001", ec);
+    CHECK(XisoImage::Open(packed) == nullptr);
+    CHECK(coreoflight::WhyNotADisc(packed) == coreoflight::NotADisc::kPackedParts);
+  }
+
+  // What else people choose: an update's package, and what a PC drive makes of an Xbox 360 disc.
+  {
+    using coreoflight::NotADisc;
+    std::string update(0x971A, '\0');
+    update.replace(0, 4, "LIVE");
+    CHECK(WriteAt(dir / "TU_0001", 0, update));
+    CHECK(!coreoflight::IsPackedGame(dir / "TU_0001"));
+    CHECK(coreoflight::WhyNotADisc(dir / "TU_0001") == NotADisc::kPackedOther);
+    // ISO 9660 as far as the check reads it: the volume in sector 16, its top folder in sector 20.
+    auto ordinary = [&](const fs::path& iso, const std::string& label, const std::string& folder) {
+      std::string volume(2048, '\0'), top(2048, '\0');
+      volume.replace(0, 7, std::string("\1CD001\1", 7));
+      volume.replace(40, label.size(), label);
+      volume[156 + 2] = 20;
+      volume[156 + 11] = 8;  // 2048 bytes
+      top[0] = 34;           // the folder itself, named by a zero byte
+      top[32] = 1;
+      top[34] = char(34 + folder.size());
+      top[34 + 32] = char(folder.size());
+      top.replace(34 + 33, folder.size(), folder);
+      return WriteAt(iso, 16 * 2048, volume) && WriteAt(iso, 20 * 2048, top);
+    };
+    CHECK(ordinary(dir / "ps3.iso", "PS3VOLUME", "PS3_GAME"));
+    CHECK(coreoflight::WhyNotADisc(dir / "ps3.iso") == NotADisc::kPs3);
+    CHECK(ordinary(dir / "photos.iso", "PHOTOS", "PICTURES"));
+    CHECK(coreoflight::WhyNotADisc(dir / "photos.iso") == NotADisc::kOther);
+    CHECK(ordinary(dir / "video.iso", "GAME", "VIDEO_TS"));
+    CHECK(XisoImage::Open(dir / "video.iso") == nullptr);
+    CHECK(coreoflight::WhyNotADisc(dir / "video.iso") == NotADisc::kVideoPart);
+    fs::create_directories(dir / "drive" / "VIDEO_TS", ec);
+    CHECK(coreoflight::WhyNotADisc(dir / "drive") == NotADisc::kVideoPart);
+    // As a player's drive showed it (2026-12-16): a default.xex of 16 KB beside VIDEO_TS is no unpacked disc.
+    auto write_xex = [&](size_t size) {
+      std::ofstream(dir / "drive" / "default.xex", std::ios::binary | std::ios::trunc) << std::string(size, 'x');
+    };
+    write_xex(16 * 1024);
+    CHECK(coreoflight::IsVideoPart(dir / "drive"));
+    CHECK(coreoflight::FindDiscXex(dir / "drive").empty());
+    CHECK(coreoflight::WhyNotADisc(dir / "drive") == NotADisc::kVideoPart);
+    // Both parts copied into one folder: the game's own one is there.
+    write_xex(2 * 1024 * 1024);
+    CHECK(!coreoflight::IsVideoPart(dir / "drive"));
+    CHECK(!coreoflight::FindDiscXex(dir / "drive").empty());
+    CHECK(coreoflight::WhyNotADisc(dir / "missing.iso") == NotADisc::kOther);
+    for (const bool german : {false, true}) CHECK(!coreoflight::NotADiscText(NotADisc::kOther, german).empty());
   }
 
   // A file that is no disc image.

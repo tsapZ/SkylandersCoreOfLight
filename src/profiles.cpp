@@ -51,6 +51,14 @@ std::string PictureText(const Profile& p) {
   return std::to_string(p.picture_id) + "-" + std::to_string(p.picture_variant);
 }
 
+// The game the picture is from stands in a line of its own, so a launcher from before 2026-12-17 still reads the
+// picture (and shows the own game's).
+void ParsePictureGame(const std::string& text, Profile& p) {
+  for (const Game& game : AllGames()) {
+    if (p.has_picture && text == game.name_en) p.picture_game = text;
+  }
+}
+
 // Rewrites `key = value` in an ini file, keeping its other lines.
 bool WriteIniValues(const fs::path& path, const std::vector<std::pair<std::string, std::string>>& values) {
   std::vector<std::string> lines;
@@ -105,6 +113,7 @@ std::vector<Profile> LoadProfiles(bool german) {
   main.name = get("main_name");
   if (main.name.empty()) main.name = german ? "Hauptprofil" : "Main profile";
   ParsePicture(get("main_picture"), main);
+  ParsePictureGame(get("main_picture_game"), main);
   main.root = SkylandersDir();
   profiles.push_back(main);
   std::error_code ec;
@@ -122,6 +131,7 @@ std::vector<Profile> LoadProfiles(bool german) {
     if (auto it = ini.find("name"); it != ini.end()) p.name = it->second;
     if (p.name.empty()) p.name = p.id;
     if (auto it = ini.find("picture"); it != ini.end()) ParsePicture(it->second, p);
+    if (auto it = ini.find("picture_game"); it != ini.end()) ParsePictureGame(it->second, p);
     profiles.push_back(p);
   }
   g_profiles = profiles;
@@ -175,9 +185,17 @@ std::string CreateProfile(const std::string& name) {
 
 bool SaveProfile(const Profile& p) {
   if (IsMainProfile(p)) {
-    return WriteIniValues(ProfilesDir() / kListFile, {{"main_name", p.name}, {"main_picture", PictureText(p)}});
+    return WriteIniValues(ProfilesDir() / kListFile, {{"main_name", p.name},
+                                                      {"main_picture", PictureText(p)},
+                                                      {"main_picture_game", p.has_picture ? p.picture_game : ""}});
   }
-  return WriteIniValues(p.root / kProfileFile, {{"name", p.name}, {"picture", PictureText(p)}});
+  return WriteIniValues(p.root / kProfileFile, {{"name", p.name},
+                                                {"picture", PictureText(p)},
+                                                {"picture_game", p.has_picture ? p.picture_game : ""}});
+}
+
+fs::path ProfilePicture(const Profile& p) {
+  return p.has_picture ? FigurePicture(p.picture_id, p.picture_variant, p.picture_game) : fs::path();
 }
 
 bool DeleteProfile(const Profile& p, bool to_recycle_bin) {

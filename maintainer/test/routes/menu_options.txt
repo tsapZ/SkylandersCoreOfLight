@@ -1,0 +1,63 @@
+# The portal menu's options with an item on the portal: a magic item put on through the menu (Recent then lists it first),
+# the games hidden in the options and shown again. Hiding one moved every place in the menu's list, and Recent kept the old
+# ones (Core of Light #255, a crash in all six games from 2026-10-19 to 2026-12-17). Appended to a game's route with
+# smoke.ps1 -Then menu_options. Every option is pressed twice, so the settings end as they were.
+# expect: player 1 puts on, Portal menu: option:
+log menu options
+# A Skylander first: from then on the menu opens on Recent, and the magic items are one LT further. With nothing placed yet it
+# opens on the first game's tab (2026-12-17, a fresh work folder: LT ended on Recent and nothing was put on).
+# The first A opens the version list of a Skylander with variants, the second one puts the first version on (without variants the
+# first A does it and the second is a jump in the game).
+key F6
+wait 4
+tap a
+wait 3
+log shot opt_versions
+wait 1
+tap a
+wait 14
+key F6
+wait 4
+tap lt
+wait 2
+log shot opt_items
+wait 2
+tap a
+wait 12
+key F6
+wait 4
+log shot opt_recent_item
+wait 2
+tap start
+wait 2
+log shot opt_page
+wait 2
+tap a
+wait 1
+tap down
+wait 1
+tap a
+wait 2
+log shot opt_hidden
+wait 2
+tap b
+wait 2
+log shot opt_recent_hidden
+wait 2
+tap start
+wait 2
+tap a
+wait 1
+tap down
+wait 1
+tap a
+wait 2
+tap b
+wait 2
+log shot opt_recent_again
+wait 2
+tap b
+wait 8
+log shot opt_back
+wait 2
+quit
