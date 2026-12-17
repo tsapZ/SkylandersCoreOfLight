@@ -88,7 +88,7 @@ std::vector<fs::path> FigureFiles(const Profile& p) {
 // The profile's picture, or its initial on a colour.
 void DrawPicture(ImDrawList* dl, ImFont* bold, const Profile& p, size_t index, ImVec2 center, float radius) {
   if (p.has_picture) {
-    const fs::path picture = FigurePicture(p.picture_id, p.picture_variant);
+    const fs::path picture = ProfilePicture(p);
     if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
       dl->AddCircleFilled(center, radius, Rgba(40, 50, 100));
       dl->AddImageRounded(texture, {center.x - radius, center.y - radius}, {center.x + radius, center.y + radius},
@@ -177,24 +177,28 @@ void ProfilesScreen::StartPictureChoice() {
   }
   for (const auto& toy : RealToys(p)) candidates.push_back(toy);
   for (const Game& game : AllGames()) candidates.emplace_back(game.hero_id, game.hero_variant);
-  const auto all = AllFigurePictures();
+  const auto by_game = FigurePicturesByGame();
+  const auto all = AllFigurePictures(by_game);
   // A swapper's two halves are two figures with the same picture: the bottom half stands for its top half, so each
   // swapper is there once (Core of Light #258). The top half's id is the bottom one's plus 1000.
-  auto whole = [&](std::pair<uint16_t, uint16_t> figure) {
+  auto whole_in = [](const FigurePictures& there, std::pair<uint16_t, uint16_t> figure) {
     const auto* info = sp::FindSkylander(figure.first, figure.second);
     if (!info || sp::GetSwapperHalf(*info) != sp::SwapperHalf::kBottom) return figure;
     const std::pair<uint16_t, uint16_t> top{uint16_t(figure.first + 1000), figure.second};
-    return all.contains(top) ? top : figure;
+    return there.contains(top) ? top : figure;
   };
-  auto choice = [&](uint16_t id, uint16_t variant, PictureTab& tab) {
-    const auto it = all.find({id, variant});
-    const fs::path file = it != all.end() ? it->second : FigurePicture(id, variant);
-    if (file.empty()) return;
+  auto whole = [&](std::pair<uint16_t, uint16_t> figure) { return whole_in(all, figure); };
+  auto add = [](uint16_t id, uint16_t variant, const std::string& game, const fs::path& file, PictureTab& tab) {
     const auto* info = sp::FindSkylander(id, variant);
     std::string name = info ? std::string(info->name) : std::string();
     // "Wash Buckler Top": the picture shows the whole Skylander.
     if (info && sp::GetSwapperHalf(*info) != sp::SwapperHalf::kNone) name.resize(std::min(name.size(), name.rfind(' ')));
-    tab.pictures.push_back({id, variant, name, file});
+    tab.pictures.push_back({id, variant, game, name, file});
+  };
+  auto choice = [&](uint16_t id, uint16_t variant, PictureTab& tab) {
+    const auto it = all.find({id, variant});
+    const fs::path file = it != all.end() ? it->second : FigurePicture(id, variant);
+    if (!file.empty()) add(id, variant, {}, file, tab);
   };
   picture_tabs_.clear();
   PictureTab own{german_ ? "Deine Figuren" : "Your figures", {}};
@@ -205,13 +209,24 @@ void ProfilesScreen::StartPictureChoice() {
   }
   if (!own.pictures.empty()) picture_tabs_.push_back(std::move(own));
   // Then every figure the games have a picture of, each under its own game, in the catalog's order (Core of Light
-  // #247, the owner: no need to have had the figure on the portal).
-  for (const Game& game : AllGames()) {
+  // #247, the owner: no need to have had the figure on the portal). After them the older games' figures this game has a
+  // picture of, since many look different there (#258, JeffTheRock). A game's folder has newer figures too, but those
+  // pictures it took from the newer games: left out.
+  for (size_t g = 0; g < AllGames().size(); ++g) {
+    const Game& game = AllGames()[g];
     PictureTab tab{german_ ? game.name_de : game.name_en, {}};
     for (const auto& info : sp::AllSkylanders()) {
       if (info.game != game.name_en || info.category == "Unreleased" || !all.contains({info.id, info.variant})) continue;
       if (whole({info.id, info.variant}).first != info.id) continue;  // its top half is there
       choice(info.id, info.variant, tab);
+    }
+    for (size_t older = 0; older < g && g < by_game.size(); ++older) {
+      for (const auto& info : sp::AllSkylanders()) {
+        if (info.game != AllGames()[older].name_en || info.category == "Unreleased") continue;
+        const auto it = by_game[g].find({info.id, info.variant});
+        if (it == by_game[g].end() || whole_in(by_game[g], it->first).first != info.id) continue;
+        add(info.id, info.variant, game.name_en, it->second, tab);
+      }
     }
     if (!tab.pictures.empty()) picture_tabs_.push_back(std::move(tab));
   }
@@ -226,13 +241,17 @@ void ProfilesScreen::StartPictureChoice() {
   picture_ = picture_scroll_ = 0;
   const auto current = whole({p.picture_id, p.picture_variant});
   bool found = !p.has_picture;
-  for (size_t t = 0; t < picture_tabs_.size() && !found; ++t) {
-    const auto& pictures = picture_tabs_[t].pictures;
-    for (size_t i = 0; i < pictures.size() && !found; ++i) {
-      if (pictures[i].id != current.first || pictures[i].variant != current.second) continue;
-      picture_tab_ = t;
-      picture_ = int(i);
-      found = true;
+  // The second round: the picture of the game it was taken from isn't there any more.
+  for (const bool any_game : {false, true}) {
+    for (size_t t = 0; t < picture_tabs_.size() && !found; ++t) {
+      const auto& pictures = picture_tabs_[t].pictures;
+      for (size_t i = 0; i < pictures.size() && !found; ++i) {
+        if (pictures[i].id != current.first || pictures[i].variant != current.second) continue;
+        if (!any_game && pictures[i].game != p.picture_game) continue;
+        picture_tab_ = t;
+        picture_ = int(i);
+        found = true;
+      }
     }
   }
   mode_ = Mode::kPicture;
@@ -353,6 +372,7 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
     if (take) {
       p.picture_id = now.id;
       p.picture_variant = now.variant;
+      p.picture_game = now.game;
     }
     SaveProfile(p);
     if (p.id == ActiveProfile().id) changed_ = true;

@@ -29,6 +29,7 @@ struct Profile {
   std::string name;  // UTF-8
   bool has_picture = false;
   uint16_t picture_id = 0, picture_variant = 0;  // a figure's picture (FigurePicture)
+  std::string picture_game;                      // as this game shows it (name_en); empty: as the figure's own game does
   std::filesystem::path root;  // what stands in for Documents: Documents itself for the main one
 };
 
@@ -48,6 +49,8 @@ bool SaveProfile(const Profile& p);
 // `to_recycle_bin` false removes it for good: for a profile made a moment ago and given up.
 bool DeleteProfile(const Profile& p, bool to_recycle_bin = true);
 
+// The file of the profile's picture; empty if it has none, or no game has left it yet.
+std::filesystem::path ProfilePicture(const Profile& p);
 // The profile's figure folder and its games' picture folder (Skylanders\Pictures).
 std::filesystem::path ProfileFiguresDir(const Profile& p);
 std::filesystem::path ProfilePicturesDir(const Profile& p);

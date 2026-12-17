@@ -1722,7 +1722,7 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
        p.name.c_str());
   bool drawn = false;
   if (p.has_picture) {
-    const std::filesystem::path picture = FigurePicture(p.picture_id, p.picture_variant);
+    const std::filesystem::path picture = ProfilePicture(p);
     if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
       dl->AddCircleFilled(c, radius, Rgba(40, 50, 100));
       dl->AddImageRounded(texture, {c.x - radius, c.y - radius}, {c.x + radius, c.y + radius}, {0, 0}, {1, 1},

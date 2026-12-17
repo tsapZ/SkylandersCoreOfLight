@@ -808,31 +808,32 @@ fs::path MainFiguresDir() {
 
 fs::path FiguresDir() { return ProfileFiguresDir(ActiveProfile()); }
 
-fs::path FigurePicture(uint16_t id, uint16_t variant) {
+fs::path FigurePicture(uint16_t id, uint16_t variant, const std::string& game) {
   char name[32];
   std::snprintf(name, sizeof(name), "%u-%u.png", unsigned(id), unsigned(variant));
   // The figure's own game first (the owner's wish: each figure as its own game shows it; the games
   // themselves fill gaps from later games), then the newest game's. The pictures are the discs',
   // the same for every profile: the main profile's too.
   std::vector<std::string> games;
+  if (!game.empty()) games.push_back(game);
   if (const auto* info = skylanders::portal::FindSkylander(id, variant)) games.emplace_back(info->game);
   for (size_t i = kGames.size(); i-- > 0;) games.emplace_back(kGames[i].name_en);
   const fs::path roots[] = {ProfilePicturesDir(ActiveProfile()), MainFiguresDir().parent_path() / "Pictures"};
-  for (const std::string& game : games) {
+  for (const std::string& from : games) {
     for (const fs::path& root : roots) {
-      const fs::path p = root / PathFromUtf8(game) / name;
+      const fs::path p = root / PathFromUtf8(from) / name;
       if (IsFile(p)) return p;
     }
   }
   return {};
 }
 
-std::map<std::pair<uint16_t, uint16_t>, fs::path> AllFigurePictures() {
+std::vector<FigurePictures> FigurePicturesByGame() {
   // The folders read once each (asking FigurePicture for every figure there is would be thousands of file checks).
-  std::map<std::pair<uint16_t, uint16_t>, fs::path> pictures;
+  std::vector<FigurePictures> pictures(kGames.size());
   const fs::path roots[] = {ProfilePicturesDir(ActiveProfile()), MainFiguresDir().parent_path() / "Pictures"};
-  for (size_t i = kGames.size(); i-- > 0;) {
-    for (const fs::path& root : roots) {
+  for (size_t i = 0; i < kGames.size(); ++i) {
+    for (const fs::path& root : roots) {  // the profile's own picture first: the main one's doesn't replace it
       std::error_code ec;
       for (fs::directory_iterator it(root / PathFromUtf8(kGames[i].name_en), ec), end; !ec && it != end;
            it.increment(ec)) {
@@ -843,15 +844,23 @@ std::map<std::pair<uint16_t, uint16_t>, fs::path> AllFigurePictures() {
             id > 0xFFFF || variant > 0xFFFF) {
           continue;
         }
-        // FigurePicture's order: the figure's own game, then the newest game's (read first here).
-        const std::pair<uint16_t, uint16_t> key{uint16_t(id), uint16_t(variant)};
-        const auto* info = skylanders::portal::FindSkylander(key.first, key.second);
-        const auto known = pictures.find(key);
-        if (known == pictures.end()) {
-          pictures.emplace(key, it->path());
-        } else if (info && info->game == kGames[i].name_en && known->second.parent_path().filename() != it->path().parent_path().filename()) {
-          known->second = it->path();
-        }
+        pictures[i].emplace(std::pair{uint16_t(id), uint16_t(variant)}, it->path());
+      }
+    }
+  }
+  return pictures;
+}
+
+FigurePictures AllFigurePictures(const std::vector<FigurePictures>& by_game) {
+  // FigurePicture's order: the figure's own game, then the newest game's.
+  FigurePictures pictures;
+  for (size_t i = std::min(by_game.size(), kGames.size()); i-- > 0;) {
+    for (const auto& [key, path] : by_game[i]) {
+      const auto* info = skylanders::portal::FindSkylander(key.first, key.second);
+      if (info && info->game == kGames[i].name_en) {
+        pictures[key] = path;
+      } else {
+        pictures.emplace(key, path);
       }
     }
   }
