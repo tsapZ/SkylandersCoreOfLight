@@ -11,6 +11,7 @@ param([Parameter(Mandatory = $true)][string]$Repo, [Parameter(Mandatory = $true)
 $head = Get-RouteHeader $Route $Then
 $t = New-TestRun $Repo "smoke" $Repo -Save:($Save -or $head.Save)
 $script = Expand-Route $Route $t.Run $Then
+Assert-RouteFigures $script
 if (-not $Shots) { $Shots = Get-ScriptShots $script }
 if (-not $Shots) { $Shots = $head.Shots }
 $log = Invoke-Game $Repo $script $t.UserData $t.Run $Shots $Extra -Build $Build

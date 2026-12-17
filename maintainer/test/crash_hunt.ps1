@@ -11,6 +11,7 @@ param([Parameter(Mandatory = $true)][string]$Repo, [Parameter(Mandatory = $true)
 $head = Get-RouteHeader $Route
 $t = New-TestRun $Repo "crash" "${Repo}_$Seed" -Save:($Save -or $head.Save) -KeepCache:$KeepCache
 $prefix = Expand-Route $Route $t.Run
+Assert-RouteFigures $prefix
 $script = Join-Path $t.Run "wander.txt"
 python (Join-Path $PSScriptRoot "wander.py") $prefix $Seconds $Seed $script | Out-Null
 $shots = ((1..[int](($Seconds + 400) / 60)) | ForEach-Object { "wait 60; shot m{0:D2}" -f $_ }) -join "; "
