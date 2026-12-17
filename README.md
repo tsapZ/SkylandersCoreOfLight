@@ -262,6 +262,10 @@ AppImage) for x86-64 and ARM64, and the six games build and run natively with cl
 both. ARM64 (a Steam Frame, for example) is the newest path, built and tested there, and less tested
 than x86-64. The games need a graphics driver with Vulkan and, on x86-64, a processor with SSE4.1
 (most from 2011 on); without them they stop at the start.
+The tarball updates itself from the launcher; the AppImage doesn't, the launcher shows the release page
+when there is a new one. If you'd rather have that done for you: Quiver Launcher and the AppImage manager
+AM (`am -i skylanderscoreoflight`) have Core of Light in their lists. Other people keep those up, so a
+new version can take a while to show there.
 
 **Why do the screenshots look so plain?** The games' artwork belongs to Activision, so the
 pictures here leave it out. The banner at the top is our own drawing.
