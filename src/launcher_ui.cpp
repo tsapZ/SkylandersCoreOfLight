@@ -491,7 +491,7 @@ void LauncherUi::UpdateImport() {
     if (game >= 0 && size_t(game) < export_tried_.size()) export_tried_[size_t(game)] = false;
   }
   if (phase == DiscImport::Phase::kDone || phase == DiscImport::Phase::kFailed) {
-    import_shown_until_ = ImGui::GetTime() + 10.0;
+    import_shown_until_ = ImGui::GetTime() + (phase == DiscImport::Phase::kFailed ? 30.0 : 10.0);  // why not: to read
   }
   import_seen_ = phase;
 }
@@ -3802,9 +3802,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
     std::filesystem::path folder;
     if (DiscImport::PickFolder(folder, german_)) import_.Start(folder, found_, german_);
   }
+  // The disc being set up, or what came of it, and a message (a game that didn't start, an update): DrawNotice below.
+  const DiscImport::Phase phase = import_.phase();  // UpdateImport follows it
+  const bool import_shown =
+      import_.running() || (phase != DiscImport::Phase::kIdle && ImGui::GetTime() < import_shown_until_);
+  const bool error_shown = !error_.empty() && ImGui::GetTime() < error_until_;
   // No game ready yet (the first start): say how to set one up, with a button for the mouse. Above the cards: under
   // them is the bar at the bottom, which hid it.
-  {
+  if (!import_shown && !error_shown) {
     bool any_ready = false, checking = false;
     for (const Found& g : found_) {
       if (g.exe.empty()) continue;
@@ -3879,7 +3884,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // While a game writes its pictures (UpdatePictureExport), a note above the bar's right end: the
   // game runs for it in the background, and should its window show for a moment, it isn't a pop-up
   // to close (a colleague did, 2026-10-23).
-  if (pictures_process_ && pictures_game_ < AllGames().size()) {
+  if (pictures_process_ && pictures_game_ < AllGames().size() && !import_shown && !error_shown) {
     const Game& game = AllGames()[pictures_game_];
     const std::string note =
         german_ ? std::string(game.name_de) + ": Bilder werden von der Disc gelesen. L\xC3\xA4uft im Hintergrund und endet von selbst."
@@ -3915,32 +3920,40 @@ bool LauncherUi::DrawScreens(float width, float height) {
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
             import_.running() ? (german_ ? "Einlesen abbrechen" : "Stop") : (german_ ? "Beenden" : "Quit"));
   hint_row.End(bar_l + 28 * u, hx, bar_r - 28 * u);
-  // The disc being set up: what happens, and how far the unpacking is (above the bar).
-  const DiscImport::Phase phase = import_.phase();  // UpdateImport follows it
-  if (import_.running() || (phase != DiscImport::Phase::kIdle && ImGui::GetTime() < import_shown_until_)) {
-    const float bx = width * 0.5f, by = bar_t - 86 * u, bw = width * 0.5f - 48 * u;
+  // A message in a panel between the title and the cards, over them when it is long; it was plain text across the
+  // cards, hardly readable. progress: a bar under the text when 0..1.
+  auto DrawNotice = [&](const std::string& text, ImU32 edge, float progress) {
+    if (text.empty()) return;  // an import that has only begun
+    const float size = 20 * u, pad = 22 * u;
+    const float most = std::min(1000 * u, width - 96 * u) - 2 * pad;
+    const float wrap = progress >= 0 ? std::max(std::min(most, 600 * u), std::min(most, TextWidth(regular_, size, text.c_str())))
+                                     : std::min(most, TextWidth(regular_, size, text.c_str()) + 1);
+    const float text_h = regular_->CalcTextSizeA(size, FLT_MAX, wrap, text.c_str()).y;
+    const float h = text_h + 24 * u + (progress >= 0 ? 20 * u : 0.0f), w = wrap + 2 * pad;
+    const ImVec2 a{(width - w) * 0.5f, std::max(122 * u, y0 - 24 * u - h)}, b{a.x + w, a.y + h};
+    dl->AddRectFilled(a, b, Rgba(20, 26, 64, 250), 18 * u);
+    dl->AddRect(a, b, edge, 18 * u, 0, 3 * u);
+    Text(dl, regular_, size, {a.x + pad, a.y + 11 * u}, kWhite, text.c_str(), wrap);
+    if (progress < 0) return;
+    char percent[16];
+    std::snprintf(percent, sizeof(percent), "%d %%", int(progress * 100));
+    const float y = a.y + 11 * u + text_h + 8 * u, right = b.x - pad - 52 * u;
+    dl->AddRectFilled({a.x + pad, y}, {right, y + 12 * u}, Rgba(40, 50, 100), 6 * u);
+    dl->AddRectFilled({a.x + pad, y}, {a.x + pad + (right - a.x - pad) * progress, y + 12 * u}, kGold, 6 * u);
+    Text(dl, bold_, 18 * u, {b.x - pad - TextWidth(bold_, 18 * u, percent), y - 6 * u}, kWhite, percent);
+  };
+  if (error_shown) {
+    DrawNotice(error_, kGold, -1.0f);  // good news too ("was updated"), so no red
+  } else if (import_shown) {
     std::string text = import_.message();
     if (ImGui::GetTime() < cancel_import_until_) {
       text = german_ ? "Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet)."
                      : "B again: stop setting up the disc (it isn't set up then).";
     }
-    const ImU32 col = phase == DiscImport::Phase::kFailed ? Rgba(240, 110, 110)
-                      : phase == DiscImport::Phase::kDone ? Rgba(110, 220, 110)
-                                                          : kWhite;
-    Text(dl, regular_, 19 * u, {bx, by - 4 * u}, col, text.c_str(), bw);
-    if (phase == DiscImport::Phase::kUnpacking) {
-      const float p = std::clamp(import_.progress(), 0.0f, 1.0f);
-      dl->AddRectFilled({bx, by + 46 * u}, {bx + bw, by + 60 * u}, Rgba(40, 50, 100), 7 * u);
-      dl->AddRectFilled({bx, by + 46 * u}, {bx + bw * p, by + 60 * u}, kGold, 7 * u);
-      char percent[16];
-      std::snprintf(percent, sizeof(percent), "%d %%", int(p * 100));
-      Text(dl, bold_, 18 * u, {bx + bw - TextWidth(bold_, 18 * u, percent), by + 64 * u}, kDim, percent);
-    }
-  }
-  // A message (a game that didn't start, a disc that isn't set up): above the hints, where the
-  // figure line is (the hints fill the row's width).
-  if (!error_.empty() && ImGui::GetTime() < error_until_) {
-    Text(dl, regular_, 20 * u, {48 * u, height - 124 * u}, Rgba(240, 110, 110), error_.c_str(), width - 96 * u);
+    const ImU32 edge = phase == DiscImport::Phase::kFailed ? Rgba(240, 110, 110)
+                       : phase == DiscImport::Phase::kDone ? Rgba(110, 220, 110)
+                                                           : kGold;
+    DrawNotice(text, edge, phase == DiscImport::Phase::kUnpacking ? std::clamp(import_.progress(), 0.0f, 1.0f) : -1.0f);
   }
   // A new platinum trophy: a banner at the top, fading in and out.
   if (platinum_new_ >= 0 && size_t(platinum_new_) < AllGames().size() && ImGui::GetTime() < platinum_until_) {
