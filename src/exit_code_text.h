@@ -7,6 +7,8 @@
 // Not "linux": GCC's GNU modes define that as a macro.
 #pragma once
 
+#include <string_view>
+
 namespace coreoflight {
 
 struct ExitSignal {
@@ -57,6 +59,14 @@ inline bool ExitCodeIsBusError(unsigned long code, bool on_linux) { return on_li
 // handheld: every start ended within a second, no game log). Usually Smart App Control, which blocks programs that
 // aren't code-signed and that Microsoft hasn't seen often; the games aren't signed and every update is a new exe.
 inline bool ExitCodeIsIntegrityBlock(unsigned long code, bool on_linux) { return !on_linux && code == 0xC0E90002; }
+
+// The end of a game's log says that the graphics device was lost under it: the driver was updated, restarted itself or
+// gave up on a hang. The game then ends with an abort, which as a code says nothing (2026-12-17: AMD's updater put in a
+// new driver at night while a game ran). Direct3D 12's line and the one every renderer ends with.
+inline bool LogSaysGraphicsLost(std::string_view log_end) {
+  return log_end.find("device removed: HRESULT") != std::string_view::npos ||
+         log_end.find("Graphics device lost") != std::string_view::npos;
+}
 
 // This build's own processes: Linux or not.
 #if defined(__linux__)

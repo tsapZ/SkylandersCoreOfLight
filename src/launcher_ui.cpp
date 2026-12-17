@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <mutex>
 #include <thread>
 #include <string_view>
@@ -547,12 +548,10 @@ void LauncherUi::UpdateInstall() {
 
 namespace {
 
-// The game's own message when it stopped with one (exit code 2: its Fatal(), a message box and an
-// "[error]" line in its log): the last error line of its newest log, continued lines joined.
-std::string GameErrorMessage(const Found& found) {
+// A game's newest log file and when it was written last; empty without one.
+std::filesystem::path NewestGameLog(const Found& found, std::filesystem::file_time_type& newest_time) {
   namespace fs = std::filesystem;
   fs::path newest;
-  fs::file_time_type newest_time{};
   std::error_code ec;
   for (const fs::path& dir : {found.workdir / "logs", found.exe.parent_path() / "logs"}) {
     for (const auto& entry : fs::directory_iterator(dir, ec)) {
@@ -564,6 +563,31 @@ std::string GameErrorMessage(const Found& found) {
       }
     }
   }
+  return newest;
+}
+
+// Whether the game that just ended lost the graphics device: the end of its log, if that is from the last two minutes
+// (a game that ends before it has a log leaves an older run's as the newest).
+bool GameLostGraphics(const Found& found) {
+  std::filesystem::file_time_type time{};
+  const std::filesystem::path log = NewestGameLog(found, time);
+  if (log.empty() || std::filesystem::file_time_type::clock::now() - time > std::chrono::minutes(2)) return false;
+  std::ifstream in(log, std::ios::binary);
+  in.seekg(0, std::ios::end);
+  const std::streamoff size = in.tellg(), part = std::min<std::streamoff>(size, 64 * 1024);
+  if (size <= 0) return false;
+  std::string end(size_t(part), '\0');
+  in.seekg(size - part);
+  in.read(end.data(), part);
+  end.resize(size_t(std::max<std::streamsize>(in.gcount(), 0)));
+  return coreoflight::LogSaysGraphicsLost(end);
+}
+
+// The game's own message when it stopped with one (exit code 2: its Fatal(), a message box and an
+// "[error]" line in its log): the last error line of its newest log, continued lines joined.
+std::string GameErrorMessage(const Found& found) {
+  std::filesystem::file_time_type time{};
+  const std::filesystem::path newest = NewestGameLog(found, time);
   if (newest.empty()) return {};
   std::ifstream in(newest, std::ios::binary);
   std::string message;
@@ -612,6 +636,7 @@ void LauncherUi::GameExitCode(unsigned long code) {
       crash_missing_dlls_ += (crash_missing_dlls_.empty() ? "" : ", ") + dll;
     }
   }
+  crash_graphics_lost_ = code != 2 && game < found_.size() && GameLostGraphics(found_[game]);
   if (code == 2 && game < found_.size()) {
     const std::string message = GameErrorMessage(found_[game]);
     HubWarn("game: " + name + " stopped with a message: " + (message.empty() ? "(none in its log)" : message));
@@ -620,7 +645,8 @@ void LauncherUi::GameExitCode(unsigned long code) {
     std::snprintf(line, sizeof(line), " ended with an error (exit code 0x%08lX%s)", code,
                   coreoflight::ExitCodeKind(code, coreoflight::kLinuxBuild));
     HubError("game: " + name + line +
-             (crash_missing_dlls_.empty() ? "" : "; missing in its folder: " + crash_missing_dlls_));
+             (crash_missing_dlls_.empty() ? "" : "; missing in its folder: " + crash_missing_dlls_) +
+             (crash_graphics_lost_ ? "; its log says the graphics device was lost" : ""));
   }
   // A newer game may be out that fixes it, or that takes the disc (a refused pressing, 2026-10-31).
   RequestUpdateCheck(name + " ended with an error");
@@ -659,6 +685,11 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
                        : "Windows blocked the game before it started, usually Smart App Control.";
     av_line = german_ ? "Windows-Sicherheit > App- und Browsersteuerung > Intelligente App-Steuerung"
                       : "Windows Security > App & browser control > Smart App Control";
+  } else if (crash_graphics_lost_) {
+    dll_line = german_ ? "Der Grafiktreiber wurde aktualisiert oder neu gestartet, w\xC3\xA4hrend das Spiel lief."
+                       : "The graphics driver was updated or restarted while the game ran.";
+    av_line = german_ ? "Starte das Spiel einfach neu. Passiert es \xC3\xB6" "fter, melde das Problem."
+                      : "Just start the game again. If it happens often, report it.";
   } else if (coreoflight::ExitCodeIsBusError(crash_code_, coreoflight::kLinuxBuild)) {
     // Linux, a bus error: older game versions left their memory in /dev/shm after every run, and a full
     // /dev/shm stops the next start at once (#135). The report line stays below it.
