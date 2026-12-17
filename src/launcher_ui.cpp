@@ -3802,7 +3802,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
     std::filesystem::path folder;
     if (DiscImport::PickFolder(folder, german_)) import_.Start(folder, found_, german_);
   }
-  // No game ready yet (the first start): say how to set one up, with a button for the mouse.
+  // No game ready yet (the first start): say how to set one up, with a button for the mouse. Above the cards: under
+  // them is the bar at the bottom, which hid it.
   {
     bool any_ready = false, checking = false;
     for (const Found& g : found_) {
@@ -3812,14 +3813,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
       checking = checking || state == DiscState::kChecking;
     }
     if (!any_ready && !checking && !import_.running()) {
-      const float bw = std::min(760 * u, width - 96 * u), bh = 64 * u;
-      const ImVec2 a{(width - bw) * 0.5f, y0 + rows_h + 18 * u}, b{a.x + bw, a.y + bh};
+      const float bw = std::min(760 * u, width - 96 * u), bh = 56 * u;
+      const ImVec2 a{(width - bw) * 0.5f, y0 - 24 * u - bh}, b{a.x + bw, a.y + bh};
       const bool over = io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y;
       dl->AddRectFilled(a, b, over ? Rgba(70, 80, 150, 245) : Rgba(24, 30, 70, 240), 20 * u);
       dl->AddRect(a, b, kGold, 20 * u, 0, 3 * u);
       const char* line = german_ ? "Noch keine Disc eingelesen  \xC2\xB7  X: Disc einlesen (ISO oder Ordner)"
                                  : "No disc set up yet  \xC2\xB7  X: add a disc (ISO or folder)";
-      Text(dl, bold_, 22 * u, {a.x + (bw - TextWidth(bold_, 22 * u, line)) * 0.5f, a.y + 19 * u}, kWhite, line);
+      Text(dl, bold_, 22 * u, {a.x + (bw - TextWidth(bold_, 22 * u, line)) * 0.5f, a.y + 14 * u}, kWhite, line);
       if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) browser_.Open();
     }
   }
