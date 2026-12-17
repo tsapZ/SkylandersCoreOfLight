@@ -33,7 +33,7 @@ int DeleteOldData(const std::vector<OldData>& list);
 // most `max` of them named.
 std::string OldDataNames(const std::vector<OldData>& list, size_t max, const std::string& documents);
 
-// The whole data folder to another place (the setup's or the settings' "Spieldaten-Ordner"): copied
+// The whole data folder to another place (the setup's or the settings' "Data folder"): copied
 // in the background, then the games told (the pointer file). The old folder is then offered for
 // deleting like the old per-game folders, or goes at once when it held nothing but the launcher's
 // settings (a fresh setup asks nothing).

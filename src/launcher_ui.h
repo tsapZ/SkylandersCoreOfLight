@@ -263,7 +263,7 @@ class LauncherUi {
   FileBrowser folder_browser_;
   void ApplyGamesFolder(const std::filesystem::path& dir);
   // The data folder (data_move.h; the owner's call, 2026-10-24): picked in the same folder browser
-  // (folder_for_data_), from the setup's welcome page or the settings' "Spieldaten-Ordner", moved
+  // (folder_for_data_), from the setup's welcome page or the settings' "Data folder", moved
   // in the background; then the old folders offered for deleting (DrawOldData).
   bool folder_for_data_ = false;
   // Imaginators figures from a folder (#34): picked in the same browser (FileBrowser::for_figures),

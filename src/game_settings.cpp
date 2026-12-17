@@ -218,6 +218,9 @@ std::shared_ptr<GameSettings> FromJson(const Json& root) {
       // Games built before the schema named it: the keyboard's player means something only with
       // the keyboard on (a colleague's wish, 2026-10-23).
       if (g.enabled_by.empty() && g.cvar == "keyboard_player") g.enabled_by = "mnk_mode";
+      g.shown_by = s.Str("shown_by");
+      // Games built before the schema named it: what is greyed without "Show cheats" is a cheat, or about cheats.
+      if (g.shown_by.empty() && g.enabled_by == "show_cheats") g.shown_by = g.enabled_by;
       if (const Json* options = s.Get("options")) {
         for (const Json& o : options->items) g.options.push_back({o.Str("value"), o.Str("en"), o.Str("de")});
       }
@@ -284,7 +287,7 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   GameSetting check;
   check.cvar = "check_game_files";
   check.en = "Check game files";
-  check.de = "Spieldateien pr\xC3\xBC" "fen";
+  check.de = "Disc-Dateien pr\xC3\xBC" "fen";
   check.help_en = "Checks that the game's disc files are all there and whole (names and sizes, against the "
                   "list the launcher kept when the disc was set up). If something is missing, it says what "
                   "and offers to take the disc again.";

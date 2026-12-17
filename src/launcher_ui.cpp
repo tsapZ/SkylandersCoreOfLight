@@ -2328,7 +2328,7 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Spieldateien fehlen" : "Game files are missing";
+  const char* title = german_ ? "Disc-Dateien fehlen" : "Game files are missing";
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   const std::string text = ask_reimport_ +
                            (german_ ? ". Die Disc noch einmal einlesen? Spielst\xC3\xA4nde und Einstellungen bleiben."
@@ -2916,7 +2916,7 @@ void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
   std::string message;
   const std::string inside = GenericPathUtf8(from) + "/";
   if (to == from || std::filesystem::equivalent(to, from, ec)) {
-    message = german_ ? "Das ist schon der Spieldaten-Ordner" : "That is the data folder already";
+    message = german_ ? "Das ist schon der Ordner f\xC3\xBCr Spielst\xC3\xA4nde und Figuren" : "That is the data folder already";
   } else if (GenericPathUtf8(to).starts_with(inside)) {
     message = german_ ? "Der neue Ordner kann nicht im alten liegen" : "The new folder can't be inside the old one";
   } else {
@@ -3039,7 +3039,7 @@ void LauncherUi::TakeDataMove() {
       old_data_.push_back({old_dir, new_dir});
       ask_old_data_ = true;
     }
-    message = (german_ ? "Spieldaten jetzt in " : "Game data now in ") + to;
+    message = (german_ ? "Spielst\xC3\xA4nde und Figuren jetzt in " : "Game data now in ") + to;
   }
   if (hub_screen_.is_open()) {
     std::string en, de;
@@ -3066,7 +3066,7 @@ bool LauncherUi::DrawDataMove(float width, float height) {
                    ImGuiWindowFlags_NoNav);
   ImDrawList* dl = ImGui::GetWindowDrawList();
   DrawBackdrop(dl, width, height, std::filesystem::path());
-  const char* title = german_ ? "Spieldaten werden verschoben ..." : "Moving the game data ...";
+  const char* title = german_ ? "Spielst\xC3\xA4nde und Figuren werden verschoben ..." : "Moving the game data ...";
   Text(dl, bold_, 36 * u, {(width - TextWidth(bold_, 36 * u, title)) * 0.5f, height * 0.40f}, kGold, title);
   const char* note = german_ ? "Spielst\xC3\xA4nde, Figuren, Profile und Einstellungen. Der alte Ordner bleibt, bis du ihn l\xC3\xB6schst."
                              : "Saves, figures, profiles and settings. The old folder stays until you delete it.";
@@ -3086,7 +3086,7 @@ bool LauncherUi::DrawDataMove(float width, float height) {
   return true;
 }
 
-// "Spieldaten umgezogen": the old folders whose every file is in the data folder now. A deletes
+// "Game data moved": the old folders whose every file is in the data folder now. A deletes
 // them (each checked again), B keeps them and isn't asked again (a moved data folder asks anyway).
 bool LauncherUi::DrawOldData(float width, float height) {
   const float u = UiScale(width, height);
@@ -3102,7 +3102,7 @@ bool LauncherUi::DrawOldData(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Spieldaten umgezogen" : "Game data moved";
+  const char* title = german_ ? "Spielst\xC3\xA4nde und Figuren umgezogen" : "Game data moved";
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 28 * u}, kGold, title);
   const std::string where = reinterpret_cast<const char*>(SkylandersDir().u8string().c_str());
   const std::string line1 = (german_ ? "Spielst\xC3\xA4nde und Figuren aller Spiele liegen jetzt in " : "Every game's saves and figures are now in ") + where + ".";
@@ -3624,7 +3624,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     // "Shader-Cache leeren" (game_settings.cpp): the game's shaders in the data folder, and in its old
     // folder in Documents for a game from before the move; it builds them again on its next start.
     const std::string game_action = settings_.TakeAction();
-    // "Spieldateien pr\xC3\xBC" "fen" (game_files.h, #41): all there, or what isn't and the offer
+    // "Check game files" (game_files.h, #41): all there, or what isn't and the offer
     // to set the disc up again.
     if (game_action == "check_game_files" && settings_game_ < found_.size()) {
       const Found& f = found_[settings_game_];

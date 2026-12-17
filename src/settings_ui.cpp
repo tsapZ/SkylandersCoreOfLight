@@ -158,6 +158,21 @@ bool SettingsScreen::Enabled(const GameSetting& s, const GameSetting** needs) co
   return true;  // the game doesn't show that setting: nothing to depend on
 }
 
+void SettingsScreen::LeaveOutHidden() {
+  std::vector<std::string> off;
+  for (const GameSettingsPage& page : edit_->pages) {
+    for (const GameSetting& s : page.settings) {
+      if (s.type == "bool" && !IsOn(s.value)) off.push_back(s.cvar);
+    }
+  }
+  for (GameSettingsPage& page : edit_->pages) {
+    std::erase_if(page.settings, [&](const GameSetting& s) {
+      return !s.shown_by.empty() && std::find(off.begin(), off.end(), s.shown_by) != off.end();
+    });
+  }
+  std::erase_if(edit_->pages, [](const GameSettingsPage& page) { return page.settings.empty(); });
+}
+
 void SettingsScreen::Step(int step) {
   if (!edit_ || page_ >= int(edit_->pages.size())) return;
   auto& settings = edit_->pages[page_].settings;
@@ -324,6 +339,7 @@ void SettingsScreen::Draw(float width, float height) {
           if (!s.cvar.empty()) original_.emplace(s.cvar, s.value);
         }
       }
+      LeaveOutHidden();
     }
   }
   const ImGuiIO& io = ImGui::GetIO();

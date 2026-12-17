@@ -36,7 +36,7 @@ struct HubSettings {
 };
 
 // The "Controller" page's index in HubSettingsPages (a click on a pad at the top opens on it).
-constexpr int kHubControllerPage = 1;
+constexpr int kHubControllerPage = 3;
 
 std::filesystem::path HubSettingsFile();
 HubSettings LoadHubSettings();
@@ -51,10 +51,10 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                                                const std::map<std::string, std::string>& keys = {});
 // What the "Spiele-Ordner" row shows: the games folder, "Standard: ..." while none is chosen.
 void GamesFolderLabels(std::string& en, std::string& de);
-// What the "Spieldaten-Ordner" row shows: the data folder (games.h SkylandersDir), "Standard: ..."
+// What the "Data folder" row shows: the data folder (games.h SkylandersDir), "Standard: ..."
 // for Documents\Skylanders.
 void DataFolderLabels(std::string& en, std::string& de);
-// What the "Spieldaten mitnehmen" row shows: "Aus", or "An: <folder>" with the folder
+// What the "Portable data" row shows: "Aus", or "An: <folder>" with the folder
 // portable-data.txt is in.
 void PortableDataLabels(std::string& en, std::string& de);
 

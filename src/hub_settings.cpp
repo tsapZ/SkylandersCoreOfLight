@@ -136,7 +136,11 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                                                const std::map<std::string, std::string>& keys) {
   auto out = std::make_shared<GameSettings>();
   out->config_file = HubSettingsFile();
+  // Three tabs (the owner, 2026-12-17): one page had 24 rows, 8 of them in view, "Report a problem" the last.
+  // hub_settings.h kHubControllerPage counts them.
   GameSettingsPage page{"Core of Light", "Core of Light", {}};
+  GameSettingsPage data_page{"Data and backups", "Daten und Sicherungen", {}};
+  GameSettingsPage help_page{"Updates and help", "Updates und Hilfe", {}};
   GameSetting language;
   language.cvar = "language";
   language.en = "Language";
@@ -232,7 +236,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                                  "oder einen Handheld. F11 oder Alt+Enter schalten auch um; --fullscreen in seiner "
                                  "Befehlszeile (Steams Startoptionen) startet ihn immer im Vollbild.",
                                  settings.fullscreen));
-  page.settings.push_back(Switch(
+  data_page.settings.push_back(Switch(
       "auto_backup", "Back up saves", "Spielst\xC3\xA4nde sichern",
       "When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that "
       "changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.",
@@ -261,13 +265,13 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     GamesFolderLabels(en, de);
     folder.options = {{"", en, de}};
   }
-  page.settings.push_back(std::move(folder));
+  data_page.settings.push_back(std::move(folder));
   // A button: the data folder (data_move.h), picked in the same folder browser and moved there with
   // everything in it.
   GameSetting data;
   data.cvar = "choose_data_dir";
   data.en = "Data folder";
-  data.de = "Spieldaten-Ordner";
+  data.de = "Ordner f\xC3\xBCr Spielst\xC3\xA4nde und Figuren";
   data.help_en = "Where the games keep your saves, achievements and figures, and where the launcher keeps "
                  "its profiles and settings: one folder for all six games. Picking another one moves "
                  "everything there; the old folder is deleted only when you say so.";
@@ -280,14 +284,14 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     DataFolderLabels(en, de);
     data.options = {{"", en, de}};
   }
-  page.settings.push_back(std::move(data));
+  data_page.settings.push_back(std::move(data));
   // A button: portable data on or off (#47), the data folder and the games folder next to the
   // launcher (skylanders-portal data_folder.h PortableFolder), moved there or back. Not the ZIP
   // launcher (portable.h), whose data stays in Documents.
   GameSetting portable;
   portable.cvar = "portable_data";
   portable.en = "Portable data (USB stick)";
-  portable.de = "Spieldaten mitnehmen (USB-Stick)";
+  portable.de = "Spielst\xC3\xA4nde mitnehmen (USB-Stick)";
   portable.help_en = "For a stick or a drive that goes from PC to PC: your saves, achievements, figures, profiles "
                      "and settings move into a Skylanders folder next to Core of Light, and new games go into a "
                      "Games folder there. Any PC, any drive letter. Games already set up somewhere else stay "
@@ -305,7 +309,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     PortableDataLabels(en, de);
     portable.options = {{"", en, de}};
   }
-  page.settings.push_back(std::move(portable));
+  data_page.settings.push_back(std::move(portable));
   // Two buttons: everything that's the player's into one file on the desktop, and back on a new PC
   // (data_transfer.h, #40).
   GameSetting export_data;
@@ -321,7 +325,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                         "(die kommen wieder).";
   export_data.type = "action";
   export_data.options = {{"", "To the desktop", "Auf den Desktop"}};
-  page.settings.push_back(std::move(export_data));
+  data_page.settings.push_back(std::move(export_data));
   // A button: one game's saves into a file (#161: a save for a friend, or for the Deck); the game and
   // the figures are picked next (LauncherUi::DrawExportGame).
   GameSetting export_game;
@@ -337,7 +341,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                         "Spielst\xC3\xA4nde des Spiels erst gesichert und dann ersetzt.";
   export_game.type = "action";
   export_game.options = {{"", "Choose the game", "Spiel w\xC3\xA4hlen"}};
-  page.settings.push_back(std::move(export_game));
+  data_page.settings.push_back(std::move(export_game));
   GameSetting import_data;
   import_data.cvar = "import_data";
   import_data.en = "Import my data";
@@ -353,7 +357,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                         "dieses Spiels, wenn du es sagst; deine werden vorher gesichert.";
   import_data.type = "action";
   import_data.options = {{"", "Choose the file", "Datei w\xC3\xA4hlen"}};
-  page.settings.push_back(std::move(import_data));
+  data_page.settings.push_back(std::move(import_data));
   // A button: Imaginators figures from a folder (figure_import.h, #34), checked by the game itself.
   GameSetting import;
   import.cvar = "import_im_figures";
@@ -440,7 +444,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     page.settings.push_back(std::move(wiiu));
   }
   // The games' updates without asking (#27, the owner's wish: on unless someone wants to keep a version).
-  page.settings.push_back(Switch(
+  help_page.settings.push_back(Switch(
       "auto_update_games", "Update games by themselves", "Spiele automatisch aktualisieren",
       "On: a game's new version, found by the daily check, is installed right away, one game after the "
       "other (a running game first ends).\nOff: the update waits on the game's card until you pick it.",
@@ -460,7 +464,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                     "Update eines Spiels steht auf seiner Karte.";
   updates.type = "action";
   updates.options = {{"", "Check now", "Jetzt suchen"}};
-  page.settings.push_back(std::move(updates));
+  help_page.settings.push_back(std::move(updates));
   // A button: the report (problem_report.h), made by the launcher when A is pressed on it.
   GameSetting report;
   report.cvar = "report_problem";
@@ -476,8 +480,10 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                    "entfernt. Schick sie mit und schreib dazu, was passiert ist.";
   report.type = "action";
   report.options = {{"", "Make the report", "Bericht erstellen"}};
-  page.settings.push_back(report);
+  help_page.settings.insert(help_page.settings.begin(), std::move(report));  // what this tab is opened for
   out->pages.push_back(std::move(page));
+  out->pages.push_back(std::move(data_page));
+  out->pages.push_back(std::move(help_page));
   // The controllers (#35, the owner's idea: a click on a pad at the top): the vibration strength per
   // player, the same setting as each game's F4 > Controller, set here once for all games.
   GameSettingsPage pads{"Controller", "Controller", {}};

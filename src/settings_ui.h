@@ -60,6 +60,8 @@ class SettingsScreen {
   // Whether a row can be changed: its enabled_by setting is on (as edited so far), or it has none.
   // `needs`: that setting, for the explanation.
   bool Enabled(const GameSetting& s, const GameSetting** needs = nullptr) const;
+  // Takes the rows out whose shown_by setting is off, and pages left empty by that.
+  void LeaveOutHidden();
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
