@@ -32,6 +32,7 @@ struct Entry {
   ID3D11ShaderResourceView* view = nullptr;
   std::chrono::steady_clock::time_point tried;
   std::chrono::steady_clock::time_point used{};  // LoadTexture's last time; 0 for the others, which stay
+  std::filesystem::file_time_type written{};  // the file's time when LoadTexture read it
 };
 std::unordered_map<std::wstring, Entry> g_textures;
 
@@ -125,6 +126,7 @@ struct Entry {
   GLuint tex = 0;
   std::chrono::steady_clock::time_point tried;
   std::chrono::steady_clock::time_point used{};  // LoadTexture's last time; 0 for the others, which stay
+  std::filesystem::file_time_type written{};  // the file's time when LoadTexture read it
 };
 std::unordered_map<std::string, Entry> g_textures;
 
@@ -208,7 +210,8 @@ ImTextureID LoadTexture(const std::filesystem::path& path) {
   if (!e.view && (added || now - e.tried > std::chrono::seconds(10))) {
     e.tried = now;
     std::error_code ec;
-    if (std::filesystem::exists(path, ec)) e.view = Decode(path);
+    e.written = std::filesystem::last_write_time(path, ec);
+    if (!ec) e.view = Decode(path);
   }
   return e.view ? reinterpret_cast<ImTextureID>(e.view) : ImTextureID{};
 #else
@@ -218,7 +221,8 @@ ImTextureID LoadTexture(const std::filesystem::path& path) {
   if (!e.tex && (added || now - e.tried > std::chrono::seconds(10))) {
     e.tried = now;
     std::error_code ec;
-    if (std::filesystem::exists(path, ec)) e.tex = Decode(path);
+    e.written = std::filesystem::last_write_time(path, ec);
+    if (!ec) e.tex = Decode(path);
   }
   return e.tex ? ImTextureID(uintptr_t(e.tex)) : ImTextureID{};
 #endif
@@ -325,6 +329,24 @@ void DropUnusedTextures() {
   for (auto it = g_textures.begin(); it != g_textures.end();) {
     Entry& e = it->second;
     if (e.used == std::chrono::steady_clock::time_point{} || now - e.used < std::chrono::seconds(10)) {
+      ++it;
+      continue;
+    }
+#ifdef _WIN32
+    if (e.view) e.view->Release();
+#else
+    if (e.tex) glDeleteTextures(1, &e.tex);
+#endif
+    it = g_textures.erase(it);
+  }
+}
+
+void DropChangedTextures() {
+  for (auto it = g_textures.begin(); it != g_textures.end();) {
+    Entry& e = it->second;
+    std::error_code ec;
+    if (e.used == std::chrono::steady_clock::time_point{} ||
+        (std::filesystem::last_write_time(std::filesystem::path(it->first), ec) == e.written && !ec)) {
       ++it;
       continue;
     }

@@ -762,6 +762,7 @@ void LauncherUi::ToggleFullscreen() {
 }
 
 void LauncherUi::GameEnded() {
+  DropChangedTextures();
   if (running_key_.empty()) return;
   AddPlaySeconds(running_profile_, running_key_, (MonotonicMs() - running_since_) / 1000);
   // And the saves as the session left them.
