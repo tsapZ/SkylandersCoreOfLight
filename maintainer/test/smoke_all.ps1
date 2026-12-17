@@ -27,8 +27,13 @@ foreach ($repo in $routes.Keys) {
   "### $repo $(Get-Date -Format HH:mm:ss)"
   # No empty argument: powershell -File would read it as a missing value.
   $smokeArgs = @("-Repo", $repo, "-Route", $routes[$repo])
-  if ($Menus) { $smokeArgs += @("-Then", "menus") }
-  $v = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "smoke.ps1") @smokeArgs
+  $first = $smokeArgs
+  # The portal menu's options once per game: they don't depend on the renderer.
+  if ($Menus) {
+    $first = $smokeArgs + @("-Then", "menus+menu_options")
+    $smokeArgs += @("-Then", "menus")
+  }
+  $v = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "smoke.ps1") @first
   $v
   $verdicts += ($v -join "`n")
   if ($Vulkan) {

@@ -1,0 +1,51 @@
+# The portal menu's options with an item on the portal: a magic item put on through the menu (Recent then lists it first),
+# the games hidden in the options and shown again. Hiding one moved every place in the menu's list, and Recent kept the old
+# ones (Core of Light #255, a crash in all six games from 2026-10-19 to 2026-12-17). Appended to a game's route with
+# smoke.ps1 -Then menu_options. Every option is pressed twice, so the settings end as they were.
+# expect: player 1 puts on, Portal menu: option:
+log menu options
+key F6
+wait 4
+tap lt
+wait 2
+log shot opt_items
+wait 2
+tap a
+wait 12
+key F6
+wait 4
+log shot opt_recent_item
+wait 2
+tap start
+wait 2
+log shot opt_page
+wait 2
+tap a
+wait 1
+tap down
+wait 1
+tap a
+wait 2
+log shot opt_hidden
+wait 2
+tap b
+wait 2
+log shot opt_recent_hidden
+wait 2
+tap start
+wait 2
+tap a
+wait 1
+tap down
+wait 1
+tap a
+wait 2
+tap b
+wait 2
+log shot opt_recent_again
+wait 2
+tap b
+wait 8
+log shot opt_back
+wait 2
+quit

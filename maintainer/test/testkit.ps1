@@ -66,8 +66,9 @@ function Expand-Route([string]$Route, [string]$Run, [string]$Then = "") {
   if (Test-Path $real) { Copy-Item -Recurse $real $figures } else { New-Item -ItemType Directory -Force $figures | Out-Null }
   # Comment lines are left out: the game's script reader splits at every ';', comments too.
   $lines = @(Get-Content $path | Where-Object { $_ -notmatch '^\s*#' })
-  if ($Then) {
-    $lines = @($lines | Where-Object { $_.Trim() -ne "quit" }) + @(Get-Content (Get-RoutePath $Then) | Where-Object { $_ -notmatch '^\s*#' })
+  # -Then takes several, one after the other: "menus+menu_options".
+  foreach ($next in $Then.Split("+") | Where-Object { $_ }) {
+    $lines = @($lines | Where-Object { $_.Trim() -ne "quit" }) + @(Get-Content (Get-RoutePath $next) | Where-Object { $_ -notmatch '^\s*#' })
   }
   $lines = $lines | ForEach-Object { $_ -replace '\{figures\}', $figures }
   $out = Join-Path $Run "route.txt"
@@ -80,7 +81,7 @@ function Expand-Route([string]$Route, [string]$Run, [string]$Then = "") {
 # "# reject: <log text>, ..." (log lines it must not have, e.g. a fixed bug's message).
 function Get-RouteHeader([string]$Route, [string]$Then = "") {
   $head = @{ Save = $false; Shots = ""; Expect = @(); Reject = @() }
-  foreach ($r in @($Route, $Then) | Where-Object { $_ }) {
+  foreach ($r in @($Route) + $Then.Split("+") | Where-Object { $_ }) {
     foreach ($line in Get-Content (Get-RoutePath $r)) {
       if ($line -match '^#\s*save:\s*yes') { $head.Save = $true }
       if ($line -match '^#\s*shots:\s*(.*)$') { $head.Shots = $Matches[1] -replace ',', ';' }
