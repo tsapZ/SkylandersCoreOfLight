@@ -456,7 +456,8 @@ void ProfilesScreen::Draw(float width, float height) {
   const size_t first = selected_ < fit ? 0 : selected_ - fit + 1;
   const size_t shown = std::min(fit, n - first);
   const float x0 = (width - (card_w * shown + gap * (shown - 1))) * 0.5f;
-  const float y0 = 150 * u + (height - 240 * u - 150 * u - card_h) * 0.5f;
+  // Never over the title, which ends at 102 (a 16:9 window has no room to spare: centred, they started at 99).
+  const float y0 = std::max(118 * u, 150 * u + (height - 240 * u - 150 * u - card_h) * 0.5f);
   bool clicked = false;
   float chosen_x = -1;  // the chosen card's left edge, if it is on screen
   for (size_t k = 0; k < shown; ++k) {
