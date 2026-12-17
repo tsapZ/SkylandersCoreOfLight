@@ -4,6 +4,12 @@
 # smoke.ps1 -Then menu_options. Every option is pressed twice, so the settings end as they were.
 # expect: player 1 puts on, Portal menu: option:
 log menu options
+# A Skylander first: from then on the menu opens on Recent, and the magic items are one LT further. With nothing placed yet it
+# opens on the first game's tab (2026-12-17, a fresh work folder: LT ended on Recent and nothing was put on).
+key F6
+wait 4
+tap a
+wait 14
 key F6
 wait 4
 tap lt
