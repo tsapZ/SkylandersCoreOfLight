@@ -114,13 +114,13 @@ figures should go too.
 
 ## The six games
 
-| Game | Page | Story run (2026-12-07) | Played so far (me and players' reports) |
+| Game | Page | Story run (2026-12-15) | Played so far (me and players' reports) |
 |---|---|---|---|
 | **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | finished by players, story and Heroic Challenges; two players up to the Lair of Kaos |
-| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | the intro and Chapter 1; real 5.1 sound |
-| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | the tutorial and Woodburrow; swappers, real USB portals |
-| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | Chapter 1 and the Academy, with traps and villains; Chapter 1 on a real Traptanium portal |
-| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first level and the ship; all three European discs |
+| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | by players up to the final level, with the arenas; real 5.1 sound |
+| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | by a player up to the final level; swappers, real USB portals |
+| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | by players up to Chapter 17 of 18, with traps and villains; Chapter 1 on a real Traptanium portal |
+| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first levels and the Academy; all three European discs |
 | **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | finished by a player; English, German or French from your PS3 disc |
 
 The story run is a script: after every bigger change it loads each story level from a copy of a real
