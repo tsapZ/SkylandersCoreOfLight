@@ -3942,11 +3942,13 @@ bool LauncherUi::DrawScreens(float width, float height) {
     dl->AddRectFilled({a.x + pad, y}, {a.x + pad + (right - a.x - pad) * progress, y + 12 * u}, kGold, 6 * u);
     Text(dl, bold_, 18 * u, {b.x - pad - TextWidth(bold_, 18 * u, percent), y - 6 * u}, kWhite, percent);
   };
-  if (error_shown) {
+  // "B again" comes first: it waits for an answer.
+  const bool asking = import_.running() && ImGui::GetTime() < cancel_import_until_;
+  if (error_shown && !asking) {
     DrawNotice(error_, kGold, -1.0f);  // good news too ("was updated"), so no red
   } else if (import_shown) {
     std::string text = import_.message();
-    if (ImGui::GetTime() < cancel_import_until_) {
+    if (asking) {
       text = german_ ? "Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet)."
                      : "B again: stop setting up the disc (it isn't set up then).";
     }
