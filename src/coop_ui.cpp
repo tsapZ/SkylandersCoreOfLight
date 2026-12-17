@@ -634,7 +634,14 @@ void CoopScreen::Draw(float width, float height) {
     if (front_) dl->AddRectFilled({0, 0}, {width, height}, Rgba(4, 8, 22, 150));
   }
   const Game* const game = has_game_ && mode_ != Mode::kJoin && mode_ != Mode::kSave ? &AllGames()[game_] : nullptr;
-  const char* title = front_   ? (german_ ? "Das Spiel l\xC3\xA4uft weiter" : "The game goes on")
+  // The add-ons see the game's window go a moment before the launcher sees its process end. (Not over(): a friend sent
+  // home is over as well.)
+  bool ended = false;
+  for (int slot = 0; front_ && slot < friend_slots_; ++slot) {
+    ended = ended || ReadSlot(slot).ended.rfind("the game's window", 0) == 0;
+  }
+  const char* title = ended    ? (german_ ? "Das Spiel ist zu Ende" : "The game has ended")
+                      : front_ ? (german_ ? "Das Spiel l\xC3\xA4uft weiter" : "The game goes on")
                       : game   ? (german_ ? game->name_de : game->name_en)
                       : mode_ == Mode::kChoose ? (german_ ? "Zusammen spielen" : "Play together")
                                                : (german_ ? "Bei einem Freund mitspielen" : "Join a friend");
