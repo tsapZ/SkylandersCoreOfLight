@@ -6,8 +6,14 @@
 log menu options
 # A Skylander first: from then on the menu opens on Recent, and the magic items are one LT further. With nothing placed yet it
 # opens on the first game's tab (2026-12-17, a fresh work folder: LT ended on Recent and nothing was put on).
+# The first A opens the version list of a Skylander with variants, the second one puts the first version on (without variants the
+# first A does it and the second is a jump in the game).
 key F6
 wait 4
+tap a
+wait 3
+log shot opt_versions
+wait 1
 tap a
 wait 14
 key F6
