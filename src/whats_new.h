@@ -12,12 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"A game an Xbox 360 installed to a USB drive can be added like a disc: choose the file with the long name.",
-     "Ein Spiel, das eine Xbox 360 auf ein USB-Laufwerk installiert hat, l\xC3\xA4sst sich wie eine Disc einlesen: w\xC3\xA4hle die Datei mit dem langen Namen."},
-    {"When a disc isn't accepted, you can read why, in its own panel above the games.",
-     "Wird eine Disc nicht angenommen, steht der Grund lesbar in einem eigenen Feld \xC3\xBC" "ber den Spielen."},
-    {"If a game crashed while saving, the last whole save is put back first. Lost saves with older versions are listed (#255).",
-     "Ist ein Spiel beim Speichern abgest\xC3\xBCrzt, wird zuerst der letzte ganze Spielstand zur\xC3\xBC" "ckgeholt. Verlorene mit \xC3\xA4lteren Versionen stehen in der Liste (#255)."},
+    {"Profile pictures: each game's tab also has the older Skylanders now, the way that game shows them (#258).",
+     "Profilbilder: Im Reiter jedes Spiels stehen jetzt auch die \xC3\xA4lteren Skylanders, so wie dieses Spiel sie zeigt (#258)."},
+    {"Since 0.7.0-beta.7 a game an Xbox 360 installed to a USB drive can be added like a disc: choose the file with the long name.",
+     "Seit 0.7.0-beta.7 l\xC3\xA4sst sich ein Spiel, das eine Xbox 360 auf ein USB-Laufwerk installiert hat, wie eine Disc einlesen: w\xC3\xA4hle die Datei mit dem langen Namen."},
+    {"Since 0.7.0-beta.7, if a game crashed while saving, the last whole save is put back first (#255).",
+     "Seit 0.7.0-beta.7 wird zuerst der letzte ganze Spielstand zur\xC3\xBC" "ckgeholt, wenn ein Spiel beim Speichern abgest\xC3\xBCrzt ist (#255)."},
 };
 
 }  // namespace coreoflight
