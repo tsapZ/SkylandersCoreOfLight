@@ -317,9 +317,9 @@ std::string NotADiscText(NotADisc why, bool german) {
                       "disc. Install the game to a USB drive on the Xbox 360 and copy it from there.";
     case NotADisc::kPs3:
       return german ? "Das ist eine PS3-Disc. Die Spiele brauchen ihre Xbox-360-Disc; eine PS3-Disc hilft nur Imaginators, "
-                      "f\xC3\xBCr seine Sprachen (Einstellungen von Core of Light > Imaginators-Sprache)."
+                      "f\xC3\xBCr seine Sprachen (Karte von Imaginators: Y > Sprache und Figuren)."
                     : "That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its "
-                      "languages (Launcher settings > Imaginators language).";
+                      "languages (Imaginators' card: Y > Language and figures).";
     case NotADisc::kPackedParts:
       return german ? "Das installierte Spiel ist nicht vollst\xC3\xA4ndig: Der Ordner mit demselben Namen und .data am "
                       "Ende muss mit allen Dateien daneben liegen."

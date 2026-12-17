@@ -303,10 +303,10 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       // can come into a SuperChargers set up from a matching disc.
       if (IsSuperChargersDisc(iso)) {
         say(german ? "Diese SuperChargers-Disc ist ein anderer Build und l\xC3\xA4uft so nicht. Ihre Sprachen gehen aber: "
-                     "Einstellungen von Core of Light > SuperChargers-Sprache (SuperChargers zuerst von einer "
+                     "Karte von SuperChargers: Y > Sprache und Figuren (SuperChargers zuerst von einer "
                      "passenden Disc einrichten)."
                    : "This SuperChargers disc is another build and can't run as it is, but its languages can: "
-                     "Launcher settings > SuperChargers language (set SuperChargers up from a matching disc first).",
+                     "SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).",
             Phase::kFailed);
         return;
       }

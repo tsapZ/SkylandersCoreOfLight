@@ -49,6 +49,9 @@ constexpr int kHubKeyboardPage = 2;
 // values, keybind_* -> the keys every set-up game has (empty: they differ; missing: the default).
 std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                                                const std::map<std::string, std::string>& keys = {});
+// The launcher's rows about one game (games.h Game::key), a tab in that game's settings; empty for a game without any.
+// They are buttons LauncherUi runs, not settings of the game.
+GameSettingsPage OneGameRows(const std::string& key);
 // What the "Spiele-Ordner" row shows: the games folder, "Standard: ..." while none is chosen.
 void GamesFolderLabels(std::string& en, std::string& de);
 // What the "Data folder" row shows: the data folder (games.h SkylandersDir), "Standard: ..."

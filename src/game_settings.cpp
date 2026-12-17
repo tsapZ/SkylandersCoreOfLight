@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "games.h"
+#include "hub_settings.h"
 #include "platform.h"
 
 namespace coreoflight {
@@ -297,6 +298,11 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   check.type = "action";
   check.options = {{"", "Check", "Pr\xC3\xBC" "fen"}};
   if (!out->pages.empty()) out->pages.front().settings.push_back(std::move(check));
+  // The launcher's rows about this game alone (hub_settings.h; the owner, 2026-12-17: they were in the launcher's own settings).
+  if (GameSettingsPage own = OneGameRows(key); !own.settings.empty()) {
+    auto at = std::find_if(out->pages.begin(), out->pages.end(), [](const GameSettingsPage& p) { return p.en == "Game"; });
+    out->pages.insert(at == out->pages.end() ? at : at + 1, std::move(own));
+  }
   return out;
 }
 

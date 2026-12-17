@@ -358,91 +358,6 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   import_data.type = "action";
   import_data.options = {{"", "Choose the file", "Datei w\xC3\xA4hlen"}};
   data_page.settings.push_back(std::move(import_data));
-  // A button: Imaginators figures from a folder (figure_import.h, #34), checked by the game itself.
-  GameSetting import;
-  import.cvar = "import_im_figures";
-  import.en = "Import Imaginators figures";
-  import.de = "Imaginators-Figuren importieren";
-  import.help_en = "Imaginators' own toys (senseis, creation crystals, chests) can't be made, only copied from "
-                   "real figures. Pick a folder with such figure files (subfolders count too): Imaginators "
-                   "checks each one itself, and only the ones it accepts are added to your figures (with their "
-                   "file names). A figure you have already stays as it is.";
-  import.help_de = "Die eigenen Spielzeuge von Imaginators (Sensei, Kristalle, Truhen) lassen sich nicht "
-                   "erstellen, nur von echten Figuren kopieren. W\xC3\xA4hle einen Ordner mit solchen "
-                   "Figurendateien (Unterordner z\xC3\xA4hlen mit): Imaginators pr\xC3\xBC" "ft jede selbst, und nur "
-                   "die, die es annimmt, kommen zu deinen Figuren (mit ihrem Dateinamen). Eine Figur, die du "
-                   "schon hast, bleibt, wie sie ist.";
-  import.type = "action";
-  import.options = {{"", "Choose a folder", "Ordner w\xC3\xA4hlen"}};
-  page.settings.push_back(std::move(import));
-  // A button: Imaginators in another language from its PS3 disc (language_import.h; the owner's
-  // wish, 2026-10-25); its value says which one it speaks (LauncherUi::LanguageLabel).
-  GameSetting im_language;
-  im_language.cvar = "im_language";
-  im_language.en = "Imaginators language";
-  im_language.de = "Imaginators-Sprache";
-  im_language.help_en = "The European Xbox 360 discs of Imaginators speak two languages each: Spanish and Italian, or "
-                        "French and Dutch. Your PS3 disc of the game has more: pick English, German or French, then "
-                        "the PS3 disc (a decrypted .iso or its unpacked folder), and the launcher puts that "
-                        "language's texts, voices and movies into your Imaginators. About a minute; your saves "
-                        "stay. The disc's own languages come back here too.";
-  im_language.help_de = "Die europ\xC3\xA4ischen Xbox-360-Discs von Imaginators sprechen je zwei Sprachen: Spanisch "
-                        "und Italienisch oder Franz\xC3\xB6sisch und Niederl\xC3\xA4ndisch. Deine PS3-Disc des Spiels "
-                        "hat mehr: w\xC3\xA4hle Englisch, Deutsch oder Franz\xC3\xB6sisch, "
-                        "dann die PS3-Disc (eine entschl\xC3\xBCsselte .iso oder ihren entpackten Ordner), und Core of Light "
-                        "bringt Texte, Stimmen und Filme dieser Sprache in dein Imaginators. Etwa eine Minute; "
-                        "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";
-  im_language.type = "action";
-  im_language.options = {{"", "Choose", "W\xC3\xA4hlen"}};
-  page.settings.push_back(std::move(im_language));
-  // SuperChargers in another language from another Xbox 360 disc of the game (#77): its value says
-  // which one it speaks and in whose place (LauncherUi::LanguageLabel).
-  GameSetting sc_language;
-  sc_language.cvar = "sc_language";
-  sc_language.en = "SuperChargers language";
-  sc_language.de = "SuperChargers-Sprache";
-  sc_language.help_en = "Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of "
-                        "the game has others, also one that can't run here itself (another build): pick the language, "
-                        "then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies "
-                        "into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB "
-                        "for a copy of your disc's own movies; your saves stay. The disc's own languages come back here "
-                        "too.";
-  sc_language.help_de = "Jede europ\xC3\xA4ische Disc von SuperChargers spricht zwei seiner sechs Sprachen. Eine andere "
-                        "Xbox-360-Disc des Spiels hat andere, auch eine, die hier selbst nicht l\xC3\xA4uft (ein anderer "
-                        "Build): w\xC3\xA4hle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und "
-                        "Core of Light bringt Texte, Stimmen und Filme in dein SuperChargers, anstelle einer seiner zwei "
-                        "Sprachen. Ein paar Minuten und etwa 2,5 GB f\xC3\xBCr eine Kopie der Filme deiner Disc; "
-                        "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";
-  sc_language.type = "action";
-  sc_language.options = {{"", "Choose", "W\xC3\xA4hlen"}};
-  page.settings.push_back(std::move(sc_language));
-  // The Wii U figures from the player's own Wii U game (wiiu_figures.h, #56): SkyP4tcher's converters; the value says
-  // whether they are in (LauncherUi::WiiuLabel), pressing again takes them out. Linux too since #173 (its own package).
-  const std::string converter_size = WiiuFigures::PackageSize();
-  for (const bool sc : {true, false}) {
-    if (!WiiuFigures::Supported()) break;  // no package for this platform (arm64 Linux): no rows
-    GameSetting wiiu;
-    wiiu.cvar = sc ? "sc_wiiu" : "im_wiiu";
-    wiiu.en = sc ? "SuperChargers: Wii U figures" : "Imaginators: Wii U figures";
-    wiiu.de = sc ? "SuperChargers: Wii-U-Figuren" : "Imaginators: Wii-U-Figuren";
-    wiiu.help_en = std::string("The Wii U version of ") + (sc ? "SuperChargers" : "Imaginators") +
-                   " has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or "
-                   "the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
-                   "Nintendo). The converter is downloaded once (" + converter_size +
-                   "); the conversion takes a few minutes. Your "
-                   "game's original files are kept, and pressing here again puts them back.";
-    wiiu.help_de = std::string("Die Wii-U-Version von ") + (sc ? "SuperChargers" : "Imaginators") +
-                   " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle dein eigenes Wii-U-Spiel, "
-                   "Cemus .wua, wie sie ist, oder den entpackten Ordner, und SkyP4tchers Konverter bringt sie in dein "
-                   "Xbox-360-Spiel (das "
-                   "Portalmen\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
-                   "); die "
-                   "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und ein "
-                   "erneuter Druck hier legt sie zur\xC3\xBC" "ck.";
-    wiiu.type = "action";
-    wiiu.options = {{"", "Add", "Hinzuf\xC3\xBCgen"}};
-    page.settings.push_back(std::move(wiiu));
-  }
   // The games' updates without asking (#27, the owner's wish: on unless someone wants to keep a version).
   help_page.settings.push_back(Switch(
       "auto_update_games", "Update games by themselves", "Spiele automatisch aktualisieren",
@@ -533,6 +448,99 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   }
   out->pages.push_back(std::move(keyboard));
   return out;
+}
+
+GameSettingsPage OneGameRows(const std::string& key) {
+  GameSettingsPage page{"Language and figures", "Sprache und Figuren", {}};
+  const bool imaginators = key == "imaginators", superchargers = key == "superchargers";
+  if (!imaginators && !superchargers) return page;
+  // A button: Imaginators figures from a folder (figure_import.h, #34), checked by the game itself.
+  GameSetting import;
+  import.cvar = "import_im_figures";
+  import.en = "Import Imaginators figures";
+  import.de = "Imaginators-Figuren importieren";
+  import.help_en = "Imaginators' own toys (senseis, creation crystals, chests) can't be made, only copied from "
+                   "real figures. Pick a folder with such figure files (subfolders count too): Imaginators "
+                   "checks each one itself, and only the ones it accepts are added to your figures (with their "
+                   "file names). A figure you have already stays as it is.";
+  import.help_de = "Die eigenen Spielzeuge von Imaginators (Sensei, Kristalle, Truhen) lassen sich nicht "
+                   "erstellen, nur von echten Figuren kopieren. W\xC3\xA4hle einen Ordner mit solchen "
+                   "Figurendateien (Unterordner z\xC3\xA4hlen mit): Imaginators pr\xC3\xBC" "ft jede selbst, und nur "
+                   "die, die es annimmt, kommen zu deinen Figuren (mit ihrem Dateinamen). Eine Figur, die du "
+                   "schon hast, bleibt, wie sie ist.";
+  import.type = "action";
+  import.options = {{"", "Choose a folder", "Ordner w\xC3\xA4hlen"}};
+  if (imaginators) page.settings.push_back(std::move(import));
+  // A button: Imaginators in another language from its PS3 disc (language_import.h; the owner's
+  // wish, 2026-10-25); its value says which one it speaks (LauncherUi::LanguageLabel).
+  GameSetting im_language;
+  im_language.cvar = "im_language";
+  im_language.en = "Imaginators language";
+  im_language.de = "Imaginators-Sprache";
+  im_language.help_en = "The European Xbox 360 discs of Imaginators speak two languages each: Spanish and Italian, or "
+                        "French and Dutch. Your PS3 disc of the game has more: pick English, German or French, then "
+                        "the PS3 disc (a decrypted .iso or its unpacked folder), and the launcher puts that "
+                        "language's texts, voices and movies into your Imaginators. About a minute; your saves "
+                        "stay. The disc's own languages come back here too.";
+  im_language.help_de = "Die europ\xC3\xA4ischen Xbox-360-Discs von Imaginators sprechen je zwei Sprachen: Spanisch "
+                        "und Italienisch oder Franz\xC3\xB6sisch und Niederl\xC3\xA4ndisch. Deine PS3-Disc des Spiels "
+                        "hat mehr: w\xC3\xA4hle Englisch, Deutsch oder Franz\xC3\xB6sisch, "
+                        "dann die PS3-Disc (eine entschl\xC3\xBCsselte .iso oder ihren entpackten Ordner), und Core of Light "
+                        "bringt Texte, Stimmen und Filme dieser Sprache in dein Imaginators. Etwa eine Minute; "
+                        "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";
+  im_language.type = "action";
+  im_language.options = {{"", "Choose", "W\xC3\xA4hlen"}};
+  if (imaginators) page.settings.push_back(std::move(im_language));
+  // SuperChargers in another language from another Xbox 360 disc of the game (#77): its value says
+  // which one it speaks and in whose place (LauncherUi::LanguageLabel).
+  GameSetting sc_language;
+  sc_language.cvar = "sc_language";
+  sc_language.en = "SuperChargers language";
+  sc_language.de = "SuperChargers-Sprache";
+  sc_language.help_en = "Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of "
+                        "the game has others, also one that can't run here itself (another build): pick the language, "
+                        "then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies "
+                        "into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB "
+                        "for a copy of your disc's own movies; your saves stay. The disc's own languages come back here "
+                        "too.";
+  sc_language.help_de = "Jede europ\xC3\xA4ische Disc von SuperChargers spricht zwei seiner sechs Sprachen. Eine andere "
+                        "Xbox-360-Disc des Spiels hat andere, auch eine, die hier selbst nicht l\xC3\xA4uft (ein anderer "
+                        "Build): w\xC3\xA4hle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und "
+                        "Core of Light bringt Texte, Stimmen und Filme in dein SuperChargers, anstelle einer seiner zwei "
+                        "Sprachen. Ein paar Minuten und etwa 2,5 GB f\xC3\xBCr eine Kopie der Filme deiner Disc; "
+                        "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";
+  sc_language.type = "action";
+  sc_language.options = {{"", "Choose", "W\xC3\xA4hlen"}};
+  if (superchargers) page.settings.push_back(std::move(sc_language));
+  // The Wii U figures from the player's own Wii U game (wiiu_figures.h, #56): SkyP4tcher's converters; the value says
+  // whether they are in (LauncherUi::WiiuLabel), pressing again takes them out. Linux too since #173 (its own package).
+  const std::string converter_size = WiiuFigures::PackageSize();
+  for (const bool sc : {true, false}) {
+    if (!WiiuFigures::Supported()) break;  // no package for this platform (arm64 Linux): no rows
+    if (sc ? !superchargers : !imaginators) continue;
+    GameSetting wiiu;
+    wiiu.cvar = sc ? "sc_wiiu" : "im_wiiu";
+    wiiu.en = "Wii U figures";
+    wiiu.de = "Wii-U-Figuren";
+    wiiu.help_en = std::string("The Wii U version of ") + (sc ? "SuperChargers" : "Imaginators") +
+                   " has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or "
+                   "the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
+                   "Nintendo). The converter is downloaded once (" + converter_size +
+                   "); the conversion takes a few minutes. Your "
+                   "game's original files are kept, and pressing here again puts them back.";
+    wiiu.help_de = std::string("Die Wii-U-Version von ") + (sc ? "SuperChargers" : "Imaginators") +
+                   " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle dein eigenes Wii-U-Spiel, "
+                   "Cemus .wua, wie sie ist, oder den entpackten Ordner, und SkyP4tchers Konverter bringt sie in dein "
+                   "Xbox-360-Spiel (das "
+                   "Portalmen\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
+                   "); die "
+                   "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und ein "
+                   "erneuter Druck hier legt sie zur\xC3\xBC" "ck.";
+    wiiu.type = "action";
+    wiiu.options = {{"", "Add", "Hinzuf\xC3\xBCgen"}};
+    page.settings.push_back(std::move(wiiu));
+  }
+  return page;
 }
 
 }  // namespace coreoflight

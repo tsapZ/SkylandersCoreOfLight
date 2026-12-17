@@ -174,7 +174,7 @@ exe and gets out of the way while the game runs; no game needs it.
   and leaves the chosen row where it is (the pad and the arrow keys move the choice); after a save
   a game's settings are read again, so they show what was saved. The launcher's version is at the
   bottom right of the start screen.
-- **Imaginators-Figuren importieren** (a row of the launcher's settings, `src/figure_import.cpp`, #34):
+- **Imaginators-Figuren importieren** (a row of Imaginators' own settings, Y > *Language and figures*, `OneGameRows`; `src/figure_import.cpp`, #34):
   Imaginators' own toys are signed by their maker, so nothing can make them; the launcher imports
   files of real ones instead (no download, no links). A folder is picked in the folder browser
   (subfolders count); each file needs 1024 bytes, the header's checksum and a toy the catalog knows
@@ -184,7 +184,7 @@ exe and gets out of the way while the game runs; no game needs it.
   `Imaginators` under its own file name (the catalog's name when the file's has fewer than three
   letters), never over a file there; one whose bytes are there already counts as "schon da". A toast
   says what came in and why the rest didn't; the launcher log lists every file.
-- **Imaginators-Sprache** (a row of the launcher's settings, `src/language_import.cpp`; the owner's
+- **Imaginators-Sprache** (the same page, `src/language_import.cpp`; the owner's
   wish, 2026-10-25): the European 360 disc has only Spanish and Italian, the European PS3 disc ten
   languages in the same archives (same paths, same IGA format). The row says which one the game
   speaks; A asks English / Deutsch / Français (or the disc's own back, when another one is in), then
@@ -203,7 +203,7 @@ exe and gets out of the way while the game runs; no game needs it.
   Python tool's files, so either undoes the other's run; `language.txt` there names the language);
   another language undoes the first one before it goes in. Setting up a different 360 disc deletes
   that folder (its files replace the changed ones).
-- **SuperChargers-Sprache** (a row of the launcher's settings, the same `src/language_import.cpp`,
+- **SuperChargers-Sprache** (SuperChargers' own settings, Y > *Language and figures*, the same `src/language_import.cpp`,
   `StartSuperChargers`; #77, the owner: as many languages as possible): each European 360 disc of
   SuperChargers speaks two of its six (es / it, en / de, fr / nl). The row says which ones ("Wie die
   Disc (Español, Italiano)", or "Français (als Español)"); A asks the language (the six but the
@@ -218,7 +218,7 @@ exe and gets out of the way while the game runs; no game needs it.
   setup doesn't know (another build) says its languages can come in here instead of only being
   refused. `--sc_language="<code>|<source>|<rom>"` (or `"restore|<rom>"`) runs it without the window,
   the summary into the launcher's log (tests on copies).
-- **Problem melden** (the last row of the launcher's settings, `src/problem_report.cpp`): A writes
+- **Problem melden** (the first row of the launcher's settings' *Updates and help* page, `src/problem_report.cpp`): A writes
   one text file onto the desktop, `Skylanders-problem-report-<date>.txt` (the same name in German), and shows it in Explorer.
   Plain text, so it opens in any browser or editor and goes onto a GitHub issue as it is, with
   nothing to unpack (the owner: no archives from strangers). Its parts, each under a
