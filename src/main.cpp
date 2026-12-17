@@ -507,15 +507,60 @@ bool HasGameWindow(DWORD pid) {
   return find.found;
 }
 
+// F10, the lobby's key, as a system hotkey: the game doesn't get it then, where it opens the SDK's window of raw
+// settings (seen with a real game, 2026-12-17). Only while the hosted game is in front, so no other program misses
+// the key. If another program has it already, LobbyKeyHeld still sees it held, and the game's window opens too.
+constexpr int kLobbyHotkey = 1;
+bool g_lobby_key_pressed = false;  // WM_HOTKEY came (WndProc or WaitForGame)
+
+void ClaimLobbyKey(HWND hwnd, bool claim) {
+  static bool claimed = false, said = false;
+  if (claim == claimed) return;
+  if (!claim) {
+    UnregisterHotKey(hwnd, kLobbyHotkey);
+    claimed = false;
+    g_lobby_key_pressed = false;
+    return;
+  }
+  claimed = RegisterHotKey(hwnd, kLobbyHotkey, MOD_NOREPEAT, VK_F10) != 0;
+  if (!claimed && !said) {
+    said = true;
+    coreoflight::HubLog("coop: another program has F10, the game gets the key too");
+  }
+}
+
+// Whether the window in front is the game's (its processes are looked up only for a window not seen last time).
+bool GameInFront(HANDLE game) {
+  static HWND last = nullptr;
+  static DWORD last_pid = 0;
+  static bool last_is = false;
+  const HWND front = GetForegroundWindow();
+  const DWORD pid = GetProcessId(game);
+  if (!front) return false;
+  if (front != last || pid != last_pid) {
+    last = front;
+    last_pid = pid;
+    last_is = OwnedByGame(front, GameProcessIds(pid));
+  }
+  return last_is;
+}
+
 // Waits for the running game's end like WaitForSingleObject(game, 250). While a co-op game is hosted it also looks for
 // the lobby's key (F10, Back + LB) every few milliseconds, with the game in front, and opens the lobby over it.
-DWORD WaitForGame(HANDLE game, coreoflight::LauncherUi& ui) {
-  if (!ui.CoopHosting()) return WaitForSingleObject(game, 250);
+DWORD WaitForGame(HWND hwnd, HANDLE game, coreoflight::LauncherUi& ui) {
+  if (!ui.CoopHosting()) {
+    ClaimLobbyKey(hwnd, false);
+    return WaitForSingleObject(game, 250);
+  }
+  ClaimLobbyKey(hwnd, GameInFront(game));
   for (int i = 0; i < 16; ++i) {
     if (WaitForSingleObject(game, 15) == WAIT_OBJECT_0) return WAIT_OBJECT_0;
-    if (!coreoflight::LobbyKeyHeld()) continue;
-    const HWND front = GetForegroundWindow();
-    if (front && OwnedByGame(front, GameProcessIds(GetProcessId(game)))) {
+    MSG msg;
+    while (PeekMessageW(&msg, hwnd, WM_HOTKEY, WM_HOTKEY, PM_REMOVE)) g_lobby_key_pressed = true;
+    if (!g_lobby_key_pressed && !coreoflight::LobbyKeyHeld()) continue;
+    g_lobby_key_pressed = false;
+    if (GameInFront(game)) {
+      ClaimLobbyKey(hwnd, false);
       ui.OpenCoopOverGame();
       break;
     }
@@ -599,6 +644,9 @@ LRESULT WINAPI WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
         return 0;
       }
       break;
+    case WM_HOTKEY:
+      g_lobby_key_pressed = true;  // WaitForGame looks at it
+      return 0;
     case WM_KEYDOWN:
       if (wparam == VK_F11 && g_ui && !(HIWORD(lparam) & KF_REPEAT)) g_ui->ToggleFullscreen();
       break;
@@ -865,7 +913,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
       // launcher back while the game still ran (2026-10-24), when only a visible window counted.
       DWORD code = 0;
       bool still_running = false;
-      if (WaitForGame(game, ui) == WAIT_TIMEOUT) {
+      if (WaitForGame(hwnd, game, ui) == WAIT_TIMEOUT) {
         static ULONGLONG gone_since = 0;
         if (HasGameWindow(GetProcessId(game))) {
           if (!window_seen) coreoflight::HubLog("game: game window found");
@@ -892,6 +940,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         std::snprintf(line, sizeof(line), "game: ended, exit code 0x%08lX", code);
         coreoflight::HubLog(line);
       }
+      ClaimLobbyKey(hwnd, false);
       CloseHandle(game);
       game = nullptr;
       game_shown = false;

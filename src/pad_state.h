@@ -464,8 +464,8 @@ inline bool InputHeld(bool keys = true) {
   return false;
 }
 
-// The co-op lobby's button during a hosted game: Back + LB on any controller, or F10 (the games use neither: their
-// own are back+start, back+x, back+y, back+rb and F2-F9, F11, F12).
+// The co-op lobby's button during a hosted game: Back + LB on any controller (the games' own are back+start, back+x,
+// back+y, back+rb), or F10 (main.cpp ClaimLobbyKey keeps it from the game).
 inline bool LobbyKeyHeld() {
   constexpr WORD kChord = XINPUT_GAMEPAD_BACK | XINPUT_GAMEPAD_LEFT_SHOULDER;
   for (DWORD pad = 0; PadGetState() && pad < XUSER_MAX_COUNT; ++pad) {
