@@ -23,6 +23,9 @@ namespace coreoflight {
 std::filesystem::path CoopAddonPath();
 void SetCoopAddonPath(const std::filesystem::path& exe);
 
+// A friend's picture when there is none (both numbers; the add-on's who.h). Not 0: figure 0 is Whirlwind.
+constexpr uint16_t kNoPicture = 0xFFFF;
+
 class SeatRow;
 
 class CoopScreen {
@@ -109,7 +112,7 @@ class CoopScreen {
     bool waiting = false, connected = false, given = false, check_slow = false, copied = false;
     int check_rtt = -1;
     std::string name;  // the other player's, "" without one
-    uint16_t picture_id = 0, picture_variant = 0;
+    uint16_t picture_id = kNoPicture, picture_variant = kNoPicture;
     // Not with a look at `error`: after a wrong code the add-on waits for another one, and after the connection it
     // plays on (a figure that can't be read, a check that failed); one that can't go on ends.
     bool running() const { return there && ended.empty(); }
@@ -182,6 +185,7 @@ class CoopScreen {
   bool show_me_ = true;
   std::unique_ptr<SeatRow> seats_;
   int seats_frame_ = -10;  // the last frame the seats were drawn in
+  bool seats_anew_ = false;  // shown over the game again: no frame was drawn meanwhile, so seats_frame_ can't tell
 };
 
 }  // namespace coreoflight

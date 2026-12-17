@@ -522,6 +522,7 @@ void ClaimLobbyKey(HWND hwnd, bool claim) {
     g_lobby_key_pressed = false;
     return;
   }
+  g_lobby_key_pressed = false;  // a press that came after the last claim had ended
   claimed = RegisterHotKey(hwnd, kLobbyHotkey, MOD_NOREPEAT, VK_F10) != 0;
   if (!claimed && !said) {
     said = true;
@@ -904,7 +905,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
                                      : "launcher: hidden again, the game goes on");
     }
     const bool over_game = game && game_shown && coop_front && WaitForSingleObject(game, 0) == WAIT_TIMEOUT;
-    if (over_game) ui.GameRunning();
+    if (over_game) {
+      ClaimLobbyKey(hwnd, false);  // a drop opened the lobby, not the key: the game isn't in front any more
+      ui.GameRunning();
+    }
     if (game && game_shown && !over_game) {
       // A game is running: the launcher waits hidden and comes back when it ends, or when the game's
       // window has been gone for 5 s while its process stays (under Wine a game can hang on its

@@ -92,8 +92,8 @@ std::wstring MeOption() {
     while (end > 0 && (static_cast<unsigned char>(name[end]) & 0xC0) == 0x80) --end;
     name.resize(end);
   }
-  std::wstring out = L" --me=" + std::to_wstring(p.has_picture ? p.picture_id : 0) + L"," +
-                     std::to_wstring(p.has_picture ? p.picture_variant : 0) + L",";
+  std::wstring out = L" --me=" + std::to_wstring(p.has_picture ? p.picture_id : kNoPicture) + L"," +
+                     std::to_wstring(p.has_picture ? p.picture_variant : kNoPicture) + L",";
   for (const char c : name) {
     out.push_back(L"0123456789abcdef"[static_cast<unsigned char>(c) >> 4]);
     out.push_back(L"0123456789abcdef"[static_cast<unsigned char>(c) & 15]);
@@ -139,7 +139,7 @@ struct CoopScreen::Addon {
   std::string error;
   bool given = false;     // the other side's code went in
   std::string peer_name;  // who sits at the other end ("PEER <id> <variant> <name in hex>", the add-on checked it)
-  uint16_t peer_picture_id = 0, peer_picture_variant = 0;
+  uint16_t peer_picture_id = kNoPicture, peer_picture_variant = kNoPicture;
 #ifdef _WIN32
   HANDLE process = nullptr;
   HANDLE in = nullptr;    // its stdin, ours to write
@@ -492,6 +492,7 @@ void CoopScreen::DropLeaving() {
 void CoopScreen::OpenOverGame() {
   if (!hosting() || front_) return;
   front_ = true;
+  seats_anew_ = true;
   open_ = true;
   returning_slot_ = -1;
   kick_slot_ = -1;
@@ -523,6 +524,7 @@ void CoopScreen::PollWhileHidden() {
   for (int slot = 0; slot < friend_slots_; ++slot) {
     if (!DroppedSlot(slot)) continue;
     front_ = true;
+    seats_anew_ = true;
     open_ = true;
     slot_ = slot;
     // Not an invitation from before that came in meanwhile: Draw would hide the launcher again at once, for ever.
@@ -654,7 +656,8 @@ void CoopScreen::Draw(float width, float height) {
 
   std::vector<BarHint> hints;
   // The cards come in anew when the screen opens, or opens again over the game.
-  if (ImGui::GetFrameCount() > seats_frame_ + 1) seats_->Reset();
+  if (seats_anew_ || ImGui::GetFrameCount() > seats_frame_ + 1) seats_->Reset();
+  seats_anew_ = false;
   bool seats = mode_ == Mode::kHost || mode_ == Mode::kJoin;
   if (seats && !addon() && !FreeSlot()) {
     mode_ = Mode::kChoose;
@@ -891,7 +894,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     look.name = one || !host ? text("Dein Freund", "Your friend")
                              : text("Freund ", "Friend ") + std::to_string(slot + 1);
     if (!f.name.empty()) look.name = f.name;
-    if (f.picture_id || f.picture_variant) {
+    if (f.picture_id != kNoPicture) {
       if (const std::filesystem::path path = FigurePicture(f.picture_id, f.picture_variant); !path.empty()) {
         look.picture = LoadTexture(path);
       }
@@ -924,7 +927,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       look.light = lost ? SeatLook::Light::kLost : SeatLook::Light::kOff;
       look.line2 = lost ? text("Verbindung weg", "Connection lost") : text("Hat das Spiel beendet", "Ended the game");
       if (lost) look.line2_color = kRed;
-      if (chosen && lost) {
+      if (chosen) {
         look.buttons = {button("A", nullptr, kA, host ? text("Wieder einladen", "Invite again")
                                                       : text("Wieder mitspielen", "Join again"), ButtonState::kNow)};
       }
@@ -1006,7 +1009,8 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                          "The connection to your friend has ended. Ask them for a new code to join again.");
     status_col = kGold;
   } else if (host_quit) {
-    status = text("Dein Freund hat das Spiel beendet.", "Your friend ended the session.");
+    status = text("Dein Freund hat das Spiel beendet. Lass dir einen neuen Code schicken, um wieder mitzuspielen.",
+                  "Your friend ended the session. Ask them for a new code to join again.");
   } else if (over) {
     status = host ? text("Das Spiel ist zu Ende.", "The game has ended.")
                   : text("Du hast das Fenster geschlossen. Lass dir einen neuen Code schicken, um wieder mitzuspielen.",
@@ -1073,7 +1077,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   // The bar's hints, what each button does now.
   if (free) {
     hints.push_back({"A", nullptr, kA, text("Einladen", "Invite")});
-  } else if (s.dropped() || over) {
+  } else if (s.dropped() || over || host_quit) {
     hints.push_back({"A", nullptr, kA, host ? text("Freund wieder einladen", "Invite friend again")
                                             : text("Wieder mitspielen", "Join again")});
   } else if (failed) {
@@ -1114,7 +1118,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   }
   // #65: A invites again (host: a new add-on, on the running game, a new code) or joins again (guest); the same after a
   // try that went wrong.
-  if (a_pressed && (s.dropped() || failed || over)) {
+  if (a_pressed && (s.dropped() || failed || over || host_quit)) {
     HubLog(host ? "coop: invite friend again" : "coop: join again");
     StartAddon(host, host && game_started_, slot_);
     return;
