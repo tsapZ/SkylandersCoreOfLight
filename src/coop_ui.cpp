@@ -203,7 +203,10 @@ struct CoopScreen::Addon {
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
     HANDLE child_in = nullptr, child_out = nullptr;
     if (!CreatePipe(&child_in, &in, &sa, 0)) return false;
-    if (!CreatePipe(&out, &child_out, &sa, 0)) return false;
+    if (!CreatePipe(&out, &child_out, &sa, 0)) {
+      CloseHandle(child_in);  // ours alone; `in` goes with the Addon (review 2026-12-18)
+      return false;
+    }
     SetHandleInformation(in, HANDLE_FLAG_INHERIT, 0);
     SetHandleInformation(out, HANDLE_FLAG_INHERIT, 0);
     STARTUPINFOW si{sizeof(si)};
