@@ -12,12 +12,14 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Profile pictures: each game's tab also has the older Skylanders now, the way that game shows them (#258).",
-     "Profilbilder: Im Reiter jedes Spiels stehen jetzt auch die \xC3\xA4lteren Skylanders, so wie dieses Spiel sie zeigt (#258)."},
-    {"Since 0.7.0-beta.7 a game an Xbox 360 installed to a USB drive can be added like a disc: choose the file with the long name.",
-     "Seit 0.7.0-beta.7 l\xC3\xA4sst sich ein Spiel, das eine Xbox 360 auf ein USB-Laufwerk installiert hat, wie eine Disc einlesen: w\xC3\xA4hle die Datei mit dem langen Namen."},
-    {"Since 0.7.0-beta.7, if a game crashed while saving, the last whole save is put back first (#255).",
-     "Seit 0.7.0-beta.7 wird zuerst der letzte ganze Spielstand zur\xC3\xBC" "ckgeholt, wenn ein Spiel beim Speichern abgest\xC3\xBCrzt ist (#255)."},
+    {"Settings have three tabs; the language and figure rows of Imaginators and SuperChargers moved to that game's settings (Y on its card).",
+     "Die Einstellungen haben drei Reiter; die Zeilen zu Sprache und Figuren von Imaginators und SuperChargers stehen jetzt in den Einstellungen des Spiels (Y auf seiner Karte)."},
+    {"A game's settings leave out its cheats while Show cheats is off, as the game's own menu does.",
+     "Die Einstellungen eines Spiels lassen seine Cheats weg, solange Cheats anzeigen aus ist, wie das Men\xC3\xBC im Spiel."},
+    {"Clicking another save on the Saves screen no longer closes the launcher (#262).",
+     "Ein Klick auf einen anderen Spielstand unter Spielst\xC3\xA4nde schlie\xC3\x9Ft den Launcher nicht mehr (#262)."},
+    {"New figure pictures from a game's update show without closing the launcher (#247).",
+     "Neue Figurenbilder nach dem Update eines Spiels erscheinen, ohne dass du den Launcher schlie\xC3\x9F" "en musst (#247)."},
 };
 
 }  // namespace coreoflight
