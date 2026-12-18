@@ -12,8 +12,8 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Settings have three tabs; the language and figure rows of Imaginators and SuperChargers moved to that game's settings (Y on its card).",
-     "Die Einstellungen haben drei Reiter; die Zeilen zu Sprache und Figuren von Imaginators und SuperChargers stehen jetzt in den Einstellungen des Spiels (Y auf seiner Karte)."},
+    {"The launcher's own settings are split into three tabs; the language and figure rows of Imaginators and SuperChargers moved to that game's settings (Y on its card).",
+     "Die eigenen Einstellungen des Launchers sind auf drei Reiter verteilt; die Zeilen zu Sprache und Figuren von Imaginators und SuperChargers stehen jetzt in den Einstellungen des Spiels (Y auf seiner Karte)."},
     {"A game's settings leave out its cheats while Show cheats is off, as the game's own menu does.",
      "Die Einstellungen eines Spiels lassen seine Cheats weg, solange Cheats anzeigen aus ist, wie das Men\xC3\xBC im Spiel."},
     {"Clicking another save on the Saves screen no longer closes the launcher (#262).",
