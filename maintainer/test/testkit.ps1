@@ -281,6 +281,14 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
         $reader = New-Object IO.StreamReader($stream)
       }
       while ($null -ne ($line = $reader.ReadLine())) {
+        # The game refused the whole route ("Input script: cannot parse '<line>'", then "cannot use '<route>'"): it only
+        # sits at the title from here, so the run ends now instead of after the timeout (2026-12-18: "stacks 60" in
+        # sc_load_profile held the card for 12 minutes of title screen). The verdict says NO QUIT, the log names the line.
+        if ($line -match 'Input script: cannot use ') {
+          Write-Warning "the game refused the route: $line"
+          $i = $limit
+          break
+        }
         # Not the game's own "shot <name>" (its line names the file it wrote, "<name>.png").
         if ($line -match 'Input script: shot (\S+)( full)?' -and -not $Matches[1].EndsWith(".png")) {
           $name = $Matches[1]; $full = [bool]$Matches[2]
