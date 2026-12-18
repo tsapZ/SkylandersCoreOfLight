@@ -1911,6 +1911,13 @@ bool LauncherUi::Draw(float width, float height) {
         const std::filesystem::path toml = sc.exe.parent_path() / (UserDataName(sc.exe) + ".toml");
         if (WriteGameSetting(toml, "Game", "language", "string", name)) {
           sc.settings["language"] = name;
+          // The import starts from SuperChargers' own settings: an open screen shows the new language at once
+          // (Adopt; its TakeSaved then drops the kept copy), else the kept copy goes so the next look reads the file.
+          if (settings_.is_open() && settings_game_ == SuperChargersIndex()) {
+            settings_.Adopt("language", name);
+          } else if (SuperChargersIndex() < loaders_.size()) {
+            loaders_[SuperChargersIndex()] = SettingsLoader();
+          }
         } else {
           HubWarn("language import: could not set SuperChargers' language to " + std::string(name));
         }
