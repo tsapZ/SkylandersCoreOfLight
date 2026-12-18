@@ -241,6 +241,10 @@ void SavesScreen::Draw(float width, float height) {
          col_w);
   }
   float y = list_top;
+  // A row clicked with the mouse is chosen after the loop: Load() makes slots_ anew, and `s` below would point into
+  // the old list. Core of Light #262: a click on another save crashed the launcher (std::bad_alloc while copying the
+  // dead slot's name in SlotName).
+  int clicked = -1;
   for (int i = 0; i < int(slots_.size()); ++i) {
     const SaveSlot& s = slots_[size_t(i)];
     if (s.options && i > 0) y += 14 * u;  // apart from the games
@@ -248,11 +252,7 @@ void SavesScreen::Draw(float width, float height) {
     const ImVec2 a{left, y}, b{left + col_w, y + row_h};
     if (!asking && Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
       column_ = 0;
-      if (slot_ != i) {
-        slot_ = i;
-        copy_ = 0;
-        Load();
-      }
+      if (slot_ != i) clicked = i;
     }
     const bool chosen = i == slot_;
     dl->AddRectFilled(a, b, chosen ? kChosen : kPanel, 16 * u);
@@ -272,6 +272,11 @@ void SavesScreen::Draw(float width, float height) {
       Text(dl, regular_, 16 * u, {p0.x + 10 * u, p0.y + 4 * u}, kWhite, pill);
     }
     y += row_h + 8 * u;
+  }
+  if (clicked >= 0) {
+    slot_ = clicked;
+    copy_ = 0;
+    Load();
   }
 
   // The older versions of the chosen save, under a "back up now" button.
