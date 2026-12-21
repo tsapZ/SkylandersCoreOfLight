@@ -16,8 +16,8 @@ inline constexpr WhatsNewLine kWhatsNew[] = {
      "Zusammen spielen: PlayStation-, Switch- und die meisten anderen Controller gehen jetzt auch bei dem Freund, der dazukommt, ohne DS4Windows."},
     {"It now says when no controller is found, or when a recording program keeps the graphics card's video encoder busy.",
      "Es sagt jetzt, wenn kein Controller gefunden wird oder ein Aufnahmeprogramm den Video-Encoder der Grafikkarte belegt."},
-    {"Fixed: the friend's window could crash at the end of a session.",
-     "Behoben: Das Fenster des Freundes konnte am Ende einer Runde abst\xC3\xBCrzen."},
+    {"The friend's window should no longer crash at the end of a session.",
+     "Das Fenster des Freundes sollte am Ende einer Runde nicht mehr abst\xC3\xBCrzen."},
 };
 
 }  // namespace coreoflight
