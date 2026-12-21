@@ -427,6 +427,9 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   addons_[slot] = std::make_unique<Addon>();
   addons_[slot]->slot = slot;
   std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
+  // Its own log file names both PCs' addresses; what a problem report needs of a session is in the launcher's log
+  // (coop_report.h).
+  args += L" --no-log";
   if (show_me_) args += MeOption();
   if (host && mbit_ > 0) args += L" --kbps=" + std::to_wstring(mbit_ * 1000);
   // Friend 2 and 3: their own pad block, players 3 and 4 (SkylandersCoop --slot). Slot 0 without it, as before.
