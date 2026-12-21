@@ -29,6 +29,11 @@ int main() {
      "RATECTL changes=8 min=5000 mean=7174 last=5130");
   Is("PICTURE 1920x1080 in 1920x1088", "PICTURE 1920x1080");
   Is("ENCODER AMDh265Encoder (hardware)", "ENCODER AMD hardware");
+  Is("ENCODER Microsoft H.264 encoder (software); hardware: activating the hardware encoder (0x80004005)",
+     "ENCODER Microsoft (card encoder: would not start)");
+  Is("ENCODER Microsoft H.264 encoder (software); hardware: no hardware H.264 encoder",
+     "ENCODER Microsoft (card encoder: none)");
+  Is("ERROR --capture needs the hardware encoder", "ERROR --capture needs the hardware encoder");
   Is("CODEC H.265", "CODEC H.265");
   Is("ENDED the host ended the session", "ENDED the host ended the session");
   Is("ENDED connection failed", "ENDED connection failed");

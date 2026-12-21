@@ -89,7 +89,15 @@ inline std::string CoopReportLine(std::string_view line) {
                         : has("Intel")                   ? "Intel"
                         : has("Microsoft") || has("MFT") ? "Microsoft"
                                                          : "other";
-    return std::string(tag) + " " + maker + (has("(hardware)") ? " hardware" : "");
+    std::string out = std::string(tag) + " " + maker + (has("(hardware)") ? " hardware" : "");
+    // The software encoder after the card's failed ("...; hardware: <why>", the add-on's H264Encoder::Open):
+    // which of its fixed reasons, never the driver's text (an encoder busy in OBS, 2026-12-21).
+    if (has("; hardware: ")) {
+      out += has("no hardware") ? " (card encoder: none)"
+             : has("activating") ? " (card encoder: would not start)"
+                                 : " (card encoder: failed)";
+    }
+    return out;
   }
   // How the two PCs reached each other: the kind of each end's address, never the address.
   if (tag == "CONNECTED") {
@@ -109,7 +117,8 @@ inline std::string CoopReportLine(std::string_view line) {
     static constexpr std::string_view kReasons[] = {
         "connection failed", "connection closed", "by the launcher", "the game's window closed",
         "the host ended the session", "the window closed", "no connection", "no window with",
-        "no local description", "both play their own copy of the game", "figure", "game link", "check"};
+        "no local description", "both play their own copy of the game", "figure", "game link", "check",
+        "--capture needs the hardware encoder"};
     for (const std::string_view reason : kReasons) {
       if (rest.starts_with(reason)) return std::string(tag) + " " + std::string(reason);
     }
