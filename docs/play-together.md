@@ -1,0 +1,48 @@
+# Play together (beta)
+
+Online co-op for the six games. The game runs on one PC, the host's. Everyone else sees and hears it and plays along
+with their own controller, and with their own Skylanders if they like. Only the host needs the game.
+
+This is a beta: I tested it on my own PCs, not yet on many different connections. If something doesn't work, a report
+helps a lot (see below).
+
+## What you need
+
+- Everyone: Core of Light 0.8.0-beta.1 or newer on **Windows**, and a controller for each player.
+- The host: the game set up, in its newest version, and about 6 Mbit/s of upload for each friend.
+- A way to send each other a text, Discord for example. There is no server of mine in between and no account.
+
+All six games take two players. Spyro's Adventure takes up to four (three friends) once its third and fourth
+player are turned on in the game's settings, page *Extras*.
+
+## Start a session
+
+1. **Host:** *Play together* on the start screen (press the left stick, or C), *Host a game*, and choose the game.
+2. **Host:** invite a friend. The launcher makes a code and copies it. Send it to your friend.
+3. **Friend:** *Play together*, *Join a friend*, and paste the code. The launcher copies a reply. Send that back.
+4. **Host:** paste the reply. The launcher checks the connection and shows the ping.
+5. The game starts, and the friend's window opens by itself.
+
+A code works once, for one friend. Only give it to people you know: the two PCs connect directly, so each side can see
+the other's IP address, as in any game without a server.
+
+## Your own Skylanders
+
+As a guest you can bring your own figures. They appear on the host's portal, and what they earn is saved into your
+file on your PC. Before the first change a copy of the figure is kept next to it. If you don't want them changed,
+choose that before you join.
+
+## Picture quality
+
+X on the Host / Join screen steps through *automatic*, 10, 15, 25 and 40 Mbit/s for each friend. Automatic means
+6 Mbit/s over the internet and up to 20 in the same home network. If the line can't carry that, the picture goes down
+by itself. More looks better in fast scenes, but needs that much upload.
+
+## If it doesn't work
+
+- **No connection:** some networks (mobile internet, some providers, some company or school networks) don't allow a
+  direct connection. Try the other person as the host first.
+- **Choppy picture:** choose a lower picture quality, and use a cable instead of Wi-Fi if you can.
+- **Report it:** *Report a problem* in the launcher, on both PCs if possible. The report says how the connection ran
+  (ping, picture, losses, why it ended). That part has no names, IP addresses, codes or figure names in it.
+  Send it in an [issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues) or on Discord, whichever you prefer.

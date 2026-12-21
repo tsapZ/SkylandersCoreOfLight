@@ -663,7 +663,7 @@ void CoopScreen::Draw(float width, float height) {
   const char* title = ended    ? (german_ ? "Das Spiel ist zu Ende" : "The game has ended")
                       : front_ ? (german_ ? "Das Spiel l\xC3\xA4uft weiter" : "The game goes on")
                       : game   ? (german_ ? game->name_de : game->name_en)
-                      : mode_ == Mode::kChoose ? (german_ ? "Zusammen spielen" : "Play together")
+                      : mode_ == Mode::kChoose ? (german_ ? "Zusammen spielen (Beta)" : "Play together (beta)")
                                                : (german_ ? "Bei einem Freund mitspielen" : "Join a friend");
   const float band_bottom = DrawTitleTagCentered(dl, bold_, width * 0.5f, 24 * u, 32 * u, u, title);
   const float top = band_bottom + 58 * u;

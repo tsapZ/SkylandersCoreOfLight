@@ -182,6 +182,13 @@ games show its name. **Achievements** of every game sit in one list, with a plat
 game is done. While you play, the launcher hides and takes no input, so the controller only drives
 the game.
 
+### Play together, over the internet (beta)
+
+Online co-op for all six games, on Windows: the game runs on one PC, and your friends see it, hear it and play
+along with their own controller and their own Skylanders, whose progress goes back into their files. You swap two
+codes and the PCs connect directly, no account and no server of mine. How it works and what to do when it doesn't:
+[docs/play-together.md](docs/play-together.md).
+
 ### Everything else
 
 - **Saves with backups:** each save's earlier versions, and putting one back.
@@ -219,6 +226,7 @@ Everything in detail: [docs/launcher.md](docs/launcher.md).
 | | Controller | Keyboard |
 |---|---|---|
 | Play the chosen game | A | Enter |
+| Play together (beta) | L3 | C |
 | The game's settings | Y | Tab |
 | Set up a disc | X | D |
 | Saves and backups | RT | S |
@@ -297,7 +305,7 @@ Add the SHA-256 or VirusTotal report link if you have it. [Open an issue](https:
 
 | Part | Issues |
 |---|---|
-| Online co-op, PC to PC with each player's own figures (proposal) | #1, #2, #3, [docs/online-coop.md](docs/online-coop.md) |
+| Online co-op out of its beta: more players in more games, more kinds of connections | #94, [docs/play-together.md](docs/play-together.md) |
 
 The order and what is next: [docs/roadmap.md](docs/roadmap.md).
 
