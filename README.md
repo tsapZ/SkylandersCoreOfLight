@@ -250,7 +250,8 @@ codes and the PCs connect directly, no account and no server of mine. How it wor
 
 - **Saves with backups:** each save's earlier versions, and putting one back.
 - **Moving to a new PC:** *Export my data* puts all your saves, figures and settings into one ZIP,
-  *Import my data* takes it back without overwriting anything.
+  *Import my data* takes it back. When a Skylander in the ZIP differs from yours, it asks whether to replace
+  yours or keep it; replaced ones go into the backups first. Saves that are already there stay.
 - **Sharing a save:** *Share one game's saves* puts one game's saves (and your figures, if you like) into a ZIP
   for a friend or your other PC. Importing it replaces that game's saves there, after asking; the ones it
   replaces go into the backups first.

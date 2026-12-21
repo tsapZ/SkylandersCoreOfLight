@@ -442,11 +442,17 @@ exe and gets out of the way while the game runs; no game needs it.
   Core of Light (`src/coreoflight.ico`, drawn by `tools/make_icon.ps1`; no art from the discs). The
   games get their own logos from their discs (skylanders-portal `skylanders_game_icon`).
 
+- **Import my data and figures that differ** (#279, `src/data_transfer.cpp`, `DrawImportFiguresQuestion` in
+  `src/launcher_ui.cpp`): a figure file that is here already with other content isn't skipped silently any
+  more. The launcher names the first ones and asks: *Replace* takes the ZIP's (yours go into
+  `Backups\Figures` first; one that can't be backed up stays), *Keep mine* leaves them. Everything else
+  comes in either way. Not while a game runs, it would write its Skylander back over the new file.
+
 ## What it doesn't do yet
 
 - Settings that take a free value (no list of options) are shown but not changed here; the
-  game's own menu (F10) has them.
-- The profile's picture in the games (only the name is passed); online co-op (#1-#3).
+  game's own menu (F11) has them.
+- The profile's picture in the games (only the name is passed).
 
 ## Screenshots to show
 
