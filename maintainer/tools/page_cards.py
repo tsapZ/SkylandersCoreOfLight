@@ -6,8 +6,13 @@
 Two measures, both from what really happened, nothing estimated:
 - LEVELS: story levels that the last scripted run through the whole story loaded and played without a crash.
 - PLAYED: how far people got by hand, as one of STEPS. No percentage: nobody counts that.
-Change GAMES when either changes, run this, and keep the README's alt texts in step (--check prints them).
-All shapes are drawn here; nothing comes from the games."""
+Change GAMES when either changes, run this, and keep the README's alt texts in step (it prints them).
+
+The emblem is the launcher's own (morpheus284, CC BY 4.0, credited in the README; cards/emblem.png is
+assets/ui/morpheus284/icon.png at 160 px): the first game has one petal lit, the sixth all six. Nothing here comes from
+the games."""
+import base64
+import math
 import os
 import sys
 from xml.sax.saxutils import escape
@@ -16,81 +21,70 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".git
 
 STEPS = ["First levels", "Most of it", "Final level", "Finished"]
 
-# key, name, year, colour, levels ok, levels, steps reached (1-4), what was played, players online
+# key, name, year, levels ok, levels, steps reached (1-4), what was played, players online
 GAMES = [
-    ("ssa", "Spyro's Adventure", 2011, "#5fc05a", 28, 28, 4, "Story and Heroic Challenges", "2 to 4"),
-    ("giants", "Giants", 2012, "#f0913a", 24, 24, 3, "Up to the final level, with the arenas", "2"),
-    ("sf", "Swap Force", 2013, "#3fa9e6", 18, 18, 3, "Up to the final level, with swappers", "2"),
-    ("tt", "Trap Team", 2014, "#e8504f", 23, 23, 2, "17 of 18 chapters, traps and villains", "2"),
-    ("sc", "SuperChargers", 2015, "#f2c230", 14, 14, 1, "The first levels and the Academy", "2"),
-    ("im", "Imaginators", 2016, "#b678ea", 13, 13, 4, "The whole story", "2"),
+    ("ssa", "Spyro's Adventure", 2011, 28, 28, 4, "Story and Heroic Challenges", "2 to 4"),
+    ("giants", "Giants", 2012, 24, 24, 3, "Up to the final level, with the arenas", "2"),
+    ("sf", "Swap Force", 2013, 18, 18, 3, "Up to the final level, with swappers", "2"),
+    ("tt", "Trap Team", 2014, 23, 23, 2, "17 of 18 chapters, traps and villains", "2"),
+    ("sc", "SuperChargers", 2015, 14, 14, 1, "The first levels and the Academy", "2"),
+    ("im", "Imaginators", 2016, 13, 13, 4, "The whole story", "2"),
 ]
 
-# A plain sign for each game, 48 x 48 around 0,0: flame, mountain, two halves, crystal, wheel, spark.
-SIGNS = {
-    "ssa": '<path d="M0-22C4-10 15-7 15 6A15 15 0 0 1-15 6C-15-1-10-5-8-11-5-8-3-6-2-3 1-8 2-14 0-22Z"/>',
-    "giants": '<path d="M-23 17-8-14-1-2 6-20 23 17Z"/>',
-    "sf": '<path d="M-18-3A18 18 0 0 1 18-3Z"/><path d="M-13 4H23A18 18 0 0 1-13 4Z"/>',
-    "tt": '<path d="M0-23 14-8 8 22H-8L-14-8Z"/><path d="M0-23V22M-14-8H14" fill="none" stroke="#141d3f" stroke-width="2.5"/>',
-    "sc": '<circle r="17" fill="none" stroke-width="7" stroke="COLOUR"/><path d="M0-16V16M-14-8 14 8M-14 8 14-8" '
-          'stroke="COLOUR" stroke-width="4"/>',
-    "im": '<path d="M0-24C3-7 7-3 24 0 7 3 3 7 0 24-3 7-7 3-24 0-7-3-3-7 0-24Z"/>',
-}
-
-STYLE = """
-text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#fff}
-.dim{fill:#b4c2e4}
-.bar,.step{transform-box:fill-box;transform-origin:left;animation:fill 1.1s cubic-bezier(.2,.7,.2,1) backwards}
-@keyframes fill{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.bar,.step{animation:none}}
-"""
+STYLE = "text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#fff}.dim{fill:#b4c2e4}"
+GOLD, EMPTY = "#f2c14e", "#101c38"
 
 
 def alt(game):
-    _, name, year, _, ok, levels, step, played, players = game
+    _, name, year, ok, levels, step, played, players = game
     return "%s (%d): %d of %d story levels run, played by hand: %s (%s). Online co-op: %s players" % (
         name, year, ok, levels, STEPS[step - 1].lower(), played[0].lower() + played[1:], players)
 
 
+def emblem(number, x, y, size):
+    """The emblem with its petals dark, and over it the first `number` ones lit, clockwise from the top."""
+    with open(os.path.join(OUT, "emblem.png"), "rb") as f:
+        data = base64.b64encode(f.read()).decode()
+    r = size / 2
+    cx, cy, inner = x + r, y + r, r * 0.8
+    start, end = math.radians(-120), math.radians(-120 + 60 * number)
+    if number >= 6:
+        lit = '<circle cx="%.1f" cy="%.1f" r="%.1f"/>' % (cx, cy, inner)
+    else:
+        lit = '<path d="M%.1f %.1fL%.2f %.2fA%.1f %.1f 0 %d 1 %.2f %.2fZ"/>' % (
+            cx, cy, cx + inner * math.cos(start), cy + inner * math.sin(start), inner, inner, number > 3,
+            cx + inner * math.cos(end), cy + inner * math.sin(end))
+    return ('<defs><image id="e" x="%.1f" y="%.1f" width="%.1f" height="%.1f" href="data:image/png;base64,%s"/>'
+            '<clipPath id="lit">%s</clipPath><clipPath id="in"><circle cx="%.1f" cy="%.1f" r="%.1f"/></clipPath>'
+            '<filter id="off" color-interpolation-filters="sRGB"><feColorMatrix values=".16 0 0 0 .03 0 .2 0 0 .07 0 0 .1 0 .2 '
+            '0 0 0 1 0"/></filter></defs><use href="#e"/><g clip-path="url(#in)"><use href="#e" filter="url(#off)"/></g>'
+            '<g clip-path="url(#lit)"><use href="#e"/></g>' % (x, y, size, size, data, lit, cx, cy, inner))
+
+
 def card(game):
-    key, name, year, colour, ok, levels, step, played, players = game
+    key, name, year, ok, levels, step, played, players = game
+    number = GAMES.index(game) + 1
     p = []
     add = p.append
     add('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="%s">' %
         escape(alt(game), {'"': "&quot;"}))
     add("<style>%s</style>" % STYLE)
-    add('<defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#b9d3f2"/><stop offset=".5" stop-color="#5c83b8"/>'
-        '<stop offset="1" stop-color="#8fb2dc"/></linearGradient>'
-        '<linearGradient id="panel" x2="0" y2="1"><stop stop-color="#26376f"/><stop offset="1" stop-color="#141d3f"/>'
-        '</linearGradient><radialGradient id="glow" cx="62" cy="62" r="150" gradientUnits="userSpaceOnUse">'
-        '<stop stop-color="%s" stop-opacity=".5"/><stop offset="1" stop-color="%s" stop-opacity="0"/></radialGradient></defs>'
-        % (colour, colour))
-    # The launcher's stone frame: cut corners, a steel rim, the dark line inside it.
-    add('<path d="M24 3H376L397 24V276L376 297H24L3 276V24Z" fill="url(#rim)"/>')
-    add('<path d="M27 10H373L390 27V273L373 290H27L10 273V27Z" fill="#0d1430"/>')
-    add('<path d="M28 13H372L387 28V272L372 287H28L13 272V28Z" fill="url(#panel)"/>')
-    add('<path d="M28 13H372L387 28V272L372 287H28L13 272V28Z" fill="url(#glow)"/>')
-    # The sign on its portal.
-    add('<circle cx="62" cy="62" r="34" fill="#0d1430" stroke="%s" stroke-width="3"/>' % colour)
-    add('<g transform="translate(62 62)" fill="%s">%s</g>' % (colour, SIGNS[key].replace("COLOUR", colour)))
-    add('<text x="112" y="60" font-size="27" font-weight="700">%s</text>' % escape(name))
-    add('<text x="112" y="85" font-size="16" class="dim">%d</text>' % year)
-    # Levels.
+    add('<rect x="2" y="2" width="396" height="296" rx="20" fill="#1c2f56" stroke="#5079b0" stroke-width="4"/>')
+    add(emblem(number, 28, 24, 76))
+    add('<text x="120" y="60" font-size="27" font-weight="700">%s</text>' % escape(name))
+    add('<text x="120" y="85" font-size="16" class="dim">Game %d, %d</text>' % (number, year))
     add('<text x="32" y="135" font-size="16" font-weight="600">Story levels that run</text>')
     add('<text x="368" y="135" font-size="16" font-weight="700" text-anchor="end">%d of %d</text>' % (ok, levels))
-    add('<rect x="32" y="145" width="336" height="12" rx="6" fill="#0d1430"/>')
-    add('<rect class="bar" x="32" y="145" width="%.1f" height="12" rx="6" fill="%s"/>' % (336 * ok / levels, colour))
+    add('<rect x="32" y="145" width="336" height="10" rx="3" fill="%s"/>' % EMPTY)
+    add('<rect x="32" y="145" width="%.1f" height="10" rx="3" fill="%s"/>' % (336 * ok / levels, GOLD))
     # Played by hand: four steps, the reached ones filled.
     add('<text x="32" y="190" font-size="16" font-weight="600">Played by hand</text>')
     add('<text x="368" y="190" font-size="16" font-weight="700" text-anchor="end">%s</text>' % STEPS[step - 1])
     w, gap = 81.0, 4.0
     for i in range(4):
-        x = 32 + i * (w + gap)
-        add('<rect x="%.1f" y="200" width="%.1f" height="12" rx="3" fill="#0d1430"/>' % (x, w))
-        if i < step:
-            add('<rect class="step" style="animation-delay:%.2fs" x="%.1f" y="200" width="%.1f" height="12" rx="3" '
-                'fill="#f2c14e"/>' % (0.25 + 0.15 * i, x, w))
-    add('<text x="32" y="234" font-size="15" class="dim">%s</text>' % escape(played))
+        add('<rect x="%.1f" y="200" width="%.1f" height="10" rx="3" fill="%s"/>' %
+            (32 + i * (w + gap), w, GOLD if i < step else EMPTY))
+    add('<text x="32" y="233" font-size="15" class="dim">%s</text>' % escape(played))
     add('<text x="32" y="266" font-size="15" class="dim">Online co-op (beta): <tspan fill="#fff" font-weight="600">%s '
         "players</tspan></text>" % players)
     add("</svg>")
@@ -99,7 +93,6 @@ def card(game):
 
 def main():
     check = "--check" in sys.argv[1:]
-    os.makedirs(OUT, exist_ok=True)
     old = []
     for game in GAMES:
         path, text = os.path.join(OUT, game[0] + ".svg"), card(game)
