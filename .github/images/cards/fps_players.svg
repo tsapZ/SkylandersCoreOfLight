@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 598" role="img" aria-label="Typical FPS on players' PCs. At 3x (4K): GeForce RTX 4070 Ti SUPER 124. At 2x (1440p): GeForce RTX 3060 Ti 118 to 120, GeForce GTX 1660 SUPER 91 to 140, GeForce GTX 1650 SUPER 55, Radeon RX 570 34 to 46. At 1x (720p): GeForce GTX 1650 55 to 60, Intel Arc (laptop) 51 to 54, Intel Iris Xe (laptop) 47, Steam Deck 35 to 60, Intel HD 520 (laptop) 20.">
+<style>text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#fff}.dim{fill:#b4c2e4}</style>
+<rect x="2" y="2" width="716" height="594" rx="20" fill="#1c2f56" stroke="#5079b0" stroke-width="4"/>
+<text x="32" y="46" font-size="24" font-weight="700">Players' PCs</text>
+<text x="32" y="72" font-size="16" class="dim">From problem reports. Gold: the lowest value, darker: the highest.</text>
+<text x="32" y="120" font-size="16" font-weight="700" fill="#f2c14e" style="fill:#f2c14e">At 3x (4K)</text>
+<text x="32" y="152" font-size="17">GeForce RTX 4070 Ti SUPER</text>
+<rect x="262" y="138" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 138.0h267.1a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-267.1z" fill="#f2c14e"/>
+<text x="604" y="152" font-size="17" font-weight="700">124</text>
+<text x="32" y="192" font-size="16" font-weight="700" fill="#f2c14e" style="fill:#f2c14e">At 2x (1440p)</text>
+<text x="32" y="224" font-size="17">GeForce RTX 3060 Ti</text>
+<rect x="262" y="210" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 210.0h258.4a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-258.4z" fill="#93804f"/>
+<path d="M262.0 210.0h254.0a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-254.0z" fill="#f2c14e"/>
+<text x="604" y="224" font-size="17" font-weight="700">118 to 120</text>
+<text x="32" y="258" font-size="17">GeForce GTX 1660 SUPER</text>
+<rect x="262" y="244" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 244.0h302.1a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-302.1z" fill="#93804f"/>
+<path d="M262.0 244.0h195.0a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-195.0z" fill="#f2c14e"/>
+<text x="604" y="258" font-size="17" font-weight="700">91 to 140</text>
+<text x="32" y="292" font-size="17">GeForce GTX 1650 SUPER</text>
+<rect x="262" y="278" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 278.0h116.3a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-116.3z" fill="#f2c14e"/>
+<text x="604" y="292" font-size="17" font-weight="700">55</text>
+<text x="32" y="326" font-size="17">Radeon RX 570</text>
+<rect x="262" y="312" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 312.0h96.6a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-96.6z" fill="#93804f"/>
+<path d="M262.0 312.0h70.3a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-70.3z" fill="#f2c14e"/>
+<text x="604" y="326" font-size="17" font-weight="700">34 to 46</text>
+<text x="32" y="366" font-size="16" font-weight="700" fill="#f2c14e" style="fill:#f2c14e">At 1x (720p)</text>
+<text x="32" y="398" font-size="17">GeForce GTX 1650</text>
+<rect x="262" y="384" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 384.0h127.2a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-127.2z" fill="#93804f"/>
+<path d="M262.0 384.0h116.3a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-116.3z" fill="#f2c14e"/>
+<text x="604" y="398" font-size="17" font-weight="700">55 to 60</text>
+<text x="32" y="432" font-size="17">Intel Arc (laptop)</text>
+<rect x="262" y="418" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 418.0h114.1a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-114.1z" fill="#93804f"/>
+<path d="M262.0 418.0h107.5a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-107.5z" fill="#f2c14e"/>
+<text x="604" y="432" font-size="17" font-weight="700">51 to 54</text>
+<text x="32" y="466" font-size="17">Intel Iris Xe (laptop)</text>
+<rect x="262" y="452" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 452.0h98.8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-98.8z" fill="#f2c14e"/>
+<text x="604" y="466" font-size="17" font-weight="700">47</text>
+<text x="32" y="500" font-size="17">Steam Deck</text>
+<rect x="262" y="486" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 486.0h127.2a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-127.2z" fill="#93804f"/>
+<path d="M262.0 486.0h72.5a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-72.5z" fill="#f2c14e"/>
+<text x="604" y="500" font-size="17" font-weight="700">35 to 60</text>
+<text x="32" y="534" font-size="17">Intel HD 520 (laptop)</text>
+<rect x="262" y="520" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 520.0h39.7a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-39.7z" fill="#f2c14e"/>
+<text x="604" y="534" font-size="17" font-weight="700">20</text>
+<path d="M393.2 94V548" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>
+<text x="393.2" y="568" font-size="15" class="dim" text-anchor="middle">60 FPS</text>
+</svg>

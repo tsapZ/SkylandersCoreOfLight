@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 348" role="img" aria-label="FPS on my PC without the frame limit: Spyro's Adventure 173, Giants 137, Swap Force 135, Trap Team 133, SuperChargers 190, Imaginators 140">
+<style>text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#fff}.dim{fill:#b4c2e4}</style>
+<rect x="2" y="2" width="716" height="344" rx="20" fill="#1c2f56" stroke="#5079b0" stroke-width="4"/>
+<text x="32" y="46" font-size="24" font-weight="700">My PC</text>
+<text x="32" y="72" font-size="16" class="dim">Radeon RX 6800 XT, Ryzen 5 5600. At 2x (1440p), frame limit off.</text>
+<text x="32" y="114" font-size="17">Spyro's Adventure</text>
+<rect x="262" y="100" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 100.0h279.7a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-279.7z" fill="#f2c14e"/>
+<text x="604" y="114" font-size="17" font-weight="700">173</text>
+<text x="32" y="148" font-size="17">Giants</text>
+<rect x="262" y="134" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 134.0h220.7a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-220.7z" fill="#f2c14e"/>
+<text x="604" y="148" font-size="17" font-weight="700">137</text>
+<text x="32" y="182" font-size="17">Swap Force</text>
+<rect x="262" y="168" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 168.0h217.4a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-217.4z" fill="#f2c14e"/>
+<text x="604" y="182" font-size="17" font-weight="700">135</text>
+<text x="32" y="216" font-size="17">Trap Team</text>
+<rect x="262" y="202" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 202.0h214.1a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-214.1z" fill="#f2c14e"/>
+<text x="604" y="216" font-size="17" font-weight="700">133</text>
+<text x="32" y="250" font-size="17">SuperChargers</text>
+<rect x="262" y="236" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 236.0h307.6a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-307.6z" fill="#f2c14e"/>
+<text x="604" y="250" font-size="17" font-weight="700">190</text>
+<text x="32" y="284" font-size="17">Imaginators</text>
+<rect x="262" y="270" width="328" height="16" rx="4" fill="#101c38"/>
+<path d="M262.0 270.0h225.6a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-225.6z" fill="#f2c14e"/>
+<text x="604" y="284" font-size="17" font-weight="700">140</text>
+<path d="M360.4 94V298" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>
+<text x="360.4" y="318" font-size="15" class="dim" text-anchor="middle">60 FPS</text>
+</svg>

@@ -102,14 +102,24 @@ All six share one portal and one settings menu:
 
 ## How fast it runs
 
-**My PC**, a Ryzen 5 5600 with a Radeon RX 6800 XT, 32 GB RAM and Windows 11. All six hold 60 FPS at 2x (1440p).
-With the frame limit off, their hubs run at this speed at 2x (measured in November 2026):
+All six hold 60 FPS at 2x (1440p) on my PC. With the frame limit off, this is how fast their hubs run:
 
-| Spyro's Adventure | Giants | Swap Force | Trap Team | SuperChargers | Imaginators |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| 173 FPS | 137 FPS | 135 FPS | 133 FPS | 190 FPS | 140 FPS |
+<p align="center"><img src=".github/images/cards/fps_pc.svg" width="80%" alt="FPS on my PC without the frame limit: Spyro's Adventure 173, Giants 137, Swap Force 135, Trap Team 133, SuperChargers 190, Imaginators 140"></p>
 
-**Players' PCs**, from the logs in their problem reports since December 2026:
+And this is what players' PCs do, from the logs in their problem reports:
+
+<p align="center"><img src=".github/images/cards/fps_players.svg" width="80%" alt="Typical FPS on players' PCs. At 3x (4K): GeForce RTX 4070 Ti SUPER 124. At 2x (1440p): GeForce RTX 3060 Ti 118 to 120, GeForce GTX 1660 SUPER 91 to 140, GeForce GTX 1650 SUPER 55, Radeon RX 570 34 to 46. At 1x (720p): GeForce GTX 1650 55 to 60, Intel Arc (laptop) 51 to 54, Intel Iris Xe (laptop) 47, Steam Deck 35 to 60, Intel HD 520 (laptop) 20."></p>
+
+Take the second picture as a rough guide: most rows are one or two PCs, loading screens and menus count too, and people
+send reports when something is wrong. From the GTX 1650 SUPER down everybody had the frame limit at 60, so those bars
+can't show more. If yours is slow, try 1x first.
+
+<details>
+<summary>The numbers per game</summary>
+<br>
+
+My PC: Ryzen 5 5600, Radeon RX 6800 XT, 32 GB RAM, Windows 11, measured in November 2026. Players' PCs: reports since
+December 2026. A game can't be faster than its frame limit.
 
 | Graphics | Resolution | Typical FPS | Frame limit |
 |---|---|---|---|
@@ -124,8 +134,7 @@ With the frame limit off, their hubs run at this speed at 2x (measured in Novemb
 | Steam Deck | 1x (720p) | SuperChargers 53 to 60, Spyro's Adventure 35 | 60 |
 | Intel HD 520 (Core i3-6006U) | 1x (720p) | Spyro's Adventure 20 | 60 |
 
-Take the second table as a rough guide: most rows are one or two PCs, loading screens and menus count too, and people
-send reports when something is wrong. A game can't be faster than its frame limit. If yours is slow, try 1x first.
+</details>
 
 <br>
 
