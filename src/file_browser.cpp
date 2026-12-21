@@ -231,7 +231,7 @@ void FileBrowser::List(const fs::path& folder) {
                                             : "Use this folder for the 3DS games")
                         : for_figures_ ? (german_ ? "Diesen Ordner pr\xC3\xBC" "fen und importieren"
                                                 : "Check and import this folder")
-                        : for_data_  ? (german_ ? "Hier den Ordner Skylanders f\xC3\xBCr die Spieldaten nehmen"
+                        : for_data_  ? (german_ ? "Spielst\xC3\xA4nde und Figuren hier ablegen (Ordner Skylanders)"
                                                 : "Put the Skylanders data folder here")
                                      : (german_ ? "Diesen Ordner f\xC3\xBCr die Spiele nehmen" : "Use this folder for the games"),
                         folder});

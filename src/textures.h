@@ -52,6 +52,10 @@ ImTextureID LoadTextureKeyed(const std::filesystem::path& path, int x, int y, in
 // 10 seconds (they are read again when needed). A screen asks for its pictures each frame, so none keeps an id.
 void DropUnusedTextures();
 
+// Between frames, after a game ended: drops the pictures whose file changed since it was read. A game writes its figure pictures
+// anew after an update, while the launcher stays open behind it (#247).
+void DropChangedTextures();
+
 // Drops every texture (before the device goes).
 void ReleaseTextures();
 

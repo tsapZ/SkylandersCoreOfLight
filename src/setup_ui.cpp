@@ -322,7 +322,7 @@ void SetupScreen::DrawWelcome(float width, float height) {
                  "need and installs the games for them.",
        left + wrap);
   Text(dl, regular_, 20 * u, {left, 270 * u}, kDim,
-       german_ ? "Spieldaten sind nicht dabei: es braucht deine eigenen Discs als ISO, entpackten Ordner oder von der Xbox 360 installiert."
+       german_ ? "Die Dateien der Discs sind nicht dabei: es braucht deine eigenen Discs als ISO, entpackten Ordner oder von der Xbox 360 installiert."
                : "No game data comes with it: it needs your own discs as ISOs, unpacked folders or installed by an Xbox 360.",
        left + wrap);
   // The language, left / right.
@@ -335,7 +335,7 @@ void SetupScreen::DrawWelcome(float width, float height) {
   // Documents\Skylanders unless another is picked here (A: the folder browser).
   {
     const float dy = y + 70 * u;
-    Text(dl, bold_, 24 * u, {left, dy + 9 * u}, kWhite, german_ ? "Spieldaten" : "Game data");
+    Text(dl, bold_, 24 * u, {left, dy + 9 * u}, kWhite, german_ ? "Spielst\xC3\xA4nde" : "Game data");
     std::string en, de;
     DataFolderLabels(en, de);
     const std::string where = german_ ? de : en;

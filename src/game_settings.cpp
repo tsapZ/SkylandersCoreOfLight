@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "games.h"
+#include "hub_settings.h"
 #include "platform.h"
 
 namespace coreoflight {
@@ -218,6 +219,9 @@ std::shared_ptr<GameSettings> FromJson(const Json& root) {
       // Games built before the schema named it: the keyboard's player means something only with
       // the keyboard on (a colleague's wish, 2026-10-23).
       if (g.enabled_by.empty() && g.cvar == "keyboard_player") g.enabled_by = "mnk_mode";
+      g.shown_by = s.Str("shown_by");
+      // Games built before the schema named it: what is greyed without "Show cheats" is a cheat, or about cheats.
+      if (g.shown_by.empty() && g.enabled_by == "show_cheats") g.shown_by = g.enabled_by;
       if (const Json* options = s.Get("options")) {
         for (const Json& o : options->items) g.options.push_back({o.Str("value"), o.Str("en"), o.Str("de")});
       }
@@ -238,6 +242,17 @@ std::shared_ptr<GameSettings> FromJson(const Json& root) {
   return out->pages.empty() ? nullptr : out;
 }
 
+// Only the launcher's own rows for one game (OneGameRows), when the game can't tell its settings (an older build,
+// a schema that didn't come in time): its imports stay reachable, as they were in the launcher's settings before
+// 2026-12-17. Nothing to save there (buttons only), so no config_file.
+std::shared_ptr<GameSettings> OwnRowsOnly(const std::string& key) {
+  GameSettingsPage own = OneGameRows(key);
+  if (own.settings.empty()) return nullptr;
+  auto out = std::make_shared<GameSettings>();
+  out->pages.push_back(std::move(own));
+  return out;
+}
+
 std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir, const std::string& key) {
   const fs::path dir = TempDir() / "CoreOfLight";
   std::error_code ec;
@@ -246,9 +261,9 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   fs::remove(schema, ec);
   // A build from before --settings_schema would start the whole game instead: only an exe that
   // has the setting's name in it is asked.
-  if (!HasText(exe, "settings_schema")) return nullptr;
+  if (!HasText(exe, "settings_schema")) return OwnRowsOnly(key);
   void* process = SpawnProcess(exe, {"--settings_schema=" + PathUtf8(schema)}, workdir, true);
-  if (!process) return nullptr;
+  if (!process) return OwnRowsOnly(key);
   // It quits by itself once it has written the file; a game too old for --settings_schema would
   // start for real, so it is stopped after a while.
   if (IsProcessRunning(process, 30000)) {
@@ -258,10 +273,10 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   }
   std::ifstream in(schema, std::ios::binary);
   const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-  if (text.empty()) return nullptr;
+  if (text.empty()) return OwnRowsOnly(key);
   auto json = Parser(text).Parse();
   std::shared_ptr<GameSettings> out = json ? FromJson(*json) : nullptr;
-  if (!out) return nullptr;
+  if (!out) return OwnRowsOnly(key);
   // A button of the launcher's own at the end of the graphics page: the game's shader cache emptied
   // (the owner's wish, 2026-10-24, after a colleague saw a tinted picture following a graphics
   // change). LauncherUi deletes it; the game builds it again on its next start.
@@ -284,7 +299,7 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   GameSetting check;
   check.cvar = "check_game_files";
   check.en = "Check game files";
-  check.de = "Spieldateien pr\xC3\xBC" "fen";
+  check.de = "Disc-Dateien pr\xC3\xBC" "fen";
   check.help_en = "Checks that the game's disc files are all there and whole (names and sizes, against the "
                   "list the launcher kept when the disc was set up). If something is missing, it says what "
                   "and offers to take the disc again.";
@@ -294,6 +309,11 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   check.type = "action";
   check.options = {{"", "Check", "Pr\xC3\xBC" "fen"}};
   if (!out->pages.empty()) out->pages.front().settings.push_back(std::move(check));
+  // The launcher's rows about this game alone (hub_settings.h; the owner, 2026-12-17: they were in the launcher's own settings).
+  if (GameSettingsPage own = OneGameRows(key); !own.settings.empty()) {
+    auto at = std::find_if(out->pages.begin(), out->pages.end(), [](const GameSettingsPage& p) { return p.en == "Game"; });
+    out->pages.insert(at == out->pages.end() ? at : at + 1, std::move(own));
+  }
   return out;
 }
 

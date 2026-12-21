@@ -203,8 +203,8 @@ the game.
 - **SuperChargers in any of its six languages** from another Xbox 360 disc of the game that has it
   (each European disc has two), even one of a build that can't run here itself.
 - **Wii U figures:** the Nintendo figures of the Wii U SuperChargers and Imaginators, from your own
-  Wii U game (extracted, or Cemu's compressed .wua as it is), with SkyP4tcher's converters (launcher
-  settings). Your game's own files are kept, and the same button puts them back.
+  Wii U game (extracted, or Cemu's compressed .wua as it is), with SkyP4tcher's converters (Y on
+  the game's card > *Language and figures*). Your game's own files are kept, and the same button puts them back.
 - **The 3DS games:** the five 3DS Skylanders on their own screen, 3 or R3 on the start screen (see
   [The 3DS games](#the-3ds-games)).
 - **Controller, keyboard or mouse:** the button hints at the bottom follow what you use, and can be
@@ -244,8 +244,8 @@ is. A disc that is another build of one of the six (its code differs from the po
 its game and version instead of "unknown" — the Russian disc of Spyro's Adventure, 0.0.0.4, for
 example; it can't be set up, because the port is made for another build.
 
-**Something crashed or looks wrong.** The launcher's settings (LB) > *Report a problem* writes one
-text file to your desktop with the latest logs and settings of every game, your Windows user name
+**Something crashed or looks wrong.** The launcher's settings (LB) > *Updates and help* > *Report a
+problem* writes one text file to your desktop with the latest logs and settings of every game, your Windows user name
 taken out. Open an [issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose) and
 drag that file in. After a crash the launcher offers it by itself.
 

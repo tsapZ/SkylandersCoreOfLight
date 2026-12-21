@@ -628,6 +628,7 @@ void LauncherUi::ToggleFullscreen() {
 
 void LauncherUi::GameEnded() {
   coop_screen_.HostGameEnded();
+  DropChangedTextures();
   if (running_key_.empty()) return;
   AddPlaySeconds(running_profile_, running_key_, (MonotonicMs() - running_since_) / 1000);
   // And the saves as the session left them.
@@ -775,6 +776,7 @@ void LauncherUi::OpenSettings(size_t index) {
   settings_game_ = index;
   const Game& game = AllGames()[index];
   settings_.Open(german_ ? game.name_de : game.name_en, &loaders_[index], GameBackground(index));
+  language_label_pending_ = true;  // Imaginators' and SuperChargers' own tab (OneGameRows), once the page is there
 }
 
 bool g_backdrop_from_game = false;
@@ -1114,7 +1116,6 @@ void LauncherUi::OpenHubSettings(int page) {
                       std::move(news));
   hub_screen_.Open(german_ ? "Einstellungen von Core of Light" : "Launcher settings", &hub_loader_, {}, page);
   for (int p = 0; p < 2; ++p) rumble_seen_[p].clear();
-  language_label_pending_ = true;
 }
 
 size_t LauncherUi::ImaginatorsIndex() const {
@@ -1144,7 +1145,7 @@ bool LauncherUi::SuperChargersReady() const {
 }
 
 bool LauncherUi::LanguageLabel() {
-  if (!hub_screen_.is_open()) return true;
+  if (!settings_.is_open()) return true;
   std::string en = "Imaginators isn't set up", de = "Imaginators ist nicht eingerichtet";
   if (ImaginatorsReady()) {
     const std::filesystem::path& im_rom = found_[ImaginatorsIndex()].rom;
@@ -1211,9 +1212,9 @@ bool LauncherUi::LanguageLabel() {
       sc_de = place_own.empty() ? name(now, true) : name(now, true) + " (als " + place_own + ")";
     }
   }
-  const bool sc_done = hub_screen_.SetActionLabel("sc_language", sc_en, sc_de);
+  const bool sc_done = settings_.SetActionLabel("sc_language", sc_en, sc_de);
   const bool wiiu_done = WiiuLabel();
-  return hub_screen_.SetActionLabel("im_language", en, de) && sc_done && wiiu_done;
+  return settings_.SetActionLabel("im_language", en, de) && sc_done && wiiu_done;
 }
 
 bool LauncherUi::WiiuLabel() {
@@ -1231,7 +1232,7 @@ bool LauncherUi::WiiuLabel() {
       en = "Add from my Wii U game";
       de = "Aus meinem Wii-U-Spiel hinzuf\xC3\xBCgen";
     }
-    done = hub_screen_.SetActionLabel(sc ? "sc_wiiu" : "im_wiiu", en, de) && done;
+    done = settings_.SetActionLabel(sc ? "sc_wiiu" : "im_wiiu", en, de) && done;
   }
   return done;
 }
@@ -1318,8 +1319,8 @@ bool LauncherUi::WiiuBlocksLanguage(bool superchargers) {
       (index >= found_.size() || found_[index].rom.empty() || !WiiuFigures::Installed(found_[index].rom))) {
     return false;
   }
-  ShowToast(german_ ? "Nimm erst die Wii-U-Figuren heraus (Einstellungen), dann l\xC3\xA4sst sich die Sprache \xC3\xA4ndern."
-                    : "Take the Wii U figures out first (settings), then the language can change.",
+  ShowToast(german_ ? "Nimm erst die Wii-U-Figuren heraus (die Zeile darunter), dann l\xC3\xA4sst sich die Sprache \xC3\xA4ndern."
+                    : "Take the Wii U figures out first (the row below), then the language can change.",
             10.0);
   return true;
 }
@@ -1472,9 +1473,9 @@ bool LauncherUi::DrawLanguage(float width, float height) {
                          ? (german_ ? "Ein paar Minuten; Spielst\xC3\xA4nde bleiben. Zur\xC3\xBC" "ck geht es hier jederzeit."
                                     : "A few minutes; your saves stay. You can go back here any time.")
                      : german_ ? "Etwa eine Minute. Spielst\xC3\xA4nde bleiben; zur\xC3\xBC" "ck geht es jederzeit unter "
-                               "Einstellungen von Core of Light > Imaginators-Sprache."
-                             : "About a minute. Your saves stay; you can go back any time in Launcher settings > "
-                               "Imaginators language.";
+                               "Y > Sprache und Figuren auf der Karte von Imaginators."
+                             : "About a minute. Your saves stay; you can go back any time: Y on Imaginators' card > "
+                               "Language and figures.";
   Text(dl, regular_, 18 * u, {a.x + 40 * u, b.y - 74 * u}, kDim, note, bw - 80 * u);
   ButtonHint(dl, bold_, 22 * u, {a.x + 40 * u, b.y - 42 * u}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
   ButtonHint(dl, bold_, 22 * u, {a.x + 250 * u, b.y - 42 * u}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
@@ -1741,6 +1742,13 @@ bool LauncherUi::Draw(float width, float height) {
         const std::filesystem::path toml = sc.exe.parent_path() / (UserDataName(sc.exe) + ".toml");
         if (WriteGameSetting(toml, "Game", "language", "string", name)) {
           sc.settings["language"] = name;
+          // The import starts from SuperChargers' own settings: an open screen shows the new language at once
+          // (Adopt; its TakeSaved then drops the kept copy), else the kept copy goes so the next look reads the file.
+          if (settings_.is_open() && settings_game_ == SuperChargersIndex()) {
+            settings_.Adopt("language", name);
+          } else if (SuperChargersIndex() < loaders_.size()) {
+            loaders_[SuperChargersIndex()] = SettingsLoader();
+          }
         } else {
           HubWarn("language import: could not set SuperChargers' language to " + std::string(name));
         }
@@ -2159,7 +2167,7 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Spieldateien fehlen" : "Game files are missing";
+  const char* title = german_ ? "Disc-Dateien fehlen" : "Game files are missing";
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   const std::string text = ask_reimport_ +
                            (german_ ? ". Die Disc noch einmal einlesen? Spielst\xC3\xA4nde und Einstellungen bleiben."
@@ -2805,7 +2813,7 @@ void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
   std::string message;
   const std::string inside = GenericPathUtf8(from) + "/";
   if (to == from || std::filesystem::equivalent(to, from, ec)) {
-    message = german_ ? "Das ist schon der Spieldaten-Ordner" : "That is the data folder already";
+    message = german_ ? "Das ist schon der Ordner f\xC3\xBCr Spielst\xC3\xA4nde und Figuren" : "That is the data folder already";
   } else if (GenericPathUtf8(to).starts_with(inside)) {
     message = german_ ? "Der neue Ordner kann nicht im alten liegen" : "The new folder can't be inside the old one";
   } else {
@@ -2928,7 +2936,7 @@ void LauncherUi::TakeDataMove() {
       old_data_.push_back({old_dir, new_dir});
       ask_old_data_ = true;
     }
-    message = (german_ ? "Spieldaten jetzt in " : "Game data now in ") + to;
+    message = (german_ ? "Spielst\xC3\xA4nde und Figuren jetzt in " : "Game data now in ") + to;
   }
   if (hub_screen_.is_open()) {
     std::string en, de;
@@ -2955,7 +2963,7 @@ bool LauncherUi::DrawDataMove(float width, float height) {
                    ImGuiWindowFlags_NoNav);
   ImDrawList* dl = ImGui::GetWindowDrawList();
   DrawBackdrop(dl, width, height, std::filesystem::path());
-  const char* title = german_ ? "Spieldaten werden verschoben ..." : "Moving the game data ...";
+  const char* title = german_ ? "Spielst\xC3\xA4nde und Figuren werden verschoben ..." : "Moving the game data ...";
   Text(dl, bold_, 36 * u, {(width - TextWidth(bold_, 36 * u, title)) * 0.5f, height * 0.40f}, kGold, title);
   const char* note = german_ ? "Spielst\xC3\xA4nde, Figuren, Profile und Einstellungen. Der alte Ordner bleibt, bis du ihn l\xC3\xB6schst."
                              : "Saves, figures, profiles and settings. The old folder stays until you delete it.";
@@ -2975,7 +2983,7 @@ bool LauncherUi::DrawDataMove(float width, float height) {
   return true;
 }
 
-// "Spieldaten umgezogen": the old folders whose every file is in the data folder now. A deletes
+// "Game data moved": the old folders whose every file is in the data folder now. A deletes
 // them (each checked again), B keeps them and isn't asked again (a moved data folder asks anyway).
 bool LauncherUi::DrawOldData(float width, float height) {
   const float u = UiScale(width, height);
@@ -2991,7 +2999,7 @@ bool LauncherUi::DrawOldData(float width, float height) {
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
   dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
-  const char* title = german_ ? "Spieldaten umgezogen" : "Game data moved";
+  const char* title = german_ ? "Spielst\xC3\xA4nde und Figuren umgezogen" : "Game data moved";
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 28 * u}, kGold, title);
   const std::string where = reinterpret_cast<const char*>(SkylandersDir().u8string().c_str());
   const std::string line1 = (german_ ? "Spielst\xC3\xA4nde und Figuren aller Spiele liegen jetzt in " : "Every game's saves and figures are now in ") + where + ".";
@@ -3414,7 +3422,6 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   if (hub_screen_.is_open()) {
     hub_screen_.Draw(width, height);
-    if (language_label_pending_) language_label_pending_ = !LanguageLabel();
     // A changed vibration strength buzzes that player's pad (XInput slot 1 / 2) at once (#35).
     for (int p = 0; p < 2; ++p) {
       const std::string v = hub_screen_.EditedValue(p == 0 ? "pad_rumble_p1" : "pad_rumble_p2");
@@ -3473,15 +3480,6 @@ bool LauncherUi::DrawScreens(float width, float height) {
       folder_browser_.Open(SkylandersDir().parent_path());
     }
     if (action == "portable_data" && !data_move_.running()) TogglePortableData();
-    if (action == "import_im_figures" && !figure_import_.running()) {
-      folder_for_data_ = false;
-      folder_browser_.SetForData(false);
-      folder_browser_.SetForFigures(true);
-      folder_browser_.Open();
-    }
-    if (action == "im_language") AskLanguage({});  // the language first, then the PS3 disc
-    if (action == "sc_language") AskLanguage({}, true);  // the language first, then the other 360 disc
-    if (action == "sc_wiiu" || action == "im_wiiu") AskWiiu(action == "sc_wiiu");  // the Wii U game, or take out
     if (action == "check_updates") StartUpdateCheck(true);
     // "Meine Daten exportieren / importieren" (data_transfer.h, #40): the export onto the desktop,
     // the import from the file picked in the browser.
@@ -3523,6 +3521,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   if (settings_.is_open()) {
     settings_.Draw(width, height);
+    if (language_label_pending_) language_label_pending_ = !LanguageLabel();
     // What was saved shows on the card at once.
     // The loader kept the values from before the save: the next look at the settings reads them
     // again, or the screen showed the old ones and the change seemed lost (#19; the owner too:
@@ -3536,7 +3535,17 @@ bool LauncherUi::DrawScreens(float width, float height) {
     // "Shader-Cache leeren" (game_settings.cpp): the game's shaders in the data folder, and in its old
     // folder in Documents for a game from before the move; it builds them again on its next start.
     const std::string game_action = settings_.TakeAction();
-    // "Spieldateien pr\xC3\xBC" "fen" (game_files.h, #41): all there, or what isn't and the offer
+    // The launcher's rows about this game (hub_settings.h OneGameRows).
+    if (game_action == "import_im_figures" && !figure_import_.running()) {
+      folder_for_data_ = false;
+      folder_browser_.SetForData(false);
+      folder_browser_.SetForFigures(true);
+      folder_browser_.Open();
+    }
+    if (game_action == "im_language") AskLanguage({});  // the language first, then the PS3 disc
+    if (game_action == "sc_language") AskLanguage({}, true);  // the language first, then the other 360 disc
+    if (game_action == "sc_wiiu" || game_action == "im_wiiu") AskWiiu(game_action == "sc_wiiu");  // the Wii U game, or take out
+    // "Check game files" (game_files.h, #41): all there, or what isn't and the offer
     // to set the disc up again.
     if (game_action == "check_game_files" && settings_game_ < found_.size()) {
       const Found& f = found_[settings_game_];

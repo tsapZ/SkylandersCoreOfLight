@@ -76,7 +76,9 @@ foreach ($k in $Keys.Split(",")) {
   $k = $k.Trim()
   if ($k.StartsWith("shot:")) { Start-Sleep -Milliseconds 700; Shot $k.Substring(5); continue }
   if ($k.StartsWith("wait:")) { Start-Sleep -Milliseconds ([int]$k.Substring(5)); continue }
-  # Mouse, in client pixels: move:x;y, click:x;y (left button), wheel:n (notches, + up).
+  # Mouse, in client pixels: move:x;y, click:x;y (left button), wheel:n (notches, + up). Posted messages: ImGui's Win32
+  # backend takes the real cursor while the launcher has focus, so a click: on a list row chose nothing (2026-12-18,
+  # six runs on the Saves screen). For clicks that must land, rclick (below).
   if ($k -match '^(move|click):(\d+);(\d+)$') {
     $lp = [IntPtr](([int]$Matches[3] -shl 16) -bor [int]$Matches[2])
     [W5]::PostMessage($h, 0x200, [IntPtr]0, $lp) | Out-Null

@@ -31,6 +31,9 @@ struct GameSetting {
   // A bool setting this one needs on (its cvar), else it is greyed and can't be changed: the
   // keyboard's player with the keyboard off. Empty: always.
   std::string enabled_by;
+  // A bool setting this one needs on to be listed at all (its cvar): the cheats behind "Show cheats", as in the
+  // game's own menu. Looked at when the screen opens. Empty: always listed.
+  std::string shown_by;
   std::vector<SettingChoice> options;
   // A slider from slider_min to slider_max (an "int" without options, the launcher's own settings:
   // the music volume) when slider_max > slider_min; its value shows with slider_unit (" %").

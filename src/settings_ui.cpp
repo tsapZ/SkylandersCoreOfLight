@@ -84,6 +84,8 @@ void SettingsScreen::Open(const std::string& title, SettingsLoader* loader, std:
   background_ = std::move(background);
   loader_ = loader;
   edit_.reset();
+  all_.reset();
+  show_again_ = false;
   page_ = page;  // Draw keeps it within the pages
   row_ = scroll_ = 0;
   wheel_ = 0.0f;
@@ -102,6 +104,30 @@ void SettingsScreen::NoteChange(const std::string& cvar, const std::string& cate
   } else {
     changes_[cvar] = {category, type, value};
   }
+  // All the rows know it too (a hidden one set by a preset shows it when it comes back), and a setting that shows or
+  // hides others (Show cheats) makes the shown rows anew at the next frame.
+  if (!all_) return;
+  for (GameSettingsPage& page : all_->pages) {
+    for (GameSetting& s : page.settings) {
+      if (s.cvar == cvar) s.value = value;
+      if (s.shown_by == cvar) show_again_ = true;
+    }
+  }
+}
+
+void SettingsScreen::Adopt(const std::string& cvar, const std::string& value) {
+  if (!edit_) return;  // still loading: the game reads the file as it is now
+  for (const auto& list : {edit_, all_}) {
+    if (!list) continue;
+    for (GameSettingsPage& page : list->pages) {
+      for (GameSetting& s : page.settings) {
+        if (s.cvar == cvar) s.value = value;
+      }
+    }
+  }
+  changes_.erase(cvar);  // a choice not saved yet gives way to what is in the file now
+  original_[cvar] = value;
+  saved_[cvar] = value;
 }
 
 std::map<std::string, std::string> SettingsScreen::TakeSaved() { return std::exchange(saved_, {}); }
@@ -155,7 +181,66 @@ bool SettingsScreen::Enabled(const GameSetting& s, const GameSetting** needs) co
       return IsOn(other.value);
     }
   }
+  // Left out here (a cheat while Show cheats is off): it still decides, as in the game's own menu, where a row that
+  // needs a hidden cheat stays greyed.
+  if (all_) {
+    for (const GameSettingsPage& page : all_->pages) {
+      for (const GameSetting& other : page.settings) {
+        if (other.cvar != s.enabled_by) continue;
+        if (needs) *needs = &other;
+        return IsOn(other.value);
+      }
+    }
+  }
   return true;  // the game doesn't show that setting: nothing to depend on
+}
+
+void SettingsScreen::ShowAgain() {
+  // A row's name across the two lists: its page and its setting (a preset row, which has none, by its label).
+  auto id = [](const GameSettingsPage& p, const GameSetting& s) {
+    return p.en + '\n' + (s.cvar.empty() ? "=" + s.en : s.cvar);
+  };
+  std::map<std::string, std::string> now;
+  for (const GameSettingsPage& p : edit_->pages) {
+    for (const GameSetting& s : p.settings) now[id(p, s)] = s.value;
+  }
+  for (GameSettingsPage& p : all_->pages) {
+    for (GameSetting& s : p.settings) {
+      if (const auto it = now.find(id(p, s)); it != now.end()) s.value = it->second;
+    }
+  }
+  std::string page_name, chosen;
+  if (page_ < int(edit_->pages.size())) {
+    const GameSettingsPage& p = edit_->pages[size_t(page_)];
+    page_name = p.en;
+    if (row_ < int(p.settings.size())) chosen = id(p, p.settings[size_t(row_)]);
+  }
+  edit_ = std::make_shared<GameSettings>(*all_);
+  LeaveOutHidden();
+  for (int i = 0; i < int(edit_->pages.size()); ++i) {
+    const GameSettingsPage& p = edit_->pages[size_t(i)];
+    if (p.en != page_name) continue;
+    page_ = i;
+    row_ = std::min(row_, std::max(0, int(p.settings.size()) - 1));
+    for (int r = 0; r < int(p.settings.size()); ++r) {
+      if (id(p, p.settings[size_t(r)]) == chosen) row_ = r;
+    }
+  }
+}
+
+void SettingsScreen::LeaveOutHidden() {
+  std::vector<std::string> off;
+  for (const GameSettingsPage& page : edit_->pages) {
+    for (const GameSetting& s : page.settings) {
+      if (s.type == "bool" && !IsOn(s.value)) off.push_back(s.cvar);
+    }
+  }
+  for (GameSettingsPage& page : edit_->pages) {
+    std::erase_if(page.settings, [&](const GameSetting& s) {
+      return !s.shown_by.empty() && std::find(off.begin(), off.end(), s.shown_by) != off.end();
+    });
+  }
+  std::erase_if(edit_->pages, [](const GameSettingsPage& page) { return page.settings.empty(); });
 }
 
 void SettingsScreen::Step(int step) {
@@ -319,12 +404,19 @@ void SettingsScreen::Draw(float width, float height) {
   if (!edit_ && loader_ && loader_->state() == 1) {
     if (auto loaded = loader_->settings()) {
       edit_ = std::make_shared<GameSettings>(*loaded);
+      all_ = std::make_shared<GameSettings>(*loaded);
       for (const GameSettingsPage& page : edit_->pages) {
         for (const GameSetting& s : page.settings) {
           if (!s.cvar.empty()) original_.emplace(s.cvar, s.value);
         }
       }
+      LeaveOutHidden();
     }
+  }
+  // Show cheats (or another setting that shows rows) changed last frame: the rows as the game's own menu shows them now.
+  if (edit_ && all_ && show_again_) {
+    show_again_ = false;
+    ShowAgain();
   }
   const ImGuiIO& io = ImGui::GetIO();
   ImGui::SetNextWindowPos({0, 0});

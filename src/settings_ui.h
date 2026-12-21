@@ -43,6 +43,9 @@ class SettingsScreen {
   // A note at the bottom of the explanation panel on every page: the launcher settings' "what's
   // new" (#44). A title and short lines, (English, German) each.
   void SetNote(std::pair<std::string, std::string> title, std::vector<std::pair<std::string, std::string>> lines);
+  // A value the launcher wrote into the game's settings file itself (SuperChargers' language after an import): the
+  // screen shows it as saved, and TakeSaved hands it on so the launcher reads the file again next time.
+  void Adopt(const std::string& cvar, const std::string& value);
 
  private:
   void Step(int step);
@@ -60,6 +63,12 @@ class SettingsScreen {
   // Whether a row can be changed: its enabled_by setting is on (as edited so far), or it has none.
   // `needs`: that setting, for the explanation.
   bool Enabled(const GameSetting& s, const GameSetting** needs = nullptr) const;
+  // Takes the rows out whose shown_by setting is off, and pages left empty by that.
+  void LeaveOutHidden();
+  // The shown rows made again from all_ after a setting that shows or hides others changed (Show cheats), the edited
+  // values kept and the chosen row too where it is still there. Runs at the start of a frame, never while a row of
+  // edit_ is held (it replaces them all).
+  void ShowAgain();
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
@@ -69,6 +78,10 @@ class SettingsScreen {
   std::filesystem::path background_;  // the game's dashboard background, or empty
   SettingsLoader* loader_ = nullptr;
   std::shared_ptr<GameSettings> edit_;  // a copy that the changes go into
+  // Every row, the hidden ones too (a cheat left out while Show cheats is off still greys the rows that need it), with
+  // the values as edited; edit_ is made from it again when ShowAgain runs.
+  std::shared_ptr<GameSettings> all_;
+  bool show_again_ = false;  // a shown_by setting changed: ShowAgain at the next frame
   int page_ = 0, row_ = 0;
   // The first row shown: it follows the chosen row only when that leaves the view (a list centred
   // on it jumped under a resting mouse). The wheel's turns not yet a whole row (a touchpad's).
