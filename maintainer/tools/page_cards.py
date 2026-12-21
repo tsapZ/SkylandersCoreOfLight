@@ -8,11 +8,9 @@ Two measures, both from what really happened, nothing estimated:
 - PLAYED: how far people got by hand, as one of STEPS. No percentage: nobody counts that.
 Change GAMES when either changes, run this, and keep the README's alt texts in step (it prints them).
 
-The emblem is the launcher's own (morpheus284, CC BY 4.0, credited in the README; cards/emblem.png is
-assets/ui/morpheus284/icon.png at 160 px): the first game has one petal lit, the sixth all six. Nothing here comes from
-the games."""
+The emblem is the launcher's own (morpheus284, CC BY 4.0, credited in the README): the first game has one petal lit, the
+sixth all six (page_emblems.py makes those pictures). Nothing here comes from the games."""
 import base64
-import math
 import os
 import sys
 from xml.sax.saxutils import escape
@@ -42,23 +40,10 @@ def alt(game):
 
 
 def emblem(number, x, y, size):
-    """The emblem with its petals dark, and over it the first `number` ones lit, clockwise from the top."""
-    with open(os.path.join(OUT, "emblem.png"), "rb") as f:
+    """The emblem with the first `number` petals lit (page_emblems.py), built into the card: GitHub loads nothing else."""
+    with open(os.path.join(OUT, "emblem_%d.png" % number), "rb") as f:
         data = base64.b64encode(f.read()).decode()
-    r = size / 2
-    cx, cy, inner = x + r, y + r, r * 0.8
-    start, end = math.radians(-120), math.radians(-120 + 60 * number)
-    if number >= 6:
-        lit = '<circle cx="%.1f" cy="%.1f" r="%.1f"/>' % (cx, cy, inner)
-    else:
-        lit = '<path d="M%.1f %.1fL%.2f %.2fA%.1f %.1f 0 %d 1 %.2f %.2fZ"/>' % (
-            cx, cy, cx + inner * math.cos(start), cy + inner * math.sin(start), inner, inner, number > 3,
-            cx + inner * math.cos(end), cy + inner * math.sin(end))
-    return ('<defs><image id="e" x="%.1f" y="%.1f" width="%.1f" height="%.1f" href="data:image/png;base64,%s"/>'
-            '<clipPath id="lit">%s</clipPath><clipPath id="in"><circle cx="%.1f" cy="%.1f" r="%.1f"/></clipPath>'
-            '<filter id="off" color-interpolation-filters="sRGB"><feColorMatrix values=".16 0 0 0 .03 0 .2 0 0 .07 0 0 .1 0 .2 '
-            '0 0 0 1 0"/></filter></defs><use href="#e"/><g clip-path="url(#in)"><use href="#e" filter="url(#off)"/></g>'
-            '<g clip-path="url(#lit)"><use href="#e"/></g>' % (x, y, size, size, data, lit, cx, cy, inner))
+    return '<image x="%.1f" y="%.1f" width="%.1f" height="%.1f" href="data:image/png;base64,%s"/>' % (x, y, size, size, data)
 
 
 def card(game):
