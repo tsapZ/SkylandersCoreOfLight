@@ -909,6 +909,16 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   // What each card shows.
   auto text = [&](const char* de, const char* en) { return std::string(german_ ? de : en); };
   auto player = [&](int number) { return text("Spieler ", "Player ") + std::to_string(number); };
+  // The add-on's own words for a problem, or a player's where there are some: the card's video encoder was taken
+  // (OBS recording, 2026-12-21) and the game's window needs it.
+  auto problem = [&](const std::string& error) {
+    if (error.rfind("--capture needs the hardware encoder", 0) == 0) {
+      return text("Der Video-Encoder deiner Grafikkarte ist belegt. Beende OBS oder eine andere Aufnahme und lade "
+                  "noch mal ein.",
+                  "Your graphics card's video encoder is busy. Close OBS or any other recording, then invite again.");
+    }
+    return error;
+  };
   auto button = [&](const char* glyph, const char* key, ImU32 color, std::string label, SeatLook::Button::State state) {
     return SeatLook::Button{glyph, key, color, std::move(label), state};
   };
@@ -998,7 +1008,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     look.step = host ? player(slot + 2) : text("Dein Freund", "Your friend");
     if (!f.ended.empty()) {
       look.todo = text("Das hat nicht geklappt", "That didn't work");
-      look.problem = f.error.empty() ? f.ended : f.error;
+      look.problem = f.error.empty() ? f.ended : problem(f.error);
       if (chosen) look.buttons = {button("A", nullptr, kA, text("Noch mal", "Try again"), ButtonState::kNow)};
       return look;
     }
@@ -1039,7 +1049,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       look.problem = message_;
       message_on_card_ = true;
     } else if (!f.error.empty()) {
-      look.problem = f.error;
+      look.problem = problem(f.error);
     }
     return look;
   };
