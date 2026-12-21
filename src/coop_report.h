@@ -136,6 +136,12 @@ inline std::string CoopReportLine(std::string_view line) {
     }
     return std::string(line);
   }
+  // Which kind of controller the guest plays with.
+  if (tag == "CONTROLLER") {
+    for (const std::string_view kind : {"Xbox", "PlayStation", "Nintendo", "other", "none"})
+      if (rest == kind) return std::string(line);
+    return {};
+  }
   if (tag == "WAITING") return "WAITING for the game's window";
   return {};
 }

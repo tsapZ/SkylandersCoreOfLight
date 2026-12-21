@@ -115,7 +115,7 @@ class CoopScreen {
   struct SlotState {
     bool there = false;  // an add-on runs (or ran) for this seat
     std::string code, ended, error;
-    bool waiting = false, connected = false, given = false, check_slow = false, copied = false;
+    bool waiting = false, connected = false, given = false, check_slow = false, no_pad = false, copied = false;
     int check_rtt = -1;
     std::string name;  // the other player's, "" without one
     uint16_t picture_id = kNoPicture, picture_variant = kNoPicture;

@@ -42,6 +42,11 @@ by itself. More looks better in fast scenes, but needs that much upload.
 
 - **No connection:** some networks (mobile internet, some providers, some company or school networks) don't allow a
   direct connection. Try the other person as the host first.
+- **The friend's controller does nothing:** before 0.8.0-beta.2 only Xbox-style controllers worked for a friend. Now
+  PlayStation and Switch controllers work too, without DS4Windows. With several connected, the one you press a button
+  on counts. The launcher says *No controller found* when it sees none.
+- **The video encoder is busy:** the host's graphics card sends the picture. A recording program (OBS for example) can
+  take its encoder; close it and invite again.
 - **Choppy picture:** choose a lower picture quality, and use a cable instead of Wi-Fi if you can.
 - **Report it:** *Report a problem* in the launcher, on both PCs if possible. The report says how the connection ran
   (ping, picture, losses, why it ended). That part has no names, IP addresses, codes or figure names in it.

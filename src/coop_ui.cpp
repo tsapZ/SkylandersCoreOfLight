@@ -144,6 +144,7 @@ struct CoopScreen::Addon {
   std::string ended;      // why it ended ("" while it runs)
   int check_rtt = -1;     // the connection check's round trip in ms (-1: none yet)
   bool check_slow = false;  // the check found the line too slow for 720p60
+  bool no_pad = false;      // the guest's add-on finds no controller here ("CONTROLLER none")
   std::string error;
   bool given = false;     // the other side's code went in
   std::string peer_name;  // who sits at the other end ("PEER <id> <variant> <name in hex>", the add-on checked it)
@@ -174,6 +175,8 @@ struct CoopScreen::Addon {
       const size_t at = line.find("rtt=");
       if (at != std::string::npos) check_rtt = std::atoi(line.c_str() + at + 4);
       check_slow = line.size() >= 4 && line.compare(line.size() - 4, 4, "slow") == 0;
+    } else if (line.rfind("CONTROLLER ", 0) == 0) {
+      no_pad = line == "CONTROLLER none";
     } else if (line.rfind("PEER ", 0) == 0) {
       unsigned id = 0, variant = 0;
       char hex[65] = "";
@@ -861,6 +864,7 @@ CoopScreen::SlotState CoopScreen::ReadSlot(int slot) const {
   s.given = a->given;
   s.check_rtt = a->check_rtt;
   s.check_slow = a->check_slow;
+  s.no_pad = a->no_pad;
   s.name = a->peer_name;
   s.picture_id = a->peer_picture_id;
   s.picture_variant = a->peer_picture_variant;
@@ -944,6 +948,10 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     if (s.in() && s.check_rtt >= 0) {
       you.line2 = std::to_string(s.check_rtt) + " ms" + (s.check_slow ? text(", langsam", ", slow") : "");
       if (s.check_slow) you.line2_color = kRed;
+    }
+    if (s.in() && s.no_pad) {
+      you.line2 = text("Kein Controller gefunden", "No controller found");
+      you.line2_color = kRed;
     }
     if (over) you.line2 = text("Fenster geschlossen", "Window closed");
   }

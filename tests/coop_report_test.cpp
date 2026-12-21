@@ -60,6 +60,9 @@ int main() {
   Is("CRASH from skylanders_coop.exe+0x1234, KERNEL32.DLL+0x17374", "CRASH from skylanders_coop.exe+0x1234, KERNEL32.DLL+0x17374");
   Is("CRASH in C:\\Users\\Someone\\x.dll+0x1", "CRASH");
   Is("CRASH from 192.0.2.7 there", "CRASH");
+  Is("CONTROLLER PlayStation", "CONTROLLER PlayStation");
+  Is("CONTROLLER none", "CONTROLLER none");
+  Is("CONTROLLER Maxmustermanns Pad", "");
   Is("CODEC Maxmustermann", "");
   Is("PICTURE Maxmustermann", "");
   // Inside a line that is allowed: an unknown key, or a known one with something else than a number.
