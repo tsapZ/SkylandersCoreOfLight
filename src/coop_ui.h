@@ -18,7 +18,8 @@
 
 namespace coreoflight {
 
-// Where the add-on lives (%LOCALAPPDATA%\CoreOfLight\coop\skylanders_coop.exe, or --coop_addon=); empty when it
+// Where the add-on lives (coop\skylanders_coop.exe next to the launcher, then in %LOCALAPPDATA%\CoreOfLight, or
+// --coop_addon=); empty when it
 // isn't there.
 std::filesystem::path CoopAddonPath();
 void SetCoopAddonPath(const std::filesystem::path& exe);

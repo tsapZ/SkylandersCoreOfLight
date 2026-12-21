@@ -68,6 +68,8 @@ Source: "staging\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "staging\fonts\*"; DestDir: "{app}\fonts"; Flags: ignoreversion
 ; The notices of the code built into the exe (Dear ImGui, zstd, ZArchive; tools\package_installer.ps1).
 Source: "staging\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
+; The online co-op add-on (Play together), a program of its own the launcher starts.
+Source: "staging\coop\*"; DestDir: "{app}\coop"; Flags: ignoreversion
 Source: "staging\games\*.exe"; DestDir: "{app}\games"; Flags: ignoreversion skipifsourcedoesntexist
 
 [InstallDelete]

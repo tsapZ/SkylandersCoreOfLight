@@ -118,10 +118,14 @@ void SetCoopAddonPath(const std::filesystem::path& exe) { g_addon_override = exe
 std::filesystem::path CoopAddonPath() {
 #ifdef _WIN32
   std::error_code ec;
-  const std::filesystem::path exe = !g_addon_override.empty()
-                                        ? g_addon_override
-                                        : LocalAppDataDir() / "CoreOfLight" / "coop" / "skylanders_coop.exe";
-  if (std::filesystem::is_regular_file(exe, ec)) return exe;
+  if (!g_addon_override.empty()) {
+    return std::filesystem::is_regular_file(g_addon_override, ec) ? g_addon_override : std::filesystem::path{};
+  }
+  // Next to the launcher (setup and portable ZIP bring it), then the folder of a build of one's own.
+  for (const std::filesystem::path& dir : {SelfExePath().parent_path(), LocalAppDataDir() / "CoreOfLight"}) {
+    const std::filesystem::path exe = dir / "coop" / "skylanders_coop.exe";
+    if (std::filesystem::is_regular_file(exe, ec)) return exe;
+  }
 #endif
   return {};
 }
