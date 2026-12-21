@@ -32,6 +32,7 @@ body:
         - Portal or figures
         - Saves
         - Installer or launcher
+        - Play together (online co-op)
         - Something else
     validations:
       required: true
@@ -39,7 +40,7 @@ body:
     id: what
     attributes:
       label: What happened?
-      description: Where in the game (level, menu), what you did just before, what you saw or heard.
+      description: Where in the game (level, menu), what you did just before, what you saw or heard. With Play together, also whether you were the host or the friend.
     validations:
       required: true
   - type: input
