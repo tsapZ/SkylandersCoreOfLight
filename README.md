@@ -305,7 +305,7 @@ Add the SHA-256 or VirusTotal report link if you have it. [Open an issue](https:
 
 | Part | Issues |
 |---|---|
-| Online co-op out of its beta: more players in more games, more kinds of connections | #94, [docs/play-together.md](docs/play-together.md) |
+| Online co-op out of its beta: more players in more games, more kinds of connections, Linux | #1, [docs/play-together.md](docs/play-together.md) |
 
 The order and what is next: [docs/roadmap.md](docs/roadmap.md).
 
