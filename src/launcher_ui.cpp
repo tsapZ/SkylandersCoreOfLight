@@ -1,6 +1,7 @@
 #include "launcher_ui.h"
 #include "hints.h"
 
+#include <utility>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -663,6 +664,48 @@ void* LauncherUi::TakeStartedProcess() {
   return p;
 }
 
+bool LauncherUi::FilesFree(size_t index) {
+  auto say = [&](const char* de, const char* en) {
+    error_ = german_ ? de : en;
+    error_until_ = ImGui::GetTime() + 6.0;
+  };
+  // Its update running or queued ("Alle aktualisieren"): not while its files are being replaced.
+  if (BeingUpdated(index)) {
+    say("Dieses Spiel wird gerade aktualisiert", "This game is being updated");
+    return false;
+  }
+  if ((index == ImaginatorsIndex() || index == SuperChargersIndex()) && language_import_.running()) {
+    say("Eine Sprache wird gerade eingespielt", "A language is being put in");
+    return false;
+  }
+  if ((index == ImaginatorsIndex() || index == SuperChargersIndex()) && wiiu_figures_.running()) {
+    say("Die Wii-U-Figuren werden gerade eingebaut", "The Wii U figures are being put in");
+    return false;
+  }
+  return true;
+}
+
+bool LauncherUi::DiscReady(size_t index) {
+  auto say = [&](const char* de, const char* en) {
+    error_ = german_ ? de : en;
+    error_until_ = ImGui::GetTime() + 6.0;
+  };
+  switch (found_[index].disc.load()) {
+    case DiscState::kMatches:
+      return true;
+    case DiscState::kMissing:
+      if (!import_.running()) browser_.Open();
+      return false;
+    case DiscState::kOther:
+      say("Diese Disc-Version unterst\xC3\xBCtzt das Spiel nicht (X: eine andere Disc einlesen)",
+          "The game doesn't support this disc version (X: set up another disc)");
+      return false;
+    default:
+      say("Die Disc wird noch gepr\xC3\xBC" "ft", "The disc is still being checked");
+      return false;
+  }
+}
+
 void LauncherUi::Start(size_t index) {
   if (index >= found_.size()) return;
   // A 3DS game from the 3DS screen is starting (its window not up yet) or running: one at a time.
@@ -694,19 +737,7 @@ void LauncherUi::Start(size_t index) {
         "This game isn't installed (its installer from its project)");
     return;
   }
-  // Its update running or queued ("Alle aktualisieren"): not while its files are being replaced.
-  if (BeingUpdated(index)) {
-    say("Dieses Spiel wird gerade aktualisiert", "This game is being updated");
-    return;
-  }
-  if ((index == ImaginatorsIndex() || index == SuperChargersIndex()) && language_import_.running()) {
-    say("Eine Sprache wird gerade eingespielt", "A language is being put in");
-    return;
-  }
-  if ((index == ImaginatorsIndex() || index == SuperChargersIndex()) && wiiu_figures_.running()) {
-    say("Die Wii-U-Figuren werden gerade eingebaut", "The Wii U figures are being put in");
-    return;
-  }
+  if (!FilesFree(index)) return;
   // What the launcher keeps of a game it runs, started here or taken over below.
   auto track = [&](void* process) {
     started_ = process;
@@ -738,20 +769,7 @@ void LauncherUi::Start(size_t index) {
     ask_update_ = int(index);
     return;
   }
-  switch (found_[index].disc.load()) {
-    case DiscState::kMatches:
-      break;
-    case DiscState::kMissing:
-      if (!import_.running()) browser_.Open();
-      return;
-    case DiscState::kOther:
-      say("Diese Disc-Version unterst\xC3\xBCtzt das Spiel nicht (X: eine andere Disc einlesen)",
-          "The game doesn't support this disc version (X: set up another disc)");
-      return;
-    default:
-      say("Die Disc wird noch gepr\xC3\xBC" "ft", "The disc is still being checked");
-      return;
-  }
+  if (!DiscReady(index)) return;
   music_.Stop();
   // The title update's package list in step with the Wii U figures (ImaginatorsRecomp #19): an update set up after
   // them, or the figures put in by an older launcher. Two short reads; a write only when they differ.
@@ -2252,6 +2270,8 @@ bool LauncherUi::DrawUpdateConfirm(float width, float height) {
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     ask_update_ = -1;
+    // Back to picking the game to host, the update runs.
+    coop_host_pick_ = std::exchange(ask_update_to_host_, false);
     if (!BeginInstall(index, true)) {
       error_ = german_ ? "Der Installer lie\xC3\x9F sich nicht starten" : "Could not start the installer";
       error_until_ = ImGui::GetTime() + 6.0;
@@ -2259,7 +2279,11 @@ bool LauncherUi::DrawUpdateConfirm(float width, float height) {
   } else if (no || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
     ask_update_ = -1;
     if (index < update_put_off_.size()) update_put_off_[index] = true;
-    Start(index);
+    if (std::exchange(ask_update_to_host_, false)) {
+      HostGame(index);
+    } else {
+      Start(index);
+    }
   }
   return true;
 }
@@ -2702,6 +2726,15 @@ void LauncherUi::HostGame(size_t game) {
               5.0);
     return;
   }
+  // What would stop the game's start comes now: asked once friends are in, it sent them all home (2026-12-21, a run
+  // with an update waiting).
+  if (!FilesFree(game)) return;
+  if (UpdateAvailable(game) && !install_process_ && game < update_put_off_.size() && !update_put_off_[game]) {
+    ask_update_ = int(game);
+    ask_update_to_host_ = true;
+    return;
+  }
+  if (!DiscReady(game)) return;
   // Friends who can play: one, but Spyro's Adventure with its Third and Fourth player settings on (the game's own
   // settings file, as read at the launcher's start or after its settings) takes two or three: players 3 and 4.
   int friends = 1;
@@ -2714,6 +2747,8 @@ void LauncherUi::HostGame(size_t game) {
   coop_screen_.Host(
       game, found_[game].exe, GameBackground(game),
       [this, game] {
+        // One found while the lobby was open (the check runs in the background) can wait.
+        if (game < update_put_off_.size()) update_put_off_[game] = true;
         Start(game);  // the launcher's usual start: it says why when it can't
         return started_ != nullptr;
       },

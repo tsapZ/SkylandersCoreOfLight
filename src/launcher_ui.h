@@ -78,6 +78,9 @@ class LauncherUi {
 
  private:
   void Start(size_t index);
+  // What can stand in the way of an installed game's start; false says why (DiscReady: or opens the disc browser).
+  bool FilesFree(size_t index);  // no update or import is replacing its files
+  bool DiscReady(size_t index);  // its disc is there and one the game supports
   void OpenSettings(size_t index);
   void DrawCard(size_t index, float x, float y, float w, float h, bool selected);
   // The start screen's background: the chosen card's dashboard picture from its disc, faded over.
@@ -246,6 +249,7 @@ class LauncherUi {
   std::vector<std::string> installed_versions_;
   std::vector<bool> update_put_off_;
   int ask_update_ = -1;
+  bool ask_update_to_host_ = false;  // asked by Play together's Host, which goes on after the answer
   bool UpdateAvailable(size_t index) const;
   bool DrawUpdateConfirm(float width, float height);
   // "Alle aktualisieren" (a colleague's wish, 2026-10-23: six cards one by one was too much):
