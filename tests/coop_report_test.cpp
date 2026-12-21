@@ -55,6 +55,11 @@ int main() {
   Is("ERROR no window with \"Maxmustermann\" in its title", "ERROR no window with");
   Is("ENDED Maxmustermann left", "ENDED other");
   Is("DECODER Maxmustermann", "DECODER other");
+  Is("CRASH 0xC0000005 in ntdll.dll+0x2E3CB, reading 0xFFFFFFFFFFFFFFF8",
+     "CRASH 0xC0000005 in ntdll.dll+0x2E3CB, reading 0xFFFFFFFFFFFFFFF8");
+  Is("CRASH from skylanders_coop.exe+0x1234, KERNEL32.DLL+0x17374", "CRASH from skylanders_coop.exe+0x1234, KERNEL32.DLL+0x17374");
+  Is("CRASH in C:\\Users\\Someone\\x.dll+0x1", "CRASH");
+  Is("CRASH from 192.0.2.7 there", "CRASH");
   Is("CODEC Maxmustermann", "");
   Is("PICTURE Maxmustermann", "");
   // Inside a line that is allowed: an unknown key, or a known one with something else than a number.

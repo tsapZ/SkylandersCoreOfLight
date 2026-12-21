@@ -124,6 +124,18 @@ inline std::string CoopReportLine(std::string_view line) {
     }
     return std::string(tag) + " other";
   }
+  // Where the add-on crashed (its src/crash_line.h): module file names, offsets and the exception's numbers. Only the
+  // characters such a line is made of, so no folder and no address with a port can come along.
+  if (tag == "CRASH") {
+    if (rest.size() > 900) return "CRASH";
+    int dots = 0;
+    for (const char c : rest) {
+      if (!std::isalnum(static_cast<unsigned char>(c)) && std::string_view(" .,+_-").find(c) == std::string_view::npos) return "CRASH";
+      dots = c == '.' ? dots + 1 : c == ' ' ? 0 : dots;
+      if (dots > 2) return "CRASH";  // four numbers with dots: an address, not a module
+    }
+    return std::string(line);
+  }
   if (tag == "WAITING") return "WAITING for the game's window";
   return {};
 }
