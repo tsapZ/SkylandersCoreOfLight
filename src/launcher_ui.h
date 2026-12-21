@@ -349,6 +349,12 @@ class LauncherUi {
   bool repair_disc_ = false;  // the next disc chosen is written again (DiscImport repair)
   DataTransfer data_transfer_;
   bool ask_import_settings_ = false;
+  // Then, when figure files here differ from the file's (#279): replace those too? StartDataImport asks
+  // (DrawImportFiguresQuestion) or starts the import at once.
+  void StartDataImport(bool replace_settings);
+  bool DrawImportFiguresQuestion(float width, float height);
+  bool ask_import_figures_ = false;
+  bool import_replace_settings_ = false;
   // "Share one game's saves" (#161): which game, and whether the figures come along
   // (DrawExportGame; each game's number of saves counted when it opens, -1: not set up); a one-game
   // file's import asks first, its saves replace that game's (DrawOneGameImportQuestion).

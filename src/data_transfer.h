@@ -47,17 +47,19 @@ class DataTransfer {
   void StartExportGame(size_t game, const Found& found, bool figures, bool german);
   // Reads the file's list: false (and the reason in `error`) when it isn't an export of the
   // launcher. Afterwards settings_differ() names the games whose settings file is there already
-  // and differs from the file's.
+  // and differs from the file's, figures_differ() the figure files that do (#279).
   bool PlanImport(const std::filesystem::path& file, const std::vector<Found>& games, bool german,
                   std::string& error);
   const std::vector<std::string>& settings_differ() const { return settings_differ_; }
+  const std::vector<std::string>& figures_differ() const { return figures_differ_; }
   // After PlanImport: the game a one-game file is of (its AllGames index), -1 for a whole export;
   // its saves in the file and the saves of that game there now (the question before the import).
   int one_game() const { return one_game_; }
   size_t one_game_saves() const { return one_game_saves_; }
   size_t one_game_saves_here() const { return one_game_saves_here_; }
-  // Brings the planned file in on a thread of its own; `replace_settings`: those settings too.
-  void StartImport(bool replace_settings);
+  // Brings the planned file in on a thread of its own; `replace_settings`: those settings too;
+  // `replace_figures`: the figures of figures_differ() too, each one here copied into Backups\Figures first.
+  void StartImport(bool replace_settings, bool replace_figures);
   bool running() const { return shared_ && !shared_->done; }
   // What happened, once, when it is done; else empty.
   std::string TakeSummary();
@@ -72,6 +74,7 @@ class DataTransfer {
     bool settings = false;
     std::string game;  // a settings file's game (its name), for the question
     bool save = false;  // a one-game file's save file (replaces what is there, after the backups)
+    std::filesystem::path figures_dir;  // a figure file: the figures folder it goes into (for its backups)
   };
 
  private:
@@ -87,6 +90,7 @@ class DataTransfer {
   std::filesystem::path import_file_;
   std::vector<Item> items_;
   std::vector<std::string> settings_differ_;
+  std::vector<std::string> figures_differ_;  // their names, without the extension
   int one_game_ = -1;
   size_t one_game_saves_ = 0, one_game_saves_here_ = 0;
   std::filesystem::path one_game_exe_;  // that game's exe here (its user data, its saves)

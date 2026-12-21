@@ -1714,6 +1714,7 @@ bool LauncherUi::Draw(float width, float height) {
                        : ask_import_settings_          ? "importquestion"
                        : ask_export_game_              ? "exportgame"
                        : ask_one_game_import_          ? "onegameimport"
+                       : ask_import_figures_           ? "importfigures"
                        : !ask_reimport_.empty()        ? "reimportquestion"
                        : confirm_quit_                 ? "quit"
                        : ask_update_ >= 0              ? "update"
@@ -1990,9 +1991,9 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   const std::string text =
       (german_ ? "Schon mit eigenen Einstellungen auf diesem PC: " : "Already with settings of their own on this PC: ") + games +
       (german_ ? ". Durch die aus der Datei ersetzen? Die jetzigen bleiben als Kopie daneben. Alles andere kommt so "
-                 "oder so dazu, ohne etwas zu \xC3\xBC" "berschreiben."
+                 "oder so dazu, ohne etwas ungefragt zu \xC3\xBC" "berschreiben."
                : ". Replace them with the ones from the file? The ones there now stay as a copy beside them. "
-                 "Everything else comes in either way, without overwriting anything.");
+                 "Everything else comes in either way, and nothing is overwritten without asking.");
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -2008,10 +2009,72 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   ImGui::End();
   if (replace || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     ask_import_settings_ = false;
-    data_transfer_.StartImport(true);
+    StartDataImport(true);
   } else if (keep || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
     ask_import_settings_ = false;
-    data_transfer_.StartImport(false);
+    StartDataImport(false);
+  }
+  return true;
+}
+
+void LauncherUi::StartDataImport(bool replace_settings) {
+  import_replace_settings_ = replace_settings;
+  ask_import_figures_ = !data_transfer_.figures_differ().empty();
+  if (!ask_import_figures_) data_transfer_.StartImport(replace_settings, false);
+}
+
+// The figures here that differ from the file's (#279): someone who plays on two devices wants the levels and gold of
+// the other one with its save. Yours go into Backups\Figures first.
+bool LauncherUi::DrawImportFiguresQuestion(float width, float height) {
+  const float u = UiScale(width, height);
+  ImGui::SetNextWindowPos({0, 0});
+  ImGui::SetNextWindowSize({width, height});
+  ImGui::Begin("importfigures", nullptr,
+               ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground |
+                   ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus |
+                   ImGuiWindowFlags_NoNav);
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  DrawBackdrop(dl, width, height, {});
+  const float bw = 720 * u, bh = 290 * u;
+  const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
+  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
+  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  const char* title = german_ ? "Skylander ersetzen?" : "Replace your Skylanders?";
+  Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
+  const std::vector<std::string>& names = data_transfer_.figures_differ();
+  std::string some;
+  for (size_t i = 0; i < names.size() && i < 3; ++i) some += (i ? ", " : "") + names[i];
+  if (names.size() > 3) some += ", ...";
+  const std::string text =
+      (german_ ? "In der Datei anders als hier: " : "Different in the file: ") + std::to_string(names.size()) + " (" + some + "). " +
+      (german_ ? "Durch die aus der Datei ersetzen, mit deren Level, Gold und Upgrades? Deine kommen vorher in die "
+                 "Backups, das Portal-Men\xC3\xBC im Spiel kann sie zur\xC3\xBC" "ckholen."
+               : "Replace them with the ones from the file, with their level, gold and upgrades? Yours are backed up "
+                 "first, and the portal menu in the game can put them back.");
+  dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
+  const ImGuiIO& io = ImGui::GetIO();
+  auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
+    const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
+    const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
+    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
+    return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+  };
+  const bool replace = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Ersetzen" : "Replace");
+  const bool keep = button(b.x - 330 * u, "B", Rgba(200, 60, 60), german_ ? "Meine behalten" : "Keep mine");
+  ImGui::End();
+  if (replace || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
+    // Not while a game runs: it would write the Skylander on its portal back over the file's.
+    if (!running_key_.empty()) {
+      ShowToast(german_ ? "Schlie\xC3\x9F" "e zuerst das Spiel." : "Close the game first.", 8.0);
+      return true;
+    }
+    ask_import_figures_ = false;
+    data_transfer_.StartImport(import_replace_settings_, true);
+  } else if (keep || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+    ask_import_figures_ = false;
+    data_transfer_.StartImport(import_replace_settings_, false);
   }
   return true;
 }
@@ -2137,10 +2200,10 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   char text[400];
   std::snprintf(text, sizeof(text),
                 german_ ? "In der Datei: %zu Spielst\xC3\xA4nde. Sie ersetzen deine %zu; deine kommen vorher in die "
-                          "Kopien (RT auf der Karte holt einen zur\xC3\xBC" "ck). Figuren aus der Datei kommen dazu, "
-                          "ohne etwas zu \xC3\xBC" "berschreiben."
+                          "Kopien (RT auf der Karte holt einen zur\xC3\xBC" "ck). Bevor eine deiner Figuren ersetzt "
+                          "wird, fragt der Launcher."
                         : "In the file: %zu saves. They replace your %zu; yours go into the copies first (RT on the "
-                          "card puts one back). Figures in the file come in without overwriting anything.",
+                          "card puts one back). You're asked before any of your figures is replaced.",
                 data_transfer_.one_game_saves(), data_transfer_.one_game_saves_here());
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text, nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
@@ -2163,7 +2226,7 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
                     (german_ ? "." : " first."),
                 8.0);
     } else {
-      data_transfer_.StartImport(false);
+      StartDataImport(false);
     }
   } else if (back || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
     ask_one_game_import_ = false;
@@ -3363,6 +3426,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   if (ask_import_settings_) return DrawImportQuestion(width, height);
   if (ask_export_game_) return DrawExportGame(width, height);
   if (ask_one_game_import_) return DrawOneGameImportQuestion(width, height);
+  if (ask_import_figures_) return DrawImportFiguresQuestion(width, height);
   if (!ask_reimport_.empty()) return DrawReimportQuestion(width, height);
   if (confirm_quit_) return DrawQuitConfirm(width, height);
   if (wiiu_remove_) return DrawWiiuRemove(width, height);
@@ -3382,7 +3446,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
         } else if (!data_transfer_.settings_differ().empty()) {
           ask_import_settings_ = true;
         } else {
-          data_transfer_.StartImport(false);
+          StartDataImport(false);
         }
       } else if (browse_for_language_ || IsImaginatorsPs3Disc(chosen)) {
         TakeLanguageDisc(chosen);
