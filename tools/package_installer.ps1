@@ -51,7 +51,7 @@ $dc = "thirdparty\libdatachannel"
 foreach ($l in @(@("$dc\LICENSE", "libdatachannel.txt"), @("$dc\deps\libjuice\LICENSE", "libjuice.txt"),
                  @("$dc\deps\libsrtp\LICENSE", "libsrtp.txt"), @("$dc\deps\plog\LICENSE", "plog.txt"),
                  @("$dc\deps\usrsctp\LICENSE.md", "usrsctp.txt"), @("thirdparty\mbedtls\LICENSE", "mbedtls.txt"),
-                 @("thirdparty\opus\COPYING", "opus.txt"))) {
+                 @("thirdparty\opus\COPYING", "opus.txt"), @("thirdparty\sdl3\LICENSE.txt", "sdl3.txt"))) {
   $from = Join-Path $coop $l[0]
   if (-not (Test-Path $from)) { throw "$from is missing: git submodule update --init --recursive" }
   Copy-Item $from (Join-Path $staging "licenses\$($l[1])")
