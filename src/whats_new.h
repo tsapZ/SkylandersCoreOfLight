@@ -12,12 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Play together (beta): online co-op from PC to PC. One PC runs the game, friends join with a code, their own controller and their own Skylanders. Press the left stick or C on the start screen.",
-     "Zusammen spielen (Beta): Online-Koop von PC zu PC. Das Spiel l\xC3\xA4uft auf einem PC, Freunde kommen mit einem Code, ihrem Controller und ihren eigenen Skylanders dazu. Linker Stick oder C auf dem Startbildschirm."},
-    {"The host chooses the picture quality with X: automatic, or up to 10, 15, 25 or 40 Mbit/s for each friend.",
-     "Der Gastgeber w\xC3\xA4hlt mit X die Bildqualit\xC3\xA4t: automatisch oder bis zu 10, 15, 25 oder 40 Mbit/s pro Freund."},
-    {"Report a problem now says how a co-op session ran, without names, addresses or codes.",
-     "Problem melden sagt jetzt auch, wie eine Koop-Runde lief, ohne Namen, Adressen oder Codes."},
+    {"Play together: PlayStation, Switch and most other controllers now work for the friend who joins, without DS4Windows.",
+     "Zusammen spielen: PlayStation-, Switch- und die meisten anderen Controller gehen jetzt auch bei dem Freund, der dazukommt, ohne DS4Windows."},
+    {"It now says when no controller is found, or when a recording program keeps the graphics card's video encoder busy.",
+     "Es sagt jetzt, wenn kein Controller gefunden wird oder ein Aufnahmeprogramm den Video-Encoder der Grafikkarte belegt."},
+    {"Fixed: the friend's window could crash at the end of a session.",
+     "Behoben: Das Fenster des Freundes konnte am Ende einer Runde abst\xC3\xBCrzen."},
 };
 
 }  // namespace coreoflight
