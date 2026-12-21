@@ -1,4 +1,6 @@
 #include "coop_ui.h"
+
+#include "coop_report.h"
 #include "coop_seats.h"
 
 #include <algorithm>
@@ -133,6 +135,8 @@ std::filesystem::path CoopAddonPath() {
 // The running add-on: its process with stdin and stdout as pipes, a thread reading its lines (coop_probe's
 // lines: JOIN/REPLY <code>, WAITING, CONNECTED ..., CHECK ..., ENDED <why>, ERROR <text>).
 struct CoopScreen::Addon {
+  int slot = 0;           // which friend's, for the log (set before Start)
+  int rate_lines = 0;     // the reader's thread only
   std::mutex mutex;
   std::string code;       // ours to send (JOIN on the host, REPLY on the guest)
   bool waiting = false;   // the host waits for the game's window
@@ -151,6 +155,12 @@ struct CoopScreen::Addon {
   std::thread reader;
 
   void OnLine(const std::string& line) {
+    // Into the launcher's log, for a problem report: the numbers only (coop_report.h). A bad line cuts its rate over
+    // and over: the first cuts say enough.
+    if (const std::string kept = CoopReportLine(line); !kept.empty()) {
+      const bool cut = kept.rfind("RATE ", 0) == 0;
+      if (!cut || ++rate_lines <= 40) HubLog("coop add-on " + std::to_string(slot + 1) + ": " + kept);
+    }
     std::lock_guard lock(mutex);
     if (line.rfind("JOIN ", 0) == 0 || line.rfind("REPLY ", 0) == 0) {
       code = line.substr(line.find(' ') + 1);
@@ -415,6 +425,7 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   std::erase_if(leaving_, [slot](const auto& l) { return l->slot == slot; });
   copied_[slot].clear();
   addons_[slot] = std::make_unique<Addon>();
+  addons_[slot]->slot = slot;
   std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
   if (show_me_) args += MeOption();
   if (host && mbit_ > 0) args += L" --kbps=" + std::to_wstring(mbit_ * 1000);

@@ -1,0 +1,122 @@
+#pragma once
+
+// What of the co-op add-on's output may go into the launcher's log, and with it into a problem report: the numbers that
+// say how a session ran, never who played. A list of what is allowed, not of what is not: a line, a key or a value
+// that isn't known here is left out, so a new line in the add-on can't bring a name, an address, a connection code or
+// a path along. Header only, so tests/coop_report_test.cpp needs nothing else.
+
+#include <algorithm>
+#include <cctype>
+#include <iterator>
+#include <string>
+#include <string_view>
+
+namespace coreoflight {
+
+// "1080", "-3", "12.5", "118/120", "1920x1080": at most seven digits in a row and one dot, so no IP address, port pair
+// or code passes.
+inline bool CoopReportNumber(std::string_view v) {
+  if (v.empty() || v.size() > 15) return false;
+  int digits = 0, dots = 0, parts = 0;
+  for (size_t i = 0; i < v.size(); ++i) {
+    const char c = v[i];
+    if (c >= '0' && c <= '9') {
+      if (++digits > 7) return false;
+      continue;
+    }
+    if (c == '-' && i == 0) continue;
+    if (digits == 0) return false;
+    if (c == '.' && ++dots > 1) return false;
+    if ((c == '/' || c == 'x') && ++parts > 1) return false;
+    if (c != '.' && c != '/' && c != 'x') return false;
+    digits = 0;
+  }
+  return digits > 0;
+}
+
+// The line for the log, empty when nothing of it may go there.
+inline std::string CoopReportLine(std::string_view line) {
+  const size_t space = line.find(' ');
+  const std::string_view tag = line.substr(0, space);
+  const std::string_view rest = space == std::string_view::npos ? std::string_view{} : line.substr(space + 1);
+  auto has = [&](std::string_view what) { return rest.find(what) != std::string_view::npos; };
+
+  // Numbers: "key=value" words with a known key.
+  static constexpr std::string_view kNumbers[] = {"CHECK", "RATE", "RATECTL", "RTT", "VIDEO", "LOOP",
+                                                  "CAPTURED", "AUDIO", "GUEST", "TUNING"};
+  static constexpr std::string_view kKeys[] = {
+      "rtt", "shown", "latency", "kbps", "start", "t", "target", "from", "queue", "frame_loss", "packet_loss",
+      "arrived_kbps", "changes", "min", "mean", "last", "n", "got", "median", "p95", "max", "frames", "sent",
+      "encode_median", "decode_median", "latency_median", "latency_p95", "latency_max", "keyframes", "send", "transit",
+      "tick_late_median", "tick_late_p95", "ping_max", "picture_max", "lock_max", "encode_max", "send_max", "slow",
+      "arrived", "replaced", "callback_max", "heard", "decoded", "sound", "first", "no_channel", "drops", "lost",
+      "nacked", "resent", "profile"};
+  if (std::find(std::begin(kNumbers), std::end(kNumbers), tag) != std::end(kNumbers)) {
+    std::string out;
+    size_t at = 0;
+    while (at < rest.size()) {
+      size_t end = rest.find(' ', at);
+      if (end == std::string_view::npos) end = rest.size();
+      const std::string_view word = rest.substr(at, end - at);
+      const size_t eq = word.find('=');
+      if (eq != std::string_view::npos &&
+          std::find(std::begin(kKeys), std::end(kKeys), word.substr(0, eq)) != std::end(kKeys) &&
+          CoopReportNumber(word.substr(eq + 1))) {
+        out += ' ';
+        out += word;
+      }
+      at = end + 1;
+    }
+    if (tag == "CHECK" && rest.ends_with("-> ok")) out += " ok";
+    if (tag == "CHECK" && rest.ends_with("-> slow")) out += " slow";
+    if (tag == "TUNING" && has("codec=hevc")) out += " codec=hevc";
+    if (tag == "TUNING" && has("codec=h264")) out += " codec=h264";
+    if (tag == "RATE" && rest.starts_with("local network")) out += " local network";
+    return out.empty() ? out : std::string(tag) + out;
+  }
+
+  if (tag == "PICTURE") {  // "PICTURE 1920x1080 in 1920x1088"
+    const std::string_view size = rest.substr(0, rest.find(' '));
+    return CoopReportNumber(size) ? "PICTURE " + std::string(size) : std::string();
+  }
+  if (tag == "CODEC") {
+    return rest == "H.265" || rest == "H.264" ? "CODEC " + std::string(rest) : std::string();
+  }
+  // Whose video chip, not the driver's own text.
+  if (tag == "ENCODER" || tag == "DECODER") {
+    const char* maker = has("AMD")                       ? "AMD"
+                        : has("NVIDIA")                  ? "NVIDIA"
+                        : has("Intel")                   ? "Intel"
+                        : has("Microsoft") || has("MFT") ? "Microsoft"
+                                                         : "other";
+    return std::string(tag) + " " + maker + (has("(hardware)") ? " hardware" : "");
+  }
+  // How the two PCs reached each other: the kind of each end's address, never the address.
+  if (tag == "CONNECTED") {
+    std::string out = "CONNECTED";
+    size_t at = 0;
+    while (at < rest.size()) {
+      size_t end = rest.find(' ', at);
+      if (end == std::string_view::npos) end = rest.size();
+      const std::string_view kind = rest.substr(at, end - at).substr(0, rest.substr(at, end - at).find(':'));
+      if (kind == "host" || kind == "srflx" || kind == "prflx" || kind == "relay") out += " " + std::string(kind);
+      at = end + 1;
+    }
+    return out;
+  }
+  // Why it ended, or what went wrong: the add-on's own sentences only, the start of one is enough.
+  if (tag == "ENDED" || tag == "ERROR") {
+    static constexpr std::string_view kReasons[] = {
+        "connection failed", "connection closed", "by the launcher", "the game's window closed",
+        "the host ended the session", "the window closed", "no connection", "no window with",
+        "no local description", "both play their own copy of the game", "figure", "game link", "check"};
+    for (const std::string_view reason : kReasons) {
+      if (rest.starts_with(reason)) return std::string(tag) + " " + std::string(reason);
+    }
+    return std::string(tag) + " other";
+  }
+  if (tag == "WAITING") return "WAITING for the game's window";
+  return {};
+}
+
+}  // namespace coreoflight

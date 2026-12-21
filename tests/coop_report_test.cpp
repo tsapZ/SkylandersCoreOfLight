@@ -1,0 +1,62 @@
+// What of the co-op add-on's lines reaches the launcher's log (coop_report.h): the numbers, and nothing about who
+// played. All names, addresses and codes here are made up.
+
+#include <cstdio>
+#include <string>
+
+#include "coop_report.h"
+
+using coreoflight::CoopReportLine;
+
+static int failed = 0;
+
+static void Is(const char* line, const char* want) {
+  const std::string got = CoopReportLine(line);
+  if (got == want) return;
+  std::printf("FAIL \"%s\"\n  got  \"%s\"\n  want \"%s\"\n", line, got.c_str(), want);
+  ++failed;
+}
+
+int main() {
+  // What a report needs.
+  Is("CHECK rtt=23 shown=118/120 latency=41 kbps=5800 -> ok", "CHECK rtt=23 shown=118/120 latency=41 kbps=5800 ok");
+  Is("CHECK rtt=210 shown=3/120 latency=400 kbps=900 -> slow",
+     "CHECK rtt=210 shown=3/120 latency=400 kbps=900 slow");
+  Is("RTT n=601 got=601 median=0.19 p95=0.23 max=0.40", "RTT n=601 got=601 median=0.19 p95=0.23 max=0.40");
+  Is("RATE cut t=12.5 target=3000 from=6000 queue=80.1 frame_loss=0.020 packet_loss=0.010 arrived_kbps=2900 cut",
+     "RATE t=12.5 target=3000 from=6000 queue=80.1 frame_loss=0.020 packet_loss=0.010 arrived_kbps=2900");
+  Is("RATECTL changes=8 min=5000 mean=7174 last=5130 (--no-rate-control turns it off)",
+     "RATECTL changes=8 min=5000 mean=7174 last=5130");
+  Is("PICTURE 1920x1080 in 1920x1088", "PICTURE 1920x1080");
+  Is("ENCODER AMDh265Encoder (hardware)", "ENCODER AMD hardware");
+  Is("CODEC H.265", "CODEC H.265");
+  Is("ENDED the host ended the session", "ENDED the host ended the session");
+  Is("ENDED connection failed", "ENDED connection failed");
+
+  // What never goes along.
+  Is("CONNECTED 16 host:192.0.2.17:65167 srflx:203.0.113.9:50000", "CONNECTED host srflx");
+  Is("CONNECTED 16 prflx:[2001:db8::17]:65167 relay:203.0.113.9:50000", "CONNECTED prflx relay");
+  Is("JOIN SKY1-abcdefghijklmnopqrstuvwxyz0123456789", "");
+  Is("REPLY SKY1-abcdefghijklmnopqrstuvwxyz0123456789", "");
+  Is("PEER 416 0 4d61786d75737465726d616e6e", "");
+  Is("FIGURE PICKED Sparky's Spyro", "");
+  Is("CAPTURE Maxmustermann's game", "");
+  Is("SOUND process 1234", "");
+  Is("OWNGAME Maxmustermann", "");
+  Is("something nobody knows yet", "");
+  Is("", "");
+  Is("ERROR can't read C:\\Users\\Maxmustermann\\Figures\\Sparky.bin", "ERROR other");
+  Is("ERROR figure: C:\\Users\\Maxmustermann\\Figures\\Sparky.bin", "ERROR figure");
+  Is("ERROR no window with \"Maxmustermann\" in its title", "ERROR no window with");
+  Is("ENDED Maxmustermann left", "ENDED other");
+  Is("DECODER Maxmustermann", "DECODER other");
+  Is("CODEC Maxmustermann", "");
+  Is("PICTURE Maxmustermann", "");
+  // Inside a line that is allowed: an unknown key, or a known one with something else than a number.
+  Is("VIDEO frames=10 name=Maxmustermann kbps=192.0.2.17 shown=Maxmustermann", "VIDEO frames=10");
+  Is("GUEST frames=10 sound=203.0.113.9:50000 lost=12345678901234", "GUEST frames=10");
+  Is("RATE Maxmustermann", "");
+
+  std::printf(failed ? "%d failed\n" : "all good\n", failed);
+  return failed != 0;
+}
