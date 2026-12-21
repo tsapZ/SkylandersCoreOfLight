@@ -3393,7 +3393,12 @@ bool LauncherUi::DrawScreens(float width, float height) {
   if (coop_screen_.is_open()) {
     coop_screen_.SetAnimations(hub_.animations);
     coop_screen_.SetShowMe(hub_.coop_show_me);
+    coop_screen_.SetMbit(hub_.coop_mbit);
     coop_screen_.Draw(width, height);
+    if (coop_screen_.mbit() != hub_.coop_mbit) {
+      hub_.coop_mbit = coop_screen_.mbit();
+      WriteGameSetting(HubSettingsFile(), "Hub", "coop_mbit", "int", std::to_string(hub_.coop_mbit));
+    }
     if (coop_screen_.show_me() != hub_.coop_show_me) {
       hub_.coop_show_me = coop_screen_.show_me();
       WriteGameSetting(HubSettingsFile(), "Hub", "coop_show_me", "bool", hub_.coop_show_me ? "true" : "false");

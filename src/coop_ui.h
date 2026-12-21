@@ -39,6 +39,11 @@ class CoopScreen {
   // switches it, the launcher keeps it (show_me after Draw).
   void SetShowMe(bool on) { show_me_ = on; }
   bool show_me() const { return show_me_; }
+  // Hosting: the most Mbit/s the picture takes for each friend (the add-on's --kbps=), 0 = its own choice (6 online,
+  // 20 on one network). The add-on goes below it by itself on a slow line. X on the Host / Join screen steps through
+  // kMbitSteps, the launcher keeps it (mbit after Draw), as above.
+  void SetMbit(int mbit) { mbit_ = mbit; }
+  int mbit() const { return mbit_; }
   // The start screen's "Play together" (its button, L3 / C): Host or Join first, with no game yet (the owner,
   // 2026-12-13: the host picks the game after, the guest none). A running add-on shows where it is.
   void OpenTogether(std::filesystem::path background);
@@ -183,6 +188,8 @@ class CoopScreen {
   double leave_until_ = 0;  // host: B was pressed once with friends in the lobby; a second press until then ends it
   bool animations_ = true;
   bool show_me_ = true;
+  int mbit_ = 0;
+  static int NextMbit(int mbit);  // the next of kMbitSteps, 0 after the last
   std::unique_ptr<SeatRow> seats_;
   int seats_frame_ = -10;  // the last frame the seats were drawn in
   bool seats_anew_ = false;  // shown over the game again: no frame was drawn meanwhile, so seats_frame_ can't tell

@@ -89,6 +89,9 @@ HubSettings LoadHubSettings() {
   s.old_data_kept = IsOn(get("old_data_kept"), s.old_data_kept);
   s.ds3_folder = Unescaped(get("ds3_folder"));
   s.coop_show_me = IsOn(get("coop_show_me"), s.coop_show_me);
+  if (const std::string v = get("coop_mbit"); !v.empty() && std::all_of(v.begin(), v.end(), ::isdigit) && v.size() < 4) {
+    s.coop_mbit = std::clamp(std::stoi(v), 0, 40);
+  }
   for (int p = 0; p < 2; ++p) {
     const std::string v = get(p == 0 ? "pad_rumble_p1" : "pad_rumble_p2");
     if (!v.empty() && v.size() < 4 && std::all_of(v.begin(), v.end(), ::isdigit)) {

@@ -413,6 +413,7 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   addons_[slot] = std::make_unique<Addon>();
   std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
   if (show_me_) args += MeOption();
+  if (host && mbit_ > 0) args += L" --kbps=" + std::to_wstring(mbit_ * 1000);
   // Friend 2 and 3: their own pad block, players 3 and 4 (SkylandersCoop --slot). Slot 0 without it, as before.
   if (host && slot > 0) args += L" --slot=" + std::to_wstring(slot);
   // The lobby starts the game by hand once everyone is in: a connected friend's add-on waits for its window meanwhile
@@ -435,7 +436,8 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   mode_ = host ? Mode::kHost : Mode::kJoin;
   // No file name: logs go into public reports.
   HubLog(std::string("coop: add-on started, ") +
-         (host ? (slot ? "host, friend " + std::to_string(slot + 1) : std::string("host"))
+         (host ? (slot ? "host, friend " + std::to_string(slot + 1) : std::string("host")) +
+                     (mbit_ > 0 ? ", up to " + std::to_string(mbit_) + " Mbit/s" : std::string(", Mbit/s automatic"))
                : std::string(figure_no_save_ ? "join, figures not saved" : "join, figures saved")));
 }
 
@@ -676,6 +678,13 @@ void CoopScreen::Draw(float width, float height) {
   if (mode_ == Mode::kChoose) {
     DrawChoice(width, band_bottom + 34 * u, bottom, u, back);
     hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose"});
+    if (choice_ == 0) {  // only the host sends a picture
+      if (Pressed(ImGuiKey_GamepadFaceLeft, ImGuiKey_X)) mbit_ = NextMbit(mbit_);
+      const std::string most = std::to_string(mbit_) + " Mbit/s";
+      hints.push_back({"X", "X", Rgba(60, 120, 220),
+                       german_ ? (mbit_ ? "Bildqualit\xC3\xA4t: bis " + most : "Bildqualit\xC3\xA4t: automatisch")
+                               : (mbit_ ? "Picture quality: up to " + most : "Picture quality: automatic")});
+    }
     if (Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_Y)) show_me_ = !show_me_;
     hints.push_back({"Y", "Y", Rgba(220, 180, 40),
                      german_ ? (show_me_ ? "Mein Name und Bild: sichtbar" : "Mein Name und Bild: aus")
@@ -709,6 +718,14 @@ void CoopScreen::Draw(float width, float height) {
 
 // Host or Join: two wide cards side by side (stacked when the window is narrow, handheld mode), each with a picture:
 // the game that runs here, or a portal with the light of someone else's.
+int CoopScreen::NextMbit(int mbit) {
+  static constexpr int kMbitSteps[] = {10, 15, 25, 40};
+  for (int step : kMbitSteps) {
+    if (step > mbit) return step;
+  }
+  return 0;
+}
+
 void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool back) {
   const ImGuiIO& io = ImGui::GetIO();
   ImDrawList* dl = ImGui::GetWindowDrawList();
