@@ -21,7 +21,7 @@ Native Windows ports, no emulator, made for a controller.
 </p>
 
 <p>
-<sub><a href="#the-six-games">The games</a> · <a href="#screenshots">Screenshots</a> · <a href="#getting-started">Getting started</a> · <a href="#controls">Controls</a> · <a href="#help">Help</a> · <a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose">Report a problem</a> · <a href="https://discord.gg/H86sdTmWG7">Discord</a></sub>
+<sub><a href="#the-six-games">The games</a> · <a href="#how-fast-it-runs">Speed</a> · <a href="#screenshots">Screenshots</a> · <a href="#getting-started">Getting started</a> · <a href="#controls">Controls</a> · <a href="#help">Help</a> · <a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose">Report a problem</a> · <a href="https://discord.gg/H86sdTmWG7">Discord</a></sub>
 </p>
 
 </div>
@@ -41,7 +41,7 @@ asks for a Skylander, the portal menu opens by itself.
 **What it does:**
 
 - **Your real portal and figures work**, as on the console: plug in a Portal of Power and the games read your figures and save their progress on them. No figures? The portal menu holds every one, and both work together too.
-- **Sharper and smoother than the console:** up to 3x the console's 720p, 60 FPS and more, a settings menu in every game. On a Ryzen 5 5600 with a Radeon RX 6800 XT (32 GB RAM, Windows 11) all six hold 60 FPS at 2x (1440p); without the cap their hubs run at 87 to 142 FPS at 2x.
+- **Sharper and smoother than the console:** up to 3x the console's 720p, 60 FPS and more, a settings menu in every game. On a Ryzen 5 5600 with a Radeon RX 6800 XT (32 GB RAM, Windows 11) all six hold 60 FPS at 2x (1440p); [more numbers](#how-fast-it-runs).
 - **Native Windows ports, not an emulator:** the games' code is recompiled for the PC. No game data comes with it; the launcher takes it from your own Xbox 360 discs.
 - **Online co-op (beta):** the game runs on one PC, friends join over the internet with their own controller and their
   own Skylanders. Windows only for now. [How it works](docs/play-together.md)
@@ -97,6 +97,35 @@ All six share one portal and one settings menu:
 - **quick swap** back to the Skylander you played before, with one button
 - **Extras:** no health loss and full gold, off by default, and *Show cheats* hides them all
 - **Discord status:** the game and the Skylander you play, on by default, F4 > Game turns it off
+
+<br>
+
+## How fast it runs
+
+**My PC**, a Ryzen 5 5600 with a Radeon RX 6800 XT, 32 GB RAM and Windows 11. All six hold 60 FPS at 2x (1440p).
+With the frame limit off, their hubs run at this speed at 2x (measured in November 2026):
+
+| Spyro's Adventure | Giants | Swap Force | Trap Team | SuperChargers | Imaginators |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 173 FPS | 137 FPS | 135 FPS | 133 FPS | 190 FPS | 140 FPS |
+
+**Players' PCs**, from the logs in their problem reports since December 2026:
+
+| Graphics | Resolution | Typical FPS | Frame limit |
+|---|---|---|---|
+| GeForce RTX 4070 Ti SUPER | 3x (4K) | Trap Team 124 | 165 |
+| GeForce RTX 3060 Ti | 2x (1440p) | Giants 120, Imaginators 119, SuperChargers 118, Swap Force 118 | 120 |
+| GeForce GTX 1660 SUPER | 2x (1440p) | SuperChargers 94 to 140, Imaginators 102, Giants 91 | 144 |
+| GeForce GTX 1650 SUPER | 2x (1440p) | Spyro's Adventure 55 | 60 |
+| Radeon RX 570 | 2x (1440p) | Spyro's Adventure 46, Trap Team 34 | 60 |
+| GeForce GTX 1650 | 1x (720p) | Spyro's Adventure 55 to 60 | 60 |
+| Intel Arc (Core Ultra 7 155H) | 1x (720p) | Spyro's Adventure 51 to 54 | 60 |
+| Intel Iris Xe (Core i5-1135G7) | 1x (720p) | Swap Force 47 | 60 |
+| Steam Deck | 1x (720p) | SuperChargers 53 to 60, Spyro's Adventure 35 | 60 |
+| Intel HD 520 (Core i3-6006U) | 1x (720p) | Spyro's Adventure 20 | 60 |
+
+Take the second table as a rough guide: most rows are one or two PCs, loading screens and menus count too, and people
+send reports when something is wrong. A game can't be faster than its frame limit. If yours is slow, try 1x first.
 
 <br>
 
