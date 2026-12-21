@@ -608,8 +608,15 @@ void CoopScreen::HostGameEnded() {
   if (!hosting()) return;
   // The add-ons see the game's window go and end by themselves; asked to as well, so that nobody's friend sees a
   // dropped connection. One still waiting for a reply code has nobody to tell.
+  // One that saw the window go first (its ENDED is there already) still needs the half second for its closing numbers,
+  // which a problem report wants (2026-12-21: ended right here, the report had none of a normal session's).
   for (int slot = 0; slot < kFriendSlots; ++slot) {
-    if (InSlot(slot)) SayGoodbye(slot);
+    bool played = false;
+    if (const auto& a = addons_[slot]) {
+      std::lock_guard lock(a->mutex);
+      played = a->connected;
+    }
+    if (played) SayGoodbye(slot);
   }
   StopAddon();
   returning_slot_ = -1;
