@@ -350,13 +350,13 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   import_data.cvar = "import_data";
   import_data.en = "Import my data";
   import_data.de = "Meine Daten importieren";
-  import_data.help_en = "Pick the file from \"Export my data\". What's already here stays: nothing is overwritten. "
-                        "Only when a game has settings of its own here already, you're asked whether the file's "
-                        "replace them. A file from \"Share one game's saves\" replaces that game's saves, after "
+  import_data.help_en = "Pick the file from \"Export my data\". Saves that are already here stay. When your settings or "
+                        "Skylanders differ from the file's, you're asked whether to replace them; Skylanders are "
+                        "copied into the backups first. A file from \"Share one game's saves\" replaces that game's saves, after "
                         "you say so; yours are copied into the backups first.";
-  import_data.help_de = "W\xC3\xA4hle die Datei aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C. Was schon da "
-                        "ist, bleibt: Nichts wird \xC3\xBC" "berschrieben. Nur wenn ein Spiel hier schon eigene "
-                        "Einstellungen hat, wirst du gefragt, ob die aus der Datei sie ersetzen. Eine Datei aus "
+  import_data.help_de = "W\xC3\xA4hle die Datei aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C. Spielst\xC3\xA4nde, "
+                        "die schon da sind, bleiben. Sind Einstellungen oder Skylander hier anders als in der Datei, "
+                        "wirst du gefragt, ob sie ersetzt werden; Skylander werden vorher gesichert. Eine Datei aus "
                         "\xE2\x80\x9ESpielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C ersetzt die Spielst\xC3\xA4nde "
                         "dieses Spiels, wenn du es sagst; deine werden vorher gesichert.";
   import_data.type = "action";
