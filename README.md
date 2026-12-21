@@ -21,7 +21,7 @@ Native Windows ports, no emulator, made for a controller.
 </p>
 
 <p>
-<sub><a href="#screenshots">Screenshots</a> · <a href="#getting-started">Getting started</a> · <a href="#the-six-games">The games</a> · <a href="#controls">Controls</a> · <a href="#help">Help</a> · <a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose">Report a problem</a> · <a href="https://discord.gg/H86sdTmWG7">Discord</a></sub>
+<sub><a href="#the-six-games">The games</a> · <a href="#screenshots">Screenshots</a> · <a href="#getting-started">Getting started</a> · <a href="#controls">Controls</a> · <a href="#help">Help</a> · <a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose">Report a problem</a> · <a href="https://discord.gg/H86sdTmWG7">Discord</a></sub>
 </p>
 
 </div>
@@ -43,11 +43,60 @@ asks for a Skylander, the portal menu opens by itself.
 - **Your real portal and figures work**, as on the console: plug in a Portal of Power and the games read your figures and save their progress on them. No figures? The portal menu holds every one, and both work together too.
 - **Sharper and smoother than the console:** up to 3x the console's 720p, 60 FPS and more, a settings menu in every game. On a Ryzen 5 5600 with a Radeon RX 6800 XT (32 GB RAM, Windows 11) all six hold 60 FPS at 2x (1440p); without the cap their hubs run at 87 to 142 FPS at 2x.
 - **Native Windows ports, not an emulator:** the games' code is recompiled for the PC. No game data comes with it; the launcher takes it from your own Xbox 360 discs.
+- **Online co-op (beta):** the game runs on one PC, friends join over the internet with their own controller and their
+  own Skylanders. Windows only for now. [How it works](docs/play-together.md)
 - **Everything in one place:** your figures, saves and achievements, with older versions to go back to.
 
 > Unofficial fan project. Not affiliated with or endorsed by Activision, Toys for Bob or Vicarious
 > Visions. It ships no game data and no artwork: the pictures, texts and music it shows come from
 > your own discs.
+
+<br>
+
+## The six games
+
+<p align="center">
+<a href="https://github.com/tsapZ/SSARecomp"><img src=".github/images/cards/ssa.svg" width="32%" alt="Spyro's Adventure (2011): 28 of 28 story levels run, played by hand: finished (story and Heroic Challenges). Online co-op: 2 to 4 players"></a>
+<a href="https://github.com/tsapZ/GiantsRecomp"><img src=".github/images/cards/giants.svg" width="32%" alt="Giants (2012): 24 of 24 story levels run, played by hand: final level (up to the final level, with the arenas). Online co-op: 2 players"></a>
+<a href="https://github.com/tsapZ/SwapForceRecomp"><img src=".github/images/cards/sf.svg" width="32%" alt="Swap Force (2013): 18 of 18 story levels run, played by hand: final level (up to the final level, with swappers). Online co-op: 2 players"></a>
+<a href="https://github.com/tsapZ/TrapTeamRecomp"><img src=".github/images/cards/tt.svg" width="32%" alt="Trap Team (2014): 23 of 23 story levels run, played by hand: most of it (17 of 18 chapters, traps and villains). Online co-op: 2 players"></a>
+<a href="https://github.com/tsapZ/SuperChargersRecomp"><img src=".github/images/cards/sc.svg" width="32%" alt="SuperChargers (2015): 14 of 14 story levels run, played by hand: first levels (the first levels and the Academy). Online co-op: 2 players"></a>
+<a href="https://github.com/tsapZ/ImaginatorsRecomp"><img src=".github/images/cards/im.svg" width="32%" alt="Imaginators (2016): 13 of 13 story levels run, played by hand: finished (the whole story). Online co-op: 2 players"></a>
+</p>
+
+Click a card for the game's own page. *Played by hand* is how far I or players who told me about it got.
+
+<details>
+<summary>The same as a table, and how the levels are tested</summary>
+<br>
+
+| Game | Page | Story run (2026-12-15) | Played so far (me and players' reports) |
+|---|---|---|---|
+| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | finished by players, story and Heroic Challenges; two players up to the Lair of Kaos |
+| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | by players up to the final level, with the arenas; real 5.1 sound |
+| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | by a player up to the final level; swappers, real USB portals |
+| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | by players up to Chapter 17 of 18, with traps and villains; Chapter 1 on a real Traptanium portal |
+| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first levels and the Academy; all three European discs |
+| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | finished by a player; English, German or French from your PS3 disc |
+
+The story run is a script: after every bigger change it loads each story level from a copy of a real
+save and plays it for a while. It can't tell whether every quest and boss works to the end, so if
+you get further than the last column and something breaks, please tell me. If you've played far, [your save helps](https://github.com/tsapZ/SkylandersCoreOfLight/discussions/179): the test runs start from real saves. Each game runs on its
+own as well; the launcher just makes it easier. The [roadmap](docs/roadmap.md) says what's next; the
+[test status](TESTING.md) has the older full rounds (every level, every figure, the end credits).
+
+</details>
+
+All six share one portal and one settings menu:
+
+- **60 FPS and more**, and **2x or 3x the console's resolution** with sharpening
+- **ultrawide**
+- **no portal needed:** a menu with every figure opens when the game asks; or a **real USB portal**
+- **figure backups:** a figure file is backed up before a game first saves over it, and the portal
+  menu puts an older version back
+- **quick swap** back to the Skylander you played before, with one button
+- **Extras:** no health loss and full gold, off by default, and *Show cheats* hides them all
+- **Discord status:** the game and the Skylander you play, on by default, F4 > Game turns it off
 
 <br>
 
@@ -87,7 +136,7 @@ game's logo and background, and every figure, hat and achievement its picture.</
 ## Getting started
 
 1. Download `CoreOfLightSetup-<version>.exe` from the [Releases](https://github.com/tsapZ/SkylandersCoreOfLight/releases)
-   page and run it. It's about 3 MB and needs no admin rights.
+   page and run it. It's about 6 MB and needs no admin rights.
 2. Start Core of Light. On the first start it asks for your language, then for your discs, as ISO
    files or unpacked folders (one per game; it finds the others in the same folder by itself). It
    says how much room each game needs, then downloads and installs them one after the other.
@@ -109,36 +158,6 @@ to the exe), so launcher managers like Quiver can handle it too.
 
 Uninstalling goes through Windows' Apps list; it asks whether the games, your saves and your
 figures should go too.
-
-<br>
-
-## The six games
-
-| Game | Page | Story run (2026-12-15) | Played so far (me and players' reports) |
-|---|---|---|---|
-| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | finished by players, story and Heroic Challenges; two players up to the Lair of Kaos |
-| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | by players up to the final level, with the arenas; real 5.1 sound |
-| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | by a player up to the final level; swappers, real USB portals |
-| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | by players up to Chapter 17 of 18, with traps and villains; Chapter 1 on a real Traptanium portal |
-| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first levels and the Academy; all three European discs |
-| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | finished by a player; English, German or French from your PS3 disc |
-
-The story run is a script: after every bigger change it loads each story level from a copy of a real
-save and plays it for a while. It can't tell whether every quest and boss works to the end, so if
-you get further than the last column and something breaks, please tell me. If you've played far, [your save helps](https://github.com/tsapZ/SkylandersCoreOfLight/discussions/179): the test runs start from real saves. Each game runs on its
-own as well; the launcher just makes it easier. The [roadmap](docs/roadmap.md) says what's next; the
-[test status](TESTING.md) has the older full rounds (every level, every figure, the end credits).
-
-All six share one portal and one settings menu:
-
-- **60 FPS and more**, and **2x or 3x the console's resolution** with sharpening
-- **ultrawide**
-- **no portal needed:** a menu with every figure opens when the game asks; or a **real USB portal**
-- **figure backups:** a figure file is backed up before a game first saves over it, and the portal
-  menu puts an older version back
-- **quick swap** back to the Skylander you played before, with one button
-- **Extras:** no health loss and full gold, off by default, and *Show cheats* hides them all
-- **Discord status:** the game and the Skylander you play, on by default, F4 > Game turns it off
 
 <br>
 

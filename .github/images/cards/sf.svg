@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Swap Force (2013): 18 of 18 story levels run, played by hand: final level (up to the final level, with swappers). Online co-op: 2 players">
+<style>
+text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#fff}
+.dim{fill:#b4c2e4}
+.bar,.step{transform-box:fill-box;transform-origin:left;animation:fill 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes fill{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.bar,.step{animation:none}}
+</style>
+<defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#b9d3f2"/><stop offset=".5" stop-color="#5c83b8"/><stop offset="1" stop-color="#8fb2dc"/></linearGradient><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#26376f"/><stop offset="1" stop-color="#141d3f"/></linearGradient><radialGradient id="glow" cx="62" cy="62" r="150" gradientUnits="userSpaceOnUse"><stop stop-color="#3fa9e6" stop-opacity=".5"/><stop offset="1" stop-color="#3fa9e6" stop-opacity="0"/></radialGradient></defs>
+<path d="M24 3H376L397 24V276L376 297H24L3 276V24Z" fill="url(#rim)"/>
+<path d="M27 10H373L390 27V273L373 290H27L10 273V27Z" fill="#0d1430"/>
+<path d="M28 13H372L387 28V272L372 287H28L13 272V28Z" fill="url(#panel)"/>
+<path d="M28 13H372L387 28V272L372 287H28L13 272V28Z" fill="url(#glow)"/>
+<circle cx="62" cy="62" r="34" fill="#0d1430" stroke="#3fa9e6" stroke-width="3"/>
+<g transform="translate(62 62)" fill="#3fa9e6"><path d="M-18-3A18 18 0 0 1 18-3Z"/><path d="M-13 4H23A18 18 0 0 1-13 4Z"/></g>
+<text x="112" y="60" font-size="27" font-weight="700">Swap Force</text>
+<text x="112" y="85" font-size="16" class="dim">2013</text>
+<text x="32" y="135" font-size="16" font-weight="600">Story levels that run</text>
+<text x="368" y="135" font-size="16" font-weight="700" text-anchor="end">18 of 18</text>
+<rect x="32" y="145" width="336" height="12" rx="6" fill="#0d1430"/>
+<rect class="bar" x="32" y="145" width="336.0" height="12" rx="6" fill="#3fa9e6"/>
+<text x="32" y="190" font-size="16" font-weight="600">Played by hand</text>
+<text x="368" y="190" font-size="16" font-weight="700" text-anchor="end">Final level</text>
+<rect x="32.0" y="200" width="81.0" height="12" rx="3" fill="#0d1430"/>
+<rect class="step" style="animation-delay:0.25s" x="32.0" y="200" width="81.0" height="12" rx="3" fill="#f2c14e"/>
+<rect x="117.0" y="200" width="81.0" height="12" rx="3" fill="#0d1430"/>
+<rect class="step" style="animation-delay:0.40s" x="117.0" y="200" width="81.0" height="12" rx="3" fill="#f2c14e"/>
+<rect x="202.0" y="200" width="81.0" height="12" rx="3" fill="#0d1430"/>
+<rect class="step" style="animation-delay:0.55s" x="202.0" y="200" width="81.0" height="12" rx="3" fill="#f2c14e"/>
+<rect x="287.0" y="200" width="81.0" height="12" rx="3" fill="#0d1430"/>
+<text x="32" y="234" font-size="15" class="dim">Up to the final level, with swappers</text>
+<text x="32" y="266" font-size="15" class="dim">Online co-op (beta): <tspan fill="#fff" font-weight="600">2 players</tspan></text>
+</svg>
