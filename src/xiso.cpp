@@ -107,9 +107,8 @@ std::unique_ptr<XisoImage> XisoImage::Open(const fs::path& path) {
   auto image = std::unique_ptr<XisoImage>(new XisoImage());
   image->file_.open(path, std::ios::binary);
   if (!image->file_) return nullptr;
-  const bool packed = image->OpenPackage(path);
+  if (image->OpenPackage(path)) return image->ReadPackedDisc() ? std::move(image) : nullptr;
   for (const uint64_t partition : kPartitions) {
-    if (packed && partition) continue;  // the parts hold the game partition alone
     uint8_t volume[kSector];
     if (!image->ReadAt(partition + 32 * kSector, volume, sizeof(volume))) continue;
     if (std::memcmp(volume, kMagic, sizeof(kMagic) - 1) != 0) continue;
@@ -120,11 +119,33 @@ std::unique_ptr<XisoImage> XisoImage::Open(const fs::path& path) {
   return nullptr;
 }
 
+// The volume descriptor lies at a fixed place at the front of the first part: behind its two checksum tables, or 32
+// sectors further. It needn't fit the header's word on where the data begins: a console that leaves out the disc's empty
+// start puts the descriptor in front of the gap (Trap Team #39: all 47 parts there, "isn't complete"; the same rule as the
+// SDK's stfs_container_device.cpp). Where the header's word leads to no game, the data follows the descriptor directly.
+bool XisoImage::ReadPackedDisc() {
+  const uint64_t header_first = first_sector_;
+  for (const uint64_t place : {uint64_t(0), uint64_t(32)}) {
+    uint8_t volume[kSector];
+    std::ifstream& part = parts_.front();
+    part.clear();
+    part.seekg(std::streamoff(2 * kTable + place * kSector));
+    if (!part.read(reinterpret_cast<char*>(volume), sizeof(volume))) continue;
+    if (std::memcmp(volume, kMagic, sizeof(kMagic) - 1) != 0) continue;
+    for (const uint64_t first : {header_first, 32 - place}) {
+      first_sector_ = first;
+      entries_.clear();
+      if (ReadDirectory(U32(volume + 0x14), U32(volume + 0x18), "", 0) && Find("default.xex")) return true;
+    }
+  }
+  return false;
+}
+
 bool XisoImage::OpenPackage(const fs::path& path) {
   const std::vector<uint8_t> header = PackageHeader(path);
   if (!IsDiscPackage(header)) return false;
   const std::vector<fs::path> files = PartFiles(PartsFolder(path));
-  if (files.empty() || files.size() > kMaxParts || files.size() != BigU32(&header[0x39D])) return false;
+  if (files.empty() || files.size() > kMaxParts || files.size() < BigU32(&header[0x39D])) return false;
   for (const fs::path& file : files) {
     parts_.emplace_back(file, std::ios::binary);
     if (!parts_.back()) {
@@ -303,7 +324,11 @@ NotADisc WhyNotADisc(const fs::path& path) {
     return IsVideoPart(path) ? NotADisc::kVideoPart : NotADisc::kOther;
   }
   const std::vector<uint8_t> header = PackageHeader(path);
-  if (!header.empty()) return IsDiscPackage(header) ? NotADisc::kPackedParts : NotADisc::kPackedOther;
+  if (!header.empty()) {
+    if (!IsDiscPackage(header)) return NotADisc::kPackedOther;
+    const size_t files = PartFiles(PartsFolder(path)).size();
+    return files && files >= BigU32(&header[0x39D]) ? NotADisc::kPackedUnread : NotADisc::kPackedParts;
+  }
   std::ifstream in(path, std::ios::binary);
   return in ? OrdinaryDisc(in) : NotADisc::kOther;
 }
@@ -325,6 +350,11 @@ std::string NotADiscText(NotADisc why, bool german) {
                       "Ende muss mit allen Dateien daneben liegen."
                     : "The installed game isn't complete: the folder with the same name and .data at its end has to be "
                       "next to it, with all its files.";
+    case NotADisc::kPackedUnread:
+      return german ? "Von dem installierten Spiel sind alle Dateien da, aber Core of Light findet das Spiel darin nicht. "
+                      "Schick mir bitte einen Problembericht."
+                    : "All files of the installed game are there, but Core of Light can't find the game in them. Please "
+                      "send me a problem report.";
     case NotADisc::kPackedOther:
       return german ? "Das ist ein Xbox-360-Paket, aber kein Spiel von einer Disc (ein Update oder ein Zusatz)."
                     : "That's an Xbox 360 package, but not a disc's game (an update or an add-on).";

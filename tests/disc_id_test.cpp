@@ -147,9 +147,10 @@ static std::pair<size_t, uint64_t> PackedPlace(uint64_t sector) {
 }
 
 // The same small disc as WriteXiso, installed: the package's header and its Data files. `left_out` sectors at the disc's
-// start are not in it. `big` lies over the border of the first two parts and over a table.
+// start are not in it. `big` lies over the border of the first two parts and over a table. `gap`: as a console writes
+// it, the volume descriptor at the front and the disc's empty sectors behind it (up to the root) left out as well.
 static fs::path WritePacked(const fs::path& path, const std::string& xex, const std::string& big, uint32_t big_sector,
-                            uint32_t left_out, bool flag) {
+                            uint32_t left_out, bool flag, bool gap = false) {
   static constexpr uint64_t kSector = 2048;
   std::string header(0x971A, '\0');
   header.replace(0, 4, "LIVE");
@@ -166,7 +167,8 @@ static fs::path WritePacked(const fs::path& path, const std::string& xex, const 
   PutEntry(root, 32, big_sector, uint32_t(big.size()), 0, "big.bin");
   std::string descriptor(kSector, '\0');
   descriptor.replace(0, 20, "MICROSOFT*XBOX*MEDIA");
-  PutLe32(descriptor, 0x14, 33);
+  const uint32_t root_sector = gap ? left_out + 2 : 33;
+  PutLe32(descriptor, 0x14, root_sector);
   PutLe32(descriptor, 0x18, kSector);
   std::error_code ec;
   const fs::path folder = path.string() + ".data";
@@ -178,8 +180,13 @@ static fs::path WritePacked(const fs::path& path, const std::string& xex, const 
       ok = ok && WriteAt(folder / ("Data000" + std::to_string(part)), at, data.substr(i, kSector));
     }
   };
-  put(32, descriptor);
-  put(33, root);
+  if (gap) {
+    const auto [part, at] = PackedPlace(0);
+    ok = ok && WriteAt(folder / "Data0000", at, descriptor);
+  } else {
+    put(32, descriptor);
+  }
+  put(root_sector, root);
   put(100, xex);
   put(big_sector, big);
   return ok ? path : fs::path();
@@ -321,11 +328,13 @@ int main() {
   }
 
   // A game installed on an Xbox 360: both ways the data can begin, a file over a checksum table and over two parts.
-  for (const bool flag : {false, true}) {
+  // As a console writes it: with a gap behind the volume descriptor.
+  for (const auto& [flag, gap] : {std::pair{false, false}, std::pair{true, false}, std::pair{true, true}}) {
     std::string big(uint64_t(0x1A0) * 2048 + 77, '\0');
     for (size_t i = 0; i < big.size(); ++i) big[i] = char((i * 7 + i / 2048) & 0xFF);
-    const uint32_t border = 0x14388 + 32 - 5;  // five sectors before the second part
-    const fs::path packed = WritePacked(dir / (flag ? "AB12F" : "AB12"), a, big, border, 32, flag);
+    const uint32_t left_out = gap ? 80 : 32;
+    const uint32_t border = 0x14388 + left_out - 5;  // five sectors before the second part
+    const fs::path packed = WritePacked(dir / (gap ? "AB12G" : flag ? "AB12F" : "AB12"), a, big, border, left_out, flag, gap);
     CHECK(!packed.empty());
     CHECK(coreoflight::IsPackedGame(packed));
     CHECK(coreoflight::PackedGameTitle(packed) == "Test Game");
@@ -338,7 +347,7 @@ int main() {
     CHECK(image != nullptr);
     if (image) {
       std::string error;
-      const fs::path out = dir / (flag ? "packed_f" : "packed");
+      const fs::path out = dir / (gap ? "packed_g" : flag ? "packed_f" : "packed");
       CHECK(image->Extract(out, {}, error));
       std::ifstream in(out / "big.bin", std::ios::binary);
       CHECK(std::string(std::istreambuf_iterator<char>(in), {}) == big);
