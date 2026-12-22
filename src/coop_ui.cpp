@@ -433,8 +433,8 @@ void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, b
 void CoopScreen::DrawWayChoice(float width, float top, float bottom, float u, bool back) {
   static const TwoCards kWays[2] = {
       {"Jeder mit eigenem Spiel", "Each on their own copy",
-       "Ihr spielt die Story im Koop, jeder auf seinem PC mit eigenem Bild, eigenem Spielstand und eigenen Figuren.",
-       "You play the story in co-op, each on their own PC with their own picture, save and figures."},
+       "Ihr spielt die Story im Koop, jeder auf seinem PC mit eigenem Bild und eigenen Figuren. Die Story speichert dein Spiel.",
+       "You play the story in co-op, each on their own PC with their own picture and figures. Your game saves the story."},
       {"Mein Spiel teilen", "Share my game",
        "Dein Freund sieht dein Spiel und spielt als Spieler 2 mit. Er braucht das Spiel nicht.",
        "Your friend sees your game and plays along as player 2. They don't need the game."},
