@@ -14,6 +14,8 @@ struct WhatsNewLine {
 inline constexpr WhatsNewLine kWhatsNew[] = {
     {"Play together: the friend who joins can play with the keyboard too.",
      "Zusammen spielen: Wer mitspielt, kann jetzt auch die Tastatur nehmen."},
+    {"Play together: your own Skylanders show up when you join, also with more than 256 figure files.",
+     "Zusammen spielen: Als Gast siehst du deine eigenen Skylander, auch mit mehr als 256 Figurendateien."},
     {"Play together: over Wi-Fi the picture keeps its quality better.",
      "Zusammen spielen: Über WLAN hält das Bild seine Qualität besser."},
     {"Play together: one problem report now holds both players' numbers.",
