@@ -169,6 +169,24 @@ std::map<std::string, std::string> ProfileMode(const std::vector<Found>& found) 
 std::optional<std::string> ReadModeText(const std::filesystem::path& path) { return ReadAll(path); }
 bool ReplaceModeText(const std::filesystem::path& path, const std::string& text) { return Replace(path, text); }
 
+std::optional<std::string> ReadRunText(const std::filesystem::path& path) {
+  auto text = ReadAll(path);
+  if (!text || logic::IsWholeRunText(*text)) return text;
+  auto copy = ReadAll(std::filesystem::path(path) += ".bak");
+  const bool use = copy && logic::IsWholeRunText(*copy);
+  HubWarn(std::string("game mode: the run file is damaged, ") + (use ? "its copy is used" : "no whole copy of it"));
+  return use ? copy : text;
+}
+
+bool ReplaceRunText(const std::filesystem::path& path, const std::string& text) {
+  if (const auto before = ReadAll(path); before && logic::IsWholeRunText(*before)) {
+    std::error_code ec;
+    std::filesystem::copy_file(path, std::filesystem::path(path) += ".bak",
+                               std::filesystem::copy_options::overwrite_existing, ec);
+  }
+  return Replace(path, text);
+}
+
 RunKind ActiveRunKind(const std::vector<Found>& found) { return KindOf(ReadMode(FiguresDir(), found)); }
 
 void GameModesScreen::Init(ImFont* regular, ImFont* bold, bool german) {
@@ -227,7 +245,7 @@ void GameModesScreen::ChooseKind(RunKind kind) {
 void GameModesScreen::ReadRun() {
   standing_.clear();
   if (kind_ == RunKind::kNormal) return;
-  const auto text = ReadAll(figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt"));
+  const auto text = ReadRunText(figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt"));
   const logic::RunState run = logic::ParseRunState(text.value_or(std::string()));
   const size_t open = logic::SplitList(run.open).size(), levels = logic::SplitList(run.done).size();
   const std::vector<std::string> fallen = logic::SplitList(run.fallen);
@@ -263,7 +281,7 @@ void GameModesScreen::ReadRun() {
 void GameModesScreen::NewRun() {
   if (game_running_ || kind_ == RunKind::kNormal) return;
   const std::filesystem::path path = figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt");
-  if (!Replace(path, logic::FormatRunState({}))) {
+  if (!ReplaceRunText(path, logic::FormatRunState({}))) {
     error_ = german_ ? "Der Durchlauf konnte nicht neu begonnen werden." : "The run couldn't be started again.";
     return;
   }

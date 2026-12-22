@@ -236,6 +236,8 @@ class LauncherUi {
   bool hub_update_put_off_ = false;
   bool manual_check_ = false;
   bool coop_check_ = false;  // the check "Play together" asked for
+  void SayCoopUpdate();      // both players need the newest launcher
+  bool coop_starting_ = false;  // Start runs for a session: a friend waits, no page of the launcher's may come between
   // `why` goes into the log ("asked for", "a disc was set up", ...).
   void StartUpdateCheck(bool manual, const std::string& why = {});
   // A check after something that may want a newer game (a disc set up, a game that stopped with an

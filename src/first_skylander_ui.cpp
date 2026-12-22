@@ -174,7 +174,7 @@ bool FirstSkylanderScreen::Open(const std::vector<Found>& found, size_t game, bo
   if (ActiveRunKind(found) != RunKind::kNuzlocke) return false;
   run_file_ = FiguresDir() / "nuzlocke_run.txt";
   std::error_code ec;
-  const auto text = ReadModeText(run_file_);
+  const auto text = ReadRunText(run_file_);
   if (!text && fs::exists(run_file_, ec)) return false;  // can't be read right now: the game says so itself
   const std::string name = AllGames()[game].name_en;
   run_ = logic::ParseRunState(text.value_or(std::string()));
@@ -198,7 +198,7 @@ bool FirstSkylanderScreen::Open(const std::vector<Found>& found, size_t game, bo
 }
 
 bool FirstSkylanderScreen::Save() {
-  if (ReplaceModeText(run_file_, logic::FormatRunState(run_))) return true;
+  if (ReplaceRunText(run_file_, logic::FormatRunState(run_))) return true;
   HubWarn("nuzlocke: could not write nuzlocke_run.txt");
   return false;
 }
@@ -225,7 +225,7 @@ void FirstSkylanderScreen::ReadChoices() {
 void FirstSkylanderScreen::Choose(int index) {
   if (index < 0 || index >= int(choices_.size())) return;
   logic::RunState before = run_;
-  const std::string name = logic::OpenPack(run_, size_t(index));
+  const std::string name = logic::OpenPack(run_, 0, size_t(index));
   if (name.empty() || !Save()) {
     run_ = std::move(before);
     error_ = german_ ? "Der Durchlauf konnte nicht gespeichert werden." : "The run couldn't be saved.";
@@ -346,7 +346,7 @@ void FirstSkylanderScreen::Draw(float width, float height) {
       Choose(row_);
     } else if (left && (once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X))) {
       logic::RunState before = run_;
-      if (logic::RedrawPacks(run_, AllGames()[game_].name_en, redraws_, Draws()) && Save()) {
+      if (logic::RedrawPacks(run_, AllGames()[game_].name_en, 0, redraws_, Draws()) && Save()) {
         ReadChoices();
       } else {
         run_ = std::move(before);

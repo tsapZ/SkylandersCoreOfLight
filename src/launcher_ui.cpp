@@ -777,7 +777,7 @@ void LauncherUi::Start(size_t index) {
   }
   if (!DiscReady(index)) return;
   // A Nuzlocke run nobody is in yet: its first Skylander comes before the game (not while a friend waits).
-  if (coop_game_args_.empty() && first_screen_.Open(found_, index, hub_.animations)) return;
+  if (!coop_starting_ && first_screen_.Open(found_, index, hub_.animations)) return;
   music_.Stop();
   // The title update's package list in step with the Wii U figures (ImaginatorsRecomp #19): an update set up after
   // them, or the figures put in by an older launcher. Two short reads; a write only when they differ.
@@ -2500,13 +2500,7 @@ void LauncherUi::UpdateReleases() {
   }
   // For a co-op session: only the launcher's own update is said (it brings the add-on), no game is updated under it.
   if (std::exchange(coop_check_, false) && !manual) {
-    if (hub_update_) {
-      hub_update_put_off_ = false;  // its question comes up once this screen is closed
-      ShowToast((german_ ? "Neue Version von Core of Light: " : "New Core of Light version: ") + hub_update_->version +
-                    (german_ ? ". Zum Zusammenspielen braucht ihr beide dieselbe."
-                             : ". To play together you both need the same one."),
-                12.0);
-    }
+    SayCoopUpdate();
     return;
   }
   if (!manual) AutoUpdateGames();
@@ -2910,11 +2904,22 @@ int LauncherUi::DrawPlaces(float width, float top, float bottom, float u) {
   return hit;
 }
 
+void LauncherUi::SayCoopUpdate() {
+  if (!hub_update_) return;
+  hub_update_put_off_ = false;  // its question comes up once the co-op screen is closed
+  ShowToast((german_ ? "Neue Version von Core of Light: " : "New Core of Light version: ") + hub_update_->version +
+                (german_ ? ". Zum Zusammenspielen braucht ihr beide dieselbe."
+                         : ". To play together you both need the same one."),
+            12.0);
+}
+
 void LauncherUi::OpenCoop() {
   if (!coop_available_) return;
   // Both need the same version, and the check by itself is only every six hours: a host played on without the fix that was
   // out for two hours (2026-12-22).
-  if (!hub_update_) {
+  if (hub_update_) {
+    SayCoopUpdate();  // known already, and maybe put off
+  } else {
     coop_check_ = true;
     RequestUpdateCheck("Play together was opened");
     if (!work_->checking.load()) coop_check_ = false;
@@ -2954,7 +2959,9 @@ void LauncherUi::HostGame(size_t game) {
         // One found while the lobby was open (the check runs in the background) can wait.
         if (game < update_put_off_.size()) update_put_off_[game] = true;
         coop_game_args_ = coop_screen_.OwnCopyArgs();
+        coop_starting_ = true;
         Start(game);  // the launcher's usual start: it says why when it can't
+        coop_starting_ = false;
         coop_game_args_.clear();
         if (!started_) coop_screen_.Message(error_);  // the start screen shows it, but the co-op one is in front
         return started_ != nullptr;
@@ -3633,7 +3640,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
   if (own_copy && coop_screen_.TakeGuestGame()) {
     if (superchargers < update_put_off_.size()) update_put_off_[superchargers] = true;
     coop_game_args_ = coop_screen_.OwnCopyArgs();
+    coop_starting_ = true;
     Start(superchargers);
+    coop_starting_ = false;
     coop_game_args_.clear();
     coop_screen_.GuestGameStarted(started_ != nullptr, error_);
   }

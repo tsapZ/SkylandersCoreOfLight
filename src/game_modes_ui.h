@@ -27,6 +27,10 @@ const char* RunKindName(RunKind kind, bool german);
 std::map<std::string, std::string> ProfileMode(const std::vector<Found>& found);
 std::optional<std::string> ReadModeText(const std::filesystem::path& path);
 bool ReplaceModeText(const std::filesystem::path& path, const std::string& text);
+// A run's file: the copy next to it (<file>.bak) when a power cut left the file itself empty or cut off; writing keeps
+// the whole one before as that copy (as portal_rex/run_rules.cpp does).
+std::optional<std::string> ReadRunText(const std::filesystem::path& path);
+bool ReplaceRunText(const std::filesystem::path& path, const std::string& text);
 
 class GameModesScreen {
  public:
