@@ -87,7 +87,13 @@ own as well; the launcher just makes it easier. The [roadmap](docs/roadmap.md) s
 
 </details>
 
-All six share one portal and one settings menu:
+All six share one portal and one settings menu. What every setting does, and which ones fit your PC:
+[Spyro's Adventure](https://github.com/tsapZ/SSARecomp/blob/main/docs/settings.md),
+[Giants](https://github.com/tsapZ/GiantsRecomp/blob/main/docs/settings.md),
+[Swap Force](https://github.com/tsapZ/SwapForceRecomp/blob/main/docs/settings.md),
+[Trap Team](https://github.com/tsapZ/TrapTeamRecomp/blob/main/docs/settings.md),
+[SuperChargers](https://github.com/tsapZ/SuperChargersRecomp/blob/main/docs/settings.md),
+[Imaginators](https://github.com/tsapZ/ImaginatorsRecomp/blob/main/docs/settings.md).
 
 - **60 FPS and more**, and **2x or 3x the console's resolution** with sharpening
 - **ultrawide**
