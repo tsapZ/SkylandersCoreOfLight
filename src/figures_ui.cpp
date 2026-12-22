@@ -23,6 +23,7 @@
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
 #include "portal/menu_favourites.h"
+#include "soul_gems.h"
 #include "textures.h"
 
 #ifdef _WIN32
@@ -59,6 +60,24 @@ void DrawFavouriteStar(ImDrawList* dl, ImVec2 c, float r, float line) {
   }
   dl->AddConcavePolyFilled(pts, 10, kGold);
   dl->AddPolyline(pts, 10, Rgba(40, 25, 0), ImDrawFlags_Closed, line);
+}
+
+// A found Soul Gem's mark: the games' own gem, small: a violet pane with a blue ring in a pale pointed frame, on the
+// favourite star's dark disc.
+void DrawSoulGem(ImDrawList* dl, ImVec2 c, float r, int alpha = 255) {
+  constexpr float kPi = 3.14159265f;
+  constexpr int kPoints = 10;
+  dl->AddCircleFilled(c, r * 1.3f, Rgba(10, 12, 30, alpha * 225 / 255), 32);
+  ImVec2 pts[kPoints * 2];
+  for (int i = 0; i < kPoints * 2; ++i) {
+    const float a = -kPi / 2 + i * kPi / kPoints;
+    const float rr = (i % 2) ? r * 0.88f : r * 1.12f;
+    pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
+  }
+  dl->AddConcavePolyFilled(pts, kPoints * 2, Rgba(224, 208, 164, alpha));
+  dl->AddCircleFilled(c, r * 0.76f, Rgba(116, 176, 226, alpha), 32);
+  dl->AddCircleFilled(c, r * 0.64f, Rgba(98, 44, 214, alpha), 32);
+  dl->AddCircleFilled({c.x, c.y - r * 0.06f}, r * 0.40f, Rgba(204, 96, 255, alpha), 24);
 }
 
 ImU32 ElementColor(sp::Element e) {
@@ -220,8 +239,36 @@ void FiguresScreen::Configure(bool only_mine, bool marks, bool progress) {
   progress_ = progress;
 }
 
-void FiguresScreen::Open(const fs::path& figures_dir) {
+void FiguresScreen::LoadGems() {
+  gems_.clear();
+  for (size_t i = 0; i < AllGames().size() && i < std::size(kGames); ++i) {
+    const SoulGemList list =
+        LoadSoulGems(AllGames()[i], ActiveProfile(), games_ && i < games_->size() ? (*games_)[i].exe : fs::path());
+    for (size_t g = 0; g < list.all.size(); ++g) {
+      const sp::SkylanderInfo* info =
+          list.all[g].has_toy ? sp::FindSkylander(list.all[g].toy, list.all[g].variant) : nullptr;
+      if (!info) continue;  // Imaginators' Creation Crystal classes
+      Gem gem{std::string(kGames[i])};
+      for (const SoulGemSlot& slot : list.slots) {
+        const int found = g < slot.found.size() ? slot.found[g] : 0;
+        if (found == 1) gem.state = GemState::kFound;
+        if (found == 2 && gem.state == GemState::kMissing) gem.state = GemState::kMaybe;
+      }
+      gems_[sp::FavouriteName(*info)].push_back(std::move(gem));
+    }
+  }
+}
+
+bool FiguresScreen::GemFound(const Figure& f) const {
+  const auto it = f.character.empty() ? gems_.end() : gems_.find(f.character);
+  return it != gems_.end() && std::any_of(it->second.begin(), it->second.end(),
+                                          [](const Gem& g) { return g.state == GemState::kFound; });
+}
+
+void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* games) {
   open_ = true;
+  if (games) games_ = games;
+  LoadGems();
   copying_ = false;
   managing_ = false;
   figures_dir_ = figures_dir;
@@ -1244,6 +1291,8 @@ void FiguresScreen::Draw(float width, float height) {
     }
     // A favourite: the star on the picture's top-left corner, as on the portal menu's cards.
     if (IsFavourite(f)) DrawFavouriteStar(dl, {c.x - 26 * u, c.y - 26 * u}, 10 * u, 1.5f * u);
+    // Its Soul Gem found in one of the saves: the gem on the picture's bottom-right corner.
+    if (GemFound(f)) DrawSoulGem(dl, {c.x + 25 * u, c.y + 25 * u}, 10 * u, f.owned ? 255 : 170);
     const float tx0 = a.x + 82 * u, tw = tile_w - 90 * u;
     Text(dl, bold_, 19 * u, {tx0, a.y + 12 * u}, Rgba(255, 255, 255, alpha), Fit(bold_, 19 * u, f.name, tw));
     Text(dl, regular_, 15 * u, {tx0, a.y + 38 * u}, Rgba(180, 190, 215, alpha),
@@ -1372,6 +1421,24 @@ void FiguresScreen::Draw(float width, float height) {
     }
     Text(dl, regular_, 18 * u, {x, y}, kDim, Fit(regular_, 18 * u, group, beside));
     y = std::max(y + 40 * u, below);
+    // The Soul Gem of its character: found and in which game, or not found yet.
+    if (const auto it = f.character.empty() ? gems_.end() : gems_.find(f.character); it != gems_.end()) {
+      GemState best = GemState::kMissing;
+      for (const Gem& g : it->second) best = std::max(best, g.state);
+      std::string line = best == GemState::kFound   ? (german_ ? "Seelenstein gefunden" : "Soul Gem found")
+                         : best == GemState::kMaybe ? (german_ ? "Vielleicht gefunden (einer von zwei)"
+                                                               : "Maybe found (one of two)")
+                                                    : (german_ ? "Seelenstein fehlt noch" : "Soul Gem not found yet");
+      std::string where;
+      for (const Gem& g : it->second) {
+        if (g.state == best) where += (where.empty() ? "" : ", ") + g.game;
+      }
+      DrawSoulGem(dl, {x + 14 * u, y + 18 * u}, 13 * u, best == GemState::kFound ? 255 : 90);
+      Text(dl, bold_, 18 * u, {x + 40 * u, y - 2 * u}, best == GemState::kFound ? kWhite : kDim,
+           Fit(bold_, 18 * u, line, w - 40 * u));
+      Text(dl, regular_, 15 * u, {x + 40 * u, y + 20 * u}, kDim, Fit(regular_, 15 * u, where, w - 40 * u));
+      y += 52 * u;
+    }
     // A trap: the villain caught in it (skylanders-portal trap_villain.h), as Trap Team shows it.
     if (f.trap) {
       const sp::TrapVillain* villain =

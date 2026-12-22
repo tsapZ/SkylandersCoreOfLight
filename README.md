@@ -230,7 +230,7 @@ Your figures live in one folder, shared by all six games like real figures next 
 nickname. Mark the ones on your real shelf with "I own it"; there's a leaderboard too. Start on a
 figure resets it to a new toy (the old file stays as a backup) or deletes it. R3 (F on the
 keyboard) makes a figure a favourite, the same favourites as in the games' portal menu, with a
-Favourites tab of their own.
+Favourites tab of their own. A small Soul Gem on a card means you have found that Skylander's Soul Gem.
 
 ### Like a console's dashboard
 

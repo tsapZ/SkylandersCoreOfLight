@@ -16,6 +16,7 @@
 #include <thread>
 #include <vector>
 
+#include "games.h"
 #include "hints.h"
 #include "portal/figure_info.h"
 #include "portal/figure_stats.h"
@@ -34,8 +35,9 @@ class FiguresScreen {
   // marks a figure without a file as owned, and whether the tabs count the figures owned. Before
   // Open.
   void Configure(bool only_mine, bool marks, bool progress);
-  // Reads the figure folder again and opens the screen.
-  void Open(const std::filesystem::path& figures_dir);
+  // Reads the figure folder again and opens the screen. games: where each game's exe is (AllGames' order), for
+  // the Soul Gems its saves hold (soul_gems.h).
+  void Open(const std::filesystem::path& figures_dir, const std::vector<Found>* games = nullptr);
   bool is_open() const { return open_; }
   // Reads every figure file under figures_dir once on a worker, so that the first Open finds them in file_cache_:
   // reading ~500 files on the UI thread stood it still 0.7-1.8 s (Windows looks at each file the first time).
@@ -72,6 +74,17 @@ class FiguresScreen {
     }
   };
   std::vector<const Figure*> Shown() const;
+  // A character's Soul Gem in one game, over all of the profile's saves there: found in one of them, only "one of
+  // two" known (soul_gem_view.h), or not found yet. By FavouriteName, so every version of the character has it.
+  enum class GemState { kMissing, kMaybe, kFound };
+  struct Gem {
+    std::string game;
+    GemState state = GemState::kMissing;
+  };
+  std::map<std::string, std::vector<Gem>> gems_;
+  void LoadGems();
+  const std::vector<Found>* games_ = nullptr;  // from Open, kept for the library's own reopening
+  bool GemFound(const Figure& f) const;
   // The figure's picture from the games' picture folders (the newest game that has one), or none.
   const std::filesystem::path* Picture(const Figure& f);
 

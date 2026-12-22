@@ -324,7 +324,9 @@ exe and gets out of the way while the game runs; no game needs it.
   mark made in a game shows here and the other way round; the file is read again before each change,
   as the portal menu does. A gold star marks them on the cards, as on the portal menu's; once there
   is one, a **"Favoriten"** tab after "Alle Spiele" shows them from every game (X: every version).
-  Magic items have none. An Imaginators creation crystal shows its
+  Magic items have none. A small **Soul Gem** on a card marks a character whose Soul Gem one of the
+  profile's saves has (`soul_gems.h`, what each game leaves when it reads its saves); the details say in
+  which game, or that it isn't found yet. An Imaginators creation crystal shows its
   Imaginator's name and battle class (kept on the figure, skylanders-portal
   `FigureStats::creation_class`); a Trap Team trap the villain caught in it ("Gefangen: Chompy
   Mage", skylanders-portal `ReadTrapVillain`); a figure with hero points has them ("64 / 100"),
