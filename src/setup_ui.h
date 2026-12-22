@@ -70,7 +70,6 @@ class SetupScreen {
   };
   void TakeSearchResults();
   void Advance(const Launcher& launcher);
-  uint64_t NeededBytes() const;
   void DrawWelcome(float width, float height);
   void DrawDiscs(float width, float height, const Launcher& launcher);
   void DrawWork(float width, float height, const Launcher& launcher);
