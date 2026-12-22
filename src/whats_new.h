@@ -12,18 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Play together: the friend who joins can play with the keyboard too.",
-     "Zusammen spielen: Wer mitspielt, kann jetzt auch die Tastatur nehmen."},
-    {"Play together: your own Skylanders show up when you join, also with more than 256 figure files.",
-     "Zusammen spielen: Als Gast siehst du deine eigenen Skylander, auch mit mehr als 256 Figurendateien."},
-    {"Play together: over Wi-Fi the picture keeps its quality better.",
-     "Zusammen spielen: Über WLAN hält das Bild seine Qualität besser."},
-    {"Play together: one problem report now holds both players' numbers.",
-     "Zusammen spielen: Ein Problembericht enthält jetzt die Werte beider Spieler."},
-    {"Figure library: a small Soul Gem marks the Skylanders whose Soul Gem you have found.",
-     "Figuren-Bibliothek: Ein kleiner Seelenstein markiert Skylander, deren Seelenstein du gefunden hast."},
-    {"Import my data can now replace Skylanders that differ from the ones in the file. It asks first and backs yours up.",
-     "Beim Importieren deiner Daten lassen sich jetzt Skylander ersetzen, die anders sind als in der Datei. Vorher wird gefragt und gesichert."},
+    {"Play together: your friend sees the whole picture, also when your Windows display is scaled to 125 % or 150 %.",
+     "Zusammen spielen: Dein Mitspieler sieht das ganze Bild, auch wenn dein Windows auf 125 % oder 150 % skaliert ist."},
+    {"Play together: your friend's Skylanders show their own level and gold. Both of you need this version, and the host the newest game.",
+     "Zusammen spielen: Die Skylander deines Mitspielers zeigen ihr eigenes Level und Gold. Ihr braucht beide diese Version, der Host auch das neueste Spiel."},
 };
 
 }  // namespace coreoflight
