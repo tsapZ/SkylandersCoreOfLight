@@ -27,10 +27,17 @@ function Get-RepoDir([string]$Repo) {
 }
 
 # A fresh run folder and user data folder for one test; -Save copies the real saves (not the shader
-# cache or the save backups), so the run starts where the owner is.
-function New-TestRun([string]$Repo, [string]$Tool, [string]$Tag, [switch]$Save, [switch]$KeepCache) {
+# cache or the save backups), so the run starts where the owner is. -Again keeps the saves and the figures the
+# last run left there and clears only the rest (its pictures and log, the settings its menus route changed).
+function New-TestRun([string]$Repo, [string]$Tool, [string]$Tag, [switch]$Save, [switch]$KeepCache, [switch]$Again) {
   $run = Join-Path $script:Work "runs\$Tool\$Tag"
   $ud = Join-Path $script:Work "userdata\$Tool`_$Repo"
+  if ($Again) {
+    if (-not (Test-Path "$run\figures") -or -not (Test-Path $ud)) { throw "-Again: no earlier run in $run" }
+    Get-ChildItem $run | Where-Object { $_.Name -ne "figures" } | Remove-Item -Recurse -Force
+    Get-ChildItem $ud -File -Filter *.toml | Remove-Item -Force
+    return @{ Run = $run; UserData = $ud }
+  }
   $cache = Join-Path $script:Work "userdata\cache_$Repo"
   if ($KeepCache -and (Test-Path "$ud\cache")) {
     if (Test-Path $cache) { Remove-Item -Recurse -Force $cache }
@@ -59,11 +66,12 @@ function Get-RoutePath([string]$Route) {
 # The route (an input script, see thirdparty/skylanders-portal/src/dev/input_script.h in a game)
 # with {figures} pointing at a fresh copy of the figure folder, written into the run folder. -Then
 # appends a second route (e.g. menus) in place of the first one's quit.
-function Expand-Route([string]$Route, [string]$Run, [string]$Then = "") {
+function Expand-Route([string]$Route, [string]$Run, [string]$Then = "", [switch]$KeepFigures) {
   $path = Get-RoutePath $Route
   $figures = Join-Path $Run "figures"
   $real = Join-Path $script:Skylanders "Figures"
-  if (Test-Path $real) { Copy-Item -Recurse $real $figures } else { New-Item -ItemType Directory -Force $figures | Out-Null }
+  if ($KeepFigures) { }
+  elseif (Test-Path $real) { Copy-Item -Recurse $real $figures } else { New-Item -ItemType Directory -Force $figures | Out-Null }
   # Comment lines are left out: the game's script reader splits at every ';', comments too.
   $lines = @(Get-Content $path | Where-Object { $_ -notmatch '^\s*#' })
   # -Then takes several, one after the other: "menus+menu_options".
@@ -336,6 +344,14 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
 # One line per run: crash lines, whether the script reached its quit, the FPS samples' range, any
 # expected log line (Get-RouteHeader's Expect) that never came and any rejected one (Reject) that
 # did.
+# The figure files the run wrote, read back (figure_check.py); "" when they are fine, else the lines for the verdict.
+function Get-FigureTrouble([string]$Run) {
+  $out = @(& python -I (Join-Path $PSScriptRoot "figure_check.py") (Join-Path $script:Skylanders "Figures") (Join-Path $Run "figures"))
+  if ($LASTEXITCODE -eq 0) { return "" }
+  if (-not $out.Count) { $out = @("figure_check.py: no answer") }
+  $out -join "`n"
+}
+
 function Get-Verdict([string]$Repo, [string]$Log, [string[]]$Expect = @(), [string[]]$Reject = @()) {
   if (-not $Log) { return "${Repo}: NO LOG" }
   $lines = Get-Content $Log

@@ -4,6 +4,8 @@
 # touches all games: a submodule bump, shared code, a release build.
 # -Vulkan runs each route a second time with Graphics interface Vulkan and keeps its pictures in
 # runs\smoke\<Repo>_vulkan next to the D3D12 ones in runs\smoke\<Repo>_d3d12: look at them side by side.
+# That second run starts on the save and the figures the first one left (smoke.ps1 -Again): it reads back what the
+# game wrote.
 # A Vulkan fault often shows only in the picture (the false colours of Core of Light #76 left no log
 # line), so the verdict alone doesn't cover it.
 param([string[]]$Repos = @(), [switch]$Menus, [switch]$Vulkan)
@@ -41,7 +43,7 @@ foreach ($repo in $routes.Keys) {
     Keep-SmokePictures (Join-Path $runs $repo) (Join-Path $runs "${repo}_d3d12")
     "### $repo on Vulkan $(Get-Date -Format HH:mm:ss)"
     $v = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "smoke.ps1") @smokeArgs `
-      -Extra "--gpu_backend=vulkan"
+      -Extra "--gpu_backend=vulkan" -Again
     $v
     $verdicts += (($v -join "`n") + " (Vulkan)")
     Keep-SmokePictures (Join-Path $runs $repo) (Join-Path $runs "${repo}_vulkan")
