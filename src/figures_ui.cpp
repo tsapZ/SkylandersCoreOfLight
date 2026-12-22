@@ -24,6 +24,7 @@
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
 #include "portal/menu_favourites.h"
+#include "portal_rex/element_shape.h"
 #include "portal_rex/stone_portal.h"
 #include "soul_gems.h"
 #include "textures.h"
@@ -196,23 +197,8 @@ sp::Element ElementOf(const sp::SkylanderInfo& info) {
 // Kaos' symbol until Imaginators has left its own (element-kaos.png, since its versions of December 2026): the mark on his
 // forehead, six petals, white on a dark blue disc like the game's.
 void DrawKaosMark(ImDrawList* dl, ImVec2 c, float r) {
-  constexpr float kPi = 3.14159265f;
-  struct Petal { float degrees, from, to, half; };
-  static constexpr Petal kPetals[] = {{-90, 0.26f, 0.98f, 0.24f}, {-12, 0.34f, 0.86f, 0.19f}, {33, 0.34f, 0.84f, 0.17f},
-                                      {90, 0.34f, 0.92f, 0.16f},  {147, 0.34f, 0.84f, 0.17f}, {192, 0.34f, 0.86f, 0.19f}};
   dl->AddCircleFilled(c, r, Rgba(16, 18, 84), 32);
-  const float s = r * 0.80f;
-  for (const Petal& petal : kPetals) {
-    const float a = petal.degrees * kPi / 180.0f, ca = std::cos(a), sa = std::sin(a);
-    ImVec2 points[16];
-    for (int i = 0; i < 16; ++i) {
-      const float t = float(i) * kPi / 8.0f;
-      const float along = (petal.from + petal.to) * 0.5f + std::cos(t) * (petal.to - petal.from) * 0.5f;
-      const float across = std::sin(t) * petal.half * (1.0f - 0.45f * std::cos(t));  // wider inside, narrow at its tip
-      points[i] = {c.x + (ca * along - sa * across) * s, c.y + (sa * along + ca * across) * s};
-    }
-    dl->AddConvexPolyFilled(points, 16, Rgba(232, 240, 250));
-  }
+  skylanders::menu_draw::DrawElementShape(dl, c, r * 0.80f, sp::Element::kKaos, Rgba(232, 240, 250), 0, 0);
 }
 
 // The version badge in the menu's language ("Series 2" -> "Serie 2"), as the games' menus have it.
@@ -1457,7 +1443,7 @@ void FiguresScreen::Draw(float width, float height) {
     for (int i = 5; i >= 1; --i) dl->AddCircleFilled(face, big + 4 * u * float(i), (light & 0x00FFFFFF) | (13u << 24), 64);
     dl->AddCircleFilled(face, big, Rgba(14, 20, 48), 64);
     DrawFace(dl, face, big, f, 255, f.owned ? 255 : 130);
-    skylanders::menu_draw::DrawStonePortal(dl, portal, pr, light, true);
+    skylanders::menu_draw::DrawStonePortal(dl, portal, pr, light, true, f.element);
     float y = portal.y + pr * skylanders::menu_draw::kStonePortalBelow + 14 * u;
     // The element's symbol in front of the name, when a game left one.
     float name_x = x;

@@ -132,6 +132,7 @@ set(COREOFLIGHT_SOURCES
   src/wiiu_figures.cpp
   src/wiiu_manifest.cpp
   # The stone portal of the games' portal menu: Dear ImGui is all it needs.
+  ${PORTAL_DIR}/src/portal_rex/element_shape.cpp
   ${PORTAL_DIR}/src/portal_rex/stone_portal.cpp
   ${IMGUI_DIR}/imgui.cpp
   ${IMGUI_DIR}/imgui_draw.cpp
