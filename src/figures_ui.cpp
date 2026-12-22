@@ -1009,28 +1009,23 @@ std::vector<int> FiguresScreen::Tabs() const {
   // The favourites' tab once there is one (as in the games' portal menu), whichever list is shown.
   if (!favourites_.empty()) tabs.push_back(kTabFavourites);
   for (int g = 0; g < int(std::size(kGames)); ++g) tabs.push_back(g);
-  tabs.push_back(kTabItems);
   return tabs;
 }
 
 std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown() const {
   std::vector<const Figure*> out;
   const auto& list = all_ ? catalog_ : owned_;
-  // The last tab: the magic items (and adventure packs) of every game, by game, as the lists are.
-  const bool items_tab = tab_ == kTabItems;
   for (const Figure& f : list) {
-    const bool item = f.category == "Items";
     if (tab_ == kTabFavourites && !IsFavourite(f)) continue;
-    if (items_tab ? item : !item && (tab_ < 0 || f.game == kGames[tab_])) {
-      // The favourites are shown together, whatever they are; a game's figures one kind at a time (Kinds).
-      if (!items_tab && tab_ != kTabFavourites && KindOf(f) != kind_) continue;
-      out.push_back(&f);
-    }
+    if (tab_ >= 0 && f.game != kGames[tab_]) continue;
+    // The favourites are shown together, whatever they are; a game's figures one kind at a time (Kinds).
+    if (tab_ != kTabFavourites && KindOf(f) != kind_) continue;
+    out.push_back(&f);
   }
   // A game's figures by element, in the games' order (Magic first, Light and Dark last), the
   // characters without one after them, then the crystals, vehicles and traps; within each as the
   // lists are.
-  if (!items_tab && tab_ >= 0) {
+  if (tab_ >= 0 && kind_ != kKindItems) {
     std::stable_sort(out.begin(), out.end(), [](const Figure* a, const Figure* b) {
       auto key = [](const Figure* f) {
         const int kind = KindOf(*f);
@@ -1045,7 +1040,7 @@ std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown() const {
 int FiguresScreen::KindOf(const Figure& f) {
   // By the toy's number, not the category: the never released ones are all under "Unreleased", the chase vehicles
   // under "Chase Variants".
-  if (f.category == "Items") return 0;
+  if (f.category == "Items") return kKindItems;
   if (f.id >= 210 && f.id <= 220) return kKindTraps;
   if (f.id >= 3220 && f.id <= 3241) return kKindVehicles;
   if (f.id >= 680 && f.id <= 699 || f.category == "Creation Crystals") return kKindCrystals;
@@ -1054,14 +1049,13 @@ int FiguresScreen::KindOf(const Figure& f) {
 
 std::vector<int> FiguresScreen::Kinds() const {
   std::vector<int> out;
-  if (tab_ == kTabItems || tab_ == kTabFavourites) return out;
+  if (tab_ == kTabFavourites) return out;
   for (const Figure& f : all_ ? catalog_ : owned_) {
-    if (f.category == "Items") continue;
     if (tab_ >= 0 && f.game != kGames[tab_]) continue;
     const int kind = KindOf(f);
     if (std::find(out.begin(), out.end(), kind) == out.end()) out.push_back(kind);
   }
-  // The Skylanders first, then crystals, vehicles and traps.
+  // The Skylanders first, then crystals, vehicles, traps and the magic items.
   std::sort(out.begin(), out.end(), std::greater<int>());
   return out;
 }
@@ -1153,12 +1147,10 @@ void FiguresScreen::Draw(float width, float height) {
     const int kind = tab_list[size_t(i)];
     PageTab word{kind == kTabEvery        ? (german_ ? "Alle Spiele" : "Every game")
                  : kind == kTabFavourites ? (german_ ? "Favoriten" : "Favourites")
-                 : kind == kTabItems      ? (german_ ? "Magische Objekte" : "Magic items")
                                           : std::string(kGames[kind]),
                  {}};
     // The collection progress (#43, a launcher setting): how many of the tab's figures are owned.
     if (progress_) {
-      const bool items_tab = kind == kTabItems;
       int have = 0, total = 0;
       for (const Figure& f : catalog_) {
         // The one-off toys known by a file's name are listed only where such a file is: no part of a total.
@@ -1166,8 +1158,7 @@ void FiguresScreen::Draw(float width, float height) {
                                   [&](const sp::SkylanderInfo& t) { return &t == f.twin; })) {
           continue;
         }
-        const bool item = f.category == "Items";
-        if (items_tab ? !item : item || (kind >= 0 && f.game != kGames[kind])) continue;
+        if (kind >= 0 && f.game != kGames[kind]) continue;
         if (kind == kTabFavourites && !IsFavourite(f)) continue;
         ++total;
         have += f.owned ? 1 : 0;
@@ -1196,6 +1187,7 @@ void FiguresScreen::Draw(float width, float height) {
       names.push_back({k == kKindTraps      ? (german_ ? "Fallen" : "Traps")
                        : k == kKindVehicles ? (german_ ? "Fahrzeuge" : "Vehicles")
                        : k == kKindCrystals ? (german_ ? "Kristalle" : "Crystals")
+                       : k == kKindItems    ? (german_ ? "Magische Objekte" : "Magic items")
                                             : "Skylanders",
                        {}});
     }
@@ -1216,7 +1208,7 @@ void FiguresScreen::Draw(float width, float height) {
 
   // Where each figure stands: a column per element (its symbol above it), or rows from left to right for the favourites
   // and the magic items, which show their names.
-  const bool by_element = !kinds.empty();
+  const bool by_element = !kinds.empty() && kind_ != kKindItems;
   struct Column {
     sp::Element element = sp::Element::kNone;
     std::vector<int> figures;
@@ -1653,8 +1645,8 @@ void FiguresScreen::Draw(float width, float height) {
 
   // The count: whose figures they are (profiles.h), how many, how many of them played.
   char count[96];
-  const bool items_tab = tab_ == kTabItems;
-  if (items_tab && !all_) {
+  const bool items_shown = !kinds.empty() && kind_ == kKindItems;
+  if (items_shown && !all_) {
     std::snprintf(count, sizeof(count), n == 1 ? (german_ ? "%d Objekt" : "%d item") : (german_ ? "%d Objekte" : "%d items"), n);
   } else if (all_) {
     const int have = int(std::count_if(shown.begin(), shown.end(), [](const Figure* f) { return f->owned; }));
@@ -1680,8 +1672,8 @@ void FiguresScreen::Draw(float width, float height) {
   }
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
             all_        ? (german_ ? "Nur meine" : "Only mine")
-            : items_tab ? (german_ ? "Alle Objekte" : "Every item")
-                        : (german_ ? "Alle Skylander" : "Every Skylander"));
+            : items_shown ? (german_ ? "Alle Objekte" : "Every item")
+                          : (german_ ? "Alle Skylander" : "Every Skylander"));
   if (n && ((marks_enabled_ && !shown[selected_]->twin) || !shown[selected_]->file.empty())) {
     const Figure& f = *shown[selected_];
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),

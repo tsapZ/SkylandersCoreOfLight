@@ -96,8 +96,8 @@ class FiguresScreen {
   std::vector<Figure> owned_;    // one per figure file
   std::vector<Figure> catalog_;  // every released Skylander, marked if owned
   // The tab: one of the kinds below, or a game's index in kGames. Tabs() lists the ones there are,
-  // in their order: every game, the favourites (once there is one), each game, the magic items.
-  static constexpr int kTabEvery = -1, kTabFavourites = -2, kTabItems = -3;
+  // in their order: every game, the favourites (once there is one), each game.
+  static constexpr int kTabEvery = -1, kTabFavourites = -2;
   int tab_ = kTabEvery;
   std::vector<int> Tabs() const;
   bool marks_enabled_ = true;    // "I own it" marks (hub_settings.h)
@@ -108,10 +108,10 @@ class FiguresScreen {
   // Which of the tab's figures the columns show (one column per element, as in the games' portal menu): 0 the
   // Skylanders, or one of the kinds below, which stay on their own.
   int kind_ = 0;
-  static constexpr int kKindCrystals = -1, kKindVehicles = -2, kKindTraps = -3;
+  static constexpr int kKindCrystals = -1, kKindVehicles = -2, kKindTraps = -3, kKindItems = -4;
   // A figure's kind: one of the kinds above, or 0 for a character.
   static int KindOf(const Figure& f);
-  // The kinds the current tab has; none for the favourites and the magic items, which are shown together.
+  // The kinds the current tab has; none for the favourites, which are shown together. The magic items (and adventure packs) stand in rows with their names.
   std::vector<int> Kinds() const;
   // A figure's round portrait: the games' picture of it on its element's colour, `grey` the picture's brightness.
   void DrawFace(ImDrawList* dl, ImVec2 c, float r, const Figure& f, int grey, int alpha);
