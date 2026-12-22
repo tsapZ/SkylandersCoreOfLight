@@ -1,4 +1,5 @@
 #include "ds3_games.h"
+#include "ds3_settings.h"
 
 #include <algorithm>
 #include <cctype>
@@ -111,7 +112,7 @@ const std::vector<Ds3Game>& Ds3Games() {
       {"ASP", "Spyro's Adventure", "Spyro's Adventure", 2011, "000400000004c000", "skylanders-3ds-ssa-windows", "ssa.exe",
        "Skylanders Spyros Adventure 3DS"},
       {"AG6", "Giants", "Giants", 2012, "00040000000a3500", "skylanders-3ds-giants-windows", "giants.exe",
-       "Skylanders Giants 3DS"},
+       "Skylanders Giants 3DS", true},
       {"BSF", "Swap Force", "Swap Force", 2013, "00040000000e7f00", "skylanders-3ds-sf-windows", "sf.exe",
        "Skylanders Swap Force 3DS"},
       {"BS9", "Trap Team", "Trap Team", 2014, "000400000013be00", "skylanders-3ds-tt-windows", "tt.exe",
@@ -457,7 +458,10 @@ void* StartDs3Game(const Ds3Dump& dump, bool german, std::string& error) {
   }
   const fs::path saves = Ds3SaveFolder(game);
   fs::create_directories(saves, ec);
+  // The package takes the console's language from RECOMP_LANGUAGE; set only for this start.
+  SetProcessVariable("RECOMP_LANGUAGE", std::to_string(Ds3Language(game, german)));
   void* process = SpawnProcess(exe, {"--save-dir=" + PathUtf8(saves)}, dir);
+  SetProcessVariable("RECOMP_LANGUAGE", "");
   if (!process) {
     error = german ? "Das Spiel lie\xC3\x9F sich nicht starten." : "The game couldn't be started.";
     return nullptr;

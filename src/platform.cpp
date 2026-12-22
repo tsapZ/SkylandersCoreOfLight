@@ -950,6 +950,18 @@ bool ExtractArchive(const fs::path& archive_path, const fs::path& root,
 #endif
 }
 
+void SetProcessVariable(const char* name, const std::string& value) {
+#ifdef _WIN32
+  SetEnvironmentVariableW(Utf8ToWide(name).c_str(), value.empty() ? nullptr : Utf8ToWide(value).c_str());
+#else
+  if (value.empty()) {
+    unsetenv(name);
+  } else {
+    setenv(name, value.c_str(), 1);
+  }
+#endif
+}
+
 void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, const fs::path& cwd,
                    bool no_window) {
 #ifdef _WIN32

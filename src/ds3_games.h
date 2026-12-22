@@ -30,6 +30,7 @@ struct Ds3Game {
   const char* asset;     // its release asset: <asset>-<version>.zip ("skylanders-3ds-giants-windows")
   const char* exe;       // "giants.exe"
   const char* folder;    // the package's folder: "Skylanders Giants 3DS"
+  bool follows_console_language = false;  // the others ask for a language at their first start
 };
 // Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers Racing, by year.
 const std::vector<Ds3Game>& Ds3Games();

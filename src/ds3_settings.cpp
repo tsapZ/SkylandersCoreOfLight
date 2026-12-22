@@ -65,11 +65,27 @@ GameSetting Button(const char* key, const std::string& en, const std::string& de
   return s;
 }
 
+// The player's language ("0": the launcher's), from settings.ini or, when the game has dropped the line there, language.ini.
+std::string LanguageChoice(const fs::path& title_folder) {
+  const auto values = ReadValues(title_folder / "settings.ini"), kept = ReadValues(title_folder / "language.ini");
+  const auto now = values.find("language"), before = kept.find("language");
+  if (now == values.end()) return before == kept.end() ? "0" : before->second;
+  if (before == kept.end() || before->second != now->second) {
+    WriteGameSetting(title_folder / "language.ini", "", "language", "int", now->second);
+  }
+  return now->second;
+}
+
 std::string Shown(const fs::path& folder) { return PathUtf8(fs::path(folder).make_preferred()); }
 
 }  // namespace
 
 fs::path Ds3TitleFolder(const Ds3Game& game) { return Ds3SaveFolder(game) / game.title_id; }
+
+int Ds3Language(const Ds3Game& game, bool german) {
+  const int chosen = std::atoi(LanguageChoice(Ds3TitleFolder(game)).c_str());
+  return chosen > 0 && chosen <= 11 ? chosen : german ? 3 : 1;
+}
 
 std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string& installed, const std::string& newest,
                                           const fs::path& dumps, const fs::path& packages) {
@@ -131,6 +147,16 @@ std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string
   };
 
   GameSettingsPage own{"Game", "Spiel", {}};
+  if (game.follows_console_language) {
+    GameSetting language = m.Choice("language", "Language", "Sprache",
+                                    "The language the game speaks from its next start on, if your cartridge has it.",
+                                    "Die Sprache des Spiels ab dem n\xC3\xA4" "chsten Start, wenn dein Modul sie hat.", "0",
+                                    {{"0", "As the launcher", "Wie der Launcher"}, {"1", "English", "English"}, {"3", "Deutsch", "Deutsch"},
+                                     {"2", "Fran\xC3\xA7" "ais", "Fran\xC3\xA7" "ais"}, {"4", "Italiano", "Italiano"},
+                                     {"5", "Espa\xC3\xB1ol", "Espa\xC3\xB1ol"}, {"8", "Nederlands", "Nederlands"}});
+    language.value = LanguageChoice(Ds3TitleFolder(game));
+    own.settings.push_back(std::move(language));
+  }
 #ifdef _WIN32
   own.settings.push_back(m.Switch("real_portal", "Real portal (USB)", "Echtes Portal (USB)",
                                   "On: the game talks to your Portal of Power.\nOff: figures from your figure files, picked in the game "

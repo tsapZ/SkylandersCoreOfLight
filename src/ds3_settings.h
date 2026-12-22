@@ -21,6 +21,11 @@ std::filesystem::path Ds3TitleFolder(const Ds3Game& game);
 std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string& installed, const std::string& newest,
                                           const std::filesystem::path& dumps, const std::filesystem::path& packages);
 
+// The console's language the game is started with, as the 3DS counts them (1 English, 3 German, ...): the player's choice,
+// or the launcher's own. The choice is kept in language.ini beside settings.ini too: the game's own menu writes only the
+// lines it knows into settings.ini, so its next save drops this one.
+int Ds3Language(const Ds3Game& game, bool german);
+
 // The buttons on that page (SettingsScreen::TakeAction).
 inline constexpr char kDs3Update[] = "ds3_update";
 inline constexpr char kDs3Folder[] = "ds3_folder";
