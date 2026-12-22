@@ -12,10 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Play together: your friend sees the whole picture, also when your Windows display is scaled to 125 % or 150 %.",
-     "Zusammen spielen: Dein Mitspieler sieht das ganze Bild, auch wenn dein Windows auf 125 % oder 150 % skaliert ist."},
-    {"Play together: your friend's Skylanders show their own level and gold. Both of you need this version, and the host the newest game.",
-     "Zusammen spielen: Die Skylander deines Mitspielers zeigen ihr eigenes Level und Gold. Ihr braucht beide diese Version, der Host auch das neueste Spiel."},
+    {"A new look, the same as the new portal menu in the games: the figures stand in a column per element, the chosen one in a stone portal.",
+     "Neuer Look, wie das neue Portal-Menü in den Spielen: Die Figuren stehen nach Element in Spalten, die gewählte in einem Steinportal."},
+    {"Traps are sorted by element, vehicles and creation crystals have their own row.",
+     "Fallen sind nach Element sortiert, Fahrzeuge und Kreationskristalle haben ihre eigene Reihe."},
 };
 
 }  // namespace coreoflight

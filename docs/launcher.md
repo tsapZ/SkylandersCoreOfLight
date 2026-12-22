@@ -304,13 +304,16 @@ exe and gets out of the way while the game runs; no game needs it.
 - **The figure library** (#8, Start / F): every figure in that folder with its level, XP to the
   next level, gold, play time, upgrades, nickname and the day it was last played, by game (LB /
   RB), read with skylanders-portal's figure code (its `skylanders_portal_figures` target, built
-  without the games' SDK, AES and MD5 from Windows). Below the game tabs a row of **element chips**
-  (LT / RT, PageUp / PageDown or a click): "Alle", the elements the tab's figures have, then
-  "Kristalle" (Imaginators' creation crystals), "Fahrzeuge" (SuperChargers' and Imaginators'
-  vehicles) and "Fallen" (Trap Team's traps) as groups of their own; "Alle" sorts by element. The
-  details panel puts its rows closer and leaves the hat's picture out when they wouldn't fit
-  (with a hat they ran over the hints). Every card shows the figure's element lightly
-  (its colour fading in from the left edge); the last tab, **"Magische Objekte"**, has the magic
+  without the games' SDK, AES and MD5 from Windows). It looks like the games' portal menu (2026-12-22):
+  **a column per element** with its symbol on top and round pictures below, left / right changes the
+  column, and the chosen figure stands in a stone portal at the right with its details below. Under
+  the game tabs a second row (LT / RT, PageUp / PageDown or a click) has the kinds the tab has:
+  "Skylander", "Kristalle" (Imaginators' creation crystals), "Fahrzeuge" (SuperChargers' and
+  Imaginators' vehicles) and "Fallen" (Trap Team's traps, by the element they are made for); it is
+  left out with only one. A kind goes by the toy's number: the never released ones are under one
+  category of their own. The details put their rows closer and leave the hat's picture out when they
+  wouldn't fit (with a hat they ran over the hints); traps and magic items have no level or gold
+  there. The last tab, **"Magische Objekte"**, has the magic
   items and adventure packs of every game, by game, and the Skylander tabs leave them out. X
   switches to every Skylander of a game, the
   owner's marked ("11 von 54 dabei"), each with the progress of the owner's figure. Y on a
