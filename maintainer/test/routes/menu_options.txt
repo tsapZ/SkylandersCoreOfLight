@@ -4,7 +4,7 @@
 # smoke.ps1 -Then menu_options. Every option is pressed twice, so the settings end as they were.
 # expect: player 1 puts on, Portal menu: option:
 log menu options
-# A Skylander first: from then on the menu opens on Recent, and the magic items are one LT further. With nothing placed yet it
+# A Skylander first: from then on the menu opens on Recent, and the magic items are RT (All) and RB further (since 2026-12-22, one LT before). With nothing placed yet it
 # opens on the first game's tab (2026-12-17, a fresh work folder: LT ended on Recent and nothing was put on).
 # The first A opens the version list of a Skylander with variants, the second one puts the first version on (without variants the
 # first A does it and the second is a jump in the game).
@@ -36,7 +36,9 @@ tap a
 wait 14
 key F6
 wait 4
-tap lt
+tap rt
+wait 1
+tap rb
 wait 2
 log shot opt_items
 wait 3
