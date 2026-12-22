@@ -101,6 +101,7 @@ set(COREOFLIGHT_SOURCES
   src/key_names.cpp
   src/setup_ui.cpp
   src/launcher_ui.cpp
+  src/heading.cpp
   src/launcher_style.cpp
   src/hints.cpp
   src/hub_log.cpp
@@ -153,6 +154,9 @@ if(WIN32)
     ${IMGUI_DIR}/backends/imgui_impl_win32.cpp
     ${IMGUI_DIR}/backends/imgui_impl_dx11.cpp
   )
+  # The pictures inside the exe: ninja doesn't see them through the .rc by itself.
+  file(GLOB_RECURSE COREOFLIGHT_UI_PICTURES CONFIGURE_DEPENDS assets/ui/*.png assets/ui/*.jpg)
+  set_source_files_properties(src/coreoflight.rc PROPERTIES OBJECT_DEPENDS "${COREOFLIGHT_UI_PICTURES}")
 else()
   add_executable(coreoflight
     ${COREOFLIGHT_SOURCES}

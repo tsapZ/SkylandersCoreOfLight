@@ -203,6 +203,8 @@ int CountFigures();
 // Series 1 Spyro from Spyro's Adventure, a Series 2 one from Giants), then the newest game's;
 // empty if no game has left one yet. `game` (a name_en): that game's picture before all of these.
 std::filesystem::path FigurePicture(uint16_t id, uint16_t variant, const std::string& game = {});
+// The picture of the Skylander player 1 used last in any of the games (the portal menu's list), empty without one.
+std::filesystem::path LastPlayedPicture();
 // The figure pictures by id and variant.
 using FigurePictures = std::map<std::pair<uint16_t, uint16_t>, std::filesystem::path>;
 // What each game has left, in AllGames' order.

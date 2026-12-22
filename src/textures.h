@@ -49,7 +49,14 @@ constexpr int kUiSymbolPlaces = 110;
 constexpr int kUiSymbolGem = 111;
 constexpr int kUiSymbolPortal = 117;
 constexpr int kUiSymbolNuzlocke = 118;
+constexpr int kUiSubtitle = 120;   // CORE OF LIGHT as the Skylanders logo's subtitle, over the logo's cut (launcher_ui.cpp)
+constexpr int kUiPlainTitle = 121;  // the same letters on their own plate, 1920x570, without a game's logo
+constexpr int kUiHeading = 122;    // the heading letters (heading.h)
+constexpr int kUiStoneRing = 123;  // the stone edge bent into a round frame, its hole 80 % of it
 ImTextureID LoadUiTexture(int resource_id);
+// Once a frame, before anything is drawn: pictures drawn smaller than they are use their smaller versions (ImGui's own sampler
+// stops at the full size).
+void UseSmallVersions(ImDrawList* first);
 
 // A part of the picture in `path` (x, y, w, h in its pixels) with the colour `key_rgb` (0xRRGGBB) made clear:
 // colours within `low` (the sum of the three channels' differences) clear, beyond `high` solid, a ramp

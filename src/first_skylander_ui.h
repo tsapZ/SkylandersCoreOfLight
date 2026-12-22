@@ -36,6 +36,7 @@ class FirstSkylanderScreen {
     std::string name;  // the character
     skylanders::portal::Element element = skylanders::portal::Element::kNone;
     std::filesystem::path face, sign;  // the games' pictures, empty when none has left one yet
+    int coin = 0;  // SignOf: a finished coin of one of the games
   };
   bool Save();
   void ReadChoices();

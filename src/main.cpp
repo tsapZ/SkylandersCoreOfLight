@@ -1005,6 +1005,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     coreoflight::KeepClickedButton(io);  // a hint clicked last frame: its button counts without a pad
     SetFullscreen(hwnd, ui.fullscreen());
     ImGui::NewFrame();
+    coreoflight::UseSmallVersions(ImGui::GetBackgroundDrawList());
     coreoflight::UpdateHintInput();
     if (!ui.Draw(io.DisplaySize.x, io.DisplaySize.y)) running = false;
     // The cursor goes away while the mouse isn't used, as in the games (#53).

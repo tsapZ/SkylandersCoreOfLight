@@ -1,5 +1,7 @@
 #include "launcher_style.h"
 
+#include "heading.h"
+
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
@@ -342,6 +344,15 @@ void DrawQuietRow(ImDrawList* dl, ImVec2 a, ImVec2 b) {
 
 void DrawPageTitle(ImDrawList* dl, ImFont* bold, ImFont* regular, float u, const std::string& title, const std::string& sub) {
   const float size = 32 * u, x = 48 * u, y = 22 * u;
+  float high = 30 * u, wide = HeadingWidth(high, title);
+  if (const float room = ImGui::GetIO().DisplaySize.x * 0.6f; wide > room) {  // a long file or level name
+    high *= room / wide;
+    wide = room;
+  }
+  if (wide > 0 && DrawHeading(dl, {x + wide * 0.5f, y + 4 * u}, high, title)) {
+    if (!sub.empty()) Text(dl, regular, 18 * u, {x + wide + 20 * u, y + 12 * u}, Rgba(180, 190, 215), sub.c_str());
+    return;
+  }
   Text(dl, bold, size, {x + 1.5f * u, y + 2 * u}, Rgba(4, 8, 24, 210), title.c_str());
   Text(dl, bold, size, {x, y}, kGold, title.c_str());
   if (!sub.empty()) {

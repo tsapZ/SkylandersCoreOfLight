@@ -34,6 +34,7 @@
 #include "problem_report.h"
 #include "profiles.h"
 #include "saves.h"
+#include "portal_rex/stone_portal.h"
 #include "textures.h"
 #include "whats_new.h"
 #include "wua_unpack.h"
@@ -159,6 +160,12 @@ bool DrawTitleLogo(ImDrawList* dl, ImFont* bold, const std::filesystem::path& ss
   const float lh = kLogoHeight * u, lw = lh * 770.0f / 366.0f;
   const ImVec2 a{cx - lw * 0.5f, 12 * u};
   dl->AddImage(logo, a, {a.x + lw, a.y + lh});
+  // Our name in the place of its "SPYRO'S ADVENTURE", as the later games' own subtitles sit there (the owner, 2026-12-22: the
+  // band lay on it like glued on): our own letters pulled into the same arch, cut for exactly this picture.
+  if (const ImTextureID subtitle = LoadUiTexture(kUiSubtitle)) {
+    dl->AddImage(subtitle, a, {a.x + lw, a.y + lh});
+    return true;
+  }
   // The band follows the subtitle's arc (measured on a grid, 2026-11-13): its letters run from 14.5 % to
   // 86 % of the logo's width, 49-65 % of its height in the middle and 56-78 % at the ends, bigger there.
   // So the band's edges are parabolas over t = -1 .. 1 (left to right), a little beyond the letters.
@@ -188,6 +195,11 @@ bool DrawTitleLogo(ImDrawList* dl, ImFont* bold, const std::filesystem::path& ss
 // Without the logo (no Spyro's Adventure set up, --no_game_art): CORE OF LIGHT in gold on a straight band with
 // the same look, centred on `cx`. Our own lettering, nobody's logo. Returns the band's bottom.
 float DrawTitlePlate(ImDrawList* dl, ImFont* bold, float cx, float u) {
+  if (const ImTextureID plain = LoadUiTexture(kUiPlainTitle)) {
+    const float h = 132 * u, w = h * 1920.0f / 570.0f, y = 18 * u;
+    dl->AddImage(plain, {cx - w * 0.5f, y}, {cx + w * 0.5f, y + h});
+    return y + h;
+  }
   const char* title = "CORE OF LIGHT";
   const float size = 54 * u, tw = TextWidth(bold, size, title);
   const float top = 28 * u, h = 80 * u, half = tw * 0.5f + 40 * u;
@@ -2863,6 +2875,25 @@ void DrawPlaceSign(ImDrawList* dl, int place, ImVec2 c, float r, ImU32 col) {
 
 }  // namespace
 
+// The Figures place: the stone portal with the Skylander played last (or the chosen game's own) coming out of it, cut to the
+// circle. False without a picture.
+bool LauncherUi::DrawFiguresPlace(ImDrawList* dl, ImVec2 c, float r) {
+  if (last_played_checked_ < 0 || ImGui::GetTime() > last_played_checked_ + 10.0) {
+    last_played_checked_ = ImGui::GetTime();
+    last_played_ = LastPlayedPicture();
+  }
+  std::filesystem::path file = last_played_;
+  if (file.empty() && size_t(selected_) < hero_pictures_.size()) file = hero_pictures_[size_t(selected_)];
+  const ImTextureID face = file.empty() ? ImTextureID{} : LoadTexture(file);
+  if (!face) return false;
+  const ImVec2 p{c.x, c.y + r * 0.50f};
+  const ImU32 light = Rgba(150, 214, 255);
+  skylanders::menu_draw::DrawStonePortal(dl, p, r * 0.80f, light, false, skylanders::portal::Element::kNone, true);
+  DrawRoundPicture(dl, face, {c.x, c.y - r * 0.18f}, r * 0.66f, kWhite);
+  skylanders::menu_draw::DrawStonePortal(dl, p, r * 0.80f, light, true, skylanders::portal::Element::kNone, true);
+  return true;
+}
+
 int LauncherUi::DrawPlaces(float width, float top, float bottom, float u) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const ImGuiIO& io = ImGui::GetIO();
@@ -2887,14 +2918,22 @@ int LauncherUi::DrawPlaces(float width, float top, float bottom, float u) {
     if (on) {
       for (int k = 5; k > 0; --k) dl->AddCircleFilled(c, r + float(k) * 4 * u, Rgba(255, 210, 90, 16), 48);
     }
-    dl->AddCircleFilled(c, r + 5 * u, Rgba(10, 24, 66, 200), 48);
-    dl->AddCircleFilled(c, r, on ? Rgba(44, 92, 172) : Rgba(28, 62, 128), 48);
-    dl->AddCircle(c, r, on ? kGold : Rgba(95, 146, 216), 48, (on ? 3.2f : 2.4f) * u);
-    if (const ImTextureID symbol = LoadUiTexture(kUiSymbolPlaces + int(places[i]))) {
+    const ImTextureID ring = LoadUiTexture(kUiStoneRing);
+    if (!ring) dl->AddCircleFilled(c, r + 5 * u, Rgba(10, 24, 66, 200), 48);
+    dl->AddCircleFilled(c, r, on ? Rgba(44, 92, 172) : Rgba(24, 44, 88), 48);
+    if (!ring) dl->AddCircle(c, r, on ? kGold : Rgba(95, 146, 216), 48, (on ? 3.2f : 2.4f) * u);
+    if (places[i] == Place::kFigures && DrawFiguresPlace(dl, c, r)) {
+      // the Skylander played last on the portal
+    } else if (const ImTextureID symbol = LoadUiTexture(kUiSymbolPlaces + int(places[i]))) {
       const float half = r * (places[i] == Place::kModes ? 0.86f : 0.60f) * (on ? 1.06f : 1.0f);  // the medallion fills more
       dl->AddImage(symbol, {c.x - half, c.y - half}, {c.x + half, c.y + half});
     } else {
       DrawPlaceSign(dl, int(places[i]), c, r * 0.66f, Rgba(233, 240, 255));
+    }
+    if (ring) {  // the cards' stone round it, gold on its inside when chosen (as the chosen card)
+      const float o = r * 1.2f;
+      dl->AddImage(ring, {c.x - o, c.y - o}, {c.x + o, c.y + o});
+      if (on) dl->AddCircle(c, r * 0.97f, kGold, 64, 2.4f * u);
     }
     const char* name = kNames[size_t(places[i])][german_ ? 0 : 1];
     float size = 18 * u;

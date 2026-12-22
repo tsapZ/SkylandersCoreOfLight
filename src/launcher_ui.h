@@ -102,6 +102,9 @@ class LauncherUi {
   void OpenPlace(Place place);
   // Draws them between `top` and `bottom`; the one clicked, or -1.
   int DrawPlaces(float width, float top, float bottom, float u);
+  bool DrawFiguresPlace(ImDrawList* dl, ImVec2 c, float r);
+  std::filesystem::path last_played_;  // DrawFiguresPlace: the Skylander's picture, looked up again every 10 s
+  double last_played_checked_ = -1;
   GameModesScreen modes_screen_;
   FirstSkylanderScreen first_screen_;
   RunKind run_kind_ = RunKind::kNormal;  // the active profile's game mode, under its name at the top right

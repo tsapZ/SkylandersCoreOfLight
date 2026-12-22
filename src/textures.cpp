@@ -74,20 +74,53 @@ bool PixelsFrom(IWICBitmapDecoder* decoder, UINT& w, UINT& h, std::vector<uint8_
   return ok;
 }
 
+// The next smaller version: every pixel the mean of four, the colours weighed by how solid they are.
+std::vector<uint8_t> HalfOf(const uint8_t* p, UINT w, UINT h, UINT& hw, UINT& hh) {
+  hw = std::max(w / 2, 1u);
+  hh = std::max(h / 2, 1u);
+  std::vector<uint8_t> out(size_t(hw) * hh * 4);
+  for (UINT y = 0; y < hh; ++y) {
+    const UINT y0 = std::min(y * 2, h - 1), y1 = std::min(y * 2 + 1, h - 1);
+    for (UINT x = 0; x < hw; ++x) {
+      const UINT x0 = std::min(x * 2, w - 1), x1 = std::min(x * 2 + 1, w - 1);
+      const uint8_t* four[] = {p + (size_t(y0) * w + x0) * 4, p + (size_t(y0) * w + x1) * 4, p + (size_t(y1) * w + x0) * 4,
+                               p + (size_t(y1) * w + x1) * 4};
+      unsigned sum[4] = {}, alpha = 0;
+      for (const uint8_t* q : four) {
+        for (int c = 0; c < 3; ++c) sum[c] += unsigned(q[c]) * q[3];
+        alpha += q[3];
+      }
+      uint8_t* to = &out[(size_t(y) * hw + x) * 4];
+      for (int c = 0; c < 3; ++c) to[c] = alpha ? uint8_t((sum[c] + alpha / 2) / alpha) : four[0][c];
+      to[3] = uint8_t((alpha + 2) / 4);
+    }
+  }
+  return out;
+}
+
 ID3D11ShaderResourceView* TextureOf(const std::vector<uint8_t>& rgba, UINT w, UINT h) {
+  std::vector<std::vector<uint8_t>> smaller;
+  std::vector<D3D11_SUBRESOURCE_DATA> data = {{rgba.data(), w * 4, 0}};
+  smaller.reserve(16);
+  for (UINT mw = w, mh = h; mw > 1 || mh > 1;) {
+    UINT hw = 0, hh = 0;
+    smaller.push_back(HalfOf(smaller.empty() ? rgba.data() : smaller.back().data(), mw, mh, hw, hh));
+    data.push_back({smaller.back().data(), hw * 4, 0});
+    mw = hw;
+    mh = hh;
+  }
   D3D11_TEXTURE2D_DESC desc = {};
   desc.Width = w;
   desc.Height = h;
-  desc.MipLevels = 1;
+  desc.MipLevels = UINT(data.size());
   desc.ArraySize = 1;
   desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
   desc.SampleDesc.Count = 1;
   desc.Usage = D3D11_USAGE_IMMUTABLE;
   desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-  const D3D11_SUBRESOURCE_DATA data = {rgba.data(), w * 4, 0};
   ID3D11Texture2D* texture = nullptr;
   ID3D11ShaderResourceView* view = nullptr;
-  if (SUCCEEDED(g_device->CreateTexture2D(&desc, &data, &texture))) {
+  if (SUCCEEDED(g_device->CreateTexture2D(&desc, data.data(), &texture))) {
     g_device->CreateShaderResourceView(texture, nullptr, &view);
     texture->Release();
   }
@@ -244,16 +277,75 @@ ImTextureID LoadTexture(const std::filesystem::path& path) {
 #endif
 }
 
+// Which of the cut's pixels (their distance to the key colour in `distance`) lie outside of what is drawn on it: what can be
+// reached from the edge with a brush of 7x7. A logo's plate in nearly the key colour stays whole that way; the cracks in its
+// thin rim are narrower than the brush.
+std::vector<uint8_t> OutsideOf(const std::vector<int>& distance, int w, int h, int limit) {
+  constexpr int kBrush = 3, kPad = 2 * kBrush + 2;  // room for the brush all round
+  const int pw = w + 2 * kPad, ph = h + 2 * kPad;
+  const auto at = [&](int x, int y) { return size_t(y) * size_t(pw) + size_t(x); };
+  std::vector<uint8_t> near_key(size_t(pw) * ph, 1);
+  for (int y = 0; y < h; ++y) {
+    for (int x = 0; x < w; ++x) near_key[at(x + kPad, y + kPad)] = distance[size_t(y) * w + x] < limit;
+  }
+  // Where the whole brush fits (rows, then columns).
+  std::vector<uint8_t> row_fits(near_key.size(), 0), fits(near_key.size(), 0), reached(near_key.size(), 0), out(size_t(w) * h, 0);
+  for (int y = 0; y < ph; ++y) {
+    for (int x = kBrush; x < pw - kBrush; ++x) {
+      bool all = true;
+      for (int k = -kBrush; k <= kBrush; ++k) all = all && near_key[at(x + k, y)];
+      row_fits[at(x, y)] = all;
+    }
+  }
+  for (int y = kBrush; y < ph - kBrush; ++y) {
+    for (int x = kBrush; x < pw - kBrush; ++x) {
+      bool all = true;
+      for (int k = -kBrush; k <= kBrush; ++k) all = all && row_fits[at(x, y + k)];
+      fits[at(x, y)] = all;
+    }
+  }
+  std::vector<std::pair<int, int>> open = {{kBrush, kBrush}};
+  fits[at(kBrush, kBrush)] = 0;
+  while (!open.empty()) {
+    const auto [x, y] = open.back();
+    open.pop_back();
+    for (int b = -kBrush; b <= kBrush; ++b) {
+      for (int a = -kBrush; a <= kBrush; ++a) reached[at(x + a, y + b)] = 1;
+    }
+    for (const auto& [nx, ny] : {std::pair(x + 1, y), std::pair(x - 1, y), std::pair(x, y + 1), std::pair(x, y - 1)}) {
+      if (nx < 0 || ny < 0 || nx >= pw || ny >= ph || !fits[at(nx, ny)]) continue;
+      fits[at(nx, ny)] = 0;
+      open.emplace_back(nx, ny);
+    }
+  }
+  for (int y = 0; y < h; ++y) {
+    for (int x = 0; x < w; ++x) out[size_t(y) * w + x] = reached[at(x + kPad, y + kPad)];
+  }
+  return out;
+}
+
 std::vector<uint8_t> KeyedCrop(const uint8_t* rgba, int pw, int x, int y, int w, int h, uint32_t key_rgb, int low,
                                int high) {
   const int kr = int(key_rgb >> 16 & 0xFF), kg = int(key_rgb >> 8 & 0xFF), kb = int(key_rgb & 0xFF);
+  std::vector<int> distances(size_t(w) * h);
+  for (int row = 0; row < h; ++row) {
+    for (int col = 0; col < w; ++col) {
+      const uint8_t* p = &rgba[(size_t(y + row) * pw + size_t(x + col)) * 4];
+      distances[size_t(row) * w + col] = std::abs(p[0] - kr) + std::abs(p[1] - kg) + std::abs(p[2] - kb);
+    }
+  }
+  const std::vector<uint8_t> outside = OutsideOf(distances, w, h, std::min(low, 8));
   std::vector<uint8_t> out(size_t(w) * h * 4);
   for (int row = 0; row < h; ++row) {
     for (int col = 0; col < w; ++col) {
       const uint8_t* p = &rgba[(size_t(y + row) * pw + size_t(x + col)) * 4];
       uint8_t* q = &out[(size_t(row) * w + size_t(col)) * 4];
-      const int distance = std::abs(p[0] - kr) + std::abs(p[1] - kg) + std::abs(p[2] - kb);
-      const int alpha = distance <= low ? 0 : distance >= high ? 255 : (distance - low) * 255 / (high - low);
+      // Soft over the 3x3 round it, so the edge has no steps.
+      int solid = 0, count = 0;
+      for (int b = std::max(row - 1, 0); b <= std::min(row + 1, h - 1); ++b) {
+        for (int a = std::max(col - 1, 0); a <= std::min(col + 1, w - 1); ++a, ++count) solid += !outside[size_t(b) * w + a];
+      }
+      const int alpha = solid * 255 / count;
       q[0] = p[0];
       q[1] = p[1];
       q[2] = p[2];
@@ -335,6 +427,32 @@ ImTextureID LoadUiTexture(int resource_id) {
 #else
   (void)resource_id;
   return ImTextureID{};
+#endif
+}
+
+void UseSmallVersions(ImDrawList* first) {
+#ifdef _WIN32
+  static ID3D11SamplerState* sampler = nullptr;
+  if (!sampler && g_device) {
+    D3D11_SAMPLER_DESC desc = {};
+    desc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+    desc.AddressU = desc.AddressV = desc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+    desc.MipLODBias = -0.4f;  // a little on the sharp side
+    desc.ComparisonFunc = D3D11_COMPARISON_ALWAYS;
+    desc.MaxLOD = D3D11_FLOAT32_MAX;
+    g_device->CreateSamplerState(&desc, &sampler);
+  }
+  if (!sampler) return;
+  first->AddCallback([](const ImDrawList*, const ImDrawCmd*) {
+    ID3D11DeviceContext* context = nullptr;
+    g_device->GetImmediateContext(&context);
+    if (context) {
+      context->PSSetSamplers(0, 1, &sampler);
+      context->Release();
+    }
+  }, nullptr);
+#else
+  (void)first;
 #endif
 }
 

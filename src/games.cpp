@@ -862,6 +862,24 @@ fs::path FigurePicture(uint16_t id, uint16_t variant, const std::string& game) {
   return {};
 }
 
+fs::path LastPlayedPicture() {
+  // The portal menu's list (portal_menu.cpp RecentFile): a line per entry, newest first, its files parted by |. A figure's file
+  // has its catalogue name unless the player renamed it; those are passed over.
+  std::ifstream in(FiguresDir() / "portal_menu_recent_p1.txt");
+  std::string line;
+  for (int i = 0; i < 12 && std::getline(in, line); ++i) {
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    line = line.substr(0, line.find('|'));
+    if (const size_t cut = line.find_last_of("/\\"); cut != std::string::npos) line = line.substr(cut + 1);
+    if (const size_t dot = line.rfind('.'); dot != std::string::npos) line.resize(dot);
+    for (const skylanders::portal::SkylanderInfo& sky : skylanders::portal::AllSkylanders()) {
+      if (sky.name != line) continue;
+      if (fs::path picture = FigurePicture(sky.id, sky.variant); !picture.empty()) return picture;
+    }
+  }
+  return {};
+}
+
 std::vector<FigurePictures> FigurePicturesByGame() {
   // The folders read once each (asking FigurePicture for every figure there is would be thousands of file checks).
   std::vector<FigurePictures> pictures(kGames.size());
