@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import skylanders as sk  # noqa: E402
@@ -66,6 +67,31 @@ def run(cmd, cwd=None, log=None, path_first=None):
 
 
 STALE_PCH = "has been modified since the precompiled header"
+# A game that runs from the build folder keeps its exe and DLLs open: the copy of a DLL or the link fails.
+LOCKED = ("Permission denied", "LNK1104", "being used by another process")
+
+
+def running_from(build_dir):
+    """The names of the programs that run from build_dir (Windows only; empty elsewhere)."""
+    if os.name != "nt":
+        return []
+    script = "Get-Process | Where-Object { $_.Path } | ForEach-Object { $_.Path }"
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, errors="replace")
+    root = str(pathlib.Path(build_dir).resolve()).lower() + os.sep
+    # Resolved: a test may start the game over a junction to this folder.
+    paths = [pathlib.Path(p.strip()) for p in r.stdout.splitlines() if "recompiled" in p.lower()]
+    return sorted({p.name for p in paths if str(p.resolve()).lower().startswith(root)})
+
+
+def wait_until_free(build_dir, minutes=20):
+    """Waits until no program runs from build_dir; False when one still does after `minutes`."""
+    until = time.time() + minutes * 60
+    while names := running_from(build_dir):
+        if time.time() > until:
+            return False
+        print(f"  waiting for {', '.join(names)}, which runs from {build_dir}", flush=True)
+        time.sleep(30)
+    return True
 
 
 def run_build(cmd, cwd, log, path_first, build_dir):
@@ -75,10 +101,15 @@ def run_build(cmd, cwd, log, path_first, build_dir):
     recompiled file failed (next41, 2026-12-06: all six games and the sibling at once). The header is new by then:
     without the .pch the second run makes it anew."""
     started = datetime.datetime.now().timestamp()
+    wait_until_free(build_dir)
     code = run(cmd, cwd=cwd, log=log, path_first=path_first)
     if code == 0 or not log:
         return code
     text = log.read_text(encoding="utf-8", errors="replace")
+    # A test game started from this folder while it was built (next69, 2026-12-22): once more when it is gone.
+    if any(sign in text for sign in LOCKED) and wait_until_free(build_dir):
+        print(f"  a file in {build_dir} was in use: building again", flush=True)
+        return run(cmd, cwd=cwd, log=log, path_first=path_first)
     # A checkout with no generated code yet (a worktree made anew: SuperChargers' sibling after the 2026-12-07 clean-up,
     # next44) generates it inside its first build, after configure took the old, empty source list: the link then
     # misses PPCImageConfig and the functions. The new generated/<target>/sources.cmake is a configure input, so the
