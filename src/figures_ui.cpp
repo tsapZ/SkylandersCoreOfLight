@@ -12,6 +12,7 @@
 #include <set>
 #include <string_view>
 #include <system_error>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -296,6 +297,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   managing_ = false;
   figures_dir_ = figures_dir;
   selected_ = 0;
+  versions_of_.clear();
   // Each game leaves the pictures it reads from its disc there (skylanders-portal
   // StartFigurePictureCache): looked for again on every open.
   pictures_dirs_ = {figures_dir.parent_path() / "Pictures"};
@@ -719,14 +721,13 @@ void FiguresScreen::ToggleMark(const Figure& f) {
   // The lists again (f is one of them: only `key` is used from here), the same figure chosen.
   const int tab = tab_;
   const bool all = all_;
+  const std::string versions = versions_of_;
   Open(figures_dir_);
   tab_ = tab;
   all_ = all;
-  const std::vector<const Figure*> shown = Shown();
-  for (size_t i = 0; i < shown.size(); ++i) {
-    // Not a chase card: it has the same id and variant, comes right after, and takes no mark (review).
-    if (shown[i]->id == key.first && shown[i]->variant == key.second && !shown[i]->twin) selected_ = int(i);
-  }
+  versions_of_ = versions;
+  // Not a chase card: it has the same id and variant, comes right after, and takes no mark (review).
+  Select([&](const Figure& other) { return other.id == key.first && other.variant == key.second && !other.twin; });
 }
 
 // Player 1's file of the games' portal menu (skylanders-portal portal_menu.cpp FavouritesFile):
@@ -998,7 +999,43 @@ std::vector<int> FiguresScreen::Tabs() const {
   return tabs;
 }
 
-std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown() const {
+int FiguresScreen::VersionsOf(const Figure& f, const std::vector<const Figure*>& all) const {
+  // The crystals, traps and items stand for themselves.
+  const int kind = KindOf(f);
+  if (f.character.empty() || (kind != 0 && kind != kKindVehicles)) return 1;
+  return int(std::count_if(all.begin(), all.end(), [&](const Figure* other) {
+    return other->character == f.character && KindOf(*other) == kind;
+  }));
+}
+
+template <typename Is>
+void FiguresScreen::Select(Is is) {
+  const std::vector<const Figure*> shown = Shown();
+  for (size_t i = 0; i < shown.size(); ++i) {
+    if (is(*shown[i])) {
+      selected_ = int(i);
+      return;
+    }
+  }
+  // Behind another version on its card.
+  for (const Figure* f : Shown(false)) {
+    if (!is(*f)) continue;
+    for (size_t i = 0; i < shown.size(); ++i) {
+      if (!f->character.empty() && shown[i]->character == f->character) {
+        selected_ = int(i);
+        return;
+      }
+    }
+  }
+}
+
+void FiguresScreen::CloseVersions() {
+  const std::string name = std::exchange(versions_of_, {});
+  selected_ = 0;
+  Select([&](const Figure& f) { return f.character == name; });
+}
+
+std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown(bool cards) const {
   std::vector<const Figure*> out;
   const auto& list = all_ ? catalog_ : owned_;
   for (const Figure& f : list) {
@@ -1020,7 +1057,31 @@ std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown() const {
       return key(a) < key(b);
     });
   }
-  return out;
+  if (!versions_of_.empty()) {
+    std::erase_if(out, [&](const Figure* f) { return f->character != versions_of_; });
+    return out;
+  }
+  if (!cards) return out;
+  // One card per Skylander, where its first version is: the one it shows is the owner's, the one played last of them.
+  const auto better = [](const Figure* a, const Figure* b) {
+    const auto rank = [](const Figure* f) {
+      return std::make_tuple(f->owned, f->played(), f->stats ? f->stats->play_seconds : 0, f->stats ? f->stats->xp : 0);
+    };
+    return rank(a) > rank(b);
+  };
+  std::map<std::pair<std::string, int>, size_t> at;
+  std::vector<const Figure*> one;
+  for (const Figure* f : out) {
+    const int kind = KindOf(*f);
+    if (f->character.empty() || (kind != 0 && kind != kKindVehicles)) {
+      one.push_back(f);
+      continue;
+    }
+    const auto [it, first] = at.emplace(std::make_pair(f->character, kind), one.size());
+    if (first) one.push_back(f);
+    else if (better(f, one[it->second])) one[it->second] = f;
+  }
+  return one;
 }
 
 int FiguresScreen::KindOf(const Figure& f) {
@@ -1112,10 +1173,12 @@ void FiguresScreen::Draw(float width, float height) {
   if (pressed(ImGuiKey_GamepadL1) || pressed(ImGuiKey_Q)) {
     tab_ = tab_list[size_t((tab_at + tabs - 1) % tabs)];
     selected_ = 0;
+    versions_of_.clear();
   }
   if (pressed(ImGuiKey_GamepadR1) || pressed(ImGuiKey_E)) {
     tab_ = tab_list[size_t((tab_at + 1) % tabs)];
     selected_ = 0;
+    versions_of_.clear();
   }
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false) ||
       ImGui::IsKeyPressed(ImGuiKey_A, false)) {
@@ -1123,7 +1186,11 @@ void FiguresScreen::Draw(float width, float height) {
     selected_ = 0;
   }
   if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) {
-    open_ = false;
+    if (versions_of_.empty()) {
+      open_ = false;
+    } else {
+      CloseVersions();
+    }
   }
 
   // The tabs, plain words: every game, the favourites, each game, the magic items.
@@ -1157,6 +1224,7 @@ void FiguresScreen::Draw(float width, float height) {
       clicked >= 0) {
     tab_ = tab_list[size_t(clicked)];
     selected_ = 0;
+    versions_of_.clear();
   }
 
   // What the columns show: the Skylanders, or the tab's traps, vehicles or creation crystals (LT / RT, a click).
@@ -1182,11 +1250,16 @@ void FiguresScreen::Draw(float width, float height) {
         clicked >= 0) {
       at = clicked;
     }
-    if (at != before) selected_ = 0;
+    if (at != before) {
+      selected_ = 0;
+      versions_of_.clear();
+    }
     kind_ = kinds[size_t(at)];
   }
 
-  const std::vector<const Figure*> shown = Shown();
+  // The last version deleted or no longer in this list: back to the cards.
+  if (!versions_of_.empty() && Shown().empty()) CloseVersions();
+  const std::vector<const Figure*> shown = Shown(), every = Shown(false);
   const int n = int(shown.size());
   const float panel_w = std::min(372 * u, width * 0.31f), px = right - panel_w;
   const float top = (kinds.size() > 1 ? 100 : 72) * u, count_y = bottom - 22 * u;
@@ -1194,7 +1267,7 @@ void FiguresScreen::Draw(float width, float height) {
 
   // Where each figure stands: a column per element (its symbol above it), or rows from left to right for the favourites
   // and the magic items, which show their names.
-  const bool by_element = !kinds.empty() && kind_ != kKindItems;
+  const bool by_element = !kinds.empty() && kind_ != kKindItems && versions_of_.empty();
   struct Column {
     sp::Element element = sp::Element::kNone;
     std::vector<int> figures;
@@ -1223,7 +1296,12 @@ void FiguresScreen::Draw(float width, float height) {
   const float step = by_element ? std::min(grid_w / float(cols), 92 * u) : grid_w / float(cols);
   const float r = std::min(step * 0.40f, 35 * u);
   const float row_h = by_element ? r * 2.62f : r * 2.0f + 46 * u;
-  const float symbols_y = top + 22 * u, grid_top = by_element ? top + 48 * u : top + 8 * u;
+  const float symbols_y = top + 22 * u;
+  const float grid_top = by_element ? top + 48 * u : versions_of_.empty() ? top + 8 * u : top + 56 * u;
+  if (!versions_of_.empty() && n) {
+    Text(dl, bold_, 24 * u, {left + 6 * u, top + 6 * u}, kGold,
+         Fit(bold_, 24 * u, versions_of_ + (german_ ? ": Varianten" : ": versions"), grid_w));
+  }
   const int visible = std::max(1, int((count_y - 6 * u - grid_top) / row_h));
 
   selected_ = std::clamp(selected_, 0, std::max(0, n - 1));
@@ -1334,6 +1412,17 @@ void FiguresScreen::Draw(float width, float height) {
       // bottom right.
       if (IsFavourite(f)) DrawFavouriteStar(dl, {at.x - r * 0.72f, at.y - r * 0.72f}, r * 0.27f, 1.5f * u);
       if (GemFound(f)) DrawSoulGem(dl, {at.x + r * 0.74f, at.y + r * 0.70f}, r * 0.27f, f.owned ? 255 : 170);
+      // How many versions of it there are behind the card, at the top right.
+      if (const int versions = versions_of_.empty() ? VersionsOf(f, every) : 1; versions > 1) {
+        const std::string text = "x" + std::to_string(versions);
+        const float ts = std::max(11 * u, r * 0.40f), tw = TextWidth(bold_, ts, text), th = ts * 1.24f;
+        const ImVec2 mid{at.x + r * 0.76f, at.y - r * 0.74f};
+        dl->AddRectFilled({mid.x - tw * 0.5f - 5 * u, mid.y - th * 0.5f}, {mid.x + tw * 0.5f + 5 * u, mid.y + th * 0.5f},
+                          Rgba(8, 14, 38, 235), th * 0.5f);
+        dl->AddRect({mid.x - tw * 0.5f - 5 * u, mid.y - th * 0.5f}, {mid.x + tw * 0.5f + 5 * u, mid.y + th * 0.5f},
+                    Rgba(120, 150, 215, 200), th * 0.5f, 0, 1.2f * u);
+        Text(dl, bold_, ts, {mid.x - tw * 0.5f, mid.y - ts * 0.62f}, kWhite, text);
+      }
       if (!by_element) {
         const float ts = 15 * u;
         // A name that is too long goes on in a second line, from the last space that fits.
@@ -1411,8 +1500,19 @@ void FiguresScreen::Draw(float width, float height) {
     ImGui::End();
     return;
   }
-  // A / Enter (or a click on the chosen tile): the figure's upgrade tree, if a game left one.
-  if (n && shown[selected_]->stats &&
+  // A / Enter (or a double click) on a card with several versions: them; else the figure's upgrade tree, if a game left one.
+  if (n && versions_of_.empty() && VersionsOf(*shown[selected_], every) > 1) {
+    if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+        ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+      const Figure* chosen = shown[selected_];
+      versions_of_ = chosen->character;
+      grid_scroll_ = 0;
+      const std::vector<const Figure*> versions = Shown();
+      selected_ = int(std::find(versions.begin(), versions.end(), chosen) - versions.begin());
+      ImGui::End();
+      return;
+    }
+  } else if (n && shown[selected_]->stats &&
       (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
        (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)))) {
     if (TreeOf(*shown[selected_])) {
@@ -1635,14 +1735,15 @@ void FiguresScreen::Draw(float width, float height) {
   if (items_shown && !all_) {
     std::snprintf(count, sizeof(count), n == 1 ? (german_ ? "%d Objekt" : "%d item") : (german_ ? "%d Objekte" : "%d items"), n);
   } else if (all_) {
-    const int have = int(std::count_if(shown.begin(), shown.end(), [](const Figure* f) { return f->owned; }));
-    std::snprintf(count, sizeof(count), german_ ? "Alle, %d von %d dabei" : "All of them, %d of %d owned", have, n);
+    const int have = int(std::count_if(every.begin(), every.end(), [](const Figure* f) { return f->owned; }));
+    std::snprintf(count, sizeof(count), german_ ? "Alle, %d von %d dabei" : "All of them, %d of %d owned", have,
+                  int(every.size()));
   } else {
-    const int played = int(std::count_if(shown.begin(), shown.end(), [](const Figure* f) { return f->played(); }));
+    const int played = int(std::count_if(every.begin(), every.end(), [](const Figure* f) { return f->played(); }));
     std::snprintf(count, sizeof(count),
-                  n == 1 ? (german_ ? "%d Figur, %d gespielt" : "%d figure, %d played")
-                         : (german_ ? "%d Figuren, %d gespielt" : "%d figures, %d played"),
-                  n, played);
+                  every.size() == 1 ? (german_ ? "%d Figur, %d gespielt" : "%d figure, %d played")
+                                    : (german_ ? "%d Figuren, %d gespielt" : "%d figures, %d played"),
+                  int(every.size()), played);
   }
   const std::string counted = (german_ ? "Profil " : "Profile ") + ActiveProfile().name + ": " + count;
   Text(dl, regular_, 17 * u, {left, count_y}, kDim, counted);
@@ -1653,7 +1754,9 @@ void FiguresScreen::Draw(float width, float height) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
-  if (n && shown[selected_]->stats && KindOf(*shown[selected_]) != kKindTraps && shown[selected_]->category != "Items") {
+  if (n && versions_of_.empty() && VersionsOf(*shown[selected_], every) > 1) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Varianten" : "Versions");
+  } else if (n && shown[selected_]->stats && KindOf(*shown[selected_]) != kKindTraps && shown[selected_]->category != "Items") {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), "Upgrades");
   }
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
@@ -2016,17 +2119,14 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
     // chosen, after a delete the one that took its place.
     const int tab = tab_, kind = kind_, selected = selected_;
     const bool all = all_;
+    const std::string versions = versions_of_;
     Open(figures_dir_);
     tab_ = tab;
     kind_ = kind;
     all_ = all;
+    versions_of_ = versions;
     selected_ = selected;
-    if (reset) {
-      const std::vector<const Figure*> shown = Shown();
-      for (size_t i = 0; i < shown.size(); ++i) {
-        if (shown[i]->file == file) selected_ = int(i);
-      }
-    }
+    if (reset) Select([&](const Figure& other) { return other.file == file; });
   } else if (go || once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight)) {
     managing_ = false;
   }

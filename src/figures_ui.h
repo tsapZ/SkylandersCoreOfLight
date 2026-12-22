@@ -74,7 +74,16 @@ class FiguresScreen {
       return stats && (stats->play_seconds || stats->xp || stats->gold || stats->last_played);
     }
   };
-  std::vector<const Figure*> Shown() const;
+  // The tab's figures: one per Skylander for its versions (`cards`), or every one of them; with a Skylander's versions
+  // open (versions_of_) only those.
+  std::vector<const Figure*> Shown(bool cards = true) const;
+  // How many versions the tab has of this card's Skylander.
+  int VersionsOf(const Figure& f, const std::vector<const Figure*>& all) const;
+  // Chooses the first shown figure `is` says yes to; with its card's versions closed, the card it is on.
+  template <typename Is>
+  void Select(Is is);
+  // From a Skylander's versions back to the cards, its own chosen.
+  void CloseVersions();
   // A character's Soul Gem in one game, over all of the profile's saves there: found in one of them, only "one of
   // two" known (soul_gem_view.h), or not found yet. By FavouriteName, so every version of the character has it.
   enum class GemState { kMissing, kMaybe, kFound };
@@ -105,6 +114,8 @@ class FiguresScreen {
   HintBar hint_bar_;             // the hints at the bottom
   bool all_ = false;             // every Skylander of the game, not only the owner's
   int selected_ = 0;
+  // The Skylander whose versions are open (its FavouriteName; empty: none).
+  std::string versions_of_;
   // Which of the tab's figures the columns show (one column per element, as in the games' portal menu): 0 the
   // Skylanders, or one of the kinds below, which stay on their own.
   int kind_ = 0;
