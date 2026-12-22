@@ -1091,10 +1091,15 @@ std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown(bool cards) const
     return out;
   }
   if (!cards) return out;
-  // One card per Skylander, where its first version is: the one it shows is the owner's, the one played most of them.
+  // One card per Skylander, where its first version is: of the ones the owner has, the normal one (Spyro, not Dark
+  // Spyro) from the earliest game, as in the portal menu (cakemc and auraoflucario991 on Discord, 2026-12-22; before,
+  // the one played most).
   const auto better = [](const Figure* a, const Figure* b) {
     const auto rank = [](const Figure* f) {
-      return std::make_tuple(f->owned, f->played(), f->stats ? f->stats->play_seconds : 0, f->stats ? f->stats->xp : 0);
+      const bool special = f->twin || f->category.find("Variants") != std::string::npos ||
+                           f->category == "LightCores" || f->category == "Eon's Elite" || f->category == "Unreleased";
+      const int game = int(std::find(std::begin(kGames), std::end(kGames), f->game) - std::begin(kGames));
+      return std::make_tuple(f->owned, !special, -game, -int(f->variant));
     };
     return rank(a) > rank(b);
   };
