@@ -58,7 +58,14 @@ foreach ($root in "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall", "
 . (Join-Path $PSScriptRoot "gpu_claim.ps1")
 $gpuClaim = Enter-GpuClaim "launcher test"
 try {
-$p = Start-Process -FilePath $exe -ArgumentList "--offline --documents=$Docs $Extra" -PassThru
+# Off screen it never takes the keyboard either: on 2026-12-22 it had the focus while the PC's owner typed, and their Enter
+# started a game. A launcher from before 0.8.0-beta.6 has no --test_window and would end on it.
+$quiet = ""
+if ($X -ge 10000) {
+  if ([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe)).Contains("--test_window")) { $quiet = "--test_window" }
+  else { Write-Warning "this launcher has no --test_window: it takes the keyboard while it runs" }
+}
+$p = Start-Process -FilePath $exe -ArgumentList "--offline $quiet --documents=$Docs $Extra" -PassThru
 Start-Sleep -Seconds 3
 for ($i = 0; $i -lt 30; $i++) { $p.Refresh(); $h = $p.MainWindowHandle; if ($h -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 500 }
 Start-Sleep -Seconds 1
