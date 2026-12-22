@@ -52,6 +52,7 @@ class XisoImage {
   bool ReadPackedAt(uint64_t offset, void* out, size_t size);
   bool ReadDirectory(uint32_t sector, uint32_t size, const std::string& prefix, int depth);
   bool OpenPackage(const std::filesystem::path& path);
+  bool ReadPackedDisc();
 
   std::ifstream file_;
   // An installed game: its Data0000, Data0001, ... and where the disc's sectors begin in them.
@@ -72,6 +73,7 @@ enum class NotADisc {
   kVideoPart,    // a PC drive's copy of an Xbox 360 disc: only the disc's small video part
   kPs3,          // a PlayStation 3 disc
   kPackedParts,  // an installed game whose .data folder is missing or incomplete
+  kPackedUnread,  // an installed game with all its files, but no disc found in them
   kPackedOther,  // an Xbox 360 package that is no disc game (an update, an add-on)
 };
 NotADisc WhyNotADisc(const std::filesystem::path& path);

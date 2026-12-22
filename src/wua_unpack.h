@@ -29,7 +29,7 @@ bool IsWiiuDiscImage(const std::filesystem::path& path);
 // update's content/archives (the highest version) goes over it, each file written once. Stops before writing when the
 // drive has less room than the files plus 1 GB. `progress` (0..1 by bytes written) and `bytes` (the total to write, set
 // before the first byte) may be null. False with `error` (English, for the log) on a broken archive, no such game, no
-// room, or a file that can't be written; what was written stays, so callers unpack into a scratch folder and remove it
+// room, or a file that can't be written (a damaged movie no converter needs is left out instead); what was written stays, so callers unpack into a scratch folder and remove it
 // either way.
 bool UnpackWuaArchives(const std::filesystem::path& wua, const std::filesystem::path& target,
                        const std::vector<std::string>& markers, std::atomic<float>* progress,

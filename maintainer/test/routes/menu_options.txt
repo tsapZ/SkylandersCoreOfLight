@@ -4,7 +4,7 @@
 # smoke.ps1 -Then menu_options. Every option is pressed twice, so the settings end as they were.
 # expect: player 1 puts on, Portal menu: option:
 log menu options
-# A Skylander first: from then on the menu opens on Recent, and the magic items are one LT further. With nothing placed yet it
+# A Skylander first: from then on the menu opens on Recent, and the magic items are RT (All) and RB further (since 2026-12-22, one LT before). With nothing placed yet it
 # opens on the first game's tab (2026-12-17, a fresh work folder: LT ended on Recent and nothing was put on).
 # The first A opens the version list of a Skylander with variants, the second one puts the first version on (without variants the
 # first A does it and the second is a jump in the game).
@@ -13,25 +13,45 @@ wait 4
 tap a
 wait 3
 log shot opt_versions
+wait 3
+tap a
+wait 14
+# Two more, each from the next element's column: the new menu opens on Recent only from three figures on (2026-12-22, SSA opened
+# on the lifted figure's tab and LT ended on Recent).
+key F6
+wait 4
+tap right
 wait 1
+tap a
+wait 3
 tap a
 wait 14
 key F6
 wait 4
-tap lt
+tap right
+wait 1
+tap a
+wait 3
+tap a
+wait 14
+key F6
+wait 4
+tap rt
+wait 1
+tap rb
 wait 2
 log shot opt_items
-wait 2
+wait 3
 tap a
 wait 12
 key F6
 wait 4
 log shot opt_recent_item
-wait 2
+wait 3
 tap start
 wait 2
 log shot opt_page
-wait 2
+wait 3
 tap a
 wait 1
 tap down
@@ -39,11 +59,11 @@ wait 1
 tap a
 wait 2
 log shot opt_hidden
-wait 2
+wait 3
 tap b
 wait 2
 log shot opt_recent_hidden
-wait 2
+wait 3
 tap start
 wait 2
 tap a
@@ -55,9 +75,9 @@ wait 2
 tap b
 wait 2
 log shot opt_recent_again
-wait 2
+wait 3
 tap b
 wait 8
 log shot opt_back
-wait 2
+wait 3
 quit
