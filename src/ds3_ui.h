@@ -12,10 +12,9 @@
 #include <string>
 #include <vector>
 
+#include "launcher_style.h"
 #include "ds3_games.h"
 #include "file_browser.h"
-
-struct ImFont;
 
 namespace coreoflight {
 
@@ -49,6 +48,7 @@ class Ds3Screen {
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
+  HintBar hint_bar_;  // the hints at the bottom
   bool german_ = false;
   bool open_ = false;
   bool busy_ = false;

@@ -4,10 +4,12 @@
 #include <cfloat>
 #include <cmath>
 #include <functional>
+#include <string_view>
 #include <vector>
 
 #include "imgui.h"
 #include "imgui_internal.h"
+#include "hints.h"
 #include "textures.h"
 
 // The shapes of the start screen (moved here from launcher_ui.cpp unchanged, 2026-12-08), for every screen.
@@ -276,5 +278,109 @@ void DrawBottomBar(ImDrawList* dl, ImVec2 a, ImVec2 b, float u) {
   dl->AddPolyline(inner, 8, Rgba(10, 24, 56, 200), ImDrawFlags_Closed, 2 * u);
   dl->AddLine({a.x + c + 4 * u, a.y + 3 * u}, {b.x - c - 4 * u, a.y + 3 * u}, Rgba(190, 220, 250, 110), 1.5f * u);
 }
+
+float PageBottom(float height, float u) { return height - 92 * u; }
+
+// RT opens the saves on the start screen, by its S key; between the tabs of a page it is Page Down, as LT is Page Up.
+static const char* KeyOf(const char* button) { return std::string_view(button) == "RT" ? "PgDn" : nullptr; }
+
+int DrawPageTabs(ImDrawList* dl, ImFont* bold, ImVec2 pos, float room, float size, const std::vector<PageTab>& tabs,
+                 int chosen, const char* previous, const char* next, float* end) {
+  const auto measure = [&](float s) {
+    float w = 0;
+    for (const PageTab& tab : tabs) {
+      w += TextWidth(bold, s, tab.name.c_str()) + s * 1.2f;
+      if (!tab.count.empty()) w += TextWidth(bold, s * 0.72f, tab.count.c_str()) + s * 0.35f;
+    }
+    for (const char* button : {previous, next}) {
+      if (*button) w += HintGlyphWidth(bold, s * 0.85f, button, KeyOf(button)) + s * 0.7f;
+    }
+    return w;
+  };
+  const float full = measure(size);
+  if (full > room) size *= std::max(0.55f, room / full);
+  const ImVec2 mouse = ImGui::GetIO().MousePos;
+  const ImU32 grey = Rgba(74, 84, 124);
+  int clicked = -1;
+  float x = pos.x;
+  const auto button = [&](const char* name) {
+    const float s = size * 0.85f, w = HintGlyph(dl, bold, s, {x, pos.y + size * 0.1f}, name, grey, KeyOf(name));
+    HintClickArea({x - s * 0.2f, pos.y - s * 0.3f}, {x + w + s * 0.2f, pos.y + size * 1.4f}, name);
+    return w;
+  };
+  if (*previous) x += button(previous) + size * 0.9f;
+  for (int i = 0; i < int(tabs.size()); ++i) {
+    const PageTab& tab = tabs[size_t(i)];
+    const float w = TextWidth(bold, size, tab.name.c_str());
+    const float cw = tab.count.empty() ? 0.0f : TextWidth(bold, size * 0.72f, tab.count.c_str()) + size * 0.35f;
+    const bool over = mouse.x >= x - size * 0.5f && mouse.x < x + w + cw + size * 0.5f && mouse.y >= pos.y - size * 0.4f &&
+                      mouse.y < pos.y + size * 1.6f;
+    if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) clicked = i;
+    const ImU32 col = i == chosen ? kGold : over ? Rgba(255, 255, 255) : Rgba(206, 214, 236);
+    Text(dl, bold, size, {x + size * 0.05f, pos.y + size * 0.08f}, Rgba(4, 8, 24, 200), tab.name.c_str());
+    Text(dl, bold, size, {x, pos.y}, col, tab.name.c_str());
+    if (cw > 0) {
+      Text(dl, bold, size * 0.72f, {x + w + size * 0.35f, pos.y + size * 0.26f}, Rgba(150, 162, 198), tab.count.c_str());
+    }
+    x += w + cw + size * 1.2f;
+  }
+  if (*next) {
+    x -= size * 0.4f;
+    x += button(next);
+  }
+  if (end) *end = x;
+  return clicked;
+}
+
+void DrawChosenRow(ImDrawList* dl, ImVec2 a, ImVec2 b) {
+  dl->AddRectFilled(a, b, Rgba(52, 84, 160, 235), (b.y - a.y) * 0.42f);
+}
+
+void DrawQuietRow(ImDrawList* dl, ImVec2 a, ImVec2 b) {
+  dl->AddRectFilled(a, b, Rgba(26, 41, 88, 165), (b.y - a.y) * 0.42f);
+}
+
+void DrawPageTitle(ImDrawList* dl, ImFont* bold, ImFont* regular, float u, const std::string& title, const std::string& sub) {
+  const float size = 32 * u, x = 48 * u, y = 22 * u;
+  Text(dl, bold, size, {x + 1.5f * u, y + 2 * u}, Rgba(4, 8, 24, 210), title.c_str());
+  Text(dl, bold, size, {x, y}, kGold, title.c_str());
+  if (!sub.empty()) {
+    Text(dl, regular, 18 * u, {x + TextWidth(bold, size, title.c_str()) + 18 * u, y + 12 * u}, Rgba(180, 190, 215), sub.c_str());
+  }
+}
+
+void DrawQuestionPanel(ImDrawList* dl, float width, float height, ImVec2 a, ImVec2 b, float u) {
+  dl->AddRectFilled({0, 0}, {width, height}, Rgba(5, 9, 26, 175));
+  DrawCardFrame(dl, {a.x - 8 * u, a.y - 8 * u}, {b.x + 8 * u, b.y + 8 * u}, 26 * u, u, false);
+}
+
+void DrawChoiceButton(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, float size, const std::string& label, bool chosen,
+                      bool takes_away) {
+  if (chosen && takes_away) dl->AddRectFilled(a, b, Rgba(158, 52, 56, 240), (b.y - a.y) * 0.42f);
+  else if (chosen) DrawChosenRow(dl, a, b);
+  else dl->AddRectFilled(a, b, Rgba(12, 21, 54, 190), (b.y - a.y) * 0.42f);  // on the panel's blue
+  const float w = TextWidth(bold, size, label.c_str());
+  Text(dl, bold, size, {(a.x + b.x - w) * 0.5f, (a.y + b.y) * 0.5f - size * 0.6f}, chosen ? Rgba(255, 255, 255) : Rgba(206, 214, 236),
+       label.c_str());
+}
+
+void DrawSwitch(ImDrawList* dl, ImVec2 right, float h, bool on, bool enabled) {
+  const float w = h * 1.95f, r = h * 0.5f;
+  const ImVec2 a{right.x - w, right.y - r}, b{right.x, right.y + r};
+  dl->AddRectFilled(a, b, !enabled ? Rgba(50, 56, 84) : on ? Rgba(52, 168, 83) : Rgba(74, 82, 116), r);
+  dl->AddCircleFilled({on ? b.x - r : a.x + r, right.y}, r * 0.78f, enabled ? Rgba(255, 255, 255) : Rgba(140, 148, 176), 32);
+}
+
+ImVec2 HintBar::Begin(ImDrawList* dl, float width, float height, float u) {
+  const ImVec2 a{40 * u, height - 74 * u}, b{width - 40 * u, height - 24 * u};
+  DrawBottomBar(dl, a, b, u);
+  room_ = b.x - a.x - 60 * u;
+  fit_ = full_ > room_ ? std::max(0.55f, room_ / full_) : 1.0f;
+  size_ = 20 * u * fit_;
+  x_ = (width - full_ * fit_) * 0.5f;
+  return {x_, (a.y + b.y) * 0.5f - size_ * 0.6f};
+}
+
+void HintBar::End(float x) { full_ = (x - x_ - size_ * 1.2f) / fit_; }
 
 }  // namespace coreoflight

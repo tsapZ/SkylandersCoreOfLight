@@ -127,7 +127,7 @@ inline std::string CoopReportLine(std::string_view line) {
         "connection failed", "connection closed", "by the launcher", "the game's window closed",
         "the host ended the session", "the window closed", "no connection", "no window with",
         "no local description", "both play their own copy of the game", "figure", "game link", "check",
-        "--capture needs the hardware encoder"};
+        "--capture needs the hardware encoder", "no graphics card that can convert the game's picture"};
     for (const std::string_view reason : kReasons) {
       if (rest.starts_with(reason)) return std::string(tag) + " " + std::string(reason);
     }

@@ -11,9 +11,8 @@
 #include <utility>
 #include <vector>
 
+#include "launcher_style.h"
 #include "game_settings.h"
-
-struct ImFont;
 
 namespace coreoflight {
 
@@ -72,6 +71,7 @@ class SettingsScreen {
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
+  HintBar hint_bar_;  // the hints at the bottom
   bool german_ = false;
   bool open_ = false;
   std::string title_;

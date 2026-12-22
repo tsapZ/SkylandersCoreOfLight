@@ -26,6 +26,10 @@ void SetTextureDevice(void* device);
 // read; a missing file is looked for again only after a while.
 ImTextureID LoadTexture(const std::filesystem::path& path);
 
+// A LoadTexture picture filling the circle at `c`: a square one (Swap Force's and Trap Team's portraits) without its
+// light rim (skylanders-portal picture_shape.h).
+void DrawRoundPicture(ImDrawList* dl, ImTextureID texture, ImVec2 c, float radius, ImU32 tint);
+
 // A picture made in memory (`w` x `h` RGBA rows), kept under `key` (ASCII, e.g. "ds3:1:P"): made
 // on the first call, the same texture after that. Game art (the 3DS dumps' icons), so
 // --no_game_art leaves it out.

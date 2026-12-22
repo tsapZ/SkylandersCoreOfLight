@@ -568,8 +568,7 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
                                                        TextWidth(regular_, 19 * u, av_line.c_str()) + 60 * u})),
               bh = 270 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const std::string name = index < AllGames().size()
                                ? std::string(german_ ? AllGames()[index].name_de : AllGames()[index].name_en)
                                : std::string(german_ ? "Das Spiel" : "The game");
@@ -596,7 +595,7 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 180 * u}, q{x + 270 * u, a.y + 232 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (270 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -952,11 +951,9 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   const float hero_side = hero_room >= 36 * s ? hero_room : 0.0f;
   if (!hero_pictures_[index].empty() && hero_side > 0) {
     if (const ImTextureID texture = LoadTexture(hero_pictures_[index])) {
-      const ImVec2 a{x + (w - hero_side) * 0.5f, hero_y};
-      const ImVec2 c{a.x + hero_side * 0.5f, a.y + hero_side * 0.5f};
+      const ImVec2 c{x + w * 0.5f, hero_y + hero_side * 0.5f};
       dl->AddCircleFilled(c, hero_side * 0.5f + 7 * s, Rgba(16, 30, 64), 48);  // the dark disc it sits on
-      dl->AddImageRounded(texture, a, {a.x + hero_side, a.y + hero_side}, {0, 0}, {1, 1},
-                          installed ? kWhite : Rgba(255, 255, 255, 90), hero_side * 0.5f);
+      DrawRoundPicture(dl, texture, c, hero_side * 0.5f, installed ? kWhite : Rgba(255, 255, 255, 90));
     }
   }
   if (!tile) {
@@ -1297,8 +1294,7 @@ bool LauncherUi::DrawWiiuRemove(float width, float height) {
   DrawBackdrop(dl, width, height, index < background_art_.size() ? background_art_[index] : std::filesystem::path());
   const float bw = 720 * u, bh = 250 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const std::string title = german_ ? std::string("Wii-U-Figuren aus ") + (sc ? "SuperChargers" : "Imaginators") + " nehmen?"
                                     : std::string("Take the Wii U figures out of ") + (sc ? "SuperChargers" : "Imaginators") + "?";
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
@@ -1309,7 +1305,7 @@ bool LauncherUi::DrawWiiuRemove(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 158 * u}, q{x + 260 * u, a.y + 210 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -1447,8 +1443,7 @@ bool LauncherUi::DrawLanguage(float width, float height) {
   const float row_h = 54 * u;
   const float bw = 800 * u, bh = 236 * u + float(rows) * row_h;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const char* title = language_for_sc_ ? (german_ ? "SuperChargers: Sprache" : "SuperChargers: language")
                                        : (german_ ? "Imaginators: Sprache" : "Imaginators: language");
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 26 * u}, kGold, title);
@@ -1574,8 +1569,7 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
     const std::filesystem::path picture = ProfilePicture(p);
     if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
       dl->AddCircleFilled(c, radius, Rgba(40, 50, 100));
-      dl->AddImageRounded(texture, {c.x - radius, c.y - radius}, {c.x + radius, c.y + radius}, {0, 0}, {1, 1},
-                          kWhite, radius);
+      DrawRoundPicture(dl, texture, c, radius, kWhite);
       drawn = true;
     }
   }
@@ -1944,8 +1938,7 @@ bool LauncherUi::DrawQuitConfirm(float width, float height) {
                selected_ < background_art_.size() ? background_art_[selected_] : std::filesystem::path());
   const float bw = 560 * u, bh = 210 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const char* title = german_ ? "Core of Light beenden?" : "Quit Core of Light?";
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 40 * u}, kGold, title);
   // The two answers as buttons with their pad button.
@@ -1953,7 +1946,7 @@ bool LauncherUi::DrawQuitConfirm(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 120 * u}, q{x + 220 * u, a.y + 172 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (220 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -1982,8 +1975,7 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   DrawBackdrop(dl, width, height, {});
   const float bw = 720 * u, bh = 290 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const char* title = german_ ? "Einstellungen ersetzen?" : "Replace the settings?";
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   std::string games;
@@ -1999,7 +1991,7 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -2037,8 +2029,7 @@ bool LauncherUi::DrawImportFiguresQuestion(float width, float height) {
   DrawBackdrop(dl, width, height, {});
   const float bw = 720 * u, bh = 290 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const char* title = german_ ? "Skylander ersetzen?" : "Replace your Skylanders?";
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   const std::vector<std::string>& names = data_transfer_.figures_differ();
@@ -2056,7 +2047,7 @@ bool LauncherUi::DrawImportFiguresQuestion(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -2097,8 +2088,7 @@ bool LauncherUi::DrawExportGame(float width, float height) {
   const float row_h = 54 * u;
   const float bw = 800 * u, bh = 236 * u + float(rows) * row_h;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const char* title = german_ ? "Spielst\xC3\xA4nde eines Spiels teilen" : "Share one game's saves";
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 26 * u}, kGold, title);
   const char* line = german_ ? "Welches Spiel? Seine Spielst\xC3\xA4nde kommen in eine Datei auf dem Desktop, ohne die "
@@ -2191,8 +2181,7 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   DrawBackdrop(dl, width, height, {});
   const float bw = 720 * u, bh = 290 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const Game& g = AllGames()[size_t(std::max(0, data_transfer_.one_game()))];
   const std::string title = std::string(german_ ? g.name_de : g.name_en) +
                             (german_ ? ": Spielst\xC3\xA4nde ersetzen?" : ": replace the saves?");
@@ -2210,7 +2199,7 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -2246,8 +2235,7 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
   DrawBackdrop(dl, width, height, {});
   const float bw = 720 * u, bh = 290 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const char* title = german_ ? "Disc-Dateien fehlen" : "Game files are missing";
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   const std::string text = ask_reimport_ +
@@ -2258,7 +2246,7 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -2304,8 +2292,7 @@ bool LauncherUi::DrawUpdateConfirm(float width, float height) {
   DrawBackdrop(dl, width, height, index < background_art_.size() ? background_art_[index] : std::filesystem::path());
   const float bw = 640 * u, bh = 260 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const Game& game = AllGames()[index];
   const std::string title = (german_ ? "Update f\xC3\xBCr " : "Update for ") + std::string(german_ ? game.name_de : game.name_en);
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
@@ -2323,7 +2310,7 @@ bool LauncherUi::DrawUpdateConfirm(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 170 * u}, q{x + 260 * u, a.y + 222 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -2564,8 +2551,7 @@ void LauncherUi::DrawToast(float width, float height, bool start_screen) {
   // at the top right, next to the screen's title.
   const ImVec2 b = start_screen ? ImVec2{width - 48 * u, height - 96 * u} : ImVec2{width - 48 * u, 30 * u + h};
   const ImVec2 a{b.x - w, b.y - h};
-  dl->AddRectFilled(a, b, Rgba(20, 26, 64, 245), 16 * u);
-  dl->AddRect(a, b, kGold, 16 * u, 0, 2 * u);
+  DrawCardFrame(dl, a, b, 20 * u, 0.8f * u, false);
   if (spinning) {
     const ImVec2 c{a.x + pad + 8 * u, a.y + 24 * u};
     const float a0 = float(ImGui::GetTime()) * 5.0f;
@@ -2602,8 +2588,7 @@ bool LauncherUi::DrawUpdatesFound(float width, float height) {
   }
   const float bw = 680 * u, bh = (200 + 30 * float(lines.size())) * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const char* title = german_ ? "Updates gefunden" : "Updates found";
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 28 * u}, kGold, title);
   float y = a.y + 80 * u;
@@ -2618,7 +2603,7 @@ bool LauncherUi::DrawUpdatesFound(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 74 * u}, q{x + 260 * u, b.y - 22 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -3095,8 +3080,7 @@ bool LauncherUi::DrawOldData(float width, float height) {
   DrawBackdrop(dl, width, height, std::filesystem::path());
   const float bw = 820 * u, bh = 330 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const char* title = german_ ? "Spielst\xC3\xA4nde und Figuren umgezogen" : "Game data moved";
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 28 * u}, kGold, title);
   const std::string where = reinterpret_cast<const char*>(SkylandersDir().u8string().c_str());
@@ -3110,7 +3094,7 @@ bool LauncherUi::DrawOldData(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 74 * u}, q{x + 300 * u, b.y - 22 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (300 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -3216,8 +3200,7 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
   DrawBackdrop(dl, width, height, std::filesystem::path());
   const float bw = 680 * u, bh = 280 * u;
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
-  dl->AddRectFilled(a, b, Rgba(16, 22, 60, 245), 24 * u);
-  dl->AddRect(a, b, kGold, 24 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, b, u);
   const std::string title = "Core of Light " + release.version;
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
   char line[200];
@@ -3293,7 +3276,7 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 180 * u}, q{x + 260 * u, a.y + 232 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    dl->AddRectFilled(p, q, over ? Rgba(70, 80, 150, 245) : Rgba(30, 40, 90, 240), 16 * u);
+    DrawRow(dl, p, q, over);
     const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);

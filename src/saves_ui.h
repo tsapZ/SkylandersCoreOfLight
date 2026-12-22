@@ -13,9 +13,8 @@
 #include <string>
 #include <vector>
 
+#include "launcher_style.h"
 #include "saves.h"
-
-struct ImFont;
 
 namespace coreoflight {
 
@@ -35,6 +34,7 @@ class SavesScreen {
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
+  HintBar hint_bar_;  // the hints at the bottom
   bool german_ = false;
   bool open_ = false;
   size_t game_ = 0;

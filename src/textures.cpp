@@ -19,10 +19,24 @@
 #include <iterator>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
+
+#include "portal/picture_shape.h"
 
 namespace coreoflight {
 namespace {
+
+// The textures with a square picture. Every texture goes through TextureOf, so an id used again is put right there.
+std::unordered_set<uint64_t> g_square;
+
+void NoteShape(uint64_t id, const uint8_t* rgba, int w, int h) {
+  if (id && skylanders::portal::IsSquarePicture(rgba, w, h)) {
+    g_square.insert(id);
+  } else {
+    g_square.erase(id);
+  }
+}
 
 #ifdef _WIN32
 ID3D11Device* g_device = nullptr;
@@ -77,6 +91,7 @@ ID3D11ShaderResourceView* TextureOf(const std::vector<uint8_t>& rgba, UINT w, UI
     g_device->CreateShaderResourceView(texture, nullptr, &view);
     texture->Release();
   }
+  NoteShape(uint64_t(reinterpret_cast<uintptr_t>(view)), rgba.data(), int(w), int(h));
   return view;
 }
 
@@ -141,6 +156,7 @@ GLuint TextureOf(const uint8_t* rgba, int w, int h) {
   glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+  NoteShape(tex, rgba, w, h);
   return tex;
 }
 
@@ -320,6 +336,12 @@ ImTextureID LoadUiTexture(int resource_id) {
   (void)resource_id;
   return ImTextureID{};
 #endif
+}
+
+void DrawRoundPicture(ImDrawList* dl, ImTextureID texture, ImVec2 c, float radius, ImU32 tint) {
+  const float in = g_square.contains(uint64_t(texture)) ? skylanders::portal::kSquarePictureInset : 0.0f;
+  dl->AddImageRounded(texture, {c.x - radius, c.y - radius}, {c.x + radius, c.y + radius}, {in, in}, {1 - in, 1 - in},
+                      tint, radius);
 }
 
 void DropUnusedTextures() {

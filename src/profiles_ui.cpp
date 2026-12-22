@@ -1,4 +1,5 @@
 #include "profiles_ui.h"
+#include "launcher_style.h"
 #include "hints.h"
 
 #include <cmath>
@@ -91,8 +92,7 @@ void DrawPicture(ImDrawList* dl, ImFont* bold, const Profile& p, size_t index, I
     const fs::path picture = ProfilePicture(p);
     if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
       dl->AddCircleFilled(center, radius, Rgba(40, 50, 100));
-      dl->AddImageRounded(texture, {center.x - radius, center.y - radius}, {center.x + radius, center.y + radius},
-                          {0, 0}, {1, 1}, kWhite, radius);
+      DrawRoundPicture(dl, texture, center, radius, kWhite);
       return;
     }
   }
@@ -274,8 +274,8 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
   dl->AddRectFilledMultiColor({0, 0}, {width, height}, Rgba(10, 22, 60), Rgba(10, 22, 60), Rgba(3, 7, 22),
                               Rgba(3, 7, 22));
   const float left = 48 * u, grid_w = width - 96 * u;
-  Text(dl, bold_, 22 * u, {left, 34 * u}, kDim, Fit(bold_, 22 * u, profiles_[selected_].name, grid_w));
-  Text(dl, bold_, 44 * u, {left - 2 * u, 60 * u}, kGold, german_ ? "Bild ausw\xC3\xA4hlen" : "Choose a picture");
+  DrawPageTitle(dl, bold_, regular_, u, german_ ? "Bild ausw\xC3\xA4hlen" : "Choose a picture",
+                Fit(regular_, 18 * u, profiles_[selected_].name, grid_w * 0.4f));
 
   // The tabs, in smaller letters when the window is too narrow for them.
   const size_t tabs = picture_tabs_.size();
@@ -284,23 +284,12 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
     if (pressed(ImGuiKey_GamepadL1) || pressed(ImGuiKey_Q) || pressed(ImGuiKey_PageUp)) tab = (tab + tabs - 1) % tabs;
     if (pressed(ImGuiKey_GamepadR1) || pressed(ImGuiKey_E) || pressed(ImGuiKey_PageDown)) tab = (tab + 1) % tabs;
   }
-  float ts = 20 * u, pad = 18 * u, need = 0;
-  for (const PictureTab& t : picture_tabs_) need += TextWidth(bold_, ts, t.label) + 2 * pad + 8 * u;
-  if (need > grid_w) {
-    ts *= grid_w / need;
-    pad *= grid_w / need;
-  }
-  const float tab_y = 126 * u, tab_h = 40 * u;
-  float tx = left;
-  for (size_t t = 0; t < tabs; ++t) {
-    const float tw = TextWidth(bold_, ts, picture_tabs_[t].label) + 2 * pad;
-    const ImVec2 a{tx, tab_y}, b{tx + tw, tab_y + tab_h};
-    if (click && inside(a, b)) tab = t;
-    const bool on = t == tab;
-    dl->AddRectFilled(a, b, on ? kGold : inside(a, b) ? Rgba(70, 80, 150, 245) : Rgba(36, 44, 96, 235), 20 * u);
-    Text(dl, bold_, ts, {a.x + pad, a.y + (tab_h - ts) * 0.5f - 1 * u}, on ? Rgba(60, 35, 0) : kWhite,
-         picture_tabs_[t].label);
-    tx += tw + 8 * u;
+  std::vector<PageTab> names;
+  for (const PictureTab& t : picture_tabs_) names.push_back({t.label, {}});
+  if (const int at = DrawPageTabs(dl, bold_, {left, 76 * u}, grid_w, 21 * u, names, int(tab), tabs > 1 ? "LB" : "",
+                                  tabs > 1 ? "RB" : "");
+      at >= 0) {
+    tab = size_t(at);
   }
   if (tab != picture_tab_) {
     picture_tab_ = tab;
@@ -310,7 +299,7 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
   // The grid: the pictures only, the chosen one's name under it.
   const std::vector<PictureChoice>& pictures = picture_tabs_[picture_tab_].pictures;
   const int n = int(pictures.size());
-  const float gap = 12 * u, top = 190 * u, bottom = height - 138 * u;
+  const float gap = 14 * u, top = 124 * u, bottom = PageBottom(height, u) - 44 * u;
   const int cols = std::max(1, int(std::ceil((grid_w + gap) / (118 * u + gap))));
   const float tile = (grid_w + gap) / cols - gap;  // the whole width
   const int rows_visible = std::max(1, int((bottom - top + gap) / (tile + gap)));
@@ -344,12 +333,17 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
       taken = click && io.MouseClickedCount[0] == 1;  // not a double-click's second one on the card's button
     }
     const bool chosen = i == picture_;
-    dl->AddRectFilled(a, b, chosen ? Rgba(60, 70, 140, 240) : Rgba(24, 30, 70, 235), 16 * u);
-    if (const ImTextureID texture = LoadTexture(pictures[size_t(i)].file)) {
-      const float in = 6 * u;
-      dl->AddImageRounded(texture, {a.x + in, a.y + in}, {b.x - in, b.y - in}, {0, 0}, {1, 1}, kWhite, 12 * u);
+    // Round, as the library's portraits.
+    const ImVec2 c{(a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f};
+    const float r = tile * 0.5f - 5 * u;
+    if (chosen) {
+      dl->AddCircleFilled(c, r + 5 * u, Rgba(255, 204, 64, 70), 64);
+      dl->AddCircleFilled(c, r + 3 * u, kGold, 64);
     }
-    if (chosen) dl->AddRect(a, b, kGold, 16 * u, 0, 4 * u);
+    dl->AddCircleFilled(c, r, Rgba(26, 40, 88), 64);
+    if (const ImTextureID texture = LoadTexture(pictures[size_t(i)].file)) {
+      DrawRoundPicture(dl, texture, c, r, kWhite);
+    }
   }
   if (rows > rows_visible) {
     const float bar_x = width - 30 * u, bar_h = rows_visible * (tile + gap) - gap;
@@ -362,8 +356,8 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
   char count[32];
   std::snprintf(count, sizeof(count), "%d / %d", picture_ + 1, n);
   const float cw = TextWidth(regular_, 18 * u, count);
-  Text(dl, bold_, 24 * u, {left, height - 116 * u}, kWhite, Fit(bold_, 24 * u, now.name, grid_w - cw - 24 * u));
-  Text(dl, regular_, 18 * u, {left + grid_w - cw, height - 112 * u}, kDim, count);
+  Text(dl, bold_, 24 * u, {left, bottom + 10 * u}, kWhite, Fit(bold_, 24 * u, now.name, grid_w - cw - 24 * u));
+  Text(dl, regular_, 18 * u, {left + grid_w - cw, bottom + 14 * u}, kDim, count);
 
   const bool take = taken || once(ImGuiKey_Enter) || once(ImGuiKey_KeypadEnter) || once(ImGuiKey_GamepadFaceDown);
   if (take || once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X)) {
@@ -381,12 +375,13 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
   } else if (once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight)) {
     mode_ = Mode::kList;
   }
-  float hx = left;
-  const float hy = height - 52 * u;
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Nehmen" : "Take it");
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Kein Bild" : "No picture");
-  if (tabs > 1) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Spiel" : "Game");
-  Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Nehmen" : "Take it");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Kein Bild" : "No picture");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hint_bar_.End(hx);
 }
 
 void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, bool selected) {
@@ -399,8 +394,7 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
       dl->AddRectFilled({x - grow, y - grow}, {x + w + grow, y + h + grow}, Rgba(255, 210, 90, 10), r + grow);
     }
   }
-  dl->AddRectFilled({x, y}, {x + w, y + h}, kPanel, r);
-  dl->AddRect({x, y}, {x + w, y + h}, selected ? kGold : kEdge, r, 0, selected ? 5 * s : 2 * s);
+  DrawCardFrame(dl, {x, y}, {x + w, y + h}, r * 1.3f, s * 1.15f, selected);
   if (index == profiles_.size()) {  // the "new profile" card
     const ImVec2 c{x + w * 0.5f, y + 150 * s};
     dl->AddCircle(c, 60 * s, kDim, 48, 4 * s);
@@ -422,7 +416,7 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
              german_ ? "Deine Daten wie die Spiele sie kennen" : "Your data as the games keep it");
   }
   char figures[96];
-  std::snprintf(figures, sizeof(figures), german_ ? "%d Figuren  \xC2\xB7  %u G" : "%d figures  \xC2\xB7  %u G",
+  std::snprintf(figures, sizeof(figures), german_ ? "%d Figuren, %u G" : "%d figures, %u G",
                 figure_counts_[index], gamerscores_[index]);
   Text(dl, regular_, 20 * s, {x + 22 * s, y + 280 * s}, kDim, figures);
   // Its platinum trophies, as cups behind the gamerscore.
@@ -455,8 +449,7 @@ void ProfilesScreen::Draw(float width, float height) {
   const float u = UiScale(width, height);
   dl->AddRectFilledMultiColor({0, 0}, {width, height}, Rgba(10, 22, 60), Rgba(10, 22, 60), Rgba(3, 7, 22),
                               Rgba(3, 7, 22));
-  Text(dl, bold_, 22 * u, {48 * u, 34 * u}, kDim, "SKYLANDERS");
-  Text(dl, bold_, 56 * u, {46 * u, 56 * u}, kGold, german_ ? "PROFILE" : "PROFILES");
+  DrawPageTitle(dl, bold_, regular_, u, german_ ? "Profile" : "Profiles");
 
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
   auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
@@ -476,8 +469,8 @@ void ProfilesScreen::Draw(float width, float height) {
   const size_t first = selected_ < fit ? 0 : selected_ - fit + 1;
   const size_t shown = std::min(fit, n - first);
   const float x0 = (width - (card_w * shown + gap * (shown - 1))) * 0.5f;
-  // Never over the title, which ends at 102 (a 16:9 window has no room to spare: centred, they started at 99).
-  const float y0 = std::max(118 * u, 150 * u + (height - 240 * u - 150 * u - card_h) * 0.5f);
+  // Between the title and the bar, with their buttons under them.
+  const float y0 = std::max(78 * u, 78 * u + (PageBottom(height, u) - 78 * u - card_h - 62 * u) * 0.5f);
   bool clicked = false;
   float chosen_x = -1;  // the chosen card's left edge, if it is on screen
   for (size_t k = 0; k < shown; ++k) {
@@ -497,12 +490,13 @@ void ProfilesScreen::Draw(float width, float height) {
   const float panel_w = std::min(720 * u, width - 96 * u);
   const ImVec2 panel{(width - panel_w) * 0.5f, y0 + card_h * 0.25f};
   auto draw_panel = [&](float h) {
-    dl->AddRectFilled({0, 0}, {width, height}, Rgba(0, 0, 0, 140));
-    dl->AddRectFilled(panel, {panel.x + panel_w, panel.y + h}, kPanel, 18 * u);
-    dl->AddRect(panel, {panel.x + panel_w, panel.y + h}, kGold, 18 * u, 0, 3 * u);
+    DrawQuestionPanel(dl, width, height, panel, {panel.x + panel_w, panel.y + h}, u);
   };
-  float hx = 48 * u;
-  const float hy = height - 52 * u;
+  // The page for a picture draws its own bar over all of this.
+  const bool own_bar = mode_ == Mode::kPicture;
+  const ImVec2 foot = own_bar ? ImVec2{} : hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
   const bool on_profile = selected_ < profiles_.size();
 
   // Buttons under the chosen card: what it can do, for the mouse, each with its pad button.
@@ -530,8 +524,7 @@ void ProfilesScreen::Draw(float width, float height) {
     for (size_t k = 0; k < actions.size(); ++k) {
       const ImVec2 a{chosen_x + float(k) * (bw + bgap), by}, b{a.x + bw, by + bh};
       const bool over = io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y;
-      dl->AddRectFilled(a, b, over ? Rgba(70, 80, 150, 245) : Rgba(36, 44, 96, 235), 20 * u);
-      dl->AddRect(a, b, actions[k].col, 20 * u, 0, 2 * u);
+      DrawRow(dl, a, b, over);
       const float ts = 17 * u;
       const std::string text = std::string(actions[k].pad) + "  " + actions[k].label;
       Text(dl, bold_, ts, {a.x + (bw - TextWidth(bold_, ts, text)) * 0.5f, a.y + (bh - ts) * 0.5f - 1 * u}, kWhite,
@@ -577,17 +570,17 @@ void ProfilesScreen::Draw(float width, float height) {
       } else if (back) {
         open_ = false;
       }
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70),
+      hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
                 on_profile ? (german_ ? "Mit diesem Profil spielen" : "Play with this profile")
                            : (german_ ? "Anlegen" : "Create it"));
       if (on_profile) {
-        hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Bild" : "Picture", "Tab");
-        hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Name" : "Name", "F2");
+        hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Bild" : "Picture", "Tab");
+        hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Name" : "Name", "F2");
         if (selected_ > 0) {
-          hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "L\xC3\xB6schen" : "Delete", "Del");
+          hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "L\xC3\xB6schen" : "Delete", "Del");
         }
       }
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
       break;
     }
     case Mode::kNewFigures: {
@@ -738,9 +731,7 @@ void ProfilesScreen::Draw(float width, float height) {
       // The panel, centred: the title, the name, the keys.
       const float ph = 500 * u;
       const ImVec2 p0{(width - panel_w) * 0.5f, std::max(20 * u, (height - ph) * 0.5f - 30 * u)};
-      dl->AddRectFilled({0, 0}, {width, height}, Rgba(0, 0, 0, 140));
-      dl->AddRectFilled(p0, {p0.x + panel_w, p0.y + ph}, kPanel, 18 * u);
-      dl->AddRect(p0, {p0.x + panel_w, p0.y + ph}, kGold, 18 * u, 0, 3 * u);
+      DrawQuestionPanel(dl, width, height, p0, {p0.x + panel_w, p0.y + ph}, u);
       const float x = p0.x + 28 * u, w = panel_w - 56 * u;
       Text(dl, bold_, 28 * u, {x, p0.y + 22 * u}, kGold, german_ ? "Name des Profils" : "The profile's name");
       const ImVec2 f0{x, p0.y + 68 * u}, f1{x + w, p0.y + 124 * u};
@@ -808,12 +799,12 @@ void ProfilesScreen::Draw(float width, float height) {
         mode_ = Mode::kList;
       }
       std::snprintf(name_, sizeof(name_), "%s", name.c_str());
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Tippen" : "Type");
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "L\xC3\xB6schen" : "Delete", "");
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Leerzeichen" : "Space", "");
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB", Rgba(80, 90, 140), german_ ? "Gro\xC3\x9F / klein" : "Caps", "");
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Start", Rgba(80, 90, 140), german_ ? "Fertig" : "Done", "Enter");
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Tippen" : "Type");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "L\xC3\xB6schen" : "Delete", "");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Leerzeichen" : "Space", "");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "LB", Rgba(80, 90, 140), german_ ? "Gro\xC3\x9F / klein" : "Caps", "");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "Start", Rgba(80, 90, 140), german_ ? "Fertig" : "Done", "Enter");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
       break;
     }
     case Mode::kPicture:
@@ -841,10 +832,8 @@ void ProfilesScreen::Draw(float width, float height) {
         for (int k = 0; k < 2; ++k) {
           const bool is_delete = k == 1, on = is_delete == delete_chosen_;
           const ImVec2 a{x + k * (bw + 20 * u), by}, b{a.x + bw, a.y + bh};
-          dl->AddRectFilled(a, b, on ? (is_delete ? Rgba(150, 50, 50) : Rgba(60, 80, 160)) : Rgba(30, 34, 60), 12 * u);
-          dl->AddRect(a, b, on ? kGold : kEdge, 12 * u, 0, (on ? 3.0f : 1.5f) * u);
           const char* label = is_delete ? (german_ ? "L\xC3\xB6schen" : "Delete") : (german_ ? "Behalten" : "Keep it");
-          Text(dl, bold_, 22 * u, {a.x + (bw - TextWidth(bold_, 22 * u, label)) * 0.5f, a.y + 13 * u}, kWhite, label);
+          DrawChoiceButton(dl, bold_, a, b, 22 * u, label, on, is_delete);
         }
       }
       if ((once(ImGuiKey_GamepadFaceDown) || once(ImGuiKey_Enter)) && !delete_chosen_) {
@@ -864,13 +853,14 @@ void ProfilesScreen::Draw(float width, float height) {
       } else if (back) {
         mode_ = Mode::kList;
       }
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
-      hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : "Keep it");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : "Keep it");
       break;
     }
   }
+  if (!own_bar) hint_bar_.End(hx);
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    Text(dl, regular_, 20 * u, {48 * u, height - 92 * u}, Rgba(110, 220, 110), message_, width - 96 * u);
+    Text(dl, regular_, 20 * u, {48 * u, PageBottom(height, u) - 10 * u}, Rgba(110, 220, 110), message_, width - 96 * u);
   }
   ImGui::End();
 }

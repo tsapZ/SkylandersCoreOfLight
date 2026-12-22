@@ -9,12 +9,11 @@
 #include <utility>
 #include <vector>
 
+#include "launcher_style.h"
 #include "games.h"
 #include "profiles.h"
 
 struct ImDrawList;
-struct ImFont;
-
 namespace coreoflight {
 
 class ProfilesScreen {
@@ -37,6 +36,7 @@ class ProfilesScreen {
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
+  HintBar hint_bar_;  // the hints at the bottom
   bool german_ = false;
   bool open_ = false;
   bool changed_ = false;
