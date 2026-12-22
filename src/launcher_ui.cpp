@@ -252,6 +252,7 @@ void LauncherUi::ApplyHubSettings() {
   saves_screen_.Init(regular_, bold_, german_);
   coop_screen_.Init(regular_, bold_, german_);
   modes_screen_.Init(regular_, bold_, german_);
+  first_screen_.Init(regular_, bold_, german_);
   setup_.Init(regular_, bold_, german_);
 }
 
@@ -775,6 +776,8 @@ void LauncherUi::Start(size_t index) {
     return;
   }
   if (!DiscReady(index)) return;
+  // A Nuzlocke run nobody is in yet: its first Skylander comes before the game (not while a friend waits).
+  if (coop_game_args_.empty() && first_screen_.Open(found_, index, hub_.animations)) return;
   music_.Stop();
   // The title update's package list in step with the Wii U figures (ImaginatorsRecomp #19): an update set up after
   // them, or the figures put in by an older launcher. Two short reads; a write only when they differ.
@@ -1728,6 +1731,7 @@ bool LauncherUi::Draw(float width, float height) {
                        : achievements_screen_.is_open() ? "achievements"
                        : ds3_screen_.is_open()          ? "3ds"
                        : modes_screen_.is_open()        ? "modes"
+                       : first_screen_.is_open()        ? "firstskylander"
                        : figures_screen_.is_open()      ? "figures"
                        : hub_screen_.is_open() || settings_.is_open() ? "settings"
                                                                       : "launcher";
@@ -2494,6 +2498,17 @@ void LauncherUi::UpdateReleases() {
     HubLog("updates: " + (newer.empty() ? std::string("every installed game is up to date") : "newer: " + newer) +
            (hub_update_ ? ", Core of Light " + hub_update_->version : std::string()));
   }
+  // For a co-op session: only the launcher's own update is said (it brings the add-on), no game is updated under it.
+  if (std::exchange(coop_check_, false) && !manual) {
+    if (hub_update_) {
+      hub_update_put_off_ = false;  // its question comes up once this screen is closed
+      ShowToast((german_ ? "Neue Version von Core of Light: " : "New Core of Light version: ") + hub_update_->version +
+                    (german_ ? ". Zum Zusammenspielen braucht ihr beide dieselbe."
+                             : ". To play together you both need the same one."),
+                12.0);
+    }
+    return;
+  }
   if (!manual) AutoUpdateGames();
   if (manual) {
     // A newer launcher: its own question comes up (DrawHubUpdate); the games' updates: asked here.
@@ -2897,6 +2912,13 @@ int LauncherUi::DrawPlaces(float width, float top, float bottom, float u) {
 
 void LauncherUi::OpenCoop() {
   if (!coop_available_) return;
+  // Both need the same version, and the check by itself is only every six hours: a host played on without the fix that was
+  // out for two hours (2026-12-22).
+  if (!hub_update_) {
+    coop_check_ = true;
+    RequestUpdateCheck("Play together was opened");
+    if (!work_->checking.load()) coop_check_ = false;
+  }
   coop_screen_.OpenTogether(selected_ < found_.size() ? GameBackground(selected_) : std::filesystem::path());
 }
 
@@ -3653,6 +3675,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
       ds3_process_ = true;
       music_.Stop();  // the chosen card's title music would go on behind the game
     }
+    return true;
+  }
+  if (first_screen_.is_open()) {
+    first_screen_.Draw(width, height);
+    if (size_t game = 0; first_screen_.TakePlay(game)) Start(game);
     return true;
   }
   if (modes_screen_.is_open()) {

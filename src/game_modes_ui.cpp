@@ -165,6 +165,10 @@ const char* RunKindName(RunKind kind, bool german) {
   }
 }
 
+std::map<std::string, std::string> ProfileMode(const std::vector<Found>& found) { return ReadMode(FiguresDir(), found); }
+std::optional<std::string> ReadModeText(const std::filesystem::path& path) { return ReadAll(path); }
+bool ReplaceModeText(const std::filesystem::path& path, const std::string& text) { return Replace(path, text); }
+
 RunKind ActiveRunKind(const std::vector<Found>& found) { return KindOf(ReadMode(FiguresDir(), found)); }
 
 void GameModesScreen::Init(ImFont* regular, ImFont* bold, bool german) {

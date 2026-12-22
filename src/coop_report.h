@@ -122,7 +122,7 @@ inline std::string CoopReportLine(std::string_view line) {
     return out;
   }
   // Why it ended, or what went wrong: the add-on's own sentences only, the start of one is enough.
-  if (tag == "ENDED" || tag == "ERROR") {
+  if (tag == "ENDED" || tag == "ERROR" || tag == "RESTART") {
     static constexpr std::string_view kReasons[] = {
         "connection failed", "connection closed", "by the launcher", "the game's window closed",
         "the host ended the session", "the window closed", "no connection", "no window with",
@@ -130,6 +130,23 @@ inline std::string CoopReportLine(std::string_view line) {
         "--capture needs the hardware encoder", "no graphics card that can convert the game's picture"};
     for (const std::string_view reason : kReasons) {
       if (rest.starts_with(reason)) return std::string(tag) + " " + std::string(reason);
+    }
+    // "video: <step> failed (0x........)": the add-on's own words for the step and the Windows code, nothing else (letters,
+    // spaces and an apostrophe, so no path, name with a dot or address can come along).
+    if (std::string_view step = rest.starts_with("video: ") ? rest.substr(7) : rest; step.size() < 120) {
+      for (const std::string_view fixed :
+           {"the hardware encoder asks for no input", "the encoder sends no events", "encoder output buffer",
+            "encoder output copy", "encoder input buffer", "no graphics card to convert the picture on"}) {
+        if (step == fixed) return std::string(line);
+      }
+      const size_t code = step.find(" failed (0x");
+      if (code != std::string_view::npos && step.size() == code + 20 && step.back() == ')' &&
+          step.substr(code + 11, 8).find_first_not_of("0123456789ABCDEFabcdef") == std::string_view::npos &&
+          std::all_of(step.begin(), step.begin() + std::ptrdiff_t(code), [](unsigned char c) {
+            return std::isalnum(c) || c == ' ' || c == '\'';
+          })) {
+        return std::string(line);
+      }
     }
     return std::string(tag) + " other";
   }

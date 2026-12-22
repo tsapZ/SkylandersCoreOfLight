@@ -114,6 +114,7 @@ set(COREOFLIGHT_SOURCES
   src/ds3_games.cpp
   src/ds3_ui.cpp
   src/game_modes_ui.cpp
+  src/first_skylander_ui.cpp
   src/pe_imports.cpp
   src/problem_report.cpp
   src/saves.cpp

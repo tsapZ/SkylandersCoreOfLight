@@ -7,6 +7,7 @@
 
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -21,6 +22,11 @@ enum class RunKind { kNormal, kSoulGems, kNuzlocke };
 // The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
 RunKind ActiveRunKind(const std::vector<Found>& found);
 const char* RunKindName(RunKind kind, bool german);
+// Its settings by name (portal/run_logic.h kModeSettings), and the mode's and runs' files: read whole, written through a
+// temporary one (first_skylander_ui.cpp uses them too).
+std::map<std::string, std::string> ProfileMode(const std::vector<Found>& found);
+std::optional<std::string> ReadModeText(const std::filesystem::path& path);
+bool ReplaceModeText(const std::filesystem::path& path, const std::string& text);
 
 class GameModesScreen {
  public:

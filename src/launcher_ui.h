@@ -18,6 +18,7 @@
 #include "file_browser.h"
 #include "figure_import.h"
 #include "figures_ui.h"
+#include "first_skylander_ui.h"
 #include "game_modes_ui.h"
 #include "game_settings.h"
 #include "games.h"
@@ -102,6 +103,7 @@ class LauncherUi {
   // Draws them between `top` and `bottom`; the one clicked, or -1.
   int DrawPlaces(float width, float top, float bottom, float u);
   GameModesScreen modes_screen_;
+  FirstSkylanderScreen first_screen_;
   RunKind run_kind_ = RunKind::kNormal;  // the active profile's game mode, under its name at the top right
   // "Play together" left of the controllers (only with the co-op add-on); true when clicked.
   void OpenCoop();
@@ -233,6 +235,7 @@ class LauncherUi {
   std::optional<Release> hub_update_;
   bool hub_update_put_off_ = false;
   bool manual_check_ = false;
+  bool coop_check_ = false;  // the check "Play together" asked for
   // `why` goes into the log ("asked for", "a disc was set up", ...).
   void StartUpdateCheck(bool manual, const std::string& why = {});
   // A check after something that may want a newer game (a disc set up, a game that stopped with an
