@@ -318,6 +318,22 @@ fs::path FindExe(const Game& game, const fs::path& launcher_dir,
   return {};
 }
 
+// The option's name in the program's text; the file in parts of 1 MB.
+bool KnowsOwnCopies(const fs::path& exe) {
+  constexpr std::string_view kOption = "online_party_folder";
+  std::ifstream in(exe, std::ios::binary);
+  std::string part(size_t(1) << 20, '\0');
+  size_t kept = 0;  // the end of the part before, in case the name lies across
+  while (in) {
+    in.read(part.data() + kept, std::streamsize(part.size() - kept));
+    const size_t have = kept + size_t(in.gcount());
+    if (std::string_view(part.data(), have).find(kOption) != std::string_view::npos) return true;
+    kept = std::min(have, kOption.size() - 1);
+    std::memmove(part.data(), part.data() + have - kept, kept);
+  }
+  return false;
+}
+
 }  // namespace
 
 const std::vector<Game>& AllGames() { return kGames; }
@@ -346,7 +362,10 @@ void FindGames(std::vector<Found>& found, const fs::path& launcher_dir) {
     found[i].disc = DiscState::kChecking;
     // The thread keeps its own copy of what it needs and of the result (the vector may be
     // replaced meanwhile).
-    std::thread([result = found[i].disc.shared(), xex = found[i].rom / "default.xex", i] {
+    // SuperChargers only: the one game with an online co-op of its own that works without Activision's servers.
+    const fs::path own_exe = std::string_view(kGames[i].key) == "superchargers" ? found[i].exe : fs::path();
+    std::thread([result = found[i].disc.shared(), xex = found[i].rom / "default.xex", i, own = found[i].own_copies, own_exe] {
+      if (!own_exe.empty() && KnowsOwnCopies(own_exe)) own->store(true);
       if (!IsFile(xex)) {
         result->store(DiscState::kMissing);
         return;
@@ -359,32 +378,9 @@ void FindGames(std::vector<Found>& found, const fs::path& launcher_dir) {
   }
 }
 
-bool KnowsOwnCopies(const fs::path& exe) {
-  static fs::path known_exe;
-  static fs::file_time_type known_time;
-  static bool known = false;
-  std::error_code ec;
-  const auto time = fs::last_write_time(exe, ec);
-  if (ec) return false;
-  if (exe == known_exe && time == known_time) return known;
-  known_exe = exe;
-  known_time = time;
-  known = false;
-  constexpr std::string_view kOption = "online_party_folder";
-  std::ifstream in(exe, std::ios::binary);
-  std::string part(size_t(1) << 20, '\0');
-  size_t kept = 0;  // the end of the part before, in case the name lies across
-  while (in) {
-    in.read(part.data() + kept, std::streamsize(part.size() - kept));
-    const size_t have = kept + size_t(in.gcount());
-    if (std::string_view(part.data(), have).find(kOption) != std::string_view::npos) {
-      known = true;
-      break;
-    }
-    kept = std::min(have, kOption.size() - 1);
-    std::memmove(part.data(), part.data() + have - kept, kept);
-  }
-  return known;
+bool GameRuns(const Found& game) {
+  const fs::path folder = ActiveProfile().root / GameFolderName(game.exe);
+  return skylanders::FindDataFolderHolder(folder).held || skylanders::FindDataFolderHolder(fs::path(folder) += " Update").held;
 }
 
 bool StartGame(const Found& game, std::string& error, void** process, const std::vector<std::string>& more) {

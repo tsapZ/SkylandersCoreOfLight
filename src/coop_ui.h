@@ -58,17 +58,21 @@ class CoopScreen {
   // the launcher said why). `friend_slots`: how many friends may join (1; Spyro's Adventure with Third player 2, with
   // Fourth player 3: LauncherUi::FriendSlots). With more than one the screen is a lobby: each friend has a slot with
   // their own add-on (host --slot=N) and code, and the host starts the game (Y) once at least one friend is in.
-  // `own_copies`: this game can also play with the friend's own copy (KnowsOwnCopies): the screen asks which way first.
+  // `own_copies`: this game can also play with the friend's own copy (Found::own_copies): the screen asks which way first.
+  // `game_runs`: whether a copy of it runs already (then own copies can't start: it was started without what they need).
   void Host(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
-            std::function<bool()> start_game, int friend_slots = 1, bool own_copies = false);
+            std::function<bool()> start_game, int friend_slots = 1, bool own_copies = false,
+            std::function<bool()> game_runs = {});
+  // A line at the bottom bar's right end for a few seconds (what kept a game from starting, say).
+  void Message(const std::string& text);
   // Joining: this PC's SuperChargers can play its own copy with the host's. Before the add-on starts (every frame).
   void SetGuestOwnCopies(bool can) { guest_can_own_ = can; }
   // The options the game starts with when both play their own copy, for the host and the guest; empty otherwise.
   std::vector<std::string> OwnCopyArgs() const;
   // The guest's session turned out to be one of own copies: true once, then the launcher starts its SuperChargers with
-  // OwnCopyArgs, and GuestGameStarted says whether that worked.
+  // OwnCopyArgs, and GuestGameStarted says whether that worked, else `why` not (shown here).
   bool TakeGuestGame();
-  void GuestGameStarted(bool started);
+  void GuestGameStarted(bool started, const std::string& why);
   bool is_open() const { return open_; }
   void Draw(float width, float height);
   // The guest's add-on once it is connected, as a process handle of its own (once per session; nullptr otherwise):
@@ -129,6 +133,7 @@ class CoopScreen {
     bool there = false;  // an add-on runs (or ran) for this seat
     std::string code, ended, error;
     bool waiting = false, connected = false, given = false, check_slow = false, no_pad = false, copied = false;
+    bool own_ready = false;  // the host, own copies: the friend's side is ready for the games' packets
     int check_rtt = -1;
     std::string name;  // the other player's, "" without one
     uint16_t picture_id = kNoPicture, picture_variant = kNoPicture;
@@ -139,6 +144,8 @@ class CoopScreen {
     // The connection dropped after it was up ("ENDED connection closed|failed").
     bool dropped() const { return connected && ended.rfind("connection", 0) == 0; }
     bool host_quit() const { return ended.rfind("the host ended", 0) == 0; }
+    // Two own copies: the friend closed theirs.
+    bool friend_left() const { return ended.rfind("the friend left", 0) == 0; }
     // Played, then ended here: the guest closed their window, the host's game is over, or the launcher asked for it.
     bool over() const {
       return connected && (ended.rfind("the window closed", 0) == 0 || ended.rfind("the game's window", 0) == 0 ||
@@ -176,7 +183,6 @@ class CoopScreen {
   bool DrawTwoCards(float width, float top, float bottom, float u, const TwoCards (&cards)[2], int& chosen,
                     const char* note);
   void StopAddon();
-  void Message(const std::string& text);
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
@@ -204,6 +210,9 @@ class CoopScreen {
   bool handed_over_ = false;   // guest: the add-on went to the launcher as the running "game" (TakeStartedProcess)
   int friend_slots_ = 1;  // Host's friend_slots
   int way_choice_ = 0;         // on kWay: 0 each on their own copy, 1 this PC's game shared
+  bool can_own_ = false;       // Host's own_copies: the question comes before each session
+  int host_slots_ = 1;         // Host's friend_slots (own copies: one friend)
+  std::function<bool()> game_runs_;
   bool own_copies_ = false;    // the host chose so, or the guest was told so by the host's add-on
   bool guest_can_own_ = false; // SetGuestOwnCopies
   bool guest_game_ = false;    // the guest's own copy runs (GuestGameStarted)

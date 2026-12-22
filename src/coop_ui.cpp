@@ -162,6 +162,7 @@ struct CoopScreen::Addon {
   bool given = false;     // the other side's code went in
   std::chrono::steady_clock::time_point connected_at{};
   bool own_game = false;  // the guest: the host said both play their own copy ("OWNGAME SuperChargers")
+  bool own_ready = false; // the host: the friend's side answered that ("OWNGAME ready"), the games may start
   bool picture = false;   // the guest: the host shares its game ("STREAM", said only by an add-on that knows own copies)
   std::string peer_name;  // who sits at the other end ("PEER <id> <variant> <name in hex>", the add-on checked it)
   uint16_t peer_picture_id = kNoPicture, peer_picture_variant = kNoPicture;
@@ -194,6 +195,8 @@ struct CoopScreen::Addon {
       check_slow = line.size() >= 4 && line.compare(line.size() - 4, 4, "slow") == 0;
     } else if (line == "OWNGAME SuperChargers") {
       own_game = true;
+    } else if (line == "OWNGAME ready") {
+      own_ready = true;
     } else if (line == "STREAM") {
       picture = true;
     } else if (line.rfind("CONTROLLER ", 0) == 0) {
@@ -332,7 +335,8 @@ bool CoopScreen::TakeHostPick() {
 }
 
 void CoopScreen::Host(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
-                      std::function<bool()> start_game, int friend_slots, bool own_copies) {
+                      std::function<bool()> start_game, int friend_slots, bool own_copies,
+                      std::function<bool()> game_runs) {
   open_ = true;
   for (const auto& a : addons_) {
     if (a && a->Running()) return;
@@ -352,7 +356,10 @@ void CoopScreen::Host(size_t game, const std::filesystem::path& exe, std::filesy
   HubLog(std::string("coop: hosting ") + AllGames()[game].name_en +
          (friend_slots_ > 1 ? ", " + std::to_string(friend_slots_) + " friend slots" : std::string()));
   own_copies_ = false;
-  if (own_copies) {
+  can_own_ = own_copies;
+  host_slots_ = friend_slots_;
+  game_runs_ = std::move(game_runs);
+  if (can_own_) {
     mode_ = Mode::kWay;
     return;
   }
@@ -386,12 +393,14 @@ bool CoopScreen::TakeGuestGame() {
   return true;
 }
 
-void CoopScreen::GuestGameStarted(bool started) {
+void CoopScreen::GuestGameStarted(bool started, const std::string& why) {
   guest_game_ = started;
   if (started) return;  // hidden with the game; HostGameEnded lets go of the add-on after it
   own_copies_ = false;
   if (addons_[0]) SayGoodbye(0);
   StopAddon();
+  open_ = true;
+  Message(why);
 }
 
 void CoopScreen::Message(const std::string& text) {
@@ -436,7 +445,12 @@ void CoopScreen::DrawWayChoice(float width, float top, float bottom, float u, bo
                            : "For \"Each on their own copy\" your friend needs SuperChargers and Core of Light too, both in the "
                              "latest version.")) {
     own_copies_ = way_choice_ == 0;
-    if (own_copies_) friend_slots_ = 1;
+    if (own_copies_ && game_runs_ && game_runs_()) {
+      own_copies_ = false;
+      Message(german_ ? "SuperChargers l\xC3\xA4uft schon: beende es zuerst" : "SuperChargers is already running: close it first");
+      return;
+    }
+    friend_slots_ = own_copies_ ? 1 : host_slots_;
     StartAddon(true);
     if (!addon()) mode_ = Mode::kChoose;  // it said why (Message)
     return;
@@ -521,12 +535,18 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   // Own copies: the add-on is the line between the two games. A guest that can do it says so; the host decides.
   if (!host) own_copies_ = guest_game_ = false;
   if (host ? own_copies_ : guest_can_own_) {
+    // Descriptions of an earlier session go. While the host's game runs on its own one stays: it writes it once, and a friend
+    // invited again needs it.
     std::error_code ec;
-    std::filesystem::remove_all(PartyFolder(), ec);  // descriptions of an earlier session
+    if (host && game_running) {
+      std::filesystem::remove(PartyFolder() / "party_7F000003.bin", ec);
+    } else {
+      std::filesystem::remove_all(PartyFolder(), ec);
+    }
     std::filesystem::create_directories(PartyFolder(), ec);
     const std::string own = host ? kHostGame : kGuestGame, other = host ? kGuestGame : kHostGame;
     args += L" \"--game-link=" + std::wstring(own.begin(), own.end()) + L"," + std::wstring(other.begin(), other.end()) + L"," +
-            PartyFolder().wstring() + (g_loopback_net ? L"," + std::to_wstring(g_loopback_net) : L"") + L"\"";
+            PartyFolder().wstring() + L"," + std::to_wstring(g_loopback_net) + L"\"";
     if (host) args += L" --own-game=SuperChargers";
   }
   // The lobby starts the game by hand once everyone is in: a connected friend's add-on waits for its window meanwhile
@@ -673,7 +693,12 @@ void CoopScreen::StartLobbyGame() {
     copied_[slot].clear();
   }
   HubLog("coop: the host starts the game with " + std::to_string(in) + (in == 1 ? " friend" : " friends"));
-  if (start_game_ && !start_game_()) StopAddon();  // the launcher says why
+  if (start_game_ && !start_game_()) {  // the launcher says why (Message)
+    for (int slot = 0; slot < kFriendSlots; ++slot) {
+      if (addons_[slot]) SayGoodbye(slot);
+    }
+    StopAddon();
+  }
 }
 
 void CoopScreen::GuestEnded() {
@@ -704,9 +729,19 @@ void CoopScreen::GuestEnded() {
 }
 
 void CoopScreen::HostGameEnded() {
-  if (guest_game_) {  // the guest's own copy: the friend is told, nothing to come back to
+  if (guest_game_) {  // the guest's own copy
     guest_game_ = own_copies_ = false;
-    if (addons_[0] && addons_[0]->Running()) SayGoodbye(0);
+    bool host_gone = false;  // the host ended or the line dropped while it ran: a word on it, and "Join again"
+    if (addons_[0]) {
+      std::lock_guard lock(addons_[0]->mutex);
+      host_gone = addons_[0]->ended.rfind("the host ended", 0) == 0 || addons_[0]->ended.rfind("connection", 0) == 0;
+    }
+    if (host_gone) {
+      open_ = true;
+      HubLog("coop: the friend was gone before this copy ended, join again offered");
+      return;
+    }
+    if (addons_[0]) SayGoodbye(0);  // the friend is told, nothing to come back to
     StopAddon();
     open_ = false;
     return;
@@ -739,12 +774,9 @@ void* CoopScreen::TakeStartedProcess() {
     // Not with an error (the add-on may run on without its window, and the launcher would wait hidden for it).
     if (!guest->connected || !guest->ended.empty() || !guest->error.empty() || !guest->process) return nullptr;
     // Which kind of session it is comes a moment after the connection: the guest's own copy starts then (TakeGuestGame).
-    // An add-on that never says it (older than own copies): after 4 s it is the shared game.
+    // An add-on that never says it (one of the player's own, older than own copies): after 4 s it is the shared game.
     if (guest->own_game) return nullptr;
-    if (guest_can_own_ && !guest->picture &&
-        std::chrono::steady_clock::now() - guest->connected_at < std::chrono::seconds(4)) {
-      return nullptr;
-    }
+    if (!guest->picture && std::chrono::steady_clock::now() - guest->connected_at < std::chrono::seconds(4)) return nullptr;
   }
   // A handle of the launcher's own: main.cpp closes the one it waits on, the Addon keeps its own.
   HANDLE copy = nullptr;
@@ -947,7 +979,13 @@ void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool 
   }
   // Host: the game first, with the start screen's cards (the launcher asks TakeHostPick); one picked already (the
   // add-on didn't start for it) starts again.
-  if (go && choice_ == 0 && has_game_) StartAddon(true);
+  if (go && choice_ == 0 && has_game_) {
+    if (can_own_) {
+      mode_ = Mode::kWay;
+    } else {
+      StartAddon(true);
+    }
+  }
   if (go && choice_ == 0 && !has_game_) {
     host_pick_ = true;
     open_ = false;
@@ -975,6 +1013,7 @@ CoopScreen::SlotState CoopScreen::ReadSlot(int slot) const {
   s.check_rtt = a->check_rtt;
   s.check_slow = a->check_slow;
   s.no_pad = a->no_pad;
+  s.own_ready = a->own_ready;
   s.name = a->peer_name;
   s.picture_id = a->peer_picture_id;
   s.picture_variant = a->peer_picture_variant;
@@ -1002,9 +1041,10 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   }
   const SlotState s = ReadSlot(slot_);
   // One friend: the game starts as soon as they are in. The lobby starts it by hand (Y, StartLobbyGame).
-  if (host && !lobby() && s.in() && !game_started_) {
+  if (host && !lobby() && s.in() && !game_started_ && (!own_copies_ || s.own_ready)) {
     game_started_ = true;
-    if (start_game_ && !start_game_()) {  // the launcher says why
+    if (start_game_ && !start_game_()) {  // the launcher says why (Message)
+      SayGoodbye(slot_);
       StopAddon();
       return;
     }
@@ -1015,7 +1055,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   const bool copy_now = !s.code.empty() && !s.connected && s.ended.empty();
   const bool paste_now = s.there && s.ended.empty() && !s.given && !s.connected && (!host || !s.code.empty());
   const bool host_quit = s.host_quit() && !host;                   // the friend ended on purpose
-  const bool over = s.over() && !s.dropped();
+  const bool over = (s.over() || s.friend_left()) && !s.dropped();
   const bool failed = s.there && !s.ended.empty() && !s.dropped() && !host_quit && !over;  // it never got going, or broke off
   const bool free = !s.there;
   const bool sure = host && kick_slot_ == slot_ && ImGui::GetTime() < kick_until_;
@@ -1030,6 +1070,10 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       return text("Der Video-Encoder deiner Grafikkarte ist belegt. Beende OBS oder eine andere Aufnahme und lade "
                   "noch mal ein.",
                   "Your graphics card's video encoder is busy. Close OBS or any other recording, then invite again.");
+    }
+    if (error.rfind("both play their own copy of", 0) == 0 && host) {
+      return text("Dein Freund braucht SuperChargers und Core of Light in der neuesten Version. Ohne geht \"Mein Spiel teilen\".",
+                  "Your friend needs SuperChargers and Core of Light in the latest version. Without them, use \"Share my game\".");
     }
     if (error.rfind("both play their own copy of", 0) == 0) {
       return text("Dein Freund m\xC3\xB6" "chte SuperChargers mit dir auf zwei eigenen Kopien spielen. Daf\xC3\xBCr brauchst du das Spiel "
@@ -1099,7 +1143,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
         look.line2 = text("Noch mal X: wirklich rauswerfen?", "X again: really kick them?");
         look.line2_color = kRed;
       } else if (!f.error.empty()) {
-        look.line2 = f.error;
+        look.line2 = problem(f.error);
         look.line2_color = kRed;
       } else if (f.check_rtt >= 0 && host) {
         look.line2 = std::to_string(f.check_rtt) + " ms" + (f.check_slow ? text(", langsam", ", slow") : "");
@@ -1119,9 +1163,9 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       }
       return look;
     }
-    if (f.over()) {
+    if (f.over() || f.friend_left()) {
       look.face = SeatLook::Face::kPlayer;
-      if (host) look.line2 = text("Das Spiel ist zu", "The game is closed");
+      if (host) look.line2 = f.friend_left() ? text("Hat sein Spiel beendet", "Closed their game") : text("Das Spiel ist zu", "The game is closed");
       if (chosen) {
         look.buttons = {button("A", nullptr, kA, host ? text("Wieder einladen", "Invite again")
                                                       : text("Wieder mitspielen", "Join again"), ButtonState::kNow)};
@@ -1132,7 +1176,9 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     look.step = host ? player(slot + 2) : text("Dein Freund", "Your friend");
     if (!f.ended.empty()) {
       look.todo = text("Das hat nicht geklappt", "That didn't work");
-      look.problem = f.error.empty() ? f.ended : problem(f.error);
+      look.problem = f.ended.rfind("no own copy", 0) == 0 ? problem("both play their own copy of")
+                     : f.error.empty()                    ? f.ended
+                                                          : problem(f.error);
       if (chosen) look.buttons = {button("A", nullptr, kA, text("Noch mal", "Try again"), ButtonState::kNow)};
       return look;
     }
@@ -1198,7 +1244,9 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     status = text("Dein Freund hat das Spiel beendet. Lass dir einen neuen Code schicken, um wieder mitzuspielen.",
                   "Your friend ended the session. Ask them for a new code to join again.");
   } else if (over) {
-    status = host ? text("Das Spiel ist zu Ende.", "The game has ended.")
+    status = host && s.friend_left()
+                 ? text("Dein Freund hat sein Spiel beendet. Du kannst ihn wieder einladen.", "Your friend closed their game. You can invite them again.")
+             : host ? text("Das Spiel ist zu Ende.", "The game has ended.")
                   : text("Du hast das Fenster geschlossen. Lass dir einen neuen Code schicken, um wieder mitzuspielen.",
                          "You closed the window. Ask your friend for a new code to join again.");
   } else if (gap >= 0 && (free || s.in())) {

@@ -104,6 +104,9 @@ struct Found {
   // The game's own settings file next to its exe (<stem>.toml), key -> value, for the card.
   std::unordered_map<std::string, std::string> settings;
   DiscResult disc;
+  // Whether this copy can play its own online co-op with another copy (SuperChargers' option online_party_folder), found in the
+  // exe itself on the disc check's thread: false until then.
+  std::shared_ptr<std::atomic<bool>> own_copies = std::make_shared<std::atomic<bool>>(false);
   // Found in the games folder without its setup's uninstall entry: copied there (another drive, a
   // network drive, a Linux folder under Proton). Its version isn't known, so the newest setup is
   // offered once; it goes into that folder, and its entry knows the version from then on.
@@ -122,10 +125,8 @@ void FindGames(std::vector<Found>& found, const std::filesystem::path& launcher_
 // `more`: further options for this start (two own copies in their own online co-op, coop_ui.h).
 bool StartGame(const Found& game, std::string& error, void** process, const std::vector<std::string>& more = {});
 
-// Whether this copy of a game can play its own online co-op with another copy (SuperChargers' option
-// online_party_folder): looked up in the exe itself, so a copy without a known version is right too. Reads the file
-// once per exe and time stamp.
-bool KnowsOwnCopies(const std::filesystem::path& exe);
+// Whether a copy of the game runs on the active profile's data; unlike TakeRunningGame it changes nothing.
+bool GameRuns(const Found& game);
 
 // A copy of the game that runs already on the active profile's data (the games keep one copy per data folder,
 // skylanders-portal one_copy.h): its process, as StartGame gives one, with its window brought to the front; nullptr

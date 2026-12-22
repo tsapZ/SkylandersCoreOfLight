@@ -126,7 +126,7 @@ inline std::string CoopReportLine(std::string_view line) {
     static constexpr std::string_view kReasons[] = {
         "connection failed", "connection closed", "by the launcher", "the game's window closed",
         "the host ended the session", "the window closed", "no connection", "no window with",
-        "no local description", "both play their own copy of the game", "figure", "game link", "check",
+        "no local description", "both play their own copy of", "the friend left", "no own copy", "figure", "game link", "check",
         "--capture needs the hardware encoder"};
     for (const std::string_view reason : kReasons) {
       if (rest.starts_with(reason)) return std::string(tag) + " " + std::string(reason);
@@ -145,6 +145,9 @@ inline std::string CoopReportLine(std::string_view line) {
     }
     return std::string(line);
   }
+  // Which kind of session it is: the shared game's picture, or each on their own copy.
+  if (tag == "STREAM") return "STREAM";
+  if (tag == "OWNGAME") return rest == "ready" ? "OWNGAME ready" : "OWNGAME";
   // Which kind of controller the guest plays with.
   if (tag == "CONTROLLER") {
     for (const std::string_view kind : {"Xbox", "PlayStation", "Nintendo", "other", "none"})

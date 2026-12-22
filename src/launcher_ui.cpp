@@ -754,14 +754,12 @@ void LauncherUi::Start(size_t index) {
   // second one would only bring it to the front and end (the games keep one copy per data folder), and the launcher
   // would stay over it. So that one is the started game: in front, the launcher hidden until it ends; no update
   // question and no backup of saves it is writing.
+  if (!coop_game_args_.empty() && GameRuns(found_[index])) {  // it was started without what the friend's copy needs
+    say("SuperChargers l\xC3\xA4uft schon: beende es, dann noch mal verbinden",
+        "SuperChargers is already running: close it, then connect again");
+    return;
+  }
   if (bool running = false; void* process = TakeRunningGame(found_[index], running)) {
-    if (!coop_game_args_.empty()) {
-      // It was started without what the friend's copy needs.
-      CloseProcessHandle(process);
-      say("SuperChargers l\xC3\xA4uft schon: beende es und lade noch mal ein",
-          "SuperChargers is already running: close it, then invite again");
-      return;
-    }
     music_.Stop();
     HubLog("game: runs already, process " + std::to_string(ProcessHandleId(process)) + ", taken as the started game");
     track(process);
@@ -2807,9 +2805,10 @@ void LauncherUi::HostGame(size_t game) {
         coop_game_args_ = coop_screen_.OwnCopyArgs();
         Start(game);  // the launcher's usual start: it says why when it can't
         coop_game_args_.clear();
+        if (!started_) coop_screen_.Message(error_);  // the start screen shows it, but the co-op one is in front
         return started_ != nullptr;
       },
-      friends, game == SuperChargersIndex() && KnowsOwnCopies(found_[game].exe));
+      friends, found_[game].own_copies->load(), [this, game] { return GameRuns(found_[game]); });
 }
 
 void LauncherUi::DrawUpdateAll(float width, float u) {
@@ -3476,14 +3475,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
   const bool own_copy = superchargers < found_.size() && !found_[superchargers].exe.empty();
   if (coop_screen_.is_open()) {
     coop_screen_.SetGuestOwnCopies(own_copy && found_[superchargers].disc.load() == DiscState::kMatches &&
-                                   KnowsOwnCopies(found_[superchargers].exe));
+                                   found_[superchargers].own_copies->load());
   }
   if (own_copy && coop_screen_.TakeGuestGame()) {
     if (superchargers < update_put_off_.size()) update_put_off_[superchargers] = true;
     coop_game_args_ = coop_screen_.OwnCopyArgs();
     Start(superchargers);
     coop_game_args_.clear();
-    coop_screen_.GuestGameStarted(started_ != nullptr);
+    coop_screen_.GuestGameStarted(started_ != nullptr, error_);
   }
   if (void* p = coop_screen_.TakeStartedProcess()) {
     started_ = p;
