@@ -2,6 +2,7 @@
 # empty) -> the Ruins, Chop Chop on the portal, then two figure swaps with FPS samples around each
 # (a swap used to stall the game).
 # save: yes
+# expect: Where: Level_Hub at
 # shots: wait 120, full a, wait 6, full b
 wait 12; tap start; wait 10; tap a; wait 8; tap a; wait 8; tap a; wait 8; tap down; wait 0.5; tap down; wait 0.5; tap down; wait 1; tap a; wait 25
 wait 2

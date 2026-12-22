@@ -88,7 +88,8 @@ function Assert-RouteFigures([string]$Script) {
 }
 
 # A route's header lines: "# save: yes", "# shots: ..." (comma-separated there),
-# "# expect: <log text>, ..." (log lines the run must have, e.g. a menu that opened) and
+# "# expect: <log text>, ..." (log lines the run must have, e.g. a menu that opened, or the level it ends in: a save
+# route that hung in the title menu used to pass; a * stands for one word) and
 # "# reject: <log text>, ..." (log lines it must not have, e.g. a fixed bug's message).
 function Get-RouteHeader([string]$Route, [string]$Then = "") {
   $head = @{ Save = $false; Shots = ""; Expect = @(); Reject = @() }
@@ -340,7 +341,7 @@ function Get-Verdict([string]$Repo, [string]$Log, [string[]]$Expect = @(), [stri
   $lines = Get-Content $Log
   $trouble = @($lines | Select-String $script:TroublePattern)
   $quit = @($lines | Select-String "Input script: quit").Count
-  $missing = @($Expect | Where-Object { -not ($lines | Select-String -SimpleMatch $_ -Quiet) })
+  $missing = @($Expect | Where-Object { -not ($lines | Select-String -Pattern ([regex]::Escape($_) -replace '\\\*', '\S*') -Quiet) })
   $rejected = @($Reject | Where-Object { $lines | Select-String -SimpleMatch $_ -Quiet })
   $fps = @($lines | Select-String "guest FPS" | ForEach-Object { [double]($_.Line -replace '^.*Input script: ([\d.]+) guest FPS.*$', '$1') })
   $range = if ($fps.Count) { "fps {0:N0}-{1:N0}" -f ($fps | Measure-Object -Minimum).Minimum, ($fps | Measure-Object -Maximum).Maximum } else { "no fps samples" }

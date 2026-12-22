@@ -909,7 +909,7 @@ def assets_with_released(names, assets):
     return sk.Assets(files, platforms, arches)
 
 
-RELEASE_GAP_HOURS = 12  # RULES.md: at most one release every 12 hours per game (the owner, 2026-11-28)
+RELEASE_GAP_HOURS = 20  # RULES.md: one release a day per game (the owner, 2026-12-22); 20 h so the next day may start earlier
 
 
 def last_release_age_hours(repo):
@@ -1030,7 +1030,7 @@ def main():
                    help="the release exists: upload the assets it lacks (e.g. --platforms linux after the "
                         "Windows release) and rewrite its notes for everything on it")
     s.add_argument("--early", metavar="WHY",
-                   help="publish although a repo's last release is under 12 hours old (a crash fix, a broken setup)")
+                   help="publish although a repo's last release is under 20 hours old (a crash fix, a broken setup)")
     s.add_argument("--dry-run", action="store_true")
     s.add_argument("--repos", nargs="*")
     a = p.parse_args()

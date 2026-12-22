@@ -1,6 +1,7 @@
 # Trap Team, a copy of the owner's save: title -> slot 1 -> Story -> the Skylanders Academy, Enigma
 # on the portal.
 # save: yes
+# expect: Where: Level_Hub_2014_01 at
 # shots: wait 68, full a, wait 6, full b
 wait 10
 place 0 {figures}\Trap Team\Enigma.dump

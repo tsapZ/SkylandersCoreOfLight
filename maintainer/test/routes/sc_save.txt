@@ -3,6 +3,7 @@
 # Shark Tank with him: without a vehicle the ship asked for one, the portal menu opened by itself for
 # it, and the menus route's F6 closed it again, so its portal_menu picture showed the game (2026-11-13).
 # save: yes
+# expect: Where: academy at
 # shots: wait 100, full a, wait 6, full b
 wait 10
 place 0 {figures}\Spyro's Adventure\Chop Chop.dump
