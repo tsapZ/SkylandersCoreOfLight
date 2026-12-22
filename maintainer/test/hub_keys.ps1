@@ -112,7 +112,7 @@ foreach ($k in $Keys.Split(",")) {
     Start-Sleep -Milliseconds 400
     continue
   }
-  $vk = if ($names.ContainsKey($k.ToUpper())) { $names[$k.ToUpper()] } elseif ($k -match '^\d+$') { [int]$k } else { [int][char]$k.ToUpper() }
+  $vk = if ($names.ContainsKey($k.ToUpper())) { $names[$k.ToUpper()] } elseif ($k -match '^\d\d+$') { [int]$k } else { [int][char]$k.ToUpper() }
   [W5]::PostMessage($h, 0x100, [IntPtr]$vk, [IntPtr]0) | Out-Null
   Start-Sleep -Milliseconds 120
   [W5]::PostMessage($h, 0x101, [IntPtr]$vk, [IntPtr]0xC0000001) | Out-Null
