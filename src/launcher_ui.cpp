@@ -52,8 +52,6 @@ const ImU32 kWhite = Rgba(255, 255, 255);
 const ImU32 kDim = Rgba(180, 190, 215);
 
 // Each game's colour on its card (a plain accent, no artwork).
-const ImU32 kAccents[] = {Rgba(80, 170, 70), Rgba(230, 130, 40), Rgba(150, 90, 220),
-                          Rgba(40, 150, 220), Rgba(220, 60, 60), Rgba(240, 180, 40)};
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const char* text,
           float wrap = 0.0f) {
@@ -330,6 +328,7 @@ void LauncherUi::FindArt() {
     background_art_[i] = NxeArt(found_[i].rom, cache, "nxebg.jpg");
   }
   SetGameBackgrounds(background_art_);
+  SetGameTiles(tile_art_);
 }
 
 void LauncherUi::CountAchievements() {
@@ -484,6 +483,8 @@ void LauncherUi::GameExitCode(unsigned long code, bool still_running) {
   // A 3DS game (the 3DS screen): its own runtime, no crash report for an Xbox 360 game.
   if (ds3_process_) {
     ds3_process_ = false;
+    AddPlaySeconds(running_profile_, ds3_key_, (MonotonicMs() - running_since_) / 1000);
+    ds3_screen_.GameEnded();
     char line[64];
     std::snprintf(line, sizeof(line), "3DS: the game ended, exit code 0x%08lX", code);
     HubLog(line);
@@ -881,7 +882,7 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   // The co-op screens draw the same card (launcher_style.h StoneCard).
   StoneCard stone;
   const bool framed = StoneCardAt({x, y}, {x + w, y + h}, &stone);
-  const ImVec2 clear_a = stone.clear_a, win_a = stone.win_a, win_b = stone.win_b;
+  const ImVec2 win_b = stone.win_b;
   // The frame (#78): a thick steel-blue rim, a gold line inside it on the chosen card.
   if (!framed) DrawCardFrame(dl, {x, y}, {x + w, y + h}, r, s, selected);
   // Two sparks running round the chosen card's border (the owner's wish for more life, 2026-10-24).
@@ -903,32 +904,8 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   if (framed) {
     // The window: the tile fills its width, on the game's colour where it is shorter; the frame
     // drawn over it hides the edges.
-    dl->AddRectFilled(win_a, win_b, tile ? Rgba(30, 50, 92) : installed ? kAccents[index % 6] : Rgba(70, 75, 100));
-    if (tile) {
-      // The tile covers the whole window, its overhang cut off evenly (the owner, 2026-11-16: a strip of
-      // the game's colour showed above the picture when it was centred).
-      const float ww = win_b.x - win_a.x, wh = win_b.y - win_a.y;
-      const float tile_aspect = 420.0f / 320.0f, win_aspect = ww / std::max(1.0f, wh);
-      ImVec2 uv0{0, 0}, uv1{1, 1};
-      if (win_aspect > tile_aspect) {
-        uv0.y = (1 - tile_aspect / win_aspect) * 0.5f;  // a wider window: top and bottom cut
-        uv1.y = 1 - uv0.y;
-      } else {
-        uv0.x = (1 - win_aspect / tile_aspect) * 0.5f;  // a taller window: the sides cut
-        uv1.x = 1 - uv0.x;
-      }
-      dl->AddImage(tile, win_a, win_b, uv0, uv1);
-    } else {
-      // No picture yet (the game isn't set up): its colour fading into the card instead of a big year (the
-      // owner, 2026-11-16: the big years looked ugly).
-      const ImU32 top_col = installed ? kAccents[index % 6] : Rgba(70, 75, 100);
-      dl->AddRectFilledMultiColor(win_a, win_b, top_col, top_col, Rgba(22, 30, 62), Rgba(22, 30, 62));
-    }
-    // The year small in the window's corner, on every card alike.
-    const float ys = 15 * s, yw = TextWidth(bold_, ys, year);
-    dl->AddRectFilled({clear_a.x + 6 * s, clear_a.y + 6 * s}, {clear_a.x + 18 * s + yw, clear_a.y + 10 * s + ys},
-                      Rgba(10, 14, 40, 170), 8 * s);
-    Text(dl, bold_, ys, {clear_a.x + 12 * s, clear_a.y + 8 * s}, kWhite, year);
+    DrawCardPicture(dl, stone, tile, installed ? GameColour(index) : Rgba(70, 75, 100));
+    DrawCardYear(dl, bold_, stone, s, game.year);
     DrawStoneFrame(dl, stone);
     if (selected) {
       // Only the medallion lights up on the chosen card, pulsing (the owner, 2026-11-13): a soft golden light round
@@ -948,7 +925,7 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
     Text(dl, bold_, ys, {x + 20 * s, y + 16 * s}, kWhite, year);
     content_y = y + 8.5f * s + th + 14 * s;
   } else {
-    const ImU32 accent = kAccents[index % 6];
+    const ImU32 accent = GameColour(index);
     dl->AddRectFilled({x + 8.5f * s, y + 8.5f * s}, {x + w - 8.5f * s, y + 72 * s}, installed ? accent : Rgba(70, 75, 100),
                       r - 8.5f * s, ImDrawFlags_RoundCornersTop);
     const float year_size = 40 * s;
@@ -1106,12 +1083,7 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   // add its disc.
   if (selected && !BeingUpdated(index) && (can_install || (installed && disc_state == DiscState::kMissing))) {
     const char* go = can_install ? (german_ ? "Installieren" : "Install") : (german_ ? "Disc einlesen" : "Add the disc");
-    const float go_size = 24 * s;
-    const float gw = TextWidth(bold_, go_size, go) + 60 * s;
-    const ImVec2 a{x + (w - gw) * 0.5f, y + h - 142 * s};
-    dl->AddRectFilled(a, {a.x + gw, a.y + 44 * s}, kGoldDark, 22 * s);
-    dl->AddRectFilled({a.x + 3 * s, a.y + 3 * s}, {a.x + gw - 3 * s, a.y + 41 * s}, kGold, 19 * s);
-    Text(dl, bold_, go_size, {a.x + 30 * s, a.y + 8 * s}, Rgba(60, 35, 0), go);
+    DrawCardButton(dl, bold_, {x + w * 0.5f, y + h - 142 * s}, s, go);
   }
 }
 
@@ -3717,6 +3689,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
     if (void* p = ds3_screen_.TakeStartedProcess()) {
       started_ = p;
       ds3_process_ = true;
+      ds3_key_ = ds3_screen_.StartedKey();
+      running_profile_ = ActiveProfile();
+      running_since_ = MonotonicMs();
       music_.Stop();  // the chosen card's title music would go on behind the game
     }
     return true;

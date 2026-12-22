@@ -162,6 +162,8 @@ class FiguresScreen {
   // The element symbols the games left (Pictures\<game>\element-<name>.png), per element the
   // newest game's; without one the element shows as its colour.
   std::map<int, std::filesystem::path> element_pictures_;
+  // The special toys' symbols by their name ("swapper", "sensei"; skylanders-portal ToyKindKey), as a game left them.
+  std::map<std::string, std::filesystem::path> kind_pictures_;
 
   // A figure's upgrade tree as a game left it (Pictures\<game>\upgrades-<id>-<variant>.txt and its
   // pictures, skylanders-portal StartFigurePictureCache).

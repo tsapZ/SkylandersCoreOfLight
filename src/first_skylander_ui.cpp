@@ -125,9 +125,7 @@ void Beams(ImDrawList* dl, ImVec2 c, float r, ImU32 light, float alpha, float tu
 }
 
 // The picture of an element's sign a game left (Pictures\<game>\element-<name>.png): this game's, else another's.
-// `coin`: Imaginators' glass ball (1) or SuperChargers' medal (2) when one of them has left it, sharper than the plain signs and
-// finished coins already; the same kind for every element, as each game leaves all of its signs at once.
-fs::path SignOf(sp::Element element, size_t game, int& coin) {
+fs::path SignOf(sp::Element element, size_t game) {
   std::string name(sp::ElementName(element));
   for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
   const auto look = [&](size_t index) -> fs::path {
@@ -140,15 +138,6 @@ fs::path SignOf(sp::Element element, size_t game, int& coin) {
     }
     return {};
   };
-  coin = 0;
-  if (fs::path ball = look(5); !ball.empty()) {
-    coin = 1;
-    return ball;
-  }
-  if (fs::path medal = look(4); !medal.empty()) {
-    coin = 2;
-    return medal;
-  }
   if (const fs::path own = look(game); !own.empty()) return own;
   for (size_t i = AllGames().size(); i-- > 0;) {
     if (const fs::path other = look(i); !other.empty()) return other;
@@ -228,7 +217,7 @@ void FirstSkylanderScreen::ReadChoices() {
       choice.face = FigurePicture(sky.id, sky.variant, game);
       if (!choice.face.empty()) break;
     }
-    choice.sign = SignOf(choice.element, game_, choice.coin);
+    choice.sign = SignOf(choice.element, game_);
     choices_.push_back(std::move(choice));
   }
   row_ = std::clamp(row_, 0, std::max(int(choices_.size()) - 1, 0));
@@ -268,7 +257,7 @@ void FirstSkylanderScreen::DrawChoice(ImDrawList* dl, int index, float width, fl
   const float side = index < chosen_ ? -1.0f : 1.0f;
   const float x = chosen_ < 0 ? home : mine ? home + (width * 0.5f - home) * go : home + side * width * go;
   const float r = std::min(150 * u, step * 0.40f) * (mine ? 1 + 0.35f * go : on ? 1.05f : 1.0f);
-  const ImVec2 c{x, height * 0.60f - (mine ? 34 * u * go : 0.0f)};  // room for the name and a line under it
+  const ImVec2 c{x, height * 0.60f};
   if (x < -2 * r || x > width + 2 * r) return;
   // The chosen one's symbol comes to the front, where it can be seen to glow.
   const sp::Element lit = mine || on ? choice.element : sp::Element::kNone;
@@ -289,27 +278,14 @@ void FirstSkylanderScreen::DrawChoice(ImDrawList* dl, int index, float width, fl
     const float size = r * 0.50f * (1 - gone * 0.5f), thin = std::max(std::fabs(std::cos(spin)), 0.05f);
     const ImVec2 s{c.x, c.y - r * 0.92f + sway + gone * r * 0.8f};
     const ImU32 tint = WithAlpha(kWhite, 1 - gone);
-    // A stone coin: the element's colour in the cards' frame, its sign on it.
-    const ImTextureID ring = choice.coin == 2 ? ImTextureID{} : LoadUiTexture(kUiStoneRing);  // the medal has its own rim
-    if (!ring) Glow(dl, s, size * 2.1f, WithAlpha(look.light, (on || mine ? 0.55f : 0.25f) * (1 - gone)));
-    if (ring) {
-      Glow(dl, s, size * 2.1f, WithAlpha(look.light, (on || mine ? 0.55f : 0.25f) * (1 - gone)));
-      dl->AddEllipseFilled(s, {size * thin, size}, WithAlpha(look.face, 1 - gone), 0, 64);
-      if (thin > 0.5f) Glow(dl, {s.x, s.y - size * 0.25f}, size * 0.85f * thin, WithAlpha(look.light, 0.55f * (1 - gone)));
-    }
     if (const ImTextureID sign = choice.sign.empty() ? ImTextureID{} : LoadTexture(choice.sign)) {
-      const float in = choice.coin == 1 ? size * 1.26f : choice.coin == 2 ? size * 1.15f : ring ? size * 1.25f : size;  // the pictures have a wide clear edge
-      dl->AddImage(sign, {s.x - in * thin, s.y - in}, {s.x + in * thin, s.y + in}, {0, 0}, {1, 1}, tint);
+      dl->AddImage(sign, {s.x - size * thin, s.y - size}, {s.x + size * thin, s.y + size}, {0, 0}, {1, 1}, tint);
     } else {
-      if (!ring) dl->AddEllipseFilled(s, {size * thin, size}, WithAlpha(look.face, 1 - gone), 0, 48);
+      dl->AddEllipseFilled(s, {size * thin, size}, WithAlpha(look.face, 1 - gone), 0, 48);
       if (thin > 0.4f) {
         skylanders::menu_draw::DrawElementShape(dl, s, size * 0.62f * thin, choice.element, tint, WithAlpha(look.face, 1 - gone),
                                                 WithAlpha(look.light, 1 - gone));
       }
-    }
-    if (ring) {
-      const float o = size * 1.2f;
-      dl->AddImage(ring, {s.x - o * thin, s.y - o}, {s.x + o * thin, s.y + o}, {0, 0}, {1, 1}, tint);
     }
   }
   if (mine && t > kOutAt) {
@@ -324,13 +300,8 @@ void FirstSkylanderScreen::DrawChoice(ImDrawList* dl, int index, float width, fl
   }
   skylanders::menu_draw::DrawStonePortal(dl, c, r, look.light, true, lit, !animations_);
   if (chosen_ < 0) {
-    const char* name = german_ ? look.de : look.en;
-    const ImVec2 under{c.x, c.y + r * skylanders::menu_draw::kStonePortalBelow + 16 * u};
-    float size = (on ? 46 : 40) * u;
-    if (const float w = HeadingWidth(size, name); w > step * 0.92f) size *= step * 0.92f / w;
-    if (!DrawHeading(dl, under, size, name, HeadingInkOf(look.light, look.face), on ? 1.0f : 0.82f, -0.10f)) {
-      Centred(dl, bold_, 27 * u, under, on ? kGold : kWhite, name);
-    }
+    Centred(dl, bold_, 27 * u, {c.x, c.y + r * skylanders::menu_draw::kStonePortalBelow + 12 * u}, on ? kGold : kWhite,
+            german_ ? look.de : look.en);
   }
 }
 
@@ -410,12 +381,9 @@ void FirstSkylanderScreen::Draw(float width, float height) {
     DrawChoice(dl, chosen_, width, height, u, t);
     const float in = Span(t, 2.0f, kDone);
     const std::string& name = choices_[size_t(chosen_)].name;
-    const float y = height * 0.60f - 34 * u + std::min(150 * u, width * 0.116f) * 1.35f * skylanders::menu_draw::kStonePortalBelow + 8 * u;
-    const ElementLook look = LookOf(choices_[size_t(chosen_)].element);
-    if (!DrawHeading(dl, {width * 0.5f, y + 4 * u}, 50 * u, name, HeadingInkOf(look.light, look.face), in, -0.08f)) {
-      Centred(dl, bold_, 42 * u, {width * 0.5f, y}, WithAlpha(kGold, in), name);
-    }
-    Centred(dl, regular_, 22 * u, {width * 0.5f, y + 66 * u}, WithAlpha(kDim, in),
+    const float y = height * 0.60f + std::min(150 * u, width * 0.116f) * 1.35f * skylanders::menu_draw::kStonePortalBelow + 8 * u;
+    Centred(dl, bold_, 42 * u, {width * 0.5f, y}, WithAlpha(kGold, in), name);
+    Centred(dl, regular_, 22 * u, {width * 0.5f, y + 50 * u}, WithAlpha(kDim, in),
             german_ ? "ist jetzt in deinem Durchlauf." : "joins your run.");
   }
   if (!error_.empty()) Centred(dl, bold_, 20 * u, {width * 0.5f, PageBottom(height, u) - 26 * u}, kRed, error_);

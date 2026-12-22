@@ -61,6 +61,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 namespace {
 
 bool g_own_font = false;  // --own_font: the launcher's own font even where Segoe UI is (to see it)
+bool g_test_window = false;  // --test_window: off screen, never active, no controller
 std::string g_fonts;      // the fonts LoadFont took, for the start line
 #ifdef _WIN32
 bool g_game_running = false;
@@ -114,6 +115,7 @@ constexpr const char* kUsage =
     "  --documents=<folder>      where the saves and figures go (a copy, to try)\n"
     "  --install_dir=<folder>    where games installed from the launcher go\n"
     "  --offline                 no release check, no download\n"
+    "  --test_window             off screen, never in front, no controller (scripted tests, Windows)\n"
     "  --coop_addon=<exe>        the co-op add-on from another place (test)\n"
     "  --coop_loopback_net=<n>   two players on one PC (test): the third number of this side's game addresses\n"
     "  --fullscreen              start fullscreen\n"
@@ -169,6 +171,8 @@ ParseResult ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts,
         coreoflight::SetCoopAddonPath(coreoflight::PathFromUtf8(arg.substr(13)));
       } else if (arg.starts_with("--coop_loopback_net=")) {
         coreoflight::SetCoopLoopbackNet(std::atoi(std::string(arg.substr(20)).c_str()));
+      } else if (arg == "--test_window") {
+        g_test_window = true;
       } else if (arg == "--offline") {
         // No releases, no check, nothing downloaded or installed from GitHub (scripted tests).
         coreoflight::SetOffline(true);
@@ -426,6 +430,7 @@ void SetFullscreen(HWND hwnd, bool on) {
 // Alt+F4 the launcher often isn't one of them (a colleague's report: the pad didn't steer it any
 // more). Joining the foreground window's input thread for the call is the usual way through.
 void TakeForeground(HWND hwnd) {
+  if (g_test_window) return;
   const HWND front = GetForegroundWindow();
   if (front == hwnd) return;
   const DWORD front_thread = front ? GetWindowThreadProcessId(front, nullptr) : 0;
@@ -804,8 +809,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
   }
   if (const int code = RunHeadlessTools(opts); code >= 0) return code;
   const float dpi = ImGui_ImplWin32_GetDpiScaleForMonitor(MonitorFromPoint({0, 0}, MONITOR_DEFAULTTOPRIMARY));
-  HWND hwnd = CreateWindowW(wc.lpszClassName, L"Skylanders: Core of Light", WS_OVERLAPPEDWINDOW, 100, 100,
-                            int(1280 * dpi), int(720 * dpi), nullptr, nullptr, instance, nullptr);
+  HWND hwnd = CreateWindowExW(g_test_window ? WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW : 0, wc.lpszClassName,
+                              L"Skylanders: Core of Light", WS_OVERLAPPEDWINDOW, g_test_window ? 20000 : 100, 100,
+                              int(1280 * dpi), int(720 * dpi), nullptr, nullptr, instance, nullptr);
   // In fullscreen from the first frame (the setting, or --fullscreen), not a window that jumps.
   const bool start_fullscreen = opts.fullscreen_arg || coreoflight::LoadHubSettings().fullscreen;
   if (start_fullscreen) SetFullscreen(hwnd, true);
@@ -814,7 +820,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     UnregisterClassW(wc.lpszClassName, instance);
     return 1;
   }
-  ShowWindow(hwnd, SW_SHOWDEFAULT);
+  ShowWindow(hwnd, g_test_window ? SW_SHOWNOACTIVATE : SW_SHOWDEFAULT);
   UpdateWindow(hwnd);
 
   IMGUI_CHECKVERSION();
@@ -1001,7 +1007,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     }
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
-    coreoflight::UpdatePads(io);
+    if (!g_test_window) coreoflight::UpdatePads(io);
     coreoflight::KeepClickedButton(io);  // a hint clicked last frame: its button counts without a pad
     SetFullscreen(hwnd, ui.fullscreen());
     ImGui::NewFrame();

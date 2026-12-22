@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
+#include <cstdio>
 #include <functional>
 #include <string_view>
 #include <vector>
@@ -217,6 +218,52 @@ void DrawStoneFrame(ImDrawList* dl, const StoneCard& card) {
   dl->AddImage(frame, a, {b.x, y1}, {0, 0}, {1, kTopV});
   dl->AddImage(frame, {a.x, y1}, {b.x, y2}, {0, kTopV}, {1, kBottomV});
   dl->AddImage(frame, {a.x, y2}, b, {0, kBottomV}, {1, 1});
+}
+
+void DrawCardPicture(ImDrawList* dl, const StoneCard& card, ImTextureID picture, ImU32 colour, bool dim) {
+  const ImVec2 a = card.win_a, b = card.win_b;
+  if (picture) {
+    // The tile covers the whole window, its overhang cut off evenly (the owner, 2026-11-16: a strip of the game's colour showed
+    // above the picture when it was centred).
+    dl->AddRectFilled(a, b, Rgba(30, 50, 92));
+    const float tile = 420.0f / 320.0f, window = (b.x - a.x) / std::max(1.0f, b.y - a.y);
+    ImVec2 uv0{0, 0}, uv1{1, 1};
+    if (window > tile) {
+      uv0.y = (1 - tile / window) * 0.5f;  // a wider window: top and bottom cut
+      uv1.y = 1 - uv0.y;
+    } else {
+      uv0.x = (1 - window / tile) * 0.5f;  // a taller window: the sides cut
+      uv1.x = 1 - uv0.x;
+    }
+    dl->AddImage(picture, a, b, uv0, uv1);
+  } else {
+    // No picture yet: its colour fading into the card instead of a big year (the owner, 2026-11-16: the big years looked ugly).
+    dl->AddRectFilledMultiColor(a, b, colour, colour, Rgba(22, 30, 62), Rgba(22, 30, 62));
+  }
+  if (dim) dl->AddRectFilled(a, b, Rgba(10, 18, 44, 150));
+}
+
+void DrawCardYear(ImDrawList* dl, ImFont* bold, const StoneCard& card, float s, int year) {
+  char text[16];
+  std::snprintf(text, sizeof(text), "%d", year);
+  const float size = 15 * s, w = TextWidth(bold, size, text);
+  const ImVec2 a = card.clear_a;
+  dl->AddRectFilled({a.x + 6 * s, a.y + 6 * s}, {a.x + 18 * s + w, a.y + 10 * s + size}, Rgba(10, 14, 40, 170), 8 * s);
+  Text(dl, bold, size, {a.x + 12 * s, a.y + 8 * s}, Rgba(255, 255, 255), text);
+}
+
+void DrawCardButton(ImDrawList* dl, ImFont* bold, ImVec2 at, float s, const char* label) {
+  const float size = 24 * s, w = TextWidth(bold, size, label) + 60 * s;
+  const ImVec2 a{at.x - w * 0.5f, at.y};
+  dl->AddRectFilled(a, {a.x + w, a.y + 44 * s}, Rgba(170, 120, 20), 22 * s);
+  dl->AddRectFilled({a.x + 3 * s, a.y + 3 * s}, {a.x + w - 3 * s, a.y + 41 * s}, kGold, 19 * s);
+  Text(dl, bold, size, {a.x + 30 * s, a.y + 8 * s}, Rgba(60, 35, 0), label);
+}
+
+ImU32 GameColour(size_t game) {
+  static const ImU32 colours[] = {Rgba(80, 170, 70), Rgba(230, 130, 40), Rgba(150, 90, 220),
+                                  Rgba(40, 150, 220), Rgba(220, 60, 60), Rgba(240, 180, 40)};
+  return colours[game % 6];
 }
 
 void DrawStoneLight(ImDrawList* dl, const StoneCard& card, ImU32 halo, ImU32 tint, float pulse) {

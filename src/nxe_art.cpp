@@ -95,7 +95,7 @@ fs::path NxeArt(const fs::path& rom_dir, const fs::path& cache_dir, const std::s
 }
 
 namespace {
-std::vector<fs::path> g_backgrounds;
+std::vector<fs::path> g_backgrounds, g_tiles;
 }  // namespace
 
 void DrawBackdrop(ImDrawList* dl, float width, float height, const fs::path& picture, bool strong) {
@@ -116,5 +116,9 @@ void DrawBackdrop(ImDrawList* dl, float width, float height, const fs::path& pic
 void SetGameBackgrounds(std::vector<fs::path> pictures) { g_backgrounds = std::move(pictures); }
 
 fs::path GameBackground(size_t game) { return game < g_backgrounds.size() ? g_backgrounds[game] : fs::path(); }
+
+void SetGameTiles(std::vector<fs::path> pictures) { g_tiles = std::move(pictures); }
+
+fs::path GameTile(size_t game) { return game < g_tiles.size() ? g_tiles[game] : fs::path(); }
 
 }  // namespace coreoflight

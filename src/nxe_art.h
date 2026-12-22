@@ -30,5 +30,8 @@ void DrawBackdrop(ImDrawList* dl, float width, float height, const std::filesyst
 // the screens that belong to one game (its settings, its achievements); empty if none.
 void SetGameBackgrounds(std::vector<std::filesystem::path> pictures);
 std::filesystem::path GameBackground(size_t game);
+// And each game's tile (its logo on its background), for the 3DS game of the same name.
+void SetGameTiles(std::vector<std::filesystem::path> pictures);
+std::filesystem::path GameTile(size_t game);
 
 }  // namespace coreoflight

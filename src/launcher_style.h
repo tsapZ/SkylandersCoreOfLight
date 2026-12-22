@@ -74,6 +74,15 @@ struct StoneCard {
 bool StoneCardAt(ImVec2 a, ImVec2 b, StoneCard* card);
 // Its frame, over what is in the window.
 void DrawStoneFrame(ImDrawList* dl, const StoneCard& card);
+// What is in its window: `picture` (a disc's dashboard tile, 420x320) cut to fill it, else `colour` fading into the card. `dim`:
+// for a game that isn't there.
+void DrawCardPicture(ImDrawList* dl, const StoneCard& card, ImTextureID picture, ImU32 colour, bool dim = false);
+// The year small in the window's corner; `s` the card's own scale (its height / 420).
+void DrawCardYear(ImDrawList* dl, ImFont* bold, const StoneCard& card, float s, int year);
+// The gold button on the chosen card, for what the bar's Play doesn't say ("Install"): `at` the middle of its top edge.
+void DrawCardButton(ImDrawList* dl, ImFont* bold, ImVec2 at, float s, const char* label);
+// Each game's colour (its index in AllGames), where a card has no picture.
+ImU32 GameColour(size_t game);
 // The medallion lit: a soft light round it in `halo`'s colour, the glowing petals over the plain ones in `tint`
 // (white: their own gold). `pulse` 0 .. 1.
 void DrawStoneLight(ImDrawList* dl, const StoneCard& card, ImU32 halo, ImU32 tint, float pulse);

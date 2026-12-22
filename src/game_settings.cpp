@@ -376,6 +376,24 @@ std::shared_ptr<GameSettings> SettingsLoader::settings() const {
 
 bool WriteGameSetting(const fs::path& file, const std::string& category, const std::string& name,
                       const std::string& type, const std::string& value) {
+  if (file.extension() == ".ini") {
+    std::vector<std::string> lines;
+    {
+      std::ifstream in(file);
+      for (std::string line; std::getline(in, line);) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        lines.push_back(line);
+      }
+    }
+    const std::string entry = name + "=" + (type == "bool" ? (value == "true" ? "1" : "0") : value);
+    const auto old = std::find_if(lines.begin(), lines.end(), [&](const std::string& line) { return line.rfind(name + "=", 0) == 0; });
+    if (old != lines.end()) *old = entry; else lines.push_back(entry);
+    std::error_code ec;
+    fs::create_directories(file.parent_path(), ec);
+    std::ofstream out(file, std::ios::trunc);
+    for (const std::string& line : lines) out << line << "\n";
+    return bool(out);
+  }
   std::string toml_value = value;
   if (type == "string") {
     toml_value = "\"";

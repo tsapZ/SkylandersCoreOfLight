@@ -337,6 +337,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   // The element symbols the same way: the newest game's, an older game's for the ones it has none
   // of (Light and Dark come only from Trap Team on, Kaos only from Imaginators).
   element_pictures_.clear();
+  kind_pictures_.clear();
   for (const std::string_view game : kGames) {
     for (size_t root = pictures_dirs_.size(); root-- > 0;) {
       const fs::path dir = pictures_dirs_[root] / fs::path(std::u8string(game.begin(), game.end()));
@@ -345,6 +346,10 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
         for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
         const fs::path picture = dir / ("element-" + name + ".png");
         if (Listed(dir, picture.filename())) element_pictures_[e] = picture;
+      }
+      for (const char* kind : {"swapper", "sensei"}) {
+        const fs::path picture = dir / (std::string("kind-") + kind + ".png");
+        if (Listed(dir, picture.filename())) kind_pictures_[kind] = picture;
       }
     }
   }
@@ -1457,6 +1462,13 @@ void FiguresScreen::Draw(float width, float height) {
       // A favourite: the star at the portrait's top left; its Soul Gem found in one of the saves: the gem at the
       // bottom right.
       if (IsFavourite(f)) DrawFavouriteStar(dl, {at.x - r * 0.72f, at.y - r * 0.72f}, r * 0.27f, 1.5f * u);
+      // What is special about the toy (a Giant, a Swapper ...), at the bottom left, as in the games' portal menu.
+      if (const sp::SkylanderInfo* info = sp::FindSkylander(f.id, f.variant); info && !f.character.empty()) {
+        const sp::ToyKind kind = sp::ToyKindOf(*info);
+        const auto art = kind_pictures_.find(skylanders::menu_draw::ToyKindKey(kind));
+        skylanders::menu_draw::DrawToyKindMark(dl, {at.x - r * 0.72f, at.y + r * 0.72f}, r * 0.31f, kind, f.owned ? 255 : 170,
+                                               art == kind_pictures_.end() ? ImTextureID{} : LoadTexture(art->second));
+      }
       if (GemFound(f)) DrawSoulGem(dl, {at.x + r * 0.74f, at.y + r * 0.70f}, r * 0.27f, f.owned ? 255 : 170);
       // How many versions of it there are behind the card, at the top right.
       if (const int versions = versions_of_.empty() ? VersionsOf(f, every) : 1; versions > 1) {

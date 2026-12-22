@@ -81,7 +81,8 @@ class SettingsLoader {
 
 // Writes one setting into a TOML settings file without touching the rest of it: replaces the line
 // of `name`, or adds it under its [category] header, or adds the header at the end (as the games'
-// own menu does, skylanders-portal settings_file.cpp). `type` decides the quoting.
+// own menu does, skylanders-portal settings_file.cpp). `type` decides the quoting. A file that ends in .ini is a 3DS game's
+// (ds3_settings.h): plain "name=value" lines, on and off as 1 and 0, no headers; made with its folder when it isn't there yet.
 bool WriteGameSetting(const std::filesystem::path& file, const std::string& category,
                       const std::string& name, const std::string& type, const std::string& value);
 
