@@ -16,6 +16,24 @@ log shot opt_versions
 wait 1
 tap a
 wait 14
+# Two more, each from the next element's column: the new menu opens on Recent only from three figures on (2026-12-22, SSA opened
+# on the lifted figure's tab and LT ended on Recent).
+key F6
+wait 4
+tap right
+wait 1
+tap a
+wait 3
+tap a
+wait 14
+key F6
+wait 4
+tap right
+wait 1
+tap a
+wait 3
+tap a
+wait 14
 key F6
 wait 4
 tap lt
