@@ -114,6 +114,7 @@ constexpr const char* kUsage =
     "  --install_dir=<folder>    where games installed from the launcher go\n"
     "  --offline                 no release check, no download\n"
     "  --coop_addon=<exe>        the co-op add-on from another place (test)\n"
+    "  --coop_loopback_net=<n>   two players on one PC (test): the third number of this side's game addresses\n"
     "  --fullscreen              start fullscreen\n"
     "  --no_game_art             no game pictures (scripted screenshots)\n"
     "  --own_font                the launcher's own font, as under Wine\n"
@@ -165,6 +166,8 @@ ParseResult ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts,
       } else if (arg.starts_with("--coop_addon=")) {
         // The co-op add-on from another place (coop_ui.h; a dev build, to try the screen).
         coreoflight::SetCoopAddonPath(coreoflight::PathFromUtf8(arg.substr(13)));
+      } else if (arg.starts_with("--coop_loopback_net=")) {
+        coreoflight::SetCoopLoopbackNet(std::atoi(std::string(arg.substr(20)).c_str()));
       } else if (arg == "--offline") {
         // No releases, no check, nothing downloaded or installed from GitHub (scripted tests).
         coreoflight::SetOffline(true);

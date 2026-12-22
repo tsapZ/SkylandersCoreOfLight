@@ -359,7 +359,35 @@ void FindGames(std::vector<Found>& found, const fs::path& launcher_dir) {
   }
 }
 
-bool StartGame(const Found& game, std::string& error, void** process) {
+bool KnowsOwnCopies(const fs::path& exe) {
+  static fs::path known_exe;
+  static fs::file_time_type known_time;
+  static bool known = false;
+  std::error_code ec;
+  const auto time = fs::last_write_time(exe, ec);
+  if (ec) return false;
+  if (exe == known_exe && time == known_time) return known;
+  known_exe = exe;
+  known_time = time;
+  known = false;
+  constexpr std::string_view kOption = "online_party_folder";
+  std::ifstream in(exe, std::ios::binary);
+  std::string part(size_t(1) << 20, '\0');
+  size_t kept = 0;  // the end of the part before, in case the name lies across
+  while (in) {
+    in.read(part.data() + kept, std::streamsize(part.size() - kept));
+    const size_t have = kept + size_t(in.gcount());
+    if (std::string_view(part.data(), have).find(kOption) != std::string_view::npos) {
+      known = true;
+      break;
+    }
+    kept = std::min(have, kOption.size() - 1);
+    std::memmove(part.data(), part.data() + have - kept, kept);
+  }
+  return known;
+}
+
+bool StartGame(const Found& game, std::string& error, void** process, const std::vector<std::string>& more) {
   // The active profile's own user data (profiles.h); nothing for the main profile. Started from
   // here, the game's F4 menu leaves out the graphics and start-up settings: they are on its card
   // (skylanders-portal settings_menu.h, #10).
@@ -373,6 +401,7 @@ bool StartGame(const Found& game, std::string& error, void** process) {
   while (keep > 0 && keep < name.size() && (static_cast<unsigned char>(name[keep]) & 0xC0) == 0x80) --keep;
   name.resize(keep);  // whole UTF-8 characters only
   if (!name.empty()) args.push_back("--user_name=" + name);
+  args.insert(args.end(), more.begin(), more.end());
   void* spawned = SpawnProcess(game.exe, args, game.workdir);
   if (!spawned) {
     error = LastSystemError();

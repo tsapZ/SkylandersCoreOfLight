@@ -119,7 +119,13 @@ struct Found {
 void FindGames(std::vector<Found>& found, const std::filesystem::path& launcher_dir);
 
 // Starts a game's exe in its own folder; false (and `error`) if the OS refused.
-bool StartGame(const Found& game, std::string& error, void** process);
+// `more`: further options for this start (two own copies in their own online co-op, coop_ui.h).
+bool StartGame(const Found& game, std::string& error, void** process, const std::vector<std::string>& more = {});
+
+// Whether this copy of a game can play its own online co-op with another copy (SuperChargers' option
+// online_party_folder): looked up in the exe itself, so a copy without a known version is right too. Reads the file
+// once per exe and time stamp.
+bool KnowsOwnCopies(const std::filesystem::path& exe);
 
 // A copy of the game that runs already on the active profile's data (the games keep one copy per data folder,
 // skylanders-portal one_copy.h): its process, as StartGame gives one, with its window brought to the front; nullptr

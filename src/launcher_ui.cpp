@@ -755,6 +755,13 @@ void LauncherUi::Start(size_t index) {
   // would stay over it. So that one is the started game: in front, the launcher hidden until it ends; no update
   // question and no backup of saves it is writing.
   if (bool running = false; void* process = TakeRunningGame(found_[index], running)) {
+    if (!coop_game_args_.empty()) {
+      // It was started without what the friend's copy needs.
+      CloseProcessHandle(process);
+      say("SuperChargers l\xC3\xA4uft schon: beende es und lade noch mal ein",
+          "SuperChargers is already running: close it, then invite again");
+      return;
+    }
     music_.Stop();
     HubLog("game: runs already, process " + std::to_string(ProcessHandleId(process)) + ", taken as the started game");
     track(process);
@@ -777,7 +784,7 @@ void LauncherUi::Start(size_t index) {
   std::string error;
   // The saves as they are before the game touches them (unchanged ones aren't copied again).
   if (hub_.auto_backup) AutoBackup(ActiveProfile(), AllGames()[index], found_[index].exe);
-  if (StartGame(found_[index], error, &process)) {
+  if (StartGame(found_[index], error, &process, coop_game_args_)) {
     track(process);
   } else {
     error_ = (german_ ? "Konnte nicht starten: " : "Could not start: ") + error;
@@ -2797,10 +2804,12 @@ void LauncherUi::HostGame(size_t game) {
       [this, game] {
         // One found while the lobby was open (the check runs in the background) can wait.
         if (game < update_put_off_.size()) update_put_off_[game] = true;
+        coop_game_args_ = coop_screen_.OwnCopyArgs();
         Start(game);  // the launcher's usual start: it says why when it can't
+        coop_game_args_.clear();
         return started_ != nullptr;
       },
-      friends);
+      friends, game == SuperChargersIndex() && KnowsOwnCopies(found_[game].exe));
 }
 
 void LauncherUi::DrawUpdateAll(float width, float u) {
@@ -3462,6 +3471,20 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // The guest's add-on, once connected: main.cpp waits for it as for a game (hidden, so the friend's controller reaches
   // the guest window only); taken also with the co-op screen closed (B keeps a running connection).
   coop_screen_.DropLeaving();
+  // Joining may turn out to be a session of two own copies: then this PC's SuperChargers starts, not the guest window.
+  const size_t superchargers = SuperChargersIndex();
+  const bool own_copy = superchargers < found_.size() && !found_[superchargers].exe.empty();
+  if (coop_screen_.is_open()) {
+    coop_screen_.SetGuestOwnCopies(own_copy && found_[superchargers].disc.load() == DiscState::kMatches &&
+                                   KnowsOwnCopies(found_[superchargers].exe));
+  }
+  if (own_copy && coop_screen_.TakeGuestGame()) {
+    if (superchargers < update_put_off_.size()) update_put_off_[superchargers] = true;
+    coop_game_args_ = coop_screen_.OwnCopyArgs();
+    Start(superchargers);
+    coop_game_args_.clear();
+    coop_screen_.GuestGameStarted(started_ != nullptr);
+  }
   if (void* p = coop_screen_.TakeStartedProcess()) {
     started_ = p;
     coop_process_ = true;

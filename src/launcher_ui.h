@@ -133,6 +133,7 @@ class LauncherUi {
   int platinum_new_ = -1;
   double platinum_until_ = 0;
   void* started_ = nullptr;
+  std::vector<std::string> coop_game_args_;  // only while Start runs for two own copies (CoopScreen::OwnCopyArgs)
   bool coop_process_ = false;  // started_ is the co-op guest's add-on (CoopScreen::TakeStartedProcess): no crash report
   bool ds3_process_ = false;  // started_ is a 3DS game from the 3DS screen: its end isn't a 360 game's
   // The running game: its key, the profile it was started with and when (MonotonicMs).

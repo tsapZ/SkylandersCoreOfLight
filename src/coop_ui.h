@@ -23,6 +23,9 @@ namespace coreoflight {
 // isn't there.
 std::filesystem::path CoopAddonPath();
 void SetCoopAddonPath(const std::filesystem::path& exe);
+// --coop_loopback_net= (a test with both players on one PC): the third number of the addresses this side's game really
+// has, the add-on and the game are told the same. 0: none.
+void SetCoopLoopbackNet(int net);
 
 // A friend's picture when there is none (both numbers; the add-on's who.h). Not 0: figure 0 is Whirlwind.
 constexpr uint16_t kNoPicture = 0xFFFF;
@@ -55,8 +58,17 @@ class CoopScreen {
   // the launcher said why). `friend_slots`: how many friends may join (1; Spyro's Adventure with Third player 2, with
   // Fourth player 3: LauncherUi::FriendSlots). With more than one the screen is a lobby: each friend has a slot with
   // their own add-on (host --slot=N) and code, and the host starts the game (Y) once at least one friend is in.
+  // `own_copies`: this game can also play with the friend's own copy (KnowsOwnCopies): the screen asks which way first.
   void Host(size_t game, const std::filesystem::path& exe, std::filesystem::path background,
-            std::function<bool()> start_game, int friend_slots = 1);
+            std::function<bool()> start_game, int friend_slots = 1, bool own_copies = false);
+  // Joining: this PC's SuperChargers can play its own copy with the host's. Before the add-on starts (every frame).
+  void SetGuestOwnCopies(bool can) { guest_can_own_ = can; }
+  // The options the game starts with when both play their own copy, for the host and the guest; empty otherwise.
+  std::vector<std::string> OwnCopyArgs() const;
+  // The guest's session turned out to be one of own copies: true once, then the launcher starts its SuperChargers with
+  // OwnCopyArgs, and GuestGameStarted says whether that worked.
+  bool TakeGuestGame();
+  void GuestGameStarted(bool started);
   bool is_open() const { return open_; }
   void Draw(float width, float height);
   // The guest's add-on once it is connected, as a process handle of its own (once per session; nullptr otherwise):
@@ -83,7 +95,8 @@ class CoopScreen {
  private:
   // kSave: join's first step, whether the guest's figures keep their progress (decision #64: the figure itself is
   // picked in the game, in the host's portal menu, which lists the guest's own figures too).
-  enum class Mode { kChoose, kSave, kHost, kJoin };
+  // kWay: host's first step for a game that can also play with the friend's own copy.
+  enum class Mode { kChoose, kWay, kSave, kHost, kJoin };
   struct Addon;  // the running add-on: its process, its output lines (coop_ui.cpp)
   static constexpr int kFriendSlots = 3;  // the add-on's guest slots: players 2, 3 and 4
   // game_running: invited again over the running game (#65), so the game isn't started a second time. `slot`: the
@@ -151,6 +164,17 @@ class CoopScreen {
   void StartLobbyGame();
   // The save question between the title and the bar (`top`, `bottom`): two framed cards.
   void DrawSaveChoice(float width, float top, float bottom, float u, bool back);
+  // Host, a game that can do both: each on their own copy, or this PC's game shared (as every other game).
+  void DrawWayChoice(float width, float top, float bottom, float u, bool back);
+  struct TwoCards {
+    const char* title_de;
+    const char* title_en;
+    const char* text_de;
+    const char* text_en;
+  };
+  // Two framed cards with a portal each, `chosen` with the pad, the keys or the mouse, a note below: true when one was taken.
+  bool DrawTwoCards(float width, float top, float bottom, float u, const TwoCards (&cards)[2], int& chosen,
+                    const char* note);
   void StopAddon();
   void Message(const std::string& text);
 
@@ -179,6 +203,10 @@ class CoopScreen {
   std::vector<std::unique_ptr<Leaving>> leaving_;
   bool handed_over_ = false;   // guest: the add-on went to the launcher as the running "game" (TakeStartedProcess)
   int friend_slots_ = 1;  // Host's friend_slots
+  int way_choice_ = 0;         // on kWay: 0 each on their own copy, 1 this PC's game shared
+  bool own_copies_ = false;    // the host chose so, or the guest was told so by the host's add-on
+  bool guest_can_own_ = false; // SetGuestOwnCopies
+  bool guest_game_ = false;    // the guest's own copy runs (GuestGameStarted)
   int slot_ = 0;          // the friend slot shown (the lobby's tab)
   // Per slot: our code as it was last copied (the card says "copied" while it is still the code), the add-on.
   std::string copied_[kFriendSlots];
