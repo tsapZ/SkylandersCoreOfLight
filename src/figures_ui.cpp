@@ -193,17 +193,26 @@ sp::Element ElementOf(const sp::SkylanderInfo& info) {
   return element != sp::Element::kNone ? element : sp::TrapElement(info);
 }
 
-// Kaos' symbol as the games' portal menu draws it (no game has a picture of it): eight arrows out of a ring.
-void DrawKaosStar(ImDrawList* dl, ImVec2 c, float r, ImU32 fill, ImU32 hole) {
-  const auto at = [&](float x, float y) { return ImVec2{c.x + x * r, c.y + y * r}; };
-  for (int i = 0; i < 8; ++i) {
-    const float a = float(i) * 3.14159265f / 4.0f, x = std::cos(a), y = std::sin(a);
-    dl->AddLine(at(x * 0.30f, y * 0.30f), at(x * 0.68f, y * 0.68f), fill, r * 0.15f);
-    dl->AddTriangleFilled(at(x * 0.98f, y * 0.98f), at(x * 0.62f - y * 0.20f, y * 0.62f + x * 0.20f),
-                          at(x * 0.62f + y * 0.20f, y * 0.62f - x * 0.20f), fill);
+// Kaos' symbol until Imaginators has left its own (element-kaos.png, since its versions of December 2026): the mark on his
+// forehead, six petals, white on a dark blue disc like the game's.
+void DrawKaosMark(ImDrawList* dl, ImVec2 c, float r) {
+  constexpr float kPi = 3.14159265f;
+  struct Petal { float degrees, from, to, half; };
+  static constexpr Petal kPetals[] = {{-90, 0.26f, 0.98f, 0.24f}, {-12, 0.34f, 0.86f, 0.19f}, {33, 0.34f, 0.84f, 0.17f},
+                                      {90, 0.34f, 0.92f, 0.16f},  {147, 0.34f, 0.84f, 0.17f}, {192, 0.34f, 0.86f, 0.19f}};
+  dl->AddCircleFilled(c, r, Rgba(16, 18, 84), 32);
+  const float s = r * 0.80f;
+  for (const Petal& petal : kPetals) {
+    const float a = petal.degrees * kPi / 180.0f, ca = std::cos(a), sa = std::sin(a);
+    ImVec2 points[16];
+    for (int i = 0; i < 16; ++i) {
+      const float t = float(i) * kPi / 8.0f;
+      const float along = (petal.from + petal.to) * 0.5f + std::cos(t) * (petal.to - petal.from) * 0.5f;
+      const float across = std::sin(t) * petal.half * (1.0f - 0.45f * std::cos(t));  // wider inside, narrow at its tip
+      points[i] = {c.x + (ca * along - sa * across) * s, c.y + (sa * along + ca * across) * s};
+    }
+    dl->AddConvexPolyFilled(points, 16, Rgba(232, 240, 250));
   }
-  dl->AddCircleFilled(c, r * 0.36f, fill, 24);
-  dl->AddCircleFilled(c, r * 0.18f, hole, 24);
 }
 
 // The version badge in the menu's language ("Series 2" -> "Serie 2"), as the games' menus have it.
@@ -1039,7 +1048,7 @@ int FiguresScreen::KindOf(const Figure& f) {
   if (f.category == "Items") return 0;
   if (f.id >= 210 && f.id <= 220) return kKindTraps;
   if (f.id >= 3220 && f.id <= 3241) return kKindVehicles;
-  if (f.id >= 680 && f.id <= 699) return kKindCrystals;
+  if (f.id >= 680 && f.id <= 699 || f.category == "Creation Crystals") return kKindCrystals;
   return 0;
 }
 
@@ -1315,7 +1324,7 @@ void FiguresScreen::Draw(float width, float height) {
       } else if (el == sp::Element::kNone) {
         DrawPortalEmblem(dl, at, s * 0.9f, kDim, Rgba(20, 28, 60));
       } else if (el == sp::Element::kKaos) {
-        DrawKaosStar(dl, at, s, ElementColor(el), Rgba(20, 28, 60));
+        DrawKaosMark(dl, at, s);
       } else {
         dl->AddCircleFilled(at, s * 0.62f, ElementColor(el), 24);
       }
@@ -1466,7 +1475,7 @@ void FiguresScreen::Draw(float width, float height) {
         name_x = x + 50 * u;
       }
     } else if (!item && f.element == sp::Element::kKaos) {
-      DrawKaosStar(dl, {x + 20 * u, y + 22 * u}, 20 * u, ElementColor(f.element), Rgba(20, 28, 60));
+      DrawKaosMark(dl, {x + 20 * u, y + 22 * u}, 20 * u);
       name_x = x + 50 * u;
     }
     const float beside = x + w - name_x;
