@@ -241,6 +241,9 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
   # SDL keeps the display on while a game runs (ES_DISPLAY_REQUIRED), which switches monitors back
   # on that were turned off for a night of test runs; the games inherit this hint.
   $env:SDL_VIDEO_ALLOW_SCREENSAVER = "1"
+  # The game window never takes the keyboard from whoever uses the PC (2026-12-22: a test launcher did, and an Enter
+  # typed elsewhere started a game). The routes steer a virtual controller and need no focus.
+  $env:SDL_WINDOW_ACTIVATE_WHEN_SHOWN = "0"
   Push-Location $repoDir
   # The shared runner in the game's skylanders-portal; an older checkout still has its own copy.
   $runner = ".\thirdparty\skylanders-portal\tools\run_scripted.ps1"
