@@ -395,11 +395,21 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     const uint64_t existing = FolderBytes(rom);
     const uint64_t needed = (total > existing ? total - existing : 0) + kSpareBytes;
     if (const auto free = FreeBytes(rom); free && *free < needed) {
-      say(name + (german ? ": nicht genug Platz auf dem Laufwerk (" + Gigabytes(*free, true) + " frei, " +
-                               Gigabytes(needed, true) + " n\xC3\xB6tig)."
-                         : ": not enough room on the drive (" + Gigabytes(*free, false) + " free, " +
-                               Gigabytes(needed, false) + " needed)."),
-          Phase::kFailed);
+      // Which drive: the one the game is installed on, not the games folder's, which is for new installs (#191: the games
+      // folder was D: and the full C: wasn't named).
+      const std::string drive = rom.root_name().string();
+      std::string text = name + (german ? ": nicht genug Platz auf " + (drive.empty() ? "dem Laufwerk" : drive) + " (" +
+                                              Gigabytes(*free, true) + " frei, " + Gigabytes(needed, true) + " n\xC3\xB6tig)."
+                                        : ": not enough room on " + (drive.empty() ? "the drive" : drive) + " (" +
+                                              Gigabytes(*free, false) + " free, " + Gigabytes(needed, false) + " needed).");
+      if (!drive.empty() && GamesFolderChosen() && GamesFolder().root_name() != rom.root_name()) {
+        const std::string other = GamesFolder().root_name().string();
+        text += german ? " Das Spiel ist dort installiert. F\xC3\xBCr " + other + ": in den Windows-Einstellungen unter Apps " +
+                             "deinstallieren (deine Spielst\xC3\xA4nde bleiben), dann hier neu einrichten."
+                       : " The game is installed there. To have it on " + other + ": uninstall it in the Windows settings " +
+                             "under Apps (your saves stay), then set it up here again.";
+      }
+      say(text, Phase::kFailed);
       return;
     }
     // Another disc's files replace these: the language import's way back (language_import.h) would
