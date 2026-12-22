@@ -65,9 +65,9 @@ special to one repository stays in its own CLAUDE.md.
 - Every shipped exe and DLL is checked for build machine paths before upload (`check`).
 - Release when something is done and tested; test first with `test/selftest.ps1` (the tools) and
   `test/smoke_all.ps1`.
-- At most one release every 12 hours per game (the owner, 2026-11-28): small changes (a cheat, a
-  tweak) wait for the next bundle; a crash fix, a broken setup, or anything finished and tested that
-  the owner wants out goes out at once.
+- One release a day for the games, all in one bundle (the owner, 2026-12-22; every 12 hours before):
+  its content is fixed when the tests start, what gets finished later waits for the next day. Only a
+  crash fix, a broken setup, a lost save, or something the owner wants out today goes out at once.
 
 ## Editing gotchas
 
