@@ -113,6 +113,34 @@ int main() {
   CHECK(Read(dir / "out9" / "content" / "archives" / "Bowser.pak") == "us bowser");
   CHECK(Read(dir / "out9" / "content" / "archives" / "DonkeyKong.pak") == "us dk");
 
+  // A damaged movie: left out when no converter needs it, still an error for one of the four copied and for a .pak.
+  // The first file's compressed blocks start the archive, so its first bytes are the ones broken here.
+  const std::vector<std::pair<std::string, bool>> damaged = {
+      {"SG_Test.bk2", true}, {"SG_Bowser.bk2", false}, {"Test.pak", false}};
+  for (const auto& [name, unpacks] : damaged) {
+    const fs::path broken = dir / ("broken_" + name + ".wua");
+    Write(broken, {{"0005000010aabb00_v0/content/archives/" + name, std::string(300 * 1024, 'm')},
+                   {"0005000010aabb00_v0/content/archives/Bowser.pak", "bowser"},
+                   {"0005000010aabb00_v0/content/archives/Good.bk2", "a good movie"}});
+    {
+      std::fstream file(broken, std::ios::binary | std::ios::in | std::ios::out);
+      file.write("XXXXXXXX", 8);
+    }
+    const fs::path to = dir / ("out_broken_" + name);
+    error.clear();
+    std::atomic<float> done{0.0f};
+    CHECK(coreoflight::UnpackWuaArchives(broken, to, {"Bowser.pak"}, &done, nullptr, error) == unpacks);
+    if (unpacks) {
+      CHECK(error.empty());
+      CHECK(done.load() == 1.0f);
+      CHECK(!fs::exists(to / "content" / "archives" / name));
+      CHECK(Read(to / "content" / "archives" / "Bowser.pak") == "bowser");
+      CHECK(Read(to / "content" / "archives" / "Good.bk2") == "a good movie");
+    } else {
+      CHECK(error.find("damaged at " + name) != std::string::npos);
+    }
+  }
+
   // Only an update: no game.
   const fs::path update_only = dir / "update.wua";
   Write(update_only, {{"0005000e10aabb00_v32/content/archives/Bowser.pak", "update"}});

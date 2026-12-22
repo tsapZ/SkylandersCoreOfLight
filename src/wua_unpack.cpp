@@ -4,6 +4,7 @@
 #include <cctype>
 #include <exception>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <string_view>
@@ -42,6 +43,14 @@ bool ParseTitleFolder(std::string_view name, std::string& high, std::string& low
 // A name from the archive that is safe as one path part below the target.
 bool SafeName(std::string_view name) {
   return !name.empty() && name != "." && name != ".." && name.find_first_of("/\\:") == std::string_view::npos;
+}
+
+// A movie no converter reads (superpatcher.py's VIDEOS are the only ones copied, imagipatcher.py takes none): damaged,
+// it is left out instead of stopping the import (SG_Eruptor.bk2 in a player's .wua, Discord 2026-12-22).
+bool IsSpareMovie(const std::string& key) {
+  static constexpr std::string_view kNeeded[] = {"sg_bowser.bk2", "sg_donkeykong.bk2", "sg_clowncruiser.bk2",
+                                                 "sg_barrelblaster.bk2"};
+  return key.ends_with(".bk2") && std::find(std::begin(kNeeded), std::end(kNeeded), key) == std::end(kNeeded);
 }
 
 struct File {
@@ -240,9 +249,15 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
         error = "can't write " + PathUtf8(out);
         return false;
       }
+      bool left_out = false;
       for (uint64_t at = 0; at < f.size;) {
         const uint64_t want = std::min<uint64_t>(buffer.size(), f.size - at);
         const uint64_t got = reader->ReadFromFile(f.node, at, want, buffer.data());
+        if (got != want && IsSpareMovie(key)) {
+          left_out = true;
+          written += f.size - at;  // the progress goes on as if it were there
+          break;
+        }
         if (got != want) {
           error = "the archive is damaged at " + GenericPathUtf8(f.relative);
           return false;
@@ -251,6 +266,11 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
         at += got;
         written += got;
         if (progress && total) *progress = float(double(written) / double(total));
+      }
+      if (left_out) {
+        file.close();
+        fs::remove(out, ec);
+        continue;
       }
       if (!file.flush()) {
         error = "can't write " + PathUtf8(out) + " (drive full?)";
