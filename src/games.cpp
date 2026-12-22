@@ -833,6 +833,13 @@ fs::path MainFiguresDir() {
 
 fs::path FiguresDir() { return ProfileFiguresDir(ActiveProfile()); }
 
+// Spyro's Adventure has no picture of its adventure packs, Sparx, the Time Twister and Hidden Treasure (its port leaves
+// the game's white signs and another chest for them, IsStandIn in its ui_images.cpp). The later games have one of each,
+// so its own file for them counts last.
+static bool OnlyASign(std::string_view game, uint16_t id) {
+  return game == kGames[0].name_en && (id == 201 || id == 204 || id == 207 || (id >= 300 && id <= 304));
+}
+
 fs::path FigurePicture(uint16_t id, uint16_t variant, const std::string& game) {
   char name[32];
   std::snprintf(name, sizeof(name), "%u-%u.png", unsigned(id), unsigned(variant));
@@ -841,7 +848,9 @@ fs::path FigurePicture(uint16_t id, uint16_t variant, const std::string& game) {
   // the same for every profile: the main profile's too.
   std::vector<std::string> games;
   if (!game.empty()) games.push_back(game);
-  if (const auto* info = skylanders::portal::FindSkylander(id, variant)) games.emplace_back(info->game);
+  if (const auto* info = skylanders::portal::FindSkylander(id, variant); info && !OnlyASign(info->game, id)) {
+    games.emplace_back(info->game);
+  }
   for (size_t i = kGames.size(); i-- > 0;) games.emplace_back(kGames[i].name_en);
   const fs::path roots[] = {ProfilePicturesDir(ActiveProfile()), MainFiguresDir().parent_path() / "Pictures"};
   for (const std::string& from : games) {
@@ -882,7 +891,7 @@ FigurePictures AllFigurePictures(const std::vector<FigurePictures>& by_game) {
   for (size_t i = std::min(by_game.size(), kGames.size()); i-- > 0;) {
     for (const auto& [key, path] : by_game[i]) {
       const auto* info = skylanders::portal::FindSkylander(key.first, key.second);
-      if (info && info->game == kGames[i].name_en) {
+      if (info && info->game == kGames[i].name_en && !OnlyASign(info->game, key.first)) {
         pictures[key] = path;
       } else {
         pictures.emplace(key, path);

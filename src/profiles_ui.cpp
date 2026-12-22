@@ -190,7 +190,7 @@ void ProfilesScreen::StartPictureChoice() {
   auto whole = [&](std::pair<uint16_t, uint16_t> figure) { return whole_in(all, figure); };
   auto add = [](uint16_t id, uint16_t variant, const std::string& game, const fs::path& file, PictureTab& tab) {
     const auto* info = sp::FindSkylander(id, variant);
-    std::string name = info ? std::string(info->name) : std::string();
+    std::string name = info ? sp::DisplayName(info->name) : std::string();
     // "Wash Buckler Top": the picture shows the whole Skylander.
     if (info && sp::GetSwapperHalf(*info) != sp::SwapperHalf::kNone) name.resize(std::min(name.size(), name.rfind(' ')));
     tab.pictures.push_back({id, variant, game, name, file});
