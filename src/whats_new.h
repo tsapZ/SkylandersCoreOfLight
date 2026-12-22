@@ -12,6 +12,10 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
+    {"Play together: over Wi-Fi the picture keeps its quality better.",
+     "Zusammen spielen: Über WLAN hält das Bild seine Qualität besser."},
+    {"Play together: one problem report now holds both players' numbers.",
+     "Zusammen spielen: Ein Problembericht enthält jetzt die Werte beider Spieler."},
     {"Import my data can now replace Skylanders that differ from the ones in the file. It asks first and backs yours up.",
      "Beim Importieren deiner Daten lassen sich jetzt Skylander ersetzen, die anders sind als in der Datei. Vorher wird gefragt und gesichert."},
 };
