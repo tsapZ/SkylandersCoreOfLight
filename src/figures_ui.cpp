@@ -24,6 +24,7 @@
 #include "platform.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
+#include "portal/imaginator_picture.h"
 #include "portal/menu_favourites.h"
 #include "portal_rex/element_shape.h"
 #include "portal_rex/stone_portal.h"
@@ -305,6 +306,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
     pictures_dirs_.push_back(MainFiguresDir().parent_path() / "Pictures");
   }
   pictures_.clear();
+  imaginator_pictures_.clear();
   listings_.clear();
   trees_.clear();
   tree_ = false;
@@ -786,6 +788,15 @@ void FiguresScreen::ToggleFavourite(const Figure& f) {
 }
 
 const fs::path* FiguresScreen::Picture(const Figure& f) {
+  // An Imaginator's own picture, as in the games' portal menu (Core of Light #296).
+  if (f.uid && f.category == "Creation Crystals") {
+    auto it = imaginator_pictures_.find(f.uid);
+    if (it == imaginator_pictures_.end()) {
+      it = imaginator_pictures_.emplace(f.uid, sp::FindImaginatorPicture(
+          FiguresDir(), f.file, f.stats ? f.stats->nickname : std::string(), f.uid)).first;
+    }
+    if (!it->second.empty()) return &it->second;
+  }
   const auto key = std::make_pair(f.id, f.variant);
   auto it = pictures_.find(key);
   if (it == pictures_.end()) {

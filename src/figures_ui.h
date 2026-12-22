@@ -152,6 +152,7 @@ class FiguresScreen {
   std::atomic<bool> stop_prewarm_{false};
   std::atomic<bool> prewarm_running_{false};
   std::map<std::pair<uint16_t, uint16_t>, std::filesystem::path> pictures_;  // empty path: none
+  std::map<uint32_t, std::filesystem::path> imaginator_pictures_;  // by the crystal's number; empty path: the crystal's
   // The hats the games left (Pictures\<game>\hats.txt and hat-<n>.png), the newest game's.
   struct Hat {
     std::string name, bonuses;
