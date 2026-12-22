@@ -162,18 +162,22 @@ std::optional<Ds3Dump> ReadDs3Dump(const fs::path& file) {
   // Flag 7 bit 2 (NoCrypto): a decrypted dump; an encrypted one needs the console's keys for the setup.
   dump.encrypted = (ncch[0x188 + 7] & 0x04) == 0;
   if (dump.encrypted) return dump;
-  // The icon: the ExeFS (offset at 0x1A0) has a file "icon", the SMDH.
+  // The pictures: the ExeFS (offset at 0x1A0) has a file "icon", the SMDH, and a file "banner" with the logo.
   const uint64_t exefs_at = ncch_at + uint64_t(Le32(ncch + 0x1A0)) * kMedia;
   unsigned char exefs[0x200];
   if (Le32(ncch + 0x1A0) == 0 || !ReadAt(in, exefs_at, exefs, sizeof(exefs))) return dump;
   for (int i = 0; i < 10; ++i) {
     const unsigned char* e = exefs + i * 16;
-    if (std::memcmp(e, "icon\0\0\0\0", 8) != 0) continue;
     const uint32_t offset = Le32(e + 8), size = Le32(e + 12);
-    if (size < 0x36C0 || size > 0x10000) break;
+    if (std::memcmp(e, "banner\0\0", 8) == 0 && size > 0x88 && size < 0x200000) {
+      std::vector<unsigned char> banner(size);
+      if (ReadAt(in, exefs_at + 0x200 + offset, banner.data(), size)) dump.logo = Ds3BannerLogo(banner);
+      continue;
+    }
+    if (std::memcmp(e, "icon\0\0\0\0", 8) != 0) continue;
+    if (size < 0x36C0 || size > 0x10000) continue;
     std::vector<unsigned char> smdh(size);
     if (ReadAt(in, exefs_at + 0x200 + offset, smdh.data(), size)) dump.icon = SmdhIcon(smdh);
-    break;
   }
   return dump;
 }

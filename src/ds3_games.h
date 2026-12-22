@@ -17,6 +17,8 @@
 #include <thread>
 #include <vector>
 
+#include "ds3_banner.h"
+
 namespace coreoflight {
 
 struct Ds3Game {
@@ -39,6 +41,7 @@ struct Ds3Dump {
   bool encrypted = false;      // not decrypted: the setup needs the console's keys (boot9.bin next to it)
   std::string title_id;        // its program id, lower-case hex
   std::vector<uint8_t> icon;   // its 48x48 icon as RGBA (from the dump's SMDH); empty if none
+  Ds3Logo logo;                // the game's logo from the dump's banner; empty if none
   // Whether the package runs it: the title its code was recompiled from.
   bool supported() const;
 };

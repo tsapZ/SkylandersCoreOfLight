@@ -112,6 +112,7 @@ set(COREOFLIGHT_SOURCES
   src/achievements.cpp
   src/achievements_ui.cpp
   src/soul_gems.cpp
+  src/ds3_banner.cpp
   src/ds3_games.cpp
   src/ds3_ui.cpp
   src/game_modes_ui.cpp

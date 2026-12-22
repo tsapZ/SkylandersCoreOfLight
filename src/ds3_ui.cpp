@@ -3,11 +3,13 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <cmath>
 #include <cstdio>
 #include <thread>
 
 #include "game_settings.h"
 #include "games.h"
+#include "heading.h"
 #include "hints.h"
 #include "hub_settings.h"
 #include "imgui.h"
@@ -270,10 +272,10 @@ void Ds3Screen::Draw(float width, float height) {
     const float label_w = std::max(TextWidth(regular_, 18 * u, dumps), TextWidth(regular_, 18 * u, games));
     const float path_w = width - 2 * left - label_w;
     Text(dl, regular_, 18 * u, {left, 74 * u}, kDim, dumps);
-    Text(dl, regular_, 18 * u, {left + label_w, 74 * u}, kDim, FitStart(regular_, 18 * u, PathUtf8(folder_), path_w));
+    Text(dl, regular_, 18 * u, {left + label_w, 74 * u}, kDim, FitStart(regular_, 18 * u, PathUtf8(std::filesystem::path(folder_).make_preferred()), path_w));
     Text(dl, regular_, 18 * u, {left, 98 * u}, kDim, games);
     Text(dl, regular_, 18 * u, {left + label_w, 98 * u}, kDim,
-         FitStart(regular_, 18 * u, PathUtf8(install_folder_), path_w));
+         FitStart(regular_, 18 * u, PathUtf8(std::filesystem::path(install_folder_).make_preferred()), path_w));
   }
 
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
@@ -290,77 +292,113 @@ void Ds3Screen::Draw(float width, float height) {
   if (n > 0 && (once(ImGuiKey_Y) || once(ImGuiKey_GamepadFaceUp))) UpdateSelected();
   if (once(ImGuiKey_X) || once(ImGuiKey_GamepadFaceLeft)) browser_.Open(folder_);
 
-  // The cards: one per dump, its own icon, the game, the region, whether it can run.
+  // The cards, as on the start screen: one per dump with the game's own logo and icon, the region, whether it can run.
+  // Without any dump the five games as dim cards, and under them what to do.
   const float top = 130 * u, bar_top = PageBottom(height, u) + 6 * u;
-  if (n == 0) {
-    const float bw = std::min(820 * u, width - 2 * left);
-    const ImVec2 a{(width - bw) * 0.5f, top + 40 * u}, b{a.x + bw, a.y + 150 * u};
-    DrawCardFrame(dl, a, b, 24 * u, u, false);
-    if (searching) {
-      Text(dl, bold_, 24 * u, {a.x + 28 * u, a.y + 22 * u}, kWhite, german_ ? "Suche die 3DS-Spiele ..." : "Looking for the 3DS games ...");
-    } else {
-      Text(dl, bold_, 24 * u, {a.x + 28 * u, a.y + 22 * u}, kWhite,
-           german_ ? "Hier sind noch keine 3DS-Spiele." : "No 3DS games here yet.");
-      Text(dl, regular_, 19 * u, {a.x + 28 * u, a.y + 60 * u}, kDim,
-           german_ ? "Lege Dumps deiner eigenen Module (.cci oder .3ds, die europ\xC3\xA4ische Fassung) in diesen Ordner, "
-                     "oder w\xC3\xA4hle mit X einen anderen. Gesucht wird auch zwei Ordner tief."
-                   : "Put dumps of your own cartridges (.cci or .3ds, the European edition) in this folder, or pick "
-                     "another one with X. Folders two levels down count too.",
-           bw - 56 * u);
+  const int cards = n > 0 ? n : int(Ds3Games().size());
+  const float gap = 26 * u;
+  const float card_w = std::min(262 * u, (width - 2 * left - gap * float(cards - 1)) / float(cards));
+  const float room = bar_top - top - (n > 0 ? 56 * u : 118 * u);  // under them the progress, or the hint
+  const float card_h = std::min(card_w * 1.62f, room);
+  float x = (width - card_w * float(cards) - gap * float(cards - 1)) * 0.5f;
+  const float y = top + std::max(0.0f, (room - card_h) * 0.45f);
+  for (int i = 0; i < cards; ++i, x += card_w + gap) {
+    const Ds3Dump* d = n > 0 ? &dumps_[size_t(i)] : nullptr;
+    const size_t game_index = d ? d->game : size_t(i);
+    const Ds3Game& g = Ds3Games()[game_index];
+    const ImVec2 a{x, y}, b{x + card_w, y + card_h};
+    if (d && Over(a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) selected_ = i;
+    if (d && Over(a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+      selected_ = i;
+      StartSelected();
     }
-  } else {
-    const float gap = 22 * u;
-    const float card_w = std::min(230 * u, (width - 2 * left - gap * (n - 1)) / n);
-    const float card_h = std::min(330 * u, bar_top - top - 40 * u);
-    const float row_w = card_w * n + gap * (n - 1);
-    float x = (width - row_w) * 0.5f;
-    const float y = top + 20 * u;
-    for (int i = 0; i < n; ++i, x += card_w + gap) {
-      const Ds3Dump& d = dumps_[size_t(i)];
-      const Ds3Game& g = Ds3Games()[d.game];
-      const ImVec2 a{x, y}, b{x + card_w, y + card_h};
-      if (Over(a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) selected_ = i;
-      if (Over(a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-        selected_ = i;
-        StartSelected();
+    const bool on = d && i == selected_;
+    const float s = card_w / 262.0f, mid = x + card_w * 0.5f;
+    StoneCard stone;
+    const bool framed = StoneCardAt(a, b, &stone);
+    if (!framed) {
+      DrawCardFrame(dl, a, b, 24 * u, u, on);
+      stone.win_a = {a.x + 9 * s, a.y + 9 * s};
+      stone.win_b = {b.x - 9 * s, a.y + 9 * s + card_w * 0.5f};
+    }
+    const ImVec2 wa = stone.win_a, wb = stone.win_b;
+    const char region_key = d && d->region ? d->region : '?';
+    char key[40];
+    std::snprintf(key, sizeof(key), "ds3logo:%zu:%c", game_index, region_key);
+    const ImTextureID logo =
+        d && !d->logo.rgba.empty() ? LoadTextureRgba(key, d->logo.width, d->logo.height, d->logo.rgba) : ImTextureID{};
+    const std::string name = german_ ? g.name_de : g.name_en;
+    if (logo) {
+      // The logo stands on a plain colour; the window above and below it goes on in the one of its edge there.
+      const uint8_t* c = &d->logo.rgba[size_t(d->logo.width / 2) * 4];
+      const uint8_t* e = c + size_t(d->logo.width) * size_t(d->logo.height - 1) * 4;
+      dl->AddRectFilled(wa, {wb.x, (wa.y + wb.y) * 0.5f}, Rgba(c[0], c[1], c[2]));
+      dl->AddRectFilled({wa.x, (wa.y + wb.y) * 0.5f}, wb, Rgba(e[0], e[1], e[2]));
+      const float lh = (wb.x - wa.x) * float(d->logo.height) / float(d->logo.width);
+      const float ly = std::max(wa.y, (wa.y + wb.y - lh) * 0.5f + 5 * s), shown = std::min(1.0f, (wb.y - ly) / lh);
+      dl->AddImage(logo, {wa.x, ly}, {wb.x, ly + lh * shown}, {0, 0}, {1, shown});
+    } else {
+      dl->AddRectFilledMultiColor(wa, wb, Rgba(34, 58, 108), Rgba(34, 58, 108), Rgba(18, 30, 62), Rgba(18, 30, 62));
+      const float name_room = (wb.x - wa.x) * 0.86f;
+      float size = 30 * s;
+      if (const float w = HeadingWidth(size, name); w > name_room) size *= name_room / w;
+      if (!DrawHeading(dl, {mid, (wa.y + wb.y - size) * 0.5f}, size, name, kHeadingLight, d ? 1.0f : 0.6f, 0.18f)) {
+        const std::string fit = Fit(bold_, 22 * s, name, name_room);
+        Text(dl, bold_, 22 * s, {mid - TextWidth(bold_, 22 * s, fit) * 0.5f, (wa.y + wb.y) * 0.5f - 12 * s}, d ? kWhite : kDim, fit);
       }
-      const bool on = i == selected_;
-      const float lift = on ? 10 * u : 0.0f;
-      const ImVec2 la{a.x, a.y - lift}, lb{b.x, b.y - lift};
-      DrawCardFrame(dl, la, lb, 24 * u, u, on);
-      // The dump's own icon (48x48), drawn large.
-      const float icon = std::min(card_w - 40 * u, 150 * u);
-      const ImVec2 ia{la.x + (card_w - icon) * 0.5f, la.y + 22 * u}, ib{ia.x + icon, ia.y + icon};
-      dl->AddRectFilled(ia, ib, Rgba(12, 14, 30), 14 * u);
-      char key[32];
-      std::snprintf(key, sizeof(key), "ds3:%zu:%c", d.game, d.region ? d.region : '?');
-      if (const ImTextureID t = LoadTextureRgba(key, 48, 48, d.icon)) {
-        dl->AddImageRounded(t, ia, ib, {0, 0}, {1, 1}, kWhite, 14 * u);
-      } else {
-        Text(dl, bold_, 30 * u, {ia.x + (icon - TextWidth(bold_, 30 * u, "3DS")) * 0.5f, ia.y + icon * 0.5f - 18 * u},
-             Rgba(80, 90, 140), "3DS");
+    }
+    if (framed) {
+      DrawStoneFrame(dl, stone);
+      if (on) DrawStoneLight(dl, stone, Rgba(255, 205, 90), kWhite, 0.5f + 0.5f * std::sin(float(ImGui::GetTime()) * 3.5f));
+    }
+    // Under the window: the dump's own icon (48x48) in a round frame, the region and year, the state above the medallion.
+    const float state_y = framed ? stone.BottomY(0.866f) - 18 * s : b.y - 40 * s;
+    float ty = wb.y + 16 * s;
+    if (d) {
+      std::snprintf(key, sizeof(key), "ds3:%zu:%c", game_index, region_key);
+      const float r = std::min(37 * s, (state_y - ty - 40 * s) * 0.5f);
+      if (const ImTextureID t = r > 14 * s ? LoadTextureRgba(key, 48, 48, d->icon) : ImTextureID{}) {
+        dl->AddCircleFilled({mid, ty + r}, r + 6 * s, Rgba(16, 30, 64), 48);
+        DrawRoundPicture(dl, t, {mid, ty + r}, r, kWhite);
+        ty += 2 * r + 12 * s;
       }
-      dl->AddRect(ia, ib, Rgba(255, 255, 255, 40), 14 * u, 0, 1.0f * u);
-      // Its name, region and year.
-      const std::string name = Fit(bold_, 22 * u, german_ ? g.name_de : g.name_en, card_w - 24 * u);
-      float ty = ib.y + 16 * u;
-      Text(dl, bold_, 22 * u, {la.x + (card_w - TextWidth(bold_, 22 * u, name)) * 0.5f, ty}, kWhite, name);
-      ty += 30 * u;
-      char sub[64];
-      std::snprintf(sub, sizeof(sub), "%s  \xC2\xB7  %d", Ds3RegionName(d.region, german_), g.year);
-      Text(dl, regular_, 17 * u, {la.x + (card_w - TextWidth(regular_, 17 * u, sub)) * 0.5f, ty}, kDim, sub);
-      ty += 28 * u;
-      const Need need = NeedOf(d);
-      const bool this_one = install_.running() && install_dump_.game == d.game;
-      const std::string state =
-          this_one                       ? (install_.setting_up() ? (german_ ? "Wird eingerichtet ..." : "Setting up ...")
-                                                                  : (german_ ? "Wird geladen ..." : "Downloading ..."))
-          : need == Need::kOtherRegion   ? (german_ ? "Nur EU-Fassung" : "Europe only")
-          : need == Need::kPackage       ? (german_ ? "Installieren (A)" : "Install (A)")
-          : need == Need::kSetup         ? (german_ ? "Einrichten (A)" : "Set up (A)")
-                                         : (german_ ? "Bereit" : "Ready");
-      const ImU32 state_col = this_one ? kWhite : need == Need::kOtherRegion ? kRed : need == Need::kNothing ? kGreen : kGold;
-      Text(dl, bold_, 18 * u, {la.x + (card_w - TextWidth(bold_, 18 * u, state)) * 0.5f, ty}, state_col, state);
+    }
+    char sub[64];
+    const char* region = d ? Ds3RegionName(d->region, german_) : "";
+    std::snprintf(sub, sizeof(sub), "%s%s%d", region, *region ? ", " : "", g.year);
+    if (ty + 20 * s < state_y) Text(dl, regular_, 17 * s, {mid - TextWidth(regular_, 17 * s, sub) * 0.5f, ty}, kDim, sub);
+    const Need need = d ? NeedOf(*d) : Need::kNothing;
+    const bool this_one = d && install_.running() && install_dump_.game == d->game;
+    const std::string state =
+        !d                             ? (german_ ? "Dump fehlt" : "No dump yet")
+        : this_one                     ? (install_.setting_up() ? (german_ ? "Wird eingerichtet ..." : "Setting up ...")
+                                                                : (german_ ? "Wird geladen ..." : "Downloading ..."))
+        : need == Need::kOtherRegion   ? (german_ ? "Nur EU-Fassung" : "Europe only")
+        : need == Need::kPackage       ? (german_ ? "Installieren" : "Install")
+        : need == Need::kSetup         ? (german_ ? "Einrichten" : "Set up")
+                                       : (german_ ? "Bereit" : "Ready");
+    const ImU32 state_col = !d                           ? kDim
+                            : this_one                   ? kWhite
+                            : need == Need::kOtherRegion ? kRed
+                            : need == Need::kNothing     ? kGreen
+                                                         : kGold;
+    Text(dl, bold_, 18 * s, {mid - TextWidth(bold_, 18 * s, state) * 0.5f, state_y}, state_col, state);
+  }
+  if (n == 0) {
+    const std::string head = searching ? (german_ ? "Suche die 3DS-Spiele ..." : "Looking for the 3DS games ...")
+                                       : (german_ ? "Hier sind noch keine 3DS-Spiele." : "No 3DS games here yet.");
+    const float hint_y = y + card_h + 16 * u;
+    Text(dl, bold_, 22 * u, {(width - TextWidth(bold_, 22 * u, head)) * 0.5f, hint_y}, kWhite, head);
+    if (!searching) {
+      const std::string lines[2] = {
+          german_ ? "Lege Dumps deiner eigenen Module (.cci oder .3ds, die europ\xC3\xA4ische Fassung) in den Ordner oben"
+                  : "Put dumps of your own cartridges (.cci or .3ds, the European edition) in the folder above",
+          german_ ? "oder w\xC3\xA4hle mit X einen anderen. Gesucht wird auch zwei Ordner tief."
+                  : "or pick another one with X. Folders two levels down count too."};
+      for (int k = 0; k < 2; ++k) {
+        const float size = std::min(19 * u, 19 * u * (width - 2 * left) / std::max(1.0f, TextWidth(regular_, 19 * u, lines[k])));
+        Text(dl, regular_, size, {(width - TextWidth(regular_, size, lines[k])) * 0.5f, hint_y + (32 + 25 * float(k)) * u}, kDim, lines[k]);
+      }
     }
   }
 
@@ -390,7 +428,13 @@ void Ds3Screen::Draw(float width, float height) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
-  if (n > 0) hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Starten" : "Play");
+  if (n > 0) {
+    const Need need = NeedOf(dumps_[size_t(std::clamp(selected_, 0, n - 1))]);
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70),
+              need == Need::kPackage ? (german_ ? "Installieren" : "Install")
+              : need == Need::kSetup ? (german_ ? "Einrichten" : "Set up")
+                                     : (german_ ? "Starten" : "Play"));
+  }
   if (n > 0 && !installed.empty()) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
               newer ? (german_ ? "Aktualisieren" : "Update") : (german_ ? "Neu installieren" : "Reinstall"), "Y");
