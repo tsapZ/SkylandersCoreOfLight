@@ -1062,7 +1062,7 @@ std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown(bool cards) const
     return out;
   }
   if (!cards) return out;
-  // One card per Skylander, where its first version is: the one it shows is the owner's, the one played last of them.
+  // One card per Skylander, where its first version is: the one it shows is the owner's, the one played most of them.
   const auto better = [](const Figure* a, const Figure* b) {
     const auto rank = [](const Figure* f) {
       return std::make_tuple(f->owned, f->played(), f->stats ? f->stats->play_seconds : 0, f->stats ? f->stats->xp : 0);
