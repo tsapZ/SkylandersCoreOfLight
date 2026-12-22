@@ -18,13 +18,12 @@
 
 #include "games.h"
 #include "hints.h"
+#include "launcher_style.h"
 #include "portal/figure_info.h"
 #include "portal/figure_stats.h"
 #include "portal/portal_device.h"
 #include "portal/trap_villain.h"
 #include "profiles.h"
-
-struct ImFont;
 
 namespace coreoflight {
 
@@ -101,18 +100,19 @@ class FiguresScreen {
   std::vector<int> Tabs() const;
   bool marks_enabled_ = true;    // "I own it" marks (hub_settings.h)
   bool progress_ = false;        // each tab shows how many of its figures are owned (#43)
-  HintRowFit hint_row_;          // the hints at the bottom, smaller when they don't fit
+  HintBar hint_bar_;             // the hints at the bottom
   bool all_ = false;             // every Skylander of the game, not only the owner's
   int selected_ = 0;
-  // The chip under the tabs (the owner's wish, 2026-10-25: a game's figures by element, to get
-  // through them faster; traps and vehicles on their own): 0 every figure, a skylanders::portal::
-  // Element's number for that element's characters, or one of the kinds below.
-  int element_ = 0;
+  // Which of the tab's figures the columns show (one column per element, as in the games' portal menu): 0 the
+  // Skylanders, or one of the kinds below, which stay on their own.
+  int kind_ = 0;
   static constexpr int kKindCrystals = -1, kKindVehicles = -2, kKindTraps = -3;
-  // A figure's kind for the chips: one of the kinds above, or 0 for a character.
+  // A figure's kind: one of the kinds above, or 0 for a character.
   static int KindOf(const Figure& f);
-  // The chips the current tab has (its figures', whichever chip is chosen).
-  std::vector<int> Elements() const;
+  // The kinds the current tab has; none for the favourites and the magic items, which are shown together.
+  std::vector<int> Kinds() const;
+  // A figure's round portrait: the games' picture of it on its element's colour, `grey` the picture's brightness.
+  void DrawFace(ImDrawList* dl, ImVec2 c, float r, const Figure& f, int grey, int alpha);
   // Documents\Skylanders\Pictures, one folder per game: the profile's (next to its figure folder),
   // then the main profile's (the discs' pictures are the same for every profile).
   std::vector<std::filesystem::path> pictures_dirs_;

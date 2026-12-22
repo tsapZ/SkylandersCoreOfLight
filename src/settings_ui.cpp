@@ -1,4 +1,5 @@
 #include "settings_ui.h"
+#include "launcher_style.h"
 #include "hints.h"
 
 #include <algorithm>
@@ -428,8 +429,7 @@ void SettingsScreen::Draw(float width, float height) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, background_);
-  Text(dl, bold_, 22 * u, {48 * u, 30 * u}, kDim, german_ ? "EINSTELLUNGEN" : "SETTINGS");
-  Text(dl, bold_, 44 * u, {46 * u, 52 * u}, kGold, title_);
+  DrawPageTitle(dl, bold_, regular_, u, title_, german_ ? "Einstellungen" : "Settings");
 
   // While the "save the changes?" question is up (confirm_discard_), only it takes input; while a key row
   // waits for its key (#156), only the key does (Q, Esc or the arrows are keys a player may want).
@@ -439,7 +439,7 @@ void SettingsScreen::Draw(float width, float height) {
   auto pressed = [asking](ImGuiKey k) { return !asking && ImGui::IsKeyPressed(k, true); };
   const bool back = !listening &&
                     (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false));
-  const float left = 48 * u, top = 120 * u, bottom = height - 80 * u;
+  const float left = 48 * u, top = 74 * u, bottom = PageBottom(height, u);
   if (!edit_) {
     const int state = loader_ ? loader_->state() : -1;
     const char* text = state == 0 ? (german_ ? "Die Einstellungen des Spiels werden gelesen ..."
@@ -448,7 +448,8 @@ void SettingsScreen::Draw(float width, float height) {
                                                "Neu bauen hilft)."
                                              : "The game didn't tell its settings (an older build? Rebuilding helps).");
     Text(dl, regular_, 24 * u, {left, top + 20 * u}, kDim, text, width - 2 * left);
-    Hint(dl, bold_, 22 * u, {left, height - 52 * u}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+    hint_bar_.End(Hint(dl, bold_, hint_bar_.Size(), foot, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back"));
     if (back) open_ = false;
     ImGui::End();
     return;
@@ -465,21 +466,12 @@ void SettingsScreen::Draw(float width, float height) {
     page_ = (page_ + 1) % int(pages.size());
     row_ = 0;
   }
-  float tx = left;
-  const float tab_size = 22 * u;
-  for (int i = 0; i < int(pages.size()); ++i) {
-    const std::string& name = german_ ? pages[i].de : pages[i].en;
-    const float w = TextWidth(bold_, tab_size, name.c_str()) + 36 * u;
-    const ImVec2 a{tx, top}, b{tx + w, top + 44 * u};
-    const bool hovered = !asking && io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y &&
-                         io.MousePos.y < b.y;
-    if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-      page_ = i;
-      row_ = 0;
-    }
-    dl->AddRectFilled(a, b, i == page_ ? kGold : Rgba(40, 50, 100, 230), 22 * u);
-    Text(dl, bold_, tab_size, {tx + 18 * u, top + 9 * u}, i == page_ ? Rgba(60, 35, 0) : kWhite, name);
-    tx += w + 12 * u;
+  std::vector<PageTab> tabs;
+  for (const auto& page : pages) tabs.push_back({german_ ? page.de : page.en, {}});
+  if (const int clicked = DrawPageTabs(dl, bold_, {left, top}, width - 2 * left, 21 * u, tabs, page_, "LB", "RB");
+      clicked >= 0 && !asking) {
+    page_ = clicked;
+    row_ = 0;
   }
 
   auto& settings = pages[page_].settings;
@@ -520,10 +512,10 @@ void SettingsScreen::Draw(float width, float height) {
 
   if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) dragging_ = -1;
   // The rows on the left, the chosen one's explanation on the right.
-  const float list_top = top + 66 * u;
+  const float list_top = top + 48 * u;
   const float list_w = std::min(width * 0.58f, 760 * u);
   const float row_h = 50 * u;
-  const int visible = std::max(1, int((bottom - list_top - 20 * u) / row_h));
+  const int visible = std::max(1, int((bottom - list_top - 24 * u) / row_h));
   // The mouse wheel scrolls the view a row per notch and leaves the choice where it is.
   if (!asking) {
     wheel_ += io.MouseWheel;
@@ -566,8 +558,7 @@ void SettingsScreen::Draw(float width, float height) {
     }
     const bool chosen = i == row_;
     const bool enabled = Enabled(s);
-    dl->AddRectFilled(a, b, chosen ? Rgba(60, 70, 140, 240) : kPanel, 16 * u);
-    if (chosen) dl->AddRect(a, b, enabled ? kGold : kEdge, 16 * u, 0, 3 * u);
+    DrawRow(dl, a, b, chosen);
     const bool changed = !s.cvar.empty() && changes_.count(s.cvar);
     const std::string& label = german_ ? s.de : s.en;
     const ImU32 greyed = Rgba(110, 118, 150);
@@ -595,6 +586,13 @@ void SettingsScreen::Draw(float width, float height) {
       const bool on_back_arrow = io.MousePos.x >= vx - 40 * u && io.MousePos.x < vx - 4 * u;
       Step(on_back_arrow ? -1 : 1);
     }
+    if (s.type == "bool" && s.options.empty()) {
+      // On and off as a switch, as in the games' menus.
+      const bool on = IsOn(s.value);
+      DrawSwitch(dl, {b.x - 18 * u, (a.y + b.y) * 0.5f}, 24 * u, on, enabled);
+      Text(dl, bold_, 18 * u, {b.x - 76 * u - TextWidth(bold_, 18 * u, value.c_str()), y + 11 * u}, enabled ? kDim : greyed, value);
+      continue;
+    }
     Text(dl, bold_, vs, {vx, y + 10 * u}, enabled ? kGold : greyed, value);
     if (chosen && enabled && s.type != "action" && (!s.options.empty() || s.type == "bool")) {
       Text(dl, bold_, vs, {vx - 28 * u, y + 10 * u}, kDim, "<");
@@ -616,8 +614,7 @@ void SettingsScreen::Draw(float width, float height) {
   const float px = left + list_w + 24 * u, pw = width - px - left;
   if (pw > 160 * u && row_ < n) {
     const GameSetting& s = settings[row_];
-    dl->AddRectFilled({px, list_top}, {px + pw, bottom - 10 * u}, kPanel, 18 * u);
-    dl->AddRect({px, list_top}, {px + pw, bottom - 10 * u}, kEdge, 18 * u, 0, 2 * u);
+    DrawCardFrame(dl, {px, list_top - 4 * u}, {px + pw, bottom - 14 * u}, 24 * u, u, false);
     Text(dl, bold_, 24 * u, {px + 20 * u, list_top + 16 * u}, kWhite, german_ ? s.de : s.en, pw - 40 * u);
     std::string help = german_ ? s.help_de : s.help_en;
     if (const GameSetting* needs = nullptr; !Enabled(s, &needs) && needs) {
@@ -651,18 +648,21 @@ void SettingsScreen::Draw(float width, float height) {
 
   // Hints, a message, and B: back. With unsaved changes B asks: A saves and closes, X throws the
   // changes away and closes, B goes on editing (a double B used to lose them).
-  float hx = left;
-  const float hy = height - 52 * u;
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
   if (listening) {
+    hx = left + 20 * u;
     // A key row waits (#156): the footer says how to leave it; the save question below is not this.
     Text(dl, regular_, 20 * u, {hx, hy + 2 * u}, kDim,
          german_ ? "Die gew\xC3\xBCnschte Taste dr\xC3\xBC" "cken. Esc: die alte behalten, Entf: Standard."
                  : "Press the key you want. Esc: keep the old one, Delete: the default.");
   } else if (!confirm_discard_) {
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x84ndern" : "Change");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Speichern" : "Save");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x84ndern" : "Change");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Speichern" : "Save");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    hint_bar_.End(hx);
     if (back) {
       if (!changes_.empty()) {
         confirm_discard_ = true;
@@ -673,9 +673,7 @@ void SettingsScreen::Draw(float width, float height) {
   } else {
     const float pw = std::min(620 * u, width - 96 * u), ph = 200 * u;
     const ImVec2 a{(width - pw) * 0.5f, (height - ph) * 0.5f}, b{a.x + pw, a.y + ph};
-    dl->AddRectFilled({0, 0}, {width, height}, Rgba(0, 0, 0, 140));
-    dl->AddRectFilled(a, b, Rgba(20, 26, 64, 250), 18 * u);
-    dl->AddRect(a, b, kGold, 18 * u, 0, 3 * u);
+    DrawQuestionPanel(dl, width, height, a, b, u);
     Text(dl, bold_, 28 * u, {a.x + 28 * u, a.y + 22 * u}, kGold,
          german_ ? "\xC3\x84nderungen speichern?" : "Save changes?");
     // Whole sentences with the right number ("Einstellung(en) geändert, noch nicht gespeichert"
@@ -711,11 +709,11 @@ void SettingsScreen::Draw(float width, float height) {
     }
   }
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    Text(dl, regular_, 20 * u, {hx + 10 * u, hy}, Rgba(110, 220, 110), message_);
+    Text(dl, regular_, 18 * u, {left, bottom - 18 * u}, Rgba(110, 220, 110), message_);
+  } else {
+    const std::u8string file = edit_->config_file.u8string();
+    Text(dl, regular_, 15 * u, {left, bottom - 16 * u}, Rgba(120, 130, 160), std::string(file.begin(), file.end()));
   }
-  const std::u8string file = edit_->config_file.u8string();
-  Text(dl, regular_, 16 * u, {left, height - 82 * u}, Rgba(120, 130, 160),
-       std::string(file.begin(), file.end()));
   ImGui::End();
 }
 

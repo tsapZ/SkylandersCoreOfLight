@@ -7,11 +7,11 @@
 #include <cstddef>
 #include <vector>
 
+#include "launcher_style.h"
 #include "achievements.h"
 #include "games.h"
 #include "soul_gems.h"
 
-struct ImFont;
 struct ImDrawList;
 
 namespace coreoflight {
@@ -33,6 +33,7 @@ class AchievementsScreen {
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
+  HintBar hint_bar_;  // the hints at the bottom
   bool german_ = false;
   bool open_ = false;
   size_t game_ = 0;

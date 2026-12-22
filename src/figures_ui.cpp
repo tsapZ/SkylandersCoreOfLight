@@ -18,11 +18,13 @@
 #include "games.h"
 #include "profiles.h"
 #include "imgui.h"
+#include "launcher_style.h"
 #include "nxe_art.h"
 #include "platform.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
 #include "portal/menu_favourites.h"
+#include "portal_rex/stone_portal.h"
 #include "soul_gems.h"
 #include "textures.h"
 
@@ -95,6 +97,13 @@ ImU32 ElementColor(sp::Element e) {
     case sp::Element::kKaos: return Rgba(204, 56, 128);  // the portal menu's (Imaginators' Kaos, the Kaos traps)
     default: return Rgba(90, 95, 120);
   }
+}
+
+// The colour behind a figure's portrait: its element's, dark, as on the portal menu's.
+ImU32 FaceColor(sp::Element e, int alpha) {
+  const ImVec4 c = ImGui::ColorConvertU32ToFloat4(ElementColor(e));
+  const auto dark = [](float v) { return 0.04f + 0.42f * v; };
+  return ImGui::ColorConvertFloat4ToU32({dark(c.x), dark(c.y), dark(c.z), float(alpha) / 255.0f});
 }
 
 const char* ElementDe(sp::Element e) {
@@ -176,6 +185,25 @@ std::string Category(std::string_view c, bool german) {
     if (c == en) return std::string(de);
   }
   return std::string(c);
+}
+
+// A Skylander's, vehicle's or crystal's element, or the one a trap is made for.
+sp::Element ElementOf(const sp::SkylanderInfo& info) {
+  const sp::Element element = sp::FigureElement(info);
+  return element != sp::Element::kNone ? element : sp::TrapElement(info);
+}
+
+// Kaos' symbol as the games' portal menu draws it (no game has a picture of it): eight arrows out of a ring.
+void DrawKaosStar(ImDrawList* dl, ImVec2 c, float r, ImU32 fill, ImU32 hole) {
+  const auto at = [&](float x, float y) { return ImVec2{c.x + x * r, c.y + y * r}; };
+  for (int i = 0; i < 8; ++i) {
+    const float a = float(i) * 3.14159265f / 4.0f, x = std::cos(a), y = std::sin(a);
+    dl->AddLine(at(x * 0.30f, y * 0.30f), at(x * 0.68f, y * 0.68f), fill, r * 0.15f);
+    dl->AddTriangleFilled(at(x * 0.98f, y * 0.98f), at(x * 0.62f - y * 0.20f, y * 0.62f + x * 0.20f),
+                          at(x * 0.62f + y * 0.20f, y * 0.62f - x * 0.20f), fill);
+  }
+  dl->AddCircleFilled(c, r * 0.36f, fill, 24);
+  dl->AddCircleFilled(c, r * 0.18f, hole, 24);
 }
 
 // The version badge in the menu's language ("Series 2" -> "Serie 2"), as the games' menus have it.
@@ -403,7 +431,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
         f.badge = sp::VersionBadge(*twin);
         f.twin = twin;
       }
-      f.element = sp::FigureElement(*info);
+      f.element = ElementOf(*info);
       f.character = sp::FavouriteName(*info);
     } else {
       f.name = stem;
@@ -447,7 +475,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
     f.game = std::string(info->game);
     f.category = std::string(info->category);
     f.badge = sp::VersionBadge(*info);
-    f.element = sp::FigureElement(*info);
+    f.element = ElementOf(*info);
     f.character = sp::FavouriteName(*info);
     owned_.push_back(std::move(f));
   }
@@ -483,7 +511,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
     f.game = std::string(info->game);
     f.category = std::string(info->category);
     f.badge = sp::VersionBadge(*info);
-    f.element = sp::FigureElement(*info);
+    f.element = ElementOf(*info);
     f.character = sp::FavouriteName(*info);
     have.insert(plain);
     owned_.push_back(std::move(f));
@@ -504,7 +532,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
     f.category = std::string(twin->category);
     f.badge = sp::VersionBadge(*twin);
     f.twin = twin;
-    f.element = sp::FigureElement(*info);
+    f.element = ElementOf(*info);
     f.character = sp::FavouriteName(*info);
     owned_.push_back(std::move(f));
   }
@@ -527,7 +555,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
     f.game = std::string(info.game);
     f.category = std::string(info.category);
     f.badge = sp::VersionBadge(info);
-    f.element = sp::FigureElement(info);
+    f.element = ElementOf(info);
     f.character = sp::FavouriteName(info);
     f.owned = have.contains({info.id, info.variant});
     f.marked = !f.owned && marked_.contains({info.id, info.variant});
@@ -829,7 +857,8 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
     float x, y;
   };
   std::vector<Cell> cells;
-  const float left = 48 * u, top = 124 * u, bottom = height - 80 * u;
+  DrawPageTitle(dl, bold_, regular_, u, tree_figure_.name, "Upgrades");
+  const float left = 48 * u, top = 86 * u, bottom = PageBottom(height, u);
   const float panel_w = std::min(380 * u, width * 0.3f);
   const float area_w = width - 2 * left - panel_w - 24 * u;
   const float col_w = area_w * 0.5f;
@@ -867,7 +896,8 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
           (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) {
         tree_index_ = index;
       }
-      dl->AddRectFilled(a, b, owned ? Rgba(60, 70, 140) : Rgba(30, 34, 60), 10 * u);
+      if (chosen) dl->AddRectFilled({a.x - 5 * u, a.y - 5 * u}, {b.x + 5 * u, b.y + 5 * u}, Rgba(255, 204, 64, 60), 15 * u);
+      dl->AddRectFilled(a, b, owned ? Rgba(52, 84, 160) : Rgba(14, 22, 52), 10 * u);
       const ImTextureID texture = up.picture.empty() ? ImTextureID{} : LoadTexture(up.picture);
       if (texture) {
         dl->AddImageRounded(texture, a, b, {0, 0}, {1, 1}, owned ? kWhite : Rgba(255, 255, 255, 80), 10 * u);
@@ -942,9 +972,11 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
   Text(dl, regular_, 17 * u, {x, y}, owned ? Rgba(110, 220, 110) : kGold, status, w);
   y += 30 * u;
   Text(dl, regular_, 17 * u, {x, y}, kDim, up->description, w);
-  float hx = left;
-  const float hy = height - 52 * u;
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hint_bar_.End(hx);
 }
 
 std::vector<int> FiguresScreen::Tabs() const {
@@ -965,11 +997,8 @@ std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown() const {
     const bool item = f.category == "Items";
     if (tab_ == kTabFavourites && !IsFavourite(f)) continue;
     if (items_tab ? item : !item && (tab_ < 0 || f.game == kGames[tab_])) {
-      // The chip: an element shows that element's characters, a kind chip (traps, vehicles,
-      // crystals) that kind; "every" (0) all of them.
-      const int kind = KindOf(f);
-      if (!items_tab && element_ > 0 && (kind != 0 || int(f.element) != element_)) continue;
-      if (!items_tab && element_ < 0 && kind != element_) continue;
+      // The favourites are shown together, whatever they are; a game's figures one kind at a time (Kinds).
+      if (!items_tab && tab_ != kTabFavourites && KindOf(f) != kind_) continue;
       out.push_back(&f);
     }
   }
@@ -989,26 +1018,39 @@ std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown() const {
 }
 
 int FiguresScreen::KindOf(const Figure& f) {
-  if (f.category == "Traps") return kKindTraps;
-  if (f.category == "Vehicles" || f.category == "Vehicle Variants") return kKindVehicles;
-  if (f.category == "Creation Crystals") return kKindCrystals;
+  // By the toy's number, not the category: the never released ones are all under "Unreleased", the chase vehicles
+  // under "Chase Variants".
+  if (f.category == "Items") return 0;
+  if (f.id >= 210 && f.id <= 220) return kKindTraps;
+  if (f.id >= 3220 && f.id <= 3241) return kKindVehicles;
+  if (f.id >= 680 && f.id <= 699) return kKindCrystals;
   return 0;
 }
 
-std::vector<int> FiguresScreen::Elements() const {
+std::vector<int> FiguresScreen::Kinds() const {
   std::vector<int> out;
-  if (tab_ == kTabItems) return out;
+  if (tab_ == kTabItems || tab_ == kTabFavourites) return out;
   for (const Figure& f : all_ ? catalog_ : owned_) {
     if (f.category == "Items") continue;
     if (tab_ >= 0 && f.game != kGames[tab_]) continue;
-    if (tab_ == kTabFavourites && !IsFavourite(f)) continue;
     const int kind = KindOf(f);
-    const int chip = kind ? kind : f.element == sp::Element::kNone ? 0 : int(f.element);
-    if (chip && std::find(out.begin(), out.end(), chip) == out.end()) out.push_back(chip);
+    if (std::find(out.begin(), out.end(), kind) == out.end()) out.push_back(kind);
   }
-  // The elements in their order, then the kinds (crystals, vehicles, traps).
-  std::sort(out.begin(), out.end(), [](int a, int b) { return (a > 0 ? a : 100 - a) < (b > 0 ? b : 100 - b); });
+  // The Skylanders first, then crystals, vehicles and traps.
+  std::sort(out.begin(), out.end(), std::greater<int>());
   return out;
+}
+
+void FiguresScreen::DrawFace(ImDrawList* dl, ImVec2 c, float r, const Figure& f, int grey, int alpha) {
+  dl->AddCircleFilled(c, r, FaceColor(f.element, alpha), 64);
+  const fs::path* picture = Picture(f);
+  if (const ImTextureID texture = picture ? LoadTexture(*picture) : ImTextureID{}) {
+    DrawRoundPicture(dl, texture, c, r, Rgba(grey, grey, grey, alpha));
+    return;
+  }
+  // No game has left a picture of it: its first letter.
+  const std::string initial = f.name.substr(0, 1);
+  Text(dl, bold_, r, {c.x - TextWidth(bold_, r, initial) * 0.5f, c.y - r * 0.6f}, Rgba(255, 255, 255, alpha), initial);
 }
 
 void FiguresScreen::Draw(float width, float height) {
@@ -1030,21 +1072,6 @@ void FiguresScreen::Draw(float width, float height) {
   // A game's tab over that game's dashboard background (kGames is AllGames' order); every game's
   // over the plain blue.
   DrawBackdrop(dl, width, height, tab_ >= 0 ? GameBackground(size_t(tab_)) : fs::path(), true);
-  Text(dl, bold_, 22 * u, {48 * u, 30 * u}, kDim,
-       tree_ ? (german_ ? "UPGRADES" : "UPGRADES") : board_ ? (german_ ? "FIGUREN" : "FIGURES")
-                                                        : (german_ ? "FIGUREN" : "FIGURES"));
-  Text(dl, bold_, 44 * u, {46 * u, 52 * u}, kGold,
-       tree_ ? tree_figure_.name
-       : board_ ? std::string(german_ ? "Rangliste" : "Leaderboard")
-       : tab_ == kTabItems
-           ? (all_ ? (german_ ? "Alle Magischen Objekte" : "Every magic item")
-                   : (german_ ? "Meine Magischen Objekte" : "My magic items"))
-       : tab_ == kTabFavourites
-           ? (all_ ? (german_ ? "Alle Favoriten" : "Every favourite") : (german_ ? "Meine Favoriten" : "My favourites"))
-       : all_ ? (german_ ? "Alle Skylander" : "Every Skylander") : (german_ ? "Meine Skylander" : "My Skylanders"));
-  // Whose figures they are (profiles.h).
-  const std::string whose = (german_ ? "Profil " : "Profile ") + ActiveProfile().name;
-  Text(dl, regular_, 20 * u, {width - 48 * u - TextWidth(regular_, 20 * u, whose), 44 * u}, kDim, whose);
   if (tree_) {
     DrawTree(width, height, u);
     ImGui::End();
@@ -1094,16 +1121,16 @@ void FiguresScreen::Draw(float width, float height) {
     open_ = false;
   }
 
-  // Tabs: every game, the favourites, each game, the magic items.
-  const float left = 48 * u, top = 120 * u;
-  float tx = left;
-  std::vector<std::string> names, counts;
+  // The tabs, plain words: every game, the favourites, each game, the magic items.
+  const float left = 48 * u, right = width - 48 * u, bottom = PageBottom(height, u);
+  std::vector<PageTab> words;
   for (int i = 0; i < tabs; ++i) {
     const int kind = tab_list[size_t(i)];
-    names.push_back(kind == kTabEvery        ? (german_ ? "Alle Spiele" : "Every game")
-                    : kind == kTabFavourites ? (german_ ? "Favoriten" : "Favourites")
-                    : kind == kTabItems      ? (german_ ? "Magische Objekte" : "Magic items")
-                                             : std::string(kGames[kind]));
+    PageTab word{kind == kTabEvery        ? (german_ ? "Alle Spiele" : "Every game")
+                 : kind == kTabFavourites ? (german_ ? "Favoriten" : "Favourites")
+                 : kind == kTabItems      ? (german_ ? "Magische Objekte" : "Magic items")
+                                          : std::string(kGames[kind]),
+                 {}};
     // The collection progress (#43, a launcher setting): how many of the tab's figures are owned.
     if (progress_) {
       const bool items_tab = kind == kTabItems;
@@ -1120,125 +1147,130 @@ void FiguresScreen::Draw(float width, float height) {
         ++total;
         have += f.owned ? 1 : 0;
       }
-      counts.push_back(std::to_string(have) + "/" + std::to_string(total));
+      word.count = std::to_string(have) + "/" + std::to_string(total);
     }
+    words.push_back(std::move(word));
   }
-  // Narrower when the counts don't fit next to the names.
-  float tab_size = 19 * u;
-  auto tab_width = [&](int i) {
-    return TextWidth(bold_, tab_size, names[i]) + 30 * u +
-           (counts.empty() ? 0.0f : TextWidth(regular_, tab_size * 0.85f, counts[i]) + 8 * u);
-  };
-  float all_tabs = 0;
-  for (int i = 0; i < tabs; ++i) all_tabs += tab_width(i) + 10 * u;
-  if (all_tabs > width - 2 * left) tab_size *= std::max(0.6f, (width - 2 * left) / all_tabs);
-  for (int i = 0; i < tabs; ++i) {
-    const float w = tab_width(i);
-    const ImVec2 a{tx, top}, b{tx + w, top + 40 * u};
-    if (io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y &&
-        ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-      tab_ = tab_list[size_t(i)];
-      selected_ = 0;
-    }
-    const bool on = tab_list[size_t(i)] == tab_;
-    dl->AddRectFilled(a, b, on ? kGold : Rgba(40, 50, 100, 230), 20 * u);
-    const float ty = top + 20 * u - tab_size * 0.58f;
-    Text(dl, bold_, tab_size, {tx + 15 * u, ty}, on ? Rgba(60, 35, 0) : kWhite, names[i]);
-    if (!counts.empty()) {
-      Text(dl, regular_, tab_size * 0.85f, {tx + 23 * u + TextWidth(bold_, tab_size, names[i]), ty + tab_size * 0.1f},
-           on ? Rgba(110, 75, 10) : Rgba(170, 180, 215), counts[i]);
-    }
-    tx += w + 10 * u;
+  if (const int clicked = DrawPageTabs(dl, bold_, {left, 26 * u}, right - left, 21 * u, words, int(std::find(tab_list.begin(), tab_list.end(), tab_) - tab_list.begin()), "LB", "RB");
+      clicked >= 0) {
+    tab_ = tab_list[size_t(clicked)];
+    selected_ = 0;
   }
 
-  // The element chips under the tabs: "every element", then the tab's elements in their colours.
-  // LT / RT (Page Up / Down) or a click; a chosen element stays when the game changes, if it has it.
-  const std::vector<int> elements = Elements();
-  if (std::find(elements.begin(), elements.end(), element_) == elements.end()) element_ = 0;
-  if (!elements.empty()) {
-    std::vector<int> chips = {0};
-    chips.insert(chips.end(), elements.begin(), elements.end());
-    const int at = int(std::find(chips.begin(), chips.end(), element_) - chips.begin());
-    const int count = int(chips.size());
-    if (pressed(ImGuiKey_GamepadL2) || pressed(ImGuiKey_PageUp)) {
-      element_ = chips[(at + count - 1) % count];
-      selected_ = 0;
+  // What the columns show: the Skylanders, or the tab's traps, vehicles or creation crystals (LT / RT, a click).
+  const std::vector<int> kinds = Kinds();
+  if (!kinds.empty() && std::find(kinds.begin(), kinds.end(), kind_) == kinds.end()) kind_ = kinds.front();
+  if (kinds.size() > 1) {
+    const int count = int(kinds.size());
+    int at = int(std::find(kinds.begin(), kinds.end(), kind_) - kinds.begin());
+    const int before = at;
+    if (pressed(ImGuiKey_GamepadL2) || pressed(ImGuiKey_PageUp)) at = (at + count - 1) % count;
+    if (pressed(ImGuiKey_GamepadR2) || pressed(ImGuiKey_PageDown)) at = (at + 1) % count;
+    std::vector<PageTab> names;
+    for (const int k : kinds) {
+      names.push_back({k == kKindTraps      ? (german_ ? "Fallen" : "Traps")
+                       : k == kKindVehicles ? (german_ ? "Fahrzeuge" : "Vehicles")
+                       : k == kKindCrystals ? (german_ ? "Kristalle" : "Crystals")
+                                            : "Skylanders",
+                       {}});
     }
-    if (pressed(ImGuiKey_GamepadR2) || pressed(ImGuiKey_PageDown)) {
-      element_ = chips[(at + 1) % count];
-      selected_ = 0;
+    if (german_ && kinds.front() == 0) names.front().name = "Skylander";
+    if (const int clicked = DrawPageTabs(dl, bold_, {left, 66 * u}, right - left, 17 * u, names, at, "LT", "RT");
+        clicked >= 0) {
+      at = clicked;
     }
-    float cx = left;
-    const float chip_top = top + 50 * u, chip_size = 16 * u;
-    for (const int e : chips) {
-      const sp::Element el = e > 0 ? sp::Element(e) : sp::Element::kNone;
-      const std::string name = e == 0               ? (german_ ? "Alle" : "All")
-                               : e == kKindTraps    ? (german_ ? "Fallen" : "Traps")
-                               : e == kKindVehicles ? (german_ ? "Fahrzeuge" : "Vehicles")
-                               : e == kKindCrystals ? (german_ ? "Kristalle" : "Crystals")
-                               : german_            ? std::string(ElementDe(el))
-                                                    : std::string(sp::ElementName(el));
-      const float w = TextWidth(bold_, chip_size, name) + (e > 0 ? 36 : 24) * u;
-      const ImVec2 a{cx, chip_top}, b{cx + w, chip_top + 30 * u};
-      if (io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y &&
-          ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-        element_ = e;
-        selected_ = 0;
-      }
-      const bool on = e == element_;
-      dl->AddRectFilled(a, b, on ? kGold : Rgba(30, 38, 85, 230), 15 * u);
-      float label_x = cx + 12 * u;
-      if (e > 0) {
-        // The game's own element symbol, else a dot in the element's colour.
-        const auto symbol = element_pictures_.find(e);
-        const ImTextureID texture = symbol != element_pictures_.end() ? LoadTexture(symbol->second) : ImTextureID{};
-        if (texture) {
-          dl->AddImage(texture, {cx + 5 * u, chip_top + 3 * u}, {cx + 29 * u, chip_top + 27 * u});
-        } else {
-          dl->AddCircleFilled({cx + 17 * u, chip_top + 15 * u}, 7 * u, ElementColor(el), 20);
-        }
-        label_x = cx + 30 * u;
-      }
-      Text(dl, bold_, chip_size, {label_x, chip_top + 6 * u}, on ? Rgba(60, 35, 0) : Rgba(210, 215, 235), name);
-      cx += w + 8 * u;
-    }
+    if (at != before) selected_ = 0;
+    kind_ = kinds[size_t(at)];
   }
 
   const std::vector<const Figure*> shown = Shown();
   const int n = int(shown.size());
-  const float grid_top = top + (elements.empty() ? 60 : 94) * u, bottom = height - 80 * u;
-  const float panel_w = std::min(380 * u, width * 0.3f);
-  const float grid_w = width - 2 * left - panel_w - 24 * u;
-  const float tile_w = 240 * u, tile_h = 96 * u, gap = 12 * u;
-  const int cols = std::max(1, int((grid_w + gap) / (tile_w + gap)));
-  const int rows_visible = std::max(1, int((bottom - grid_top + gap) / (tile_h + gap)));
+  const float panel_w = std::min(372 * u, width * 0.31f), px = right - panel_w;
+  const float top = (kinds.size() > 1 ? 100 : 72) * u, count_y = bottom - 22 * u;
+  const float grid_w = px - left - 40 * u;
+
+  // Where each figure stands: a column per element (its symbol above it), or rows from left to right for the favourites
+  // and the magic items, which show their names.
+  const bool by_element = !kinds.empty();
+  struct Column {
+    sp::Element element = sp::Element::kNone;
+    std::vector<int> figures;
+  };
+  std::vector<Column> columns;
+  if (by_element) {
+    for (int e = int(sp::Element::kNone); e <= int(sp::Element::kKaos); ++e) {
+      Column column{sp::Element(e), {}};
+      for (int i = 0; i < n; ++i) {
+        if (int(shown[size_t(i)]->element) == e) column.figures.push_back(i);
+      }
+      if (!column.figures.empty()) columns.push_back(std::move(column));
+    }
+    // Those without an element come last.
+    if (columns.size() > 1 && columns.front().element == sp::Element::kNone) {
+      std::rotate(columns.begin(), columns.begin() + 1, columns.end());
+    }
+  } else {
+    columns.resize(size_t(std::max(1, int(grid_w / (112 * u)))));
+    for (int i = 0; i < n; ++i) columns[size_t(i) % columns.size()].figures.push_back(i);
+  }
+  const int cols = std::max(1, int(columns.size()));
+  int rows = 0;
+  for (const Column& column : columns) rows = std::max(rows, int(column.figures.size()));
+  // Few columns stay as close together as many.
+  const float step = by_element ? std::min(grid_w / float(cols), 92 * u) : grid_w / float(cols);
+  const float r = std::min(step * 0.40f, 35 * u);
+  const float row_h = by_element ? r * 2.62f : r * 2.0f + 46 * u;
+  const float symbols_y = top + 22 * u, grid_top = by_element ? top + 48 * u : top + 8 * u;
+  const int visible = std::max(1, int((count_y - 6 * u - grid_top) / row_h));
+
+  selected_ = std::clamp(selected_, 0, std::max(0, n - 1));
+  int col = 0, row = 0;
+  const auto locate = [&] {
+    for (int c = 0; c < cols && n; ++c) {
+      const std::vector<int>& list = columns[size_t(c)].figures;
+      const auto it = std::find(list.begin(), list.end(), selected_);
+      if (it != list.end()) {
+        col = c;
+        row = int(it - list.begin());
+      }
+    }
+  };
+  locate();
   if (n) {
+    const auto choose = [&](int c, int to) {
+      c = std::clamp(c, 0, cols - 1);
+      const std::vector<int>& list = columns[size_t(c)].figures;
+      if (!list.empty()) selected_ = list[size_t(std::clamp(to, 0, int(list.size()) - 1))];
+      locate();
+    };
     if (pressed(ImGuiKey_LeftArrow) || pressed(ImGuiKey_GamepadDpadLeft) || pressed(ImGuiKey_GamepadLStickLeft)) {
-      selected_ = std::max(0, selected_ - 1);
+      if (by_element) choose(col - 1, row); else selected_ = std::max(0, selected_ - 1);
+      locate();
     }
     if (pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight)) {
-      selected_ = std::min(n - 1, selected_ + 1);
+      if (by_element) choose(col + 1, row); else selected_ = std::min(n - 1, selected_ + 1);
+      locate();
     }
     if (pressed(ImGuiKey_UpArrow) || pressed(ImGuiKey_GamepadDpadUp) || pressed(ImGuiKey_GamepadLStickUp)) {
-      selected_ = std::max(0, selected_ - cols);
+      choose(col, row - 1);
     }
     if (pressed(ImGuiKey_DownArrow) || pressed(ImGuiKey_GamepadDpadDown) || pressed(ImGuiKey_GamepadLStickDown)) {
-      selected_ = std::min(n - 1, selected_ + cols);
+      // The last row of the plain rows may be shorter: its last figure then.
+      if (!by_element && row + 1 >= int(columns[size_t(col)].figures.size())) selected_ = row + 1 < rows ? n - 1 : selected_;
+      else choose(col, row + 1);
+      locate();
     }
-    if (io.MouseWheel != 0) selected_ = std::clamp(selected_ - int(io.MouseWheel) * cols, 0, n - 1);
-    // Home / End: the first and the last tile (LT / RT are the element chips now).
-    if (pressed(ImGuiKey_Home)) selected_ = 0;
-    if (pressed(ImGuiKey_End)) selected_ = n - 1;
+    if (io.MouseWheel != 0) choose(col, row - int(io.MouseWheel));
+    // Home / End: the first and the last of the column.
+    if (pressed(ImGuiKey_Home)) choose(col, 0);
+    if (pressed(ImGuiKey_End)) choose(col, rows);
   }
-  selected_ = std::clamp(selected_, 0, std::max(0, n - 1));
-  // The rows shown follow the chosen tile only when it leaves them (worked out from the chosen row
-  // alone, they jumped under a mouse resting on an upper row: another tile under it, chosen, the
+  // The rows shown follow the chosen figure only when it leaves them (worked out from the chosen row
+  // alone, they jumped under a mouse resting on an upper row: another one under it, chosen, the
   // rows moved again).
-  const int selected_row = selected_ / cols;
-  if (selected_row < grid_scroll_) grid_scroll_ = selected_row;
-  if (selected_row >= grid_scroll_ + rows_visible) grid_scroll_ = selected_row - rows_visible + 1;
-  grid_scroll_ = std::clamp(grid_scroll_, 0, std::max(0, (n + cols - 1) / cols - rows_visible));
-  const int first_row = grid_scroll_;
+  if (row < grid_scroll_) grid_scroll_ = row;
+  if (row >= grid_scroll_ + visible) grid_scroll_ = row - visible + 1;
+  grid_scroll_ = std::clamp(grid_scroll_, 0, std::max(0, rows - visible));
   if (!n) {
     Text(dl, regular_, 22 * u, {left, grid_top + 10 * u}, kDim,
          tab_ == kTabFavourites && !all_
@@ -1249,70 +1281,84 @@ void FiguresScreen::Draw(float width, float height) {
                          : "No figures here yet (folder Documents\\Skylanders\\Figures)."),
          grid_w);
   }
-  for (int i = first_row * cols; i < std::min(n, (first_row + rows_visible) * cols); ++i) {
-    const Figure& f = *shown[i];
-    const int row = i / cols - first_row, col = i % cols;
-    const ImVec2 a{left + col * (tile_w + gap), grid_top + row * (tile_h + gap)};
-    const ImVec2 b{a.x + tile_w, a.y + tile_h};
-    if (io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y &&
-        (io.MouseDelta.x != 0 || io.MouseDelta.y != 0 || ImGui::IsMouseClicked(ImGuiMouseButton_Left))) {
-      selected_ = i;
+  const auto middle = [&](int c) { return left + step * (float(c) + 0.5f); };
+  // The chosen column: a light band in its element's colour, the element's symbol at its top.
+  if (n && by_element) {
+    const ImU32 ec = ElementColor(columns[size_t(col)].element);
+    dl->AddRectFilled({middle(col) - step * 0.47f, top - 6 * u},
+                      {middle(col) + step * 0.47f, grid_top + float(visible) * row_h + 2 * u},
+                      (ec & 0x00FFFFFF) | (ImU32(92) << 24), step * 0.47f);
+    for (int c = 0; c < cols; ++c) {
+      const sp::Element el = columns[size_t(c)].element;
+      const ImVec2 at{middle(c), symbols_y};
+      const float s = std::min(step * 0.26f, 18 * u);
+      dl->AddCircleFilled(at, s * 1.25f, Rgba(8, 14, 36, c == col ? 150 : 110), 32);
+      const auto symbol = element_pictures_.find(int(el));
+      if (const ImTextureID texture = symbol != element_pictures_.end() ? LoadTexture(symbol->second) : ImTextureID{}) {
+        dl->AddImage(texture, {at.x - s, at.y - s}, {at.x + s, at.y + s});
+      } else if (el == sp::Element::kNone) {
+        DrawPortalEmblem(dl, at, s * 0.9f, kDim, Rgba(20, 28, 60));
+      } else if (el == sp::Element::kKaos) {
+        DrawKaosStar(dl, at, s, ElementColor(el), Rgba(20, 28, 60));
+      } else {
+        dl->AddCircleFilled(at, s * 0.62f, ElementColor(el), 24);
+      }
     }
-    const bool chosen = i == selected_;
-    // Not owned: faint; owned but never played: slightly greyed (#15).
-    const bool fresh = f.owned && !f.played();
-    const int alpha = !f.owned ? 110 : fresh ? 170 : 255;
-    dl->AddRectFilled(a, b, chosen ? Rgba(60, 70, 140, 240) : Rgba(24, 30, 70, f.owned ? 235 : 150), 16 * u);
-    // The figure's element, lightly: its colour fading in from the card's left edge.
-    if (f.element != sp::Element::kNone) {
-      const ImU32 ec = ElementColor(f.element);
-      const int ea = f.owned ? (chosen ? 120 : 90) : 45;
-      const ImU32 strong = (ec & 0x00FFFFFF) | (ImU32(ea) << 24), clear = ec & 0x00FFFFFF;
-      dl->AddRectFilledMultiColor({a.x + 8 * u, a.y + 2 * u}, {a.x + tile_w * 0.62f, b.y - 2 * u}, strong, clear, clear,
-                                  strong);
-      LeftStripe(dl, a, b, 8 * u, 16 * u, (ec & 0x00FFFFFF) | (ImU32(f.owned ? 230 : 110) << 24));
+  }
+  for (int c = 0; c < cols; ++c) {
+    const std::vector<int>& list = columns[size_t(c)].figures;
+    for (int k = grid_scroll_; k < std::min(int(list.size()), grid_scroll_ + visible); ++k) {
+      const int i = list[size_t(k)];
+      const Figure& f = *shown[size_t(i)];
+      const ImVec2 at{middle(c), grid_top + float(k - grid_scroll_) * row_h + r + 6 * u};
+      if (std::abs(io.MousePos.x - at.x) < step * 0.5f && io.MousePos.y >= at.y - r - 4 * u &&
+          io.MousePos.y < at.y - r - 4 * u + row_h &&
+          (io.MouseDelta.x != 0 || io.MouseDelta.y != 0 || ImGui::IsMouseClicked(ImGuiMouseButton_Left))) {
+        selected_ = i;
+      }
+      const bool chosen = i == selected_;
+      // Not owned: faint; owned but never played: slightly greyed (#15).
+      const bool fresh = f.owned && !f.played();
+      const int alpha = f.owned ? 255 : 95;
+      const float size = chosen ? r * 1.08f : r;
+      if (chosen) {
+        dl->AddCircleFilled(at, size + 7 * u, Rgba(255, 204, 64, 60), 64);
+        dl->AddCircleFilled(at, size + 3.5f * u, kGold, 64);
+        dl->AddCircleFilled(at, size + 0.5f * u, Rgba(14, 20, 48), 64);
+      }
+      DrawFace(dl, at, size, f, fresh ? 175 : 255, alpha);
+      // A favourite: the star at the portrait's top left; its Soul Gem found in one of the saves: the gem at the
+      // bottom right.
+      if (IsFavourite(f)) DrawFavouriteStar(dl, {at.x - r * 0.72f, at.y - r * 0.72f}, r * 0.27f, 1.5f * u);
+      if (GemFound(f)) DrawSoulGem(dl, {at.x + r * 0.74f, at.y + r * 0.70f}, r * 0.27f, f.owned ? 255 : 170);
+      if (!by_element) {
+        const float ts = 15 * u;
+        // A name that is too long goes on in a second line, from the last space that fits.
+        std::string first = f.name, second;
+        while (TextWidth(bold_, ts, first) > step - 8 * u) {
+          const size_t space = first.rfind(' ');
+          if (space == std::string::npos || space == 0) break;
+          first.resize(space);
+          second = f.name.substr(space + 1);
+        }
+        float line = at.y + r + 9 * u;
+        for (const std::string& part : {first, second}) {
+          if (part.empty()) continue;
+          const std::string name = Fit(bold_, ts, part, step - 8 * u);
+          Text(dl, bold_, ts, {at.x - TextWidth(bold_, ts, name) * 0.5f, line},
+               chosen ? kGold : Rgba(235, 238, 250, f.owned ? 255 : 150), name);
+          line += 17 * u;
+        }
+      }
     }
-    if (chosen) dl->AddRect(a, b, kGold, 16 * u, 0, 3 * u);
-    // The game's picture of the figure, else the element as a coloured disc with the first letter.
-    const ImVec2 c{a.x + 40 * u, a.y + tile_h * 0.5f};
-    const fs::path* picture = Picture(f);
-    const ImTextureID texture = picture ? LoadTexture(*picture) : ImTextureID{};
-    if (texture) {
-      const float r = 32 * u;
-      const int grey = fresh ? 175 : 255;
-      dl->AddImageRounded(texture, {c.x - r, c.y - r}, {c.x + r, c.y + r}, {0, 0}, {1, 1},
-                          Rgba(grey, grey, grey, alpha), 10 * u);
-    } else {
-      const ImU32 ec = ElementColor(f.element);
-      dl->AddCircleFilled(c, 26 * u, (ec & 0x00FFFFFF) | (ImU32(alpha) << 24), 32);
-      const std::string initial = f.name.substr(0, 1);
-      Text(dl, bold_, 24 * u, {c.x - TextWidth(bold_, 24 * u, initial) * 0.5f, c.y - 15 * u},
-           Rgba(255, 255, 255, alpha), initial);
-    }
-    // A favourite: the star on the picture's top-left corner, as on the portal menu's cards.
-    if (IsFavourite(f)) DrawFavouriteStar(dl, {c.x - 26 * u, c.y - 26 * u}, 10 * u, 1.5f * u);
-    // Its Soul Gem found in one of the saves: the gem on the picture's bottom-right corner.
-    if (GemFound(f)) DrawSoulGem(dl, {c.x + 25 * u, c.y + 25 * u}, 10 * u, f.owned ? 255 : 170);
-    const float tx0 = a.x + 82 * u, tw = tile_w - 90 * u;
-    Text(dl, bold_, 19 * u, {tx0, a.y + 12 * u}, Rgba(255, 255, 255, alpha), Fit(bold_, 19 * u, f.name, tw));
-    Text(dl, regular_, 15 * u, {tx0, a.y + 38 * u}, Rgba(180, 190, 215, alpha),
-         Fit(regular_, 15 * u, Category(f.category, german_), tw));
-    std::string line;
-    if (fresh && !f.marked) {
-      line = german_ ? "noch nie gespielt" : "never played";
-    } else if (f.stats) {
-      char text[64];
-      std::snprintf(text, sizeof(text), german_ ? "Stufe %u  \xC2\xB7  %u Gold" : "Level %u  \xC2\xB7  %u gold",
-                    unsigned(f.stats->level), unsigned(f.stats->gold));
-      line = text;
-    } else if (!f.owned) {
-      line = german_ ? "nicht dabei" : "not owned";
-    } else if (f.marked) {
-      line = german_ ? "hab ich (ohne Datei)" : "I own it (no file)";
-    } else {
-      line = german_ ? "noch nicht gespielt" : "not played yet";
-    }
-    Text(dl, regular_, 15 * u, {tx0, a.y + 62 * u}, f.stats && !fresh ? kGold : Rgba(150, 160, 190, alpha), line);
+  }
+  // How far down the rows are, when not all of them fit.
+  if (rows > visible) {
+    const float x = left + step * float(cols) + 10 * u, y0 = grid_top + 2 * u, y1 = grid_top + float(visible) * row_h - 4 * u;
+    const float h = (y1 - y0) * float(visible) / float(rows);
+    const float y = y0 + (y1 - y0 - h) * float(grid_scroll_) / float(rows - visible);
+    dl->AddRectFilled({x, y0}, {x + 4 * u, y1}, Rgba(120, 136, 184, 60), 2 * u);
+    dl->AddRectFilled({x, y}, {x + 4 * u, y + h}, Rgba(150, 162, 198), 2 * u);
   }
 
   // R3 / F: the chosen figure's character a favourite, or no longer one (#93; R3 / F as in the
@@ -1376,51 +1422,52 @@ void FiguresScreen::Draw(float width, float height) {
       message_until_ = ImGui::GetTime() + 5.0;
     }
   }
-  // The chosen figure's details.
-  const float px = width - left - panel_w;
-  dl->AddRectFilled({px, grid_top}, {px + panel_w, bottom}, kPanel, 18 * u);
-  dl->AddRect({px, grid_top}, {px + panel_w, bottom}, kEdge, 18 * u, 0, 2 * u);
+  // The chosen figure at the right: standing in the stone portal, what the library knows of it below.
   if (n) {
-    const Figure& f = *shown[selected_];
-    float y = grid_top + 18 * u;
-    const float x = px + 20 * u, w = panel_w - 40 * u;
-    // The picture at the top right; the lines next to it stop short of it, and what follows starts
-    // below it (the "not played yet" note ran into it, the owner, 2026-10-25).
-    float beside = w, below = y;
-    if (const fs::path* picture = Picture(f)) {
-      if (const ImTextureID texture = LoadTexture(*picture)) {
-        const float side = 120 * u;
-        dl->AddImageRounded(texture, {px + panel_w - 20 * u - side, y}, {px + panel_w - 20 * u, y + side}, {0, 0},
-                            {1, 1}, Rgba(255, 255, 255, f.owned ? 255 : 120), 16 * u);
-        beside = w - 130 * u;
-        below = y + side + 16 * u;
-      }
-    }
-    Text(dl, bold_, 26 * u, {x, y}, kWhite, f.name, w - 130 * u);
-    y += 38 * u;
-    std::string sub = f.game;
-    const std::string element = german_ ? std::string(ElementDe(f.element)) : std::string(sp::ElementName(f.element));
-    if (!element.empty()) sub += (sub.empty() ? "" : "  \xC2\xB7  ") + element;
-    // The element's symbol in front, when a game left one.
-    float sub_x = x;
-    if (const auto symbol = element_pictures_.find(int(f.element)); symbol != element_pictures_.end()) {
+    const Figure& f = *shown[size_t(std::clamp(selected_, 0, n - 1))];
+    const float x = px, w = panel_w, cx = px + panel_w * 0.5f;
+    const float pr = std::min({142 * u, panel_w * 0.45f, (bottom - 70 * u) * 0.235f});
+    const ImVec2 portal{cx, 58 * u + pr * 1.32f};
+    const ImVec4 ec = ImGui::ColorConvertU32ToFloat4(ElementColor(f.element));
+    const bool item = f.category == "Items";
+    const auto pale = [](float v) { return 0.35f + 0.65f * v; };
+    const ImU32 light =
+        item ? Rgba(168, 226, 255) : ImGui::ColorConvertFloat4ToU32({pale(ec.x), pale(ec.y), pale(ec.z), 1});
+    skylanders::menu_draw::DrawStonePortal(dl, portal, pr, light, false);
+    const float big = pr * 0.615f;
+    const ImVec2 face{cx, portal.y + pr * 0.05f - big};
+    for (int i = 5; i >= 1; --i) dl->AddCircleFilled(face, big + 4 * u * float(i), (light & 0x00FFFFFF) | (13u << 24), 64);
+    dl->AddCircleFilled(face, big, Rgba(14, 20, 48), 64);
+    DrawFace(dl, face, big, f, 255, f.owned ? 255 : 130);
+    skylanders::menu_draw::DrawStonePortal(dl, portal, pr, light, true);
+    float y = portal.y + pr * skylanders::menu_draw::kStonePortalBelow + 14 * u;
+    // The element's symbol in front of the name, when a game left one.
+    float name_x = x;
+    if (const auto symbol = element_pictures_.find(int(f.element)); !item && symbol != element_pictures_.end()) {
       if (const ImTextureID texture = LoadTexture(symbol->second)) {
-        dl->AddImage(texture, {x, y - 2 * u}, {x + 26 * u, y + 24 * u});
-        sub_x = x + 32 * u;
+        dl->AddImage(texture, {x, y + 2 * u}, {x + 40 * u, y + 42 * u});
+        name_x = x + 50 * u;
       }
+    } else if (!item && f.element == sp::Element::kKaos) {
+      DrawKaosStar(dl, {x + 20 * u, y + 22 * u}, 20 * u, ElementColor(f.element), Rgba(20, 28, 60));
+      name_x = x + 50 * u;
     }
-    // One line, cut with "..." in a narrow panel: wrapped, its second line ran into the next one.
-    Text(dl, regular_, 18 * u, {sub_x, y}, kDim, Fit(regular_, 18 * u, sub, beside - (sub_x - x)));
-    y += 28 * u;
-    // The badge only when it says more than the group ("Fallen-Meister  ·  Fallen-Meister",
-    // "Fahrzeuge  ·  Fahrzeug" said it twice).
+    const float beside = x + w - name_x;
+    const float name_size =
+        std::clamp(30 * u * beside / std::max(1.0f, TextWidth(bold_, 30 * u, f.name)), 19 * u, 30 * u);
+    const std::string name = Fit(bold_, name_size, f.name, beside);
+    Text(dl, bold_, name_size, {name_x + 1.5f * u, y + (30 * u - name_size) * 0.5f + 2 * u}, Rgba(4, 8, 24, 200), name);
+    Text(dl, bold_, name_size, {name_x, y + (30 * u - name_size) * 0.5f}, kWhite, name);
+    y += 35 * u;
+    // The badge only when it says more than the group ("Fallen-Meister, Fallen-Meister" said it twice).
     std::string group = Category(f.category, german_);
     if (const std::string badge = f.badge.empty() ? std::string() : Badge(f.badge, german_);
-        !badge.empty() && !group.starts_with(badge)) {
-      group += "  \xC2\xB7  " + badge;
+        !item && !badge.empty() && !group.starts_with(badge)) {
+      group += ", " + badge;
     }
-    Text(dl, regular_, 18 * u, {x, y}, kDim, Fit(regular_, 18 * u, group, beside));
-    y = std::max(y + 40 * u, below);
+    if (!f.game.empty()) group += (group.empty() ? "" : ", ") + f.game;
+    Text(dl, regular_, 17 * u, {name_x, y}, kDim, Fit(regular_, 17 * u, group, beside));
+    y += 32 * u;
     // The Soul Gem of its character: found and in which game, or not found yet.
     if (const auto it = f.character.empty() ? gems_.end() : gems_.find(f.character); it != gems_.end()) {
       GemState best = GemState::kMissing;
@@ -1453,7 +1500,8 @@ void FiguresScreen::Draw(float width, float height) {
       Text(dl, bold_, 20 * u, {x, y}, villain ? Rgba(110, 220, 110) : kDim, line, w);
       y += 36 * u;
     }
-    if (f.stats) {
+    const bool grows = !item && KindOf(f) != kKindTraps;
+    if (f.stats && grows) {
       const sp::FigureStats& s = *f.stats;
       char text[96];
       std::snprintf(text, sizeof(text), german_ ? "Stufe %u" : "Level %u", unsigned(s.level));
@@ -1461,8 +1509,10 @@ void FiguresScreen::Draw(float width, float height) {
       y += 34 * u;
       // The XP bar to the next level.
       const float p = s.next_xp > s.level_xp ? float(s.xp - s.level_xp) / float(s.next_xp - s.level_xp) : 1.0f;
-      dl->AddRectFilled({x, y}, {x + w, y + 14 * u}, Rgba(40, 50, 100), 7 * u);
-      dl->AddRectFilled({x, y}, {x + w * std::clamp(p, 0.0f, 1.0f), y + 14 * u}, Rgba(110, 200, 255), 7 * u);
+      dl->AddRectFilled({x, y}, {x + w, y + 9 * u}, Rgba(8, 14, 36, 235), 4.5f * u);
+      if (p > 0) {
+        dl->AddRectFilled({x, y}, {x + std::max(9 * u, w * std::clamp(p, 0.0f, 1.0f)), y + 9 * u}, kGold, 4.5f * u);
+      }
       y += 24 * u;
       std::snprintf(text, sizeof(text), s.next_xp ? "%u / %u XP" : "%u XP", unsigned(s.xp), unsigned(s.next_xp));
       Text(dl, regular_, 16 * u, {x, y}, kDim, text);
@@ -1527,7 +1577,7 @@ void FiguresScreen::Draw(float width, float height) {
       }
       // Fitting them: closer together first, then without the hat's picture line, then the last
       // rows left out.
-      const float room = bottom - 14 * u - y;
+      const float room = bottom - 26 * u - y;
       float step = 30 * u, hat_h = 52 * u;
       auto need = [&] {
         float h = 0;
@@ -1552,7 +1602,7 @@ void FiguresScreen::Draw(float width, float height) {
         if (!r.hat->bonuses.empty()) Text(dl, regular_, 16 * u, {bx, y + 12 * u}, kGold, r.hat->bonuses, x + w - bx);
         y += hat_h;
       }
-    } else if (!f.trap) {
+    } else if (!f.trap && (grows || !f.owned || f.marked)) {
       Text(dl, regular_, 18 * u, {x, y}, kDim,
            f.marked ? (german_ ? "Als \xE2\x80\x9E" "Hab ich\xE2\x80\x9C markiert; im Figurenordner ist keine Datei von ihm. "
                                  "Y nimmt die Markierung zur\xC3\xBC" "ck."
@@ -1568,38 +1618,43 @@ void FiguresScreen::Draw(float width, float height) {
            w);
     }
     // The file's name at the bottom, below the rows (left out when they fill the panel).
-    if (const float file_y = std::max(y + 6 * u, bottom - 30 * u); !f.file.empty() && file_y + 16 * u <= bottom) {
+    if (const float file_y = std::max(y + 4 * u, count_y + 2 * u); !f.file.empty() && file_y <= count_y + 3 * u) {
       const std::u8string file = f.file.filename().u8string();
       Text(dl, regular_, 14 * u, {x, file_y}, Rgba(120, 130, 160), std::string(file.begin(), file.end()), w);
     }
   }
 
-  // The count and the hints.
+  // The count: whose figures they are (profiles.h), how many, how many of them played.
   char count[96];
-  if (all_) {
+  const bool items_tab = tab_ == kTabItems;
+  if (items_tab && !all_) {
+    std::snprintf(count, sizeof(count), n == 1 ? (german_ ? "%d Objekt" : "%d item") : (german_ ? "%d Objekte" : "%d items"), n);
+  } else if (all_) {
     const int have = int(std::count_if(shown.begin(), shown.end(), [](const Figure* f) { return f->owned; }));
-    std::snprintf(count, sizeof(count), german_ ? "%d von %d dabei" : "%d of %d owned", have, n);
+    std::snprintf(count, sizeof(count), german_ ? "Alle, %d von %d dabei" : "All of them, %d of %d owned", have, n);
   } else {
     const int played = int(std::count_if(shown.begin(), shown.end(), [](const Figure* f) { return f->played(); }));
     std::snprintf(count, sizeof(count),
-                  n == 1 ? (german_ ? "%d Figur  \xC2\xB7  %d gespielt" : "%d figure  \xC2\xB7  %d played")
-                         : (german_ ? "%d Figuren  \xC2\xB7  %d gespielt" : "%d figures  \xC2\xB7  %d played"),
+                  n == 1 ? (german_ ? "%d Figur, %d gespielt" : "%d figure, %d played")
+                         : (german_ ? "%d Figuren, %d gespielt" : "%d figures, %d played"),
                   n, played);
   }
-  Text(dl, regular_, 18 * u, {left, height - 82 * u}, kDim, count);
+  const std::string counted = (german_ ? "Profil " : "Profile ") + ActiveProfile().name + ": " + count;
+  Text(dl, regular_, 17 * u, {left, count_y}, kDim, counted);
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    Text(dl, regular_, 18 * u, {left + TextWidth(regular_, 18 * u, count) + 30 * u, height - 82 * u},
-         Rgba(110, 220, 110), message_);
+    Text(dl, regular_, 17 * u, {left + TextWidth(regular_, 17 * u, counted) + 26 * u, count_y}, Rgba(110, 220, 110),
+         message_);
   }
-  float hx = left;
-  const float hy = height - 52 * u;
-  // Smaller when it doesn't fit the window (handheld mode, a narrow window).
-  const float hs = hint_row_.Size(22 * u);
-  hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Spiel" : "Game");
-  if (!elements.empty()) hx = Hint(dl, bold_, hs, {hx, hy}, "LT/RT", Rgba(80, 90, 140), "Element");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Upgrades" : "Upgrades");
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  if (n && shown[selected_]->stats && KindOf(*shown[selected_]) != kKindTraps && shown[selected_]->category != "Items") {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), "Upgrades");
+  }
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
-            all_ ? (german_ ? "Nur meine" : "Only mine") : (german_ ? "Alle Skylander" : "Every Skylander"));
+            all_        ? (german_ ? "Nur meine" : "Only mine")
+            : items_tab ? (german_ ? "Alle Objekte" : "Every item")
+                        : (german_ ? "Alle Skylander" : "Every Skylander"));
   if (n && ((marks_enabled_ && !shown[selected_]->twin) || !shown[selected_]->file.empty())) {
     const Figure& f = *shown[selected_];
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
@@ -1622,7 +1677,7 @@ void FiguresScreen::Draw(float width, float height) {
   }
   hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Rangliste" : "Leaderboard");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
-  hint_row_.End(left, hx, width - 24 * u);
+  hint_bar_.End(hx);
   ImGui::End();
 }
 
@@ -1637,7 +1692,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
   // The profile's figures with progress (their files'), the Skylanders only.
   std::vector<const Figure*> mine;
   for (const Figure& f : owned_) {
-    if (f.stats && !f.file.empty() && f.element != sp::Element::kNone) mine.push_back(&f);
+    if (f.stats && !f.file.empty() && f.element != sp::Element::kNone && KindOf(f) != kKindTraps) mine.push_back(&f);
   }
   struct List {
     const char *de, *en;
@@ -1676,7 +1731,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         if (s.gold) entries.push_back({f, double(s.gold), text, {}});
         break;
       case 2:
-        std::snprintf(text, sizeof(text), german_ ? "Stufe %u  " "\xC2\xB7" "  %u XP" : "Level %u  " "\xC2\xB7" "  %u XP",
+        std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u XP" : "Level %u, %u XP",
                       unsigned(s.level), unsigned(s.xp));
         if (s.xp) entries.push_back({f, double(s.xp), text, {}});
         break;
@@ -1708,7 +1763,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         if (int(f->element) == e && f->stats->xp && (!best || f->stats->xp > best->stats->xp)) best = f;
       }
       if (!best) continue;
-      std::snprintf(text, sizeof(text), german_ ? "Stufe %u  " "\xC2\xB7" "  %u XP" : "Level %u  " "\xC2\xB7" "  %u XP",
+      std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u XP" : "Level %u, %u XP",
                     unsigned(best->stats->level), unsigned(best->stats->xp));
       const sp::Element el = sp::Element(e);
       entries.push_back({best, double(100 - e), text,
@@ -1752,7 +1807,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         case 0: std::snprintf(text, sizeof(text), "%s", PlayTime(s.play_seconds, german_).c_str()); break;
         case 1:
         case 6:
-          std::snprintf(text, sizeof(text), german_ ? "Stufe %u  " "\xC2\xB7" "  %u XP" : "Level %u  " "\xC2\xB7" "  %u XP",
+          std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u XP" : "Level %u, %u XP",
                         unsigned(s.level), unsigned(s.xp));
           break;
         case 2: std::snprintf(text, sizeof(text), "%u Gold", unsigned(s.gold)); break;
@@ -1784,26 +1839,22 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         favourite = german_ ? ElementDe(el) : std::string(sp::ElementName(el));
       }
     }
-    std::string line = (german_ ? "Gesamt: " : "In all: ") + PlayTime(uint32_t(std::min<uint64_t>(seconds, UINT32_MAX)), german_) +
-                       "  " "\xC2\xB7" "  " + std::to_string(gold) + " Gold";
-    if (!favourite.empty()) line += std::string("  " "\xC2\xB7" "  ") + (german_ ? "Lieblingselement: " : "Favourite element: ") + favourite;
-    Text(dl, regular_, 20 * u, {48 * u, 112 * u}, kDim, line);
+    std::string line = (german_ ? "Zusammen " : "In all ") + PlayTime(uint32_t(std::min<uint64_t>(seconds, UINT32_MAX)), german_) +
+                       (german_ ? " gespielt, " : " played, ") + std::to_string(gold) + " Gold";
+    if (!favourite.empty()) line += (german_ ? ", Lieblingselement " : ", favourite element ") + favourite;
+    DrawPageTitle(dl, bold_, regular_, u, german_ ? "Rangliste" : "Leaderboard", line);
   }
   // The lists as tabs.
   const float left = 48 * u, right = width - 48 * u;
-  float tx = left;
-  const float ty = 146 * u;
-  for (int i = 0; i < kCount; ++i) {
-    const std::string name = german_ ? kLists[i].de : kLists[i].en;
-    const float w = TextWidth(bold_, 18 * u, name) + 26 * u;
-    if (tx + w > right) break;
-    const bool on = i == board_list_;
-    dl->AddRectFilled({tx, ty}, {tx + w, ty + 34 * u}, on ? kGold : Rgba(30, 38, 80), 17 * u);
-    Text(dl, bold_, 18 * u, {tx + 13 * u, ty + 6 * u}, on ? Rgba(60, 35, 0) : kDim, name);
-    tx += w + 8 * u;
+  std::vector<PageTab> names;
+  for (const List& list : kLists) names.push_back({german_ ? list.de : list.en, {}});
+  if (const int clicked = DrawPageTabs(dl, bold_, {left, 74 * u}, right - left, 21 * u, names, board_list_, "LB", "RB");
+      clicked >= 0) {
+    board_list_ = clicked;
+    board_scroll_ = 0;
   }
   // The ranks.
-  const float top = 196 * u, row_h = 56 * u, bottom = height - 96 * u;
+  const float top = 118 * u, row_h = 56 * u, bottom = PageBottom(height, u);
   const int visible = std::max(1, int((bottom - top) / (row_h + 6 * u)));
   const int n = int(entries.size());
   if (pressed(ImGuiKey_DownArrow) || pressed(ImGuiKey_GamepadDpadDown) || pressed(ImGuiKey_GamepadLStickDown)) {
@@ -1824,10 +1875,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
   for (int i = board_scroll_; i < n && i < board_scroll_ + visible; ++i) {
     const Entry& en = entries[size_t(i)];
     const float y = top + (i - board_scroll_) * (row_h + 6 * u);
-    dl->AddRectFilled({left, y}, {right, y + row_h}, kPanel, 12 * u);
-    if (en.f->element != sp::Element::kNone) {
-      LeftStripe(dl, {left, y}, {right, y + row_h}, 8 * u, 12 * u, ElementColor(en.f->element));
-    }
+    DrawQuietRow(dl, {left, y}, {right, y + row_h});
     // The place: a medal for the first three.
     const ImVec2 mc{left + 44 * u, y + row_h * 0.5f};
     char place[8];
@@ -1839,11 +1887,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
       Text(dl, bold_, 20 * u, {mc.x - TextWidth(bold_, 20 * u, place) * 0.5f, mc.y - 12 * u}, kDim, place);
     }
     const ImVec2 pc{left + 104 * u, y + row_h * 0.5f};
-    const fs::path* picture = Picture(*en.f);
-    if (const ImTextureID texture = picture ? LoadTexture(*picture) : ImTextureID{}) {
-      const float r = 24 * u;
-      dl->AddImageRounded(texture, {pc.x - r, pc.y - r}, {pc.x + r, pc.y + r}, {0, 0}, {1, 1}, kWhite, 8 * u);
-    }
+    DrawFace(dl, pc, 24 * u, *en.f, 255, 255);
     float nx = left + 144 * u;
     if (!en.label.empty()) {
       // Titles in gold, elements in their colour; the column as wide as the widest of the list.
@@ -1854,12 +1898,13 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
     }
     Text(dl, bold_, 21 * u, {nx, y + 7 * u}, kWhite, Fit(bold_, 21 * u, en.f->name, right - nx - 320 * u));
     Text(dl, regular_, 15 * u, {nx, y + 32 * u}, kDim, Fit(regular_, 15 * u, en.f->game, right - nx - 320 * u));
-    Text(dl, bold_, 21 * u, {right - 20 * u - TextWidth(bold_, 21 * u, en.text), y + 16 * u}, kGold, en.text);
+    Text(dl, bold_, 21 * u, {right - 28 * u - TextWidth(bold_, 21 * u, en.text), y + 16 * u}, kGold, en.text);
   }
-  float hx = left;
-  const float hy = height - 52 * u;
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Liste" : "List");
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur" "\xC3\xBC" "ck" : "Back");
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur" "\xC3\xBC" "ck" : "Back");
+  hint_bar_.End(hx);
 }
 
 bool FiguresScreen::CanReset(const Figure& f) {
@@ -1896,9 +1941,7 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
   }
   const float pw = std::min(760 * u, width - 96 * u), ph = 300 * u;
   const ImVec2 a{(width - pw) * 0.5f, (height - ph) * 0.5f};
-  dl->AddRectFilled({0, 0}, {width, height}, Rgba(0, 0, 0, 140));
-  dl->AddRectFilled(a, {a.x + pw, a.y + ph}, kPanel, 18 * u);
-  dl->AddRect(a, {a.x + pw, a.y + ph}, kGold, 18 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
   const float x = a.x + 28 * u, w = pw - 56 * u;
   const std::string title = count == 3 ? (german_ ? "Zur\xC3\xBC" "cksetzen oder l\xC3\xB6schen: " : "Reset or delete: ")
                                        : (german_ ? "L\xC3\xB6schen: " : "Delete: ");
@@ -1943,14 +1986,10 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
     const int b = buttons[size_t(k)];
     const bool on = k == at;
     const ImVec2 p{x + float(k) * (bw + 20 * u), by}, q{p.x + bw, p.y + bh};
-    dl->AddRectFilled(p, q, on ? (b == 0 ? Rgba(60, 80, 160) : Rgba(150, 50, 50)) : Rgba(30, 34, 60), 12 * u);
-    dl->AddRect(p, q, on ? kGold : kEdge, 12 * u, 0, (on ? 3.0f : 1.5f) * u);
     const std::string label = b == 0   ? (german_ ? "Behalten" : "Keep it")
                               : b == 1 ? (german_ ? "Zur\xC3\xBC" "cksetzen" : "Reset")
                                        : (german_ ? "L\xC3\xB6schen" : "Delete");
-    const std::string shown_label = Fit(bold_, 22 * u, label, bw - 16 * u);
-    Text(dl, bold_, 22 * u, {p.x + (bw - TextWidth(bold_, 22 * u, shown_label)) * 0.5f, p.y + 13 * u}, kWhite,
-         shown_label);
+    DrawChoiceButton(dl, bold_, p, q, 22 * u, Fit(bold_, 22 * u, label, bw - 24 * u), on, b != 0);
   }
   const bool go = clicked || once(ImGuiKey_GamepadFaceDown) || once(ImGuiKey_Enter);
   if (go && manage_choice_ != 0) {
@@ -1970,11 +2009,11 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
     message_until_ = ImGui::GetTime() + 6.0;
     // The lists again (f is gone with them), the same tab and chip; after a reset the same figure
     // chosen, after a delete the one that took its place.
-    const int tab = tab_, element = element_, selected = selected_;
+    const int tab = tab_, kind = kind_, selected = selected_;
     const bool all = all_;
     Open(figures_dir_);
     tab_ = tab;
-    element_ = element;
+    kind_ = kind;
     all_ = all;
     selected_ = selected;
     if (reset) {
@@ -1986,10 +2025,12 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
   } else if (go || once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight)) {
     managing_ = false;
   }
-  float hx = 48 * u;
-  const float hy = height - 52 * u;
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : "Keep it");
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : "Keep it");
+  hint_bar_.End(hx);
 }
 
 void FiguresScreen::DrawCopy(float width, float height, float u) {
@@ -2005,9 +2046,7 @@ void FiguresScreen::DrawCopy(float width, float height, float u) {
   const float pw = std::min(640 * u, width - 96 * u), row = 46 * u;
   const float ph = 120 * u + row * float(n);
   const ImVec2 a{(width - pw) * 0.5f, (height - ph) * 0.5f};
-  dl->AddRectFilled({0, 0}, {width, height}, Rgba(0, 0, 0, 140));
-  dl->AddRectFilled(a, {a.x + pw, a.y + ph}, kPanel, 18 * u);
-  dl->AddRect(a, {a.x + pw, a.y + ph}, kGold, 18 * u, 0, 3 * u);
+  DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
   Text(dl, bold_, 26 * u, {a.x + 28 * u, a.y + 20 * u}, kGold,
        Fit(bold_, 26 * u, (german_ ? "Kopieren: " : "Copy: ") + copy_figure_.name, pw - 56 * u));
   Text(dl, regular_, 18 * u, {a.x + 28 * u, a.y + 58 * u}, kDim,
@@ -2016,7 +2055,7 @@ void FiguresScreen::DrawCopy(float width, float height, float u) {
   for (int i = 0; i < n; ++i) {
     const float y = a.y + 96 * u + row * float(i);
     if (i == copy_target_) {
-      dl->AddRectFilled({a.x + 20 * u, y - 4 * u}, {a.x + pw - 20 * u, y + row - 10 * u}, Rgba(60, 70, 140), 10 * u);
+      DrawChosenRow(dl, {a.x + 20 * u, y - 4 * u}, {a.x + pw - 20 * u, y + row - 10 * u});
     }
     Text(dl, bold_, 22 * u, {a.x + 36 * u, y + 2 * u}, i == copy_target_ ? kWhite : kDim, copy_targets_[size_t(i)].name);
   }
@@ -2039,10 +2078,12 @@ void FiguresScreen::DrawCopy(float width, float height, float u) {
   } else if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) {
     copying_ = false;
   }
-  float hx = 48 * u;
-  const float hy = height - 52 * u;
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Kopieren" : "Copy");
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Kopieren" : "Copy");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
+  hint_bar_.End(hx);
 }
 
 }  // namespace coreoflight

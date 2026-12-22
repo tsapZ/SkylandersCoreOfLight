@@ -13,11 +13,10 @@
 #include <string>
 #include <vector>
 
+#include "launcher_style.h"
 #include "disc_import.h"
 #include "disc_search.h"
 #include "games.h"
-
-struct ImFont;
 
 namespace coreoflight {
 
@@ -82,6 +81,7 @@ class SetupScreen {
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
+  HintBar hint_bar_;  // the hints at the bottom
   bool german_ = false;
   bool open_ = false;
   Page page_ = Page::kWelcome;

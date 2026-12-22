@@ -1,4 +1,5 @@
 #include "file_browser.h"
+#include "launcher_style.h"
 #include "hints.h"
 
 #ifdef _WIN32
@@ -331,26 +332,14 @@ void FileBrowser::Draw(float width, float height) {
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, {}, true);
   if (folders_only_) {
-    Text(dl, bold_, 22 * u, {48 * u, 34 * u}, kDim,
-         for_wiiu_ == 1 ? (german_ ? "SUPERCHARGERS: WII-U-FIGUREN" : "SUPERCHARGERS: WII U FIGURES")
-         : for_wiiu_    ? (german_ ? "IMAGINATORS: WII-U-FIGUREN" : "IMAGINATORS: WII U FIGURES")
-         : for_3ds_ ? (german_ ? "3DS-ORDNER" : "3DS FOLDER")
-         : for_figures_ ? (german_ ? "IMAGINATORS-FIGUREN" : "IMAGINATORS FIGURES")
-         : for_data_  ? (german_ ? "SPIELDATEN-ORDNER" : "DATA FOLDER")
-                      : (german_ ? "SPIELE-ORDNER" : "GAMES FOLDER"));
-    Text(dl, bold_, 40 * u, {46 * u, 56 * u}, kGold,
+    DrawPageTitle(dl, bold_, regular_, u,
          for_wiiu_      ? (german_ ? "Wo liegt deine Wii-U-Version des Spiels?" : "Where is your Wii U copy of the game?")
          : for_3ds_ ? (german_ ? "Wo liegen deine 3DS-Dumps?" : "Where are your 3DS dumps?")
          : for_figures_ ? (german_ ? "Welcher Ordner hat die Figurendateien?" : "Which folder has the figure files?")
          : for_data_  ? (german_ ? "Wohin mit Spielst\xC3\xA4nden und Figuren?" : "Where should saves and figures go?")
                       : (german_ ? "Wo liegen deine Spiele?" : "Where are your games?"));
   } else {
-    Text(dl, bold_, 22 * u, {48 * u, 34 * u}, kDim,
-         for_backup_     ? (german_ ? "MEINE DATEN IMPORTIEREN" : "IMPORT MY DATA")
-         : for_sc_language_ ? (german_ ? "SUPERCHARGERS-SPRACHE" : "SUPERCHARGERS LANGUAGE")
-         : for_language_ ? (german_ ? "IMAGINATORS-SPRACHE" : "IMAGINATORS LANGUAGE")
-                         : (german_ ? "DISC EINLESEN" : "ADD A DISC"));
-    Text(dl, bold_, 40 * u, {46 * u, 56 * u}, kGold,
+    DrawPageTitle(dl, bold_, regular_, u,
          for_backup_     ? (german_ ? "W\xC3\xA4hle die Datei deines Exports" : "Choose the file you exported")
          : for_sc_language_ ? (german_ ? "W\xC3\xA4hle eine Xbox-360-Disc von SuperChargers mit der Sprache"
                                        : "Choose an Xbox 360 disc of SuperChargers with the language")
@@ -358,7 +347,7 @@ void FileBrowser::Draw(float width, float height) {
                          : (german_ ? "W\xC3\xA4hle deine Disc (ISO oder entpackter Ordner)"
                                     : "Choose your disc (ISO or unpacked folder)"));
   }
-  const float left = 48 * u, top = 128 * u;
+  const float left = 48 * u, top = 72 * u, note_y = PageBottom(height, u) - 18 * u;
   std::string where = folder_.empty() ? (german_ ? "Dieser PC" : "This PC") : Utf8(folder_);
   if (searching_view_ && search_) {
     ListSearch();
@@ -398,7 +387,7 @@ void FileBrowser::Draw(float width, float height) {
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
   auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
   const int n = int(entries_.size());
-  const float list_top = top + 40 * u, row_h = 44 * u, bottom = height - 80 * u;
+  const float list_top = top + 38 * u, row_h = 44 * u, bottom = PageBottom(height, u) - 26 * u;
   const int rows = std::max(1, int((bottom - list_top) / row_h));
   if (pressed(ImGuiKey_UpArrow) || pressed(ImGuiKey_GamepadDpadUp) || pressed(ImGuiKey_GamepadLStickUp)) {
     selected_ = std::max(0, selected_ - 1);
@@ -426,8 +415,7 @@ void FileBrowser::Draw(float width, float height) {
       selected_ = i;
     }
     const bool chosen = i == selected_;
-    dl->AddRectFilled(a, b, chosen ? Rgba(60, 70, 140, 240) : kPanel, 12 * u);
-    if (chosen) dl->AddRect(a, b, kGold, 12 * u, 0, 2.5f * u);
+    DrawRow(dl, a, b, chosen);
     // A small symbol: a disc for an ISO or an unpacked disc, a folder for the others.
     const ImVec2 c{a.x + 26 * u, (a.y + b.y) * 0.5f};
     if (e.kind == Entry::Kind::kIso || e.kind == Entry::Kind::kThisFolder || e.kind == Entry::Kind::kFound) {
@@ -479,13 +467,14 @@ void FileBrowser::Draw(float width, float height) {
     searching_view_ = false;
     open_ = false;
   }
-  float hx = left;
-  const float hy = height - 52 * u;
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
   if (folders_only_) {
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x96" "ffnen / nehmen" : "Open / use");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
-    Text(dl, regular_, 18 * u, {hx, hy + 2 * u}, kDim,
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x96" "ffnen / nehmen" : "Open / use");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
+    Text(dl, regular_, 17 * u, {left, note_y}, kDim,
          // Core of Light #173: a player took this for the Xbox 360 game's folder; say which copy it wants.
          for_wiiu_ ? (german_ ? "Die Wii-U-Version, nicht die von der Xbox 360: Cemus .wua oder der Ordner mit content\\archives."
                               : "The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.")
@@ -498,11 +487,11 @@ void FileBrowser::Draw(float width, float height) {
          : german_ ? "Spiele in diesem Ordner und seinen Unterordnern werden gefunden, mit ihrer Disc; neue kommen hierher."
                    : "Games in this folder and its subfolders are found, with their disc; new ones go here.");
   } else {
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x96" "ffnen / einlesen" : "Open / add");
-    if (!for_backup_) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Discs suchen" : "Find my discs");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
-    Text(dl, regular_, 18 * u, {hx, hy + 2 * u}, kDim,
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x96" "ffnen / einlesen" : "Open / add");
+    if (!for_backup_) hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Discs suchen" : "Find my discs");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
+    Text(dl, regular_, 17 * u, {left, note_y}, kDim,
          for_backup_ ? (german_ ? "Die .zip aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C oder \xE2\x80\x9E"
                                   "Spielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C."
                                 : "The .zip from \"Export my data\" or \"Share one game's saves\".")
@@ -513,6 +502,7 @@ void FileBrowser::Draw(float width, float height) {
          : german_ ? "ISO, entpackte Disc oder von der Xbox 360 installiertes Spiel (mit seinem .data-Ordner)."
                    : "An ISO, an unpacked disc or a game installed by an Xbox 360 (with its .data folder).");
   }
+  hint_bar_.End(hx);
   ImGui::End();
 }
 

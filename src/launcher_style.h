@@ -5,6 +5,8 @@
 // bar's picture is built into the exe.
 
 #include <functional>
+#include <string>
+#include <vector>
 
 #include "imgui.h"
 
@@ -80,5 +82,54 @@ void DrawStonePetals(ImDrawList* dl, const StoneCard& card, const float (&bright
 
 // The bar at the bottom: a long plate with cut corners, a light rim and a dark line inside it (morpheus284's bar).
 void DrawBottomBar(ImDrawList* dl, ImVec2 a, ImVec2 b, float u);
+
+// The pieces every page over the start screen is made of (the look of the games' portal menu, 2026-12-22): words as
+// tabs, one framed panel, the chosen row on a blue plate, the hints in the stone bar.
+
+// The y where a page's content ends: the bar and some air are below it.
+float PageBottom(float height, float u);
+
+// Tabs as plain words, the chosen one gold, between the buttons that change them ("LB" and "RB"; none when empty).
+// `count` is a small number behind a word. They get smaller when they don't fit `room`. Returns the tab clicked, or -1;
+// `end` gets where they end.
+struct PageTab {
+  std::string name, count;
+};
+int DrawPageTabs(ImDrawList* dl, ImFont* bold, ImVec2 pos, float room, float size, const std::vector<PageTab>& tabs,
+                 int chosen, const char* previous, const char* next, float* end = nullptr);
+
+// The plate behind the chosen row of a list, and a quiet one behind the others.
+void DrawChosenRow(ImDrawList* dl, ImVec2 a, ImVec2 b);
+void DrawQuietRow(ImDrawList* dl, ImVec2 a, ImVec2 b);
+inline void DrawRow(ImDrawList* dl, ImVec2 a, ImVec2 b, bool chosen) {
+  if (chosen) DrawChosenRow(dl, a, b); else DrawQuietRow(dl, a, b);
+}
+
+// A page's name at the top left, gold; `sub` small and dim behind it.
+void DrawPageTitle(ImDrawList* dl, ImFont* bold, ImFont* regular, float u, const std::string& title,
+                   const std::string& sub = {});
+
+// A question over the page: everything behind it dark, a framed panel from `a` to `b`.
+void DrawQuestionPanel(ImDrawList* dl, float width, float height, ImVec2 a, ImVec2 b, float u);
+
+// A button of a question: blue when chosen, red when it is one that takes something away.
+void DrawChoiceButton(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, float size, const std::string& label, bool chosen,
+                      bool takes_away = false);
+
+// An on/off switch, `right` the middle of its right end.
+void DrawSwitch(ImDrawList* dl, ImVec2 right, float h, bool on, bool enabled);
+
+// The hints at the bottom, in the middle of the stone bar. Begin draws the bar and says where the first hint goes, End
+// takes where the last one ended: the next frame is centred by it, and smaller when the hints don't fit.
+class HintBar {
+ public:
+  ImVec2 Begin(ImDrawList* dl, float width, float height, float u);
+  float Size() const { return size_; }
+  void End(float x);
+
+ private:
+  float full_ = 0;  // the hints' width at their full size, from the last frame
+  float room_ = 0, x_ = 0, size_ = 0, fit_ = 1;
+};
 
 }  // namespace coreoflight

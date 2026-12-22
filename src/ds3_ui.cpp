@@ -1,4 +1,5 @@
 #include "ds3_ui.h"
+#include "launcher_style.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -207,8 +208,7 @@ void Ds3Screen::Draw(float width, float height) {
   const ImGuiIO& io = ImGui::GetIO();
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, {});
-  Text(dl, bold_, 22 * u, {48 * u, 34 * u}, kDim, "SKYLANDERS");
-  Text(dl, bold_, 56 * u, {46 * u, 56 * u}, kGold, "3DS");
+  DrawPageTitle(dl, bold_, regular_, u, german_ ? "3DS-Spiele" : "3DS games");
 
   // The search, when it's done (for the folder still chosen).
   if (scan_ && scan_->done.load()) {
@@ -255,10 +255,10 @@ void Ds3Screen::Draw(float width, float height) {
   if (game < Ds3Games().size()) {
     const std::string line = installed.empty() ? (german_ ? "Noch nicht installiert" : "Not installed yet")
                                                : (german_ ? "Version " : "Version ") + installed;
-    Text(dl, bold_, 20 * u, {width - 48 * u - TextWidth(bold_, 20 * u, line), 44 * u}, installed.empty() ? kGold : kDim, line);
+    Text(dl, bold_, 20 * u, {width - 48 * u - TextWidth(bold_, 20 * u, line), 26 * u}, installed.empty() ? kGold : kDim, line);
     if (newer) {
       const std::string note = german_ ? newest + " ist da (Y)" : newest + " is out (Y)";
-      Text(dl, regular_, 18 * u, {width - 48 * u - TextWidth(regular_, 18 * u, note), 70 * u}, kGreen, note);
+      Text(dl, regular_, 18 * u, {width - 48 * u - TextWidth(regular_, 18 * u, note), 50 * u}, kGreen, note);
     }
   }
   // Where the dumps are looked for, and where the games get installed (#213); cut at the front: the folder's own name
@@ -269,10 +269,10 @@ void Ds3Screen::Draw(float width, float height) {
     const std::string games = german_ ? "Installiert nach: " : "Installs to: ";
     const float label_w = std::max(TextWidth(regular_, 18 * u, dumps), TextWidth(regular_, 18 * u, games));
     const float path_w = width - 2 * left - label_w;
-    Text(dl, regular_, 18 * u, {left, 124 * u}, kDim, dumps);
-    Text(dl, regular_, 18 * u, {left + label_w, 124 * u}, kDim, FitStart(regular_, 18 * u, PathUtf8(folder_), path_w));
-    Text(dl, regular_, 18 * u, {left, 148 * u}, kDim, games);
-    Text(dl, regular_, 18 * u, {left + label_w, 148 * u}, kDim,
+    Text(dl, regular_, 18 * u, {left, 74 * u}, kDim, dumps);
+    Text(dl, regular_, 18 * u, {left + label_w, 74 * u}, kDim, FitStart(regular_, 18 * u, PathUtf8(folder_), path_w));
+    Text(dl, regular_, 18 * u, {left, 98 * u}, kDim, games);
+    Text(dl, regular_, 18 * u, {left + label_w, 98 * u}, kDim,
          FitStart(regular_, 18 * u, PathUtf8(install_folder_), path_w));
   }
 
@@ -291,12 +291,11 @@ void Ds3Screen::Draw(float width, float height) {
   if (once(ImGuiKey_X) || once(ImGuiKey_GamepadFaceLeft)) browser_.Open(folder_);
 
   // The cards: one per dump, its own icon, the game, the region, whether it can run.
-  const float top = 178 * u, bar_top = height - 96 * u;
+  const float top = 130 * u, bar_top = PageBottom(height, u) + 6 * u;
   if (n == 0) {
     const float bw = std::min(820 * u, width - 2 * left);
     const ImVec2 a{(width - bw) * 0.5f, top + 40 * u}, b{a.x + bw, a.y + 150 * u};
-    dl->AddRectFilled(a, b, kPanel, 18 * u);
-    dl->AddRect(a, b, kEdge, 18 * u, 0, 1.5f * u);
+    DrawCardFrame(dl, a, b, 24 * u, u, false);
     if (searching) {
       Text(dl, bold_, 24 * u, {a.x + 28 * u, a.y + 22 * u}, kWhite, german_ ? "Suche die 3DS-Spiele ..." : "Looking for the 3DS games ...");
     } else {
@@ -328,8 +327,7 @@ void Ds3Screen::Draw(float width, float height) {
       const bool on = i == selected_;
       const float lift = on ? 10 * u : 0.0f;
       const ImVec2 la{a.x, a.y - lift}, lb{b.x, b.y - lift};
-      dl->AddRectFilled(la, lb, kPanel, 18 * u);
-      dl->AddRect(la, lb, on ? kGold : kEdge, 18 * u, 0, (on ? 3.0f : 1.5f) * u);
+      DrawCardFrame(dl, la, lb, 24 * u, u, on);
       // The dump's own icon (48x48), drawn large.
       const float icon = std::min(card_w - 40 * u, 150 * u);
       const ImVec2 ia{la.x + (card_w - icon) * 0.5f, la.y + 22 * u}, ib{ia.x + icon, ia.y + icon};
@@ -389,15 +387,17 @@ void Ds3Screen::Draw(float width, float height) {
     Text(dl, bold_, 19 * u, {(width - w) * 0.5f, bar_top - 40 * u}, message_bad_ ? kRed : kGreen, message_);
   }
 
-  float hx = left;
-  const float hy = height - 52 * u;
-  if (n > 0) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Starten" : "Play");
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  if (n > 0) hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Starten" : "Play");
   if (n > 0 && !installed.empty()) {
-    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40),
+    hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
               newer ? (german_ ? "Aktualisieren" : "Update") : (german_ ? "Neu installieren" : "Reinstall"), "Y");
   }
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Ordner w\xC3\xA4hlen" : "Pick folder", "X");
-  hx = Hint(dl, bold_, 22 * u, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Ordner w\xC3\xA4hlen" : "Pick folder", "X");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hint_bar_.End(hx);
   ImGui::End();
 }
 

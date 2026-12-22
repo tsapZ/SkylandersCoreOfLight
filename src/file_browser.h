@@ -14,9 +14,8 @@
 #include <string>
 #include <vector>
 
+#include "launcher_style.h"
 #include "disc_search.h"
-
-struct ImFont;
 
 namespace coreoflight {
 
@@ -80,6 +79,7 @@ class FileBrowser {
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
+  HintBar hint_bar_;  // the hints at the bottom
   bool german_ = false;
   bool folders_only_ = false;  // choosing a folder (the games folder), not a disc
   bool for_data_ = false;      // the folder is the data folder's place (SetForData)
