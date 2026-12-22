@@ -1,14 +1,15 @@
 # Play together (beta)
 
 Online co-op for the six games. The game runs on one PC, the host's. Everyone else sees and hears it and plays along
-with their own controller, and with their own Skylanders if they like. Only the host needs the game.
+with their own controller or keyboard, and with their own Skylanders if they like. Only the host needs the game.
 
 This is a beta: I tested it on my own PCs, not yet on many different connections. If something doesn't work, a report
 helps a lot (see below).
 
 ## What you need
 
-- Everyone: Core of Light 0.8.0-beta.1 or newer on **Windows**, and a controller for each player.
+- Everyone: Core of Light 0.8.0-beta.1 or newer on **Windows**, and a controller for each player. From 0.8.0-beta.3 on the
+  friend who joins can also play with the keyboard.
 - The host: the game set up, in its newest version, and about 6 Mbit/s of upload for each friend.
 - A way to send each other a text, Discord for example. There is no server of mine in between and no account.
 
@@ -31,6 +32,13 @@ the other's IP address, as in any game without a server.
 As a guest you can bring your own figures. They appear on the host's portal, and what they earn is saved into your
 file on your PC. Before the first change a copy of the figure is kept next to it. If you don't want them changed,
 choose that before you join.
+
+## Keyboard
+
+The friend who joins has the games' usual keys while the game's window is in front: WASD to walk, Space is A,
+Backspace B, L X, P Y, Q and E the triggers, 1 and 3 the shoulder buttons, the arrow keys the right stick (with Shift
+the D-pad), Tab is Back and Enter Start. The host's keyboard has to be turned on in the game: *F4 > Controls >
+Keyboard and mouse*.
 
 ## Picture quality
 

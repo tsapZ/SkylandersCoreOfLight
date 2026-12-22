@@ -767,8 +767,8 @@ void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool 
       {"Gastgeber sein", "Host a game", "Das Spiel l\xC3\xA4uft hier. Deine Freunde sehen es und spielen mit.",
        "The game runs here. Your friends see it and play along."},
       {"Bei einem Freund mitspielen", "Join a friend",
-       "Das Spiel l\xC3\xA4uft bei deinem Freund. Du siehst es hier und spielst mit deinem Controller mit.",
-       "The game runs at your friend's. You see it here and play along with your controller."},
+       "Das Spiel l\xC3\xA4uft bei deinem Freund. Du siehst es hier und spielst mit Controller oder Tastatur mit.",
+       "The game runs at your friend's. You see it here and play along with your controller or keyboard."},
   };
   const float avail_w = width - 80 * u, avail_h = bottom - top, gap = 32 * u;
   const bool side = avail_w >= 860 * u;
