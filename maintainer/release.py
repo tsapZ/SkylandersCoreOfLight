@@ -992,6 +992,71 @@ def cmd_publish(a):
             raise SystemExit(1)
 
 
+YANK_MARK = "> **Withdrawn:** "
+
+
+def yanked_notes(body, why):
+    """The release's notes with the reason on top; with why None, as they were before."""
+    lines = body.replace("\r\n", "\n")
+    if lines.startswith(YANK_MARK):
+        lines = lines.split("\n", 2)[2] if lines.count("\n") >= 2 else ""
+    return lines if why is None else f"{YANK_MARK}{why}\n\n{lines}"
+
+
+def cmd_yank(a):
+    """A bad release: its files come down (the launcher then offers new players the release before), the page stays and says why.
+    The files are kept in SKYLANDERS_WORK/yanked first, so --undo can put them back."""
+    repos = pick_repos(a.repos) if a.repos else []
+    if len(repos) != 1:
+        raise SystemExit("yank takes exactly one repository (--repos <Repo>)")
+    repo, tag = repos[0], f"v{a.version}"
+    if not sk.VERSION_RE.match(a.version):
+        raise SystemExit(f"{a.version!r} isn't a release version")
+    if not a.undo and not (a.why or "").strip():
+        raise SystemExit("say why (--why): the text stands on the release page, for players")
+    code, out = gh("release", "view", tag, "-R", f"{GH}/{repo}", "--json", "body,assets")
+    if code:
+        raise SystemExit(f"{repo}: no release {tag}")
+    info = json.loads(out)
+    online = {x["name"]: x["size"] for x in info["assets"]}
+    keep = sk.WORK / "yanked" / f"{repo}-{a.version}"
+    if a.undo:
+        files = sorted(p for p in keep.glob("*") if p.is_file() and p.name not in online) if keep.is_dir() else []
+        if not files and not online:
+            raise SystemExit(f"{repo}: nothing kept in {keep}")
+        print(f"{repo} {tag}: back up go {', '.join(p.name for p in files) or 'no files'}; the notes as before")
+    else:
+        if not online:
+            raise SystemExit(f"{repo}: {tag} has no files any more")
+        print(f"{repo} {tag}: down come {', '.join(sorted(online))} (kept in {keep}); on the page: {a.why}")
+    if a.dry_run:
+        return
+    if not a.undo:
+        keep.mkdir(parents=True, exist_ok=True)
+        if run(["gh", "release", "download", tag, "-R", f"{GH}/{repo}", "-D", str(keep), "--clobber"]):
+            raise SystemExit(f"{repo}: the files couldn't be fetched; nothing changed")
+        wrong = [n for n, size in online.items() if not (keep / n).is_file() or (keep / n).stat().st_size != size]
+        if wrong:
+            raise SystemExit(f"{repo}: not kept whole: {', '.join(wrong)}; nothing changed")
+    notes_dir = sk.WORK / "release"
+    notes_dir.mkdir(parents=True, exist_ok=True)
+    notes_file = notes_dir / f"yank_{repo}_{a.version}.md"
+    notes_file.write_text(yanked_notes(info["body"], None if a.undo else a.why.strip()), encoding="utf-8")
+    # The page first: nobody finds files missing without a word.
+    if run(["gh", "release", "edit", tag, "-R", f"{GH}/{repo}", "-F", str(notes_file)]):
+        raise SystemExit(f"{repo}: the page couldn't be changed; the files are untouched")
+    if a.undo:
+        if files and run(["gh", "release", "upload", tag, *map(str, files), "-R", f"{GH}/{repo}"]):
+            raise SystemExit(f"{repo}: upload FAILED")
+        print(f"{repo}: {tag} is back")
+        return
+    for name in sorted(online):
+        if run(["gh", "release", "delete-asset", tag, name, "-R", f"{GH}/{repo}", "--yes"]):
+            raise SystemExit(f"{repo}: {name} is still there")
+    print(f"{repo}: {tag} withdrawn. Who has it already stays on it: release the last good code again under the next "
+          f"number (README, Going back)")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1033,9 +1098,15 @@ def main():
                    help="publish although a repo's last release is under 20 hours old (a crash fix, a broken setup)")
     s.add_argument("--dry-run", action="store_true")
     s.add_argument("--repos", nargs="*")
+    s = sub.add_parser("yank", help="withdraw a bad release: its files down (kept here), the reason on its page")
+    s.add_argument("version")
+    s.add_argument("--repos", nargs="*", required=True, help="exactly one")
+    s.add_argument("--why", help="for the players, on the release page")
+    s.add_argument("--undo", action="store_true", help="the files back up, the notes as before")
+    s.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
     {"status": cmd_status, "bump": cmd_bump, "version": cmd_version, "build": cmd_build,
-     "check": cmd_check, "publish": cmd_publish}[a.cmd](a)
+     "check": cmd_check, "publish": cmd_publish, "yank": cmd_yank}[a.cmd](a)
 
 
 if __name__ == "__main__":

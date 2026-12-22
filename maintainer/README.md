@@ -17,6 +17,8 @@ are in [RULES.md](RULES.md).
 | `check [--history]` | what would stop a release: uncommitted changes, game data or figure files in git, a build machine path (`Users\...` / `/home/...`) in tracked files (or, with `--history`, in any commit), a private e-mail in a commit, a build machine path in a staged exe or DLL, the developer kit in a staged exe, or a private repository (the developer kit, GiantsDecomp) built into the release build folder |
 | `publish --notes <folder> [--platforms windows linux\|all] [--add] [--early <why>] [--dry-run]` | the GitHub releases, each with its setup (the launcher: setup and portable ZIP). `--platforms` chooses the assets to upload (default: this machine's OS); the notes and the architecture list are taken from the assets actually present. The notes come from `<folder>\<Repo>.md` and `common.md`; the install, problem and disclaimer paragraphs are added. Refuses what fails `check`, isn't pushed, is already released, or has no current version-matched assets (a Linux tarball must have a `.provenance` sidecar naming this version with a matching SHA-256). `--add` is for a release that exists (the Linux tarball built after the Windows release): it uploads the assets the release lacks and rewrites its notes for everything on it, with the same `--notes` folder. A new release of a repo whose last one is under 20 hours old is refused (RULES.md) unless `--early "<why>"` gives the reason (a crash fix, a broken setup) |
 
+| `yank <version> --repos <Repo> --why "<text>" [--undo] [--dry-run]` | withdraws a bad release: keeps its files in `SKYLANDERS_WORK\yanked`, takes them off GitHub and puts the reason on top of its notes. The launcher skips a release without a setup, so new players get the one before; `--undo` puts everything back |
+
 `--repos` takes repository names, `games` or `all` (the default). A release then goes:
 
     python maintainer/release.py bump --sdk <sha> --lib <sha> -m msg.txt --status "..." --push
@@ -29,6 +31,16 @@ are in [RULES.md](RULES.md).
 Test after the packaging build, not before it: every `build` runs the CMake configure again, which
 writes the SDK's `rex/version.h` with a new time, so the game relinks and the tested exe isn't the
 one that ships.
+
+## Going back
+
+When a release turns out bad (a lost save, the same crash from two players):
+
+1. `release.py yank <version> --repos <Repo> --why "<what happens, in one sentence>"`: nobody else gets it.
+2. Players who have it stay on it, the launcher only goes up. So release the last good code again: a branch from its tag, the
+   next beta number, build, check, the game's smoke test, `publish --early "<why>"`. Only when the save or settings format
+   changed in between, fix forward instead.
+3. Fix the cause in the next day's bundle.
 
 ## Linux
 
