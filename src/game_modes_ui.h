@@ -1,0 +1,68 @@
+#pragma once
+
+// The game modes (game_modes_ui.cpp; "Game modes" on the start screen): the normal game, the Soul Gem run (#71) or a
+// Nuzlocke run (#263), with the rules of the chosen one beside it. The mode belongs to the profile and counts for all six
+// games (the owner, 2026-12-22): game_mode.txt next to the profile's figures, which the games' portal menu reads and
+// writes too (portal/run_logic.h ParseModeFile). Another profile keeps its own mode.
+
+#include <filesystem>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "games.h"
+#include "launcher_style.h"
+
+struct ImFont;
+
+namespace coreoflight {
+
+enum class RunKind { kNormal, kSoulGems, kNuzlocke };
+// The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
+RunKind ActiveRunKind(const std::vector<Found>& found);
+const char* RunKindName(RunKind kind, bool german);
+
+class GameModesScreen {
+ public:
+  void Init(ImFont* regular, ImFont* bold, bool german);
+  // Reads the active profile's mode and runs. `found`: a profile without the file yet shows what the games' own
+  // settings say. `game_running`: the runs' files are the game's then, so no new run is started from here.
+  void Open(const std::vector<Found>& found, bool game_running);
+  bool is_open() const { return open_; }
+  void Draw(float width, float height);
+  // The mode changed since the last call (the start screen reads it again).
+  bool TakeChanged();
+
+ private:
+  struct Row {
+    const char* setting;  // of kModeSettings (portal/run_logic.h); "" for "new run"
+    std::string label;
+    std::string value;
+  };
+  std::vector<Row> Rows() const;
+  void Set(const std::string& name, const std::string& value);
+  void ChooseKind(RunKind kind);
+  void ChangeRow(const Row& row, int step);
+  void ReadRun();
+  void NewRun();
+
+  ImFont* regular_ = nullptr;
+  ImFont* bold_ = nullptr;
+  HintBar hint_bar_;
+  bool german_ = false;
+  bool open_ = false;
+  bool changed_ = false;
+  bool game_running_ = false;
+  std::filesystem::path figures_;  // the active profile's figure folder
+  std::string profile_;            // its name, "" for the main one
+  std::map<std::string, std::string> values_;
+  RunKind kind_ = RunKind::kNormal;
+  int kind_row_ = 0;
+  int option_ = -1;  // the row on the right, -1: the modes on the left
+  std::string standing_;  // how the chosen mode's run stands
+  bool ask_new_ = false;
+  bool ask_yes_ = false;
+  std::string error_;
+};
+
+}  // namespace coreoflight

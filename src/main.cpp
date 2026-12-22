@@ -38,6 +38,7 @@
 #include "imgui_impl_sdl3.h"
 #endif
 #include "disc_report.h"
+#include "frame_pace.h"
 #include "game_files.h"
 #include "games.h"
 #include "gpu_tier.h"
@@ -859,6 +860,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
   ULONGLONG took_back_until = 0;  // after a game: until then a pad press brings the launcher to the front
   bool input_logged = true;       // the first press after a game went into the log
   double last_mouse_use = 0.0;    // ImGui's clock
+  coreoflight::FramePace pace;
   while (running) {
     MSG msg;
     while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
@@ -1020,6 +1022,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
     coreoflight::DropUnusedTextures();
     g_swap_chain->Present(1, 0);
+    pace.Wait(GetForegroundWindow() == hwnd, coreoflight::InputThisFrame());
     if (void* started = ui.TakeStartedProcess()) {
       game = static_cast<HANDLE>(started);  // hidden once its window is up (above)
       game_shown = false;
@@ -1279,6 +1282,7 @@ int main(int argc, char* argv[]) {
   bool game_shown = false;
   uint64_t game_wait_since = 0;
   double last_mouse_use = 0.0;
+  coreoflight::FramePace pace;
 
   while (running) {
     SDL_Event event;
@@ -1380,6 +1384,7 @@ int main(int argc, char* argv[]) {
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     coreoflight::DropUnusedTextures();
     SDL_GL_SwapWindow(window);
+    pace.Wait((SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS) != 0, coreoflight::InputThisFrame());
 
     if (void* started = ui->TakeStartedProcess()) {
       game = started;

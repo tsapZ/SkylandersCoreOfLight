@@ -18,6 +18,7 @@
 #include "file_browser.h"
 #include "figure_import.h"
 #include "figures_ui.h"
+#include "game_modes_ui.h"
 #include "game_settings.h"
 #include "games.h"
 #include "hub_settings.h"
@@ -92,8 +93,17 @@ class LauncherUi {
   // The start screen's top bar chosen with the pad (up from the cards): -1 the cards, 0 the
   // controllers (A: their settings page), 1 the profile (A: the profiles), 2 Play together.
   int top_focus_ = -1;
+  // The places under the cards (the owner, 2026-12-22: round buttons, so the bar needn't name every key): the one chosen
+  // with the pad or the mouse, -1: none, the focus is on the cards. Down from the cards reaches them, up goes back.
+  enum class Place { kFigures, kModes, kTogether, kAchievements, kSaves, k3ds, kSettings };
+  int place_ = -1;
+  std::vector<Place> Places() const;
+  void OpenPlace(Place place);
+  // Draws them between `top` and `bottom`; the one clicked, or -1.
+  int DrawPlaces(float width, float top, float bottom, float u);
+  GameModesScreen modes_screen_;
+  RunKind run_kind_ = RunKind::kNormal;  // the active profile's game mode, under its name at the top right
   // "Play together" left of the controllers (only with the co-op add-on); true when clicked.
-  bool DrawCoopButton(float u);
   void OpenCoop();
   // The co-op host picks the game with the cards (Play together > Host): A hosts it, B goes back.
   bool coop_host_pick_ = false;
@@ -196,6 +206,7 @@ class LauncherUi {
   size_t pictures_game_ = 0;
   double pictures_since_ = 0;
   std::vector<bool> pictures_tried_;
+  std::optional<size_t> pictures_again_;  // the game a Wii U import was started for: it has new figures afterwards
   void UpdatePictureExport();
   // B / Esc on the start screen asks first (a pad user would otherwise quit by mistake): false
   // once A / Enter says quit.

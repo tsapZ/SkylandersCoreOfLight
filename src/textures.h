@@ -43,6 +43,12 @@ constexpr int kUiCardLight = 102;
 constexpr int kUiOptionBar = 103;
 constexpr int kUiBackground = 104;
 constexpr int kUiStoneEdge = 105;  // a piece of a frame's top edge, notch to notch (repeats), 156x32
+// Our own symbols, 192x192 (assets/ui/symbols): the start screen's places in the order of LauncherUi::Place, then the
+// modes that aren't among them.
+constexpr int kUiSymbolPlaces = 110;
+constexpr int kUiSymbolGem = 111;
+constexpr int kUiSymbolPortal = 117;
+constexpr int kUiSymbolNuzlocke = 118;
 ImTextureID LoadUiTexture(int resource_id);
 
 // A part of the picture in `path` (x, y, w, h in its pixels) with the colour `key_rgb` (0xRRGGBB) made clear:

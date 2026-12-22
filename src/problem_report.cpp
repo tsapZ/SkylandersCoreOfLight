@@ -22,6 +22,7 @@
 #include "hub_log.h"
 #include "hub_settings.h"
 #include "platform.h"
+#include "portal_rex/problem_report.h"  // skylanders-portal: SessionSummary
 #include "private_words.h"
 #include "xiso.h"
 
@@ -236,6 +237,36 @@ std::vector<fs::path> Newest(const fs::path& dir, const std::string& extension, 
   return out;
 }
 
+// The launcher's own short run of a game for its settings list, not a session of the player's.
+bool SettingsRun(const fs::path& log) {
+  std::error_code ec;
+  return fs::file_size(log, ec) < 4096 && ReadTail(log).find("Settings schema written") != std::string::npos;
+}
+
+// The folders a game writes its logs and notes to.
+std::vector<fs::path> LogFolders(const Found& f) {
+  std::vector<fs::path> dirs = {f.workdir / "logs"};
+  if (f.exe.parent_path() / "logs" != dirs[0]) dirs.push_back(f.exe.parent_path() / "logs");
+  return dirs;
+}
+
+// What a reader looks for first in a game's part: version, card, settings, place, crash (as in the game's own report).
+std::string GameSummary(const Found& f) {
+  std::vector<std::string> sessions;
+  std::string note;
+  for (const fs::path& dir : LogFolders(f)) {
+    for (const fs::path& log : Newest(dir, ".log", 40)) {
+      if (sessions.size() >= 4) break;
+      if (!SettingsRun(log)) sessions.push_back(skylanders::ReadSessionLog(log));
+    }
+    for (const fs::path& text : Newest(dir, ".txt", 40)) {
+      if (!note.empty()) break;
+      if (PathUtf8(text.filename()).rfind("problem-", 0) == 0) note = ReadTail(text);
+    }
+  }
+  return skylanders::SessionSummary(UserDataName(f.exe), sessions, note);
+}
+
 }  // namespace
 
 fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& launcher_dir, bool german,
@@ -298,6 +329,12 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
     }
   }
   report.Add("info", clean(info));
+  for (size_t i = 0; i < games.size() && i < found.size(); ++i) {
+    if (found[i].exe.empty()) continue;
+    if (const std::string summary = GameSummary(found[i]); !summary.empty()) {
+      report.Add(std::string(games[i].key) + "/summary", clean(summary));
+    }
+  }
 
   // Each game's settings file, its newest logs and problem notes.
   std::vector<fs::path> notes;
@@ -307,8 +344,7 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
     const std::string folder = std::string(games[i].key) + "/";
     const fs::path toml = f.exe.parent_path() / (UserDataName(f.exe) + ".toml");
     if (std::string text = ReadTail(toml); !text.empty()) report.Add(folder + PathUtf8(toml.filename()), clean(text));
-    std::vector<fs::path> dirs = {f.workdir / "logs"};
-    if (f.exe.parent_path() / "logs" != dirs[0]) dirs.push_back(f.exe.parent_path() / "logs");
+    const std::vector<fs::path> dirs = LogFolders(f);
     // The newest log, then the newest three of real sessions: the launcher's own short runs of a
     // game for its settings list leave logs of a few hundred bytes. Only those are left out: a
     // start that stopped at once (a refused disc, 2026-10-31) is short as well, and it is the log
@@ -318,11 +354,7 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
       const std::vector<fs::path> logs = Newest(dir, ".log", 40);
       size_t taken = 0;
       for (size_t k = 0; k < logs.size() && taken < 4; ++k) {
-        std::error_code ec;
-        if (k > 0 && fs::file_size(logs[k], ec) < 4096 &&
-            ReadTail(logs[k]).find("Settings schema written") != std::string::npos) {
-          continue;
-        }
+        if (k > 0 && SettingsRun(logs[k])) continue;
         report.Add(folder + "logs/" + PathUtf8(logs[k].filename()), clean(ReadTail(logs[k], kLogTail)));
         ++taken;
       }

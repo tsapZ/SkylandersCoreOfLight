@@ -1569,7 +1569,7 @@ void FiguresScreen::Draw(float width, float height) {
         !item && !badge.empty() && !group.starts_with(badge)) {
       group += ", " + badge;
     }
-    if (!f.game.empty()) group += (group.empty() ? "" : ", ") + f.game;
+    if (!f.game.empty() && group != f.game) group += (group.empty() ? "" : ", ") + f.game;  // "SuperChargers, SuperChargers"
     if (f.chests > 1) group = std::to_string(f.chests) + (german_ ? " St\xC3\xBC" "ck, " : " of them, ") + group;
     Text(dl, regular_, 17 * u, {name_x, y}, kDim, Fit(regular_, 17 * u, group, beside));
     y += 32 * u;

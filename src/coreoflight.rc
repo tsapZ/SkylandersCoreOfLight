@@ -10,3 +10,13 @@
 103 RCDATA "..\\assets\\ui\\morpheus284\\option_bar.png"
 104 RCDATA "..\\assets\\ui\\morpheus284\\background.jpg"
 105 RCDATA "..\\assets\\ui\\morpheus284\\border_top.png"
+// The launcher's own symbols (assets/ui/symbols/README.md): kUiSymbol... in textures.h.
+110 RCDATA "..\\assets\\ui\\symbols\\figures.png"
+111 RCDATA "..\\assets\\ui\\symbols\\gem.png"
+112 RCDATA "..\\assets\\ui\\symbols\\together.png"
+113 RCDATA "..\\assets\\ui\\symbols\\cup.png"
+114 RCDATA "..\\assets\\ui\\symbols\\saves.png"
+115 RCDATA "..\\assets\\ui\\symbols\\3ds.png"
+116 RCDATA "..\\assets\\ui\\symbols\\gear.png"
+117 RCDATA "..\\assets\\ui\\symbols\\portal.png"
+118 RCDATA "..\\assets\\ui\\symbols\\nuzlocke.png"

@@ -113,6 +113,7 @@ set(COREOFLIGHT_SOURCES
   src/soul_gems.cpp
   src/ds3_games.cpp
   src/ds3_ui.cpp
+  src/game_modes_ui.cpp
   src/pe_imports.cpp
   src/problem_report.cpp
   src/saves.cpp
@@ -134,6 +135,10 @@ set(COREOFLIGHT_SOURCES
   # The stone portal of the games' portal menu: Dear ImGui is all it needs.
   ${PORTAL_DIR}/src/portal_rex/element_shape.cpp
   ${PORTAL_DIR}/src/portal_rex/stone_portal.cpp
+  # The games' own report writes the same summary (problem_report.cpp).
+  ${PORTAL_DIR}/src/portal/problem_report_text.cpp
+  # The rules of the runs (game_modes_ui.cpp): the same files and words as the games.
+  ${PORTAL_DIR}/src/portal/run_logic.cpp
   ${IMGUI_DIR}/imgui.cpp
   ${IMGUI_DIR}/imgui_draw.cpp
   ${IMGUI_DIR}/imgui_tables.cpp

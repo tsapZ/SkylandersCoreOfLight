@@ -138,7 +138,7 @@ void DrawSky(ImDrawList* dl, float width, float height, float u, bool animate) {
 
 // The title's half width (the logo, or the stone plate without it) and its centre: the window's middle, or
 // left of the profile and the controllers at the top right when the window is narrow.
-constexpr float kLogoHeight = 196;  // the logo's height, in u
+constexpr float kLogoHeight = 152;  // the logo's height, in u (196 until the places under the cards, 2026-12-22)
 float TitlePlateHalf(ImFont* bold, float u) {
   return std::max(kLogoHeight * u * 770.0f / 366.0f * 0.5f, TextWidth(bold, 54 * u, "CORE OF LIGHT") * 0.5f + 64 * u);
 }
@@ -251,6 +251,7 @@ void LauncherUi::ApplyHubSettings() {
   ds3_screen_.Init(regular_, bold_, german_);
   saves_screen_.Init(regular_, bold_, german_);
   coop_screen_.Init(regular_, bold_, german_);
+  modes_screen_.Init(regular_, bold_, german_);
   setup_.Init(regular_, bold_, german_);
 }
 
@@ -1550,7 +1551,9 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
   const ImGuiIO& io = ImGui::GetIO();
   const Profile& p = ActiveProfile();
   const float radius = 30 * u;
-  const std::string label = german_ ? "Profil" : "Profile";
+  // Its game mode when it has one (the owner, 2026-12-22: the mode belongs to the profile, not to one game).
+  const bool on_run = run_kind_ != RunKind::kNormal;
+  const std::string label = on_run ? RunKindName(run_kind_, german_) : german_ ? "Profil" : "Profile";
   const float name_w = std::max(TextWidth(bold_, 24 * u, p.name.c_str()), TextWidth(regular_, 17 * u, label.c_str()));
   const float right = width - 48 * u;
   const ImVec2 c{right - radius, 70 * u};
@@ -1565,8 +1568,8 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
     dl->AddRect({left - 14 * u, c.y - radius - 8 * u}, {right + 8 * u, c.y + radius + 8 * u}, kGold, radius, 0,
                 2.5f * u);
   }
-  Text(dl, regular_, 17 * u, {c.x - radius - 14 * u - TextWidth(regular_, 17 * u, label.c_str()), c.y - 28 * u}, kDim,
-       label.c_str());
+  Text(dl, regular_, 17 * u, {c.x - radius - 14 * u - TextWidth(regular_, 17 * u, label.c_str()), c.y - 28 * u},
+       on_run ? Rgba(214, 180, 255) : kDim, label.c_str());
   Text(dl, bold_, 24 * u, {c.x - radius - 14 * u - TextWidth(bold_, 24 * u, p.name.c_str()), c.y - 6 * u}, kWhite,
        p.name.c_str());
   bool drawn = false;
@@ -1724,6 +1727,7 @@ bool LauncherUi::Draw(float width, float height) {
                        : coop_screen_.is_open()         ? "coop"
                        : achievements_screen_.is_open() ? "achievements"
                        : ds3_screen_.is_open()          ? "3ds"
+                       : modes_screen_.is_open()        ? "modes"
                        : figures_screen_.is_open()      ? "figures"
                        : hub_screen_.is_open() || settings_.is_open() ? "settings"
                                                                       : "launcher";
@@ -1856,12 +1860,16 @@ void LauncherUi::UpdatePictureExport() {
     CountAchievements();
   }
   if (export_process_ || starting_ || install_process_ || import_.running() || NoGameArt()) return;
+  if (wiiu_figures_.running()) return;  // it changes the archives the pictures come from
   for (size_t i = 0; i < found_.size(); ++i) {
     const Found& f = found_[i];
-    if (pictures_tried_[i] || f.exe.empty() || f.disc.load() != DiscState::kMatches) continue;
+    const bool again = pictures_again_ == i;
+    if ((pictures_tried_[i] && !again) || f.exe.empty() || f.disc.load() != DiscState::kMatches) continue;
     std::error_code ec;
-    if (std::filesystem::is_regular_file(PicturesDir(i) / "achievements.txt", ec)) continue;
+    // The game adds the pictures that are missing, so a run after an import costs only its half minute.
+    if (!again && std::filesystem::is_regular_file(PicturesDir(i) / "achievements.txt", ec)) continue;
     pictures_tried_[i] = true;
+    if (again) pictures_again_.reset();
     if (StartPictureExport(i, f, &pictures_process_)) {
       pictures_game_ = i;
       pictures_since_ = ImGui::GetTime();
@@ -2741,29 +2749,150 @@ void LauncherUi::UpdateQueue() {
 // which game is on and how far.
 // "Play together" at the top, left of the controllers (the owner, 2026-12-13: a button on the start screen): two
 // small portals with the link between them, then the name; framed in gold when chosen with the pad. True when clicked.
-bool LauncherUi::DrawCoopButton(float u) {
+std::vector<LauncherUi::Place> LauncherUi::Places() const {
+  std::vector<Place> places{Place::kFigures, Place::kModes};
+  if (coop_available_) places.push_back(Place::kTogether);
+  for (const Place place : {Place::kAchievements, Place::kSaves, Place::k3ds, Place::kSettings}) places.push_back(place);
+  return places;
+}
+
+void LauncherUi::OpenPlace(Place place) {
+  switch (place) {
+    case Place::kFigures:
+      figures_screen_.Configure(hub_.figures_only_mine, hub_.figures_marks, hub_.figures_progress);
+      figures_screen_.Open(FiguresDir(), &found_);
+      break;
+    case Place::kModes:
+      modes_screen_.Open(found_, !running_key_.empty());
+      break;
+    case Place::kTogether:
+      OpenCoop();
+      break;
+    case Place::kAchievements:
+      achievements_screen_.Open(selected_, &found_);
+      break;
+    case Place::kSaves:
+      if (selected_ < found_.size() && !found_[selected_].exe.empty()) {
+        saves_screen_.Open(selected_, found_[selected_].exe, GameBackground(selected_));
+      } else {
+        ShowToast(german_ ? "Dieses Spiel ist noch nicht eingerichtet." : "This game isn't set up yet.", 5.0);
+      }
+      break;
+    case Place::k3ds:
+      ds3_screen_.Open();
+      break;
+    case Place::kSettings:
+      OpenHubSettings(0);
+      break;
+  }
+}
+
+namespace {
+
+// A place's symbol, drawn from lines in a circle of radius `r`.
+void DrawPlaceSign(ImDrawList* dl, int place, ImVec2 c, float r, ImU32 col) {
+  const float line = r * 0.13f;
+  const auto at = [&](float x, float y) { return ImVec2{c.x + x * r, c.y + y * r}; };
+  switch (place) {
+    case 0:  // a figure on its base
+      dl->AddCircle(at(0, -0.62f), r * 0.24f, col, 24, line);
+      dl->PathArcTo(at(0, 0.28f), r * 0.42f, IM_PI, 2 * IM_PI, 20);
+      dl->PathStroke(col, 0, line);
+      dl->AddEllipse(at(0, 0.42f), {r * 0.78f, r * 0.27f}, col, 0, 36, line);
+      dl->PathEllipticalArcTo(at(0, 0.64f), {r * 0.78f, r * 0.27f}, 0, 0, IM_PI, 24);
+      dl->PathStroke(col, 0, line);
+      break;
+    case 1: {  // a gem
+      const ImVec2 gem[] = {at(0, -0.85f), at(0.58f, -0.3f), at(0.58f, 0.3f), at(0, 0.85f), at(-0.58f, 0.3f), at(-0.58f, -0.3f)};
+      dl->AddConvexPolyFilled(gem, 6, IM_COL32(168, 74, 228, 255));
+      dl->AddTriangleFilled(gem[0], gem[5], c, IM_COL32(206, 128, 250, 255));
+      dl->AddTriangleFilled(gem[0], c, gem[1], IM_COL32(186, 98, 240, 255));
+      dl->AddPolyline(gem, 6, col, ImDrawFlags_Closed, line);
+      break;
+    }
+    case 2:  // two players
+      dl->AddCircle(at(-0.32f, -0.36f), r * 0.29f, col, 24, line);
+      dl->PathArcTo(at(-0.32f, 0.62f), r * 0.5f, IM_PI, 2 * IM_PI, 20);
+      dl->PathStroke(col, 0, line);
+      dl->AddCircle(at(0.42f, -0.44f), r * 0.24f, col, 24, line);
+      dl->PathArcTo(at(0.42f, 0.46f), r * 0.44f, -0.42f * IM_PI, 0, 14);
+      dl->PathStroke(col, 0, line);
+      break;
+    case 3: {  // a cup
+      const ImVec2 cup[] = {at(-0.4f, -0.72f), at(0.4f, -0.72f), at(0.36f, -0.12f), at(0.14f, 0.16f), at(-0.14f, 0.16f), at(-0.36f, -0.12f)};
+      dl->AddPolyline(cup, 6, col, ImDrawFlags_Closed, line);
+      dl->PathArcTo(at(-0.42f, -0.4f), r * 0.24f, 0.45f * IM_PI, 1.5f * IM_PI, 14);
+      dl->PathStroke(col, 0, line);
+      dl->PathArcTo(at(0.42f, -0.4f), r * 0.24f, -0.5f * IM_PI, 0.55f * IM_PI, 14);
+      dl->PathStroke(col, 0, line);
+      dl->AddLine(at(0, 0.16f), at(0, 0.6f), col, line);
+      dl->AddLine(at(-0.36f, 0.68f), at(0.36f, 0.68f), col, line);
+      break;
+    }
+    case 4: {  // a disk
+      const ImVec2 disk[] = {at(-0.62f, -0.62f), at(0.4f, -0.62f), at(0.62f, -0.4f), at(0.62f, 0.62f), at(-0.62f, 0.62f)};
+      dl->AddPolyline(disk, 5, col, ImDrawFlags_Closed, line);
+      dl->AddRect(at(-0.32f, -0.62f), at(0.26f, -0.22f), col, 0, 0, line);
+      dl->AddRect(at(-0.36f, 0.14f), at(0.36f, 0.62f), col, 0, 0, line);
+      break;
+    }
+    case 5:  // two screens, one under the other
+      dl->AddRect(at(-0.62f, -0.72f), at(0.62f, 0.0f), col, r * 0.1f, 0, line);
+      dl->AddRect(at(-0.62f, 0.06f), at(0.62f, 0.74f), col, r * 0.1f, 0, line);
+      dl->AddRect(at(-0.26f, 0.2f), at(0.26f, 0.6f), col, 0, 0, line * 0.8f);
+      break;
+    default:  // a cogwheel
+      dl->AddCircle(c, r * 0.5f, col, 32, line);
+      dl->AddCircle(c, r * 0.2f, col, 20, line);
+      for (int i = 0; i < 8; ++i) {
+        const float a = float(i) * IM_PI / 4, x = std::cos(a), y = std::sin(a);
+        dl->AddLine(at(x * 0.52f, y * 0.52f), at(x * 0.78f, y * 0.78f), col, line * 1.5f);
+      }
+      break;
+  }
+}
+
+}  // namespace
+
+int LauncherUi::DrawPlaces(float width, float top, float bottom, float u) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
-  const char* label = german_ ? "Zusammen spielen" : "Play together";
-  const float h = 44 * u, ts = 19 * u, cy = 70 * u;
-  const float w = 72 * u + TextWidth(bold_, ts, label) + 20 * u;
-  const ImVec2 a{badge_left_ - 10 * u - w, cy - h * 0.5f}, b{badge_left_ - 10 * u, cy + h * 0.5f};
-  const bool over = ImGui::IsMouseHoveringRect(a, b);
-  if (over) dl->AddRectFilled({a.x - 4 * u, a.y - 4 * u}, {b.x + 4 * u, b.y + 4 * u}, Rgba(255, 210, 90, 40), h * 0.5f + 4 * u);
-  dl->AddRectFilled(a, b, Rgba(40, 50, 100, 230), h * 0.5f);
-  if (top_focus_ == 2) {
-    dl->AddRect(a, b, kGold, h * 0.5f, 0, 2.5f * u);
-  } else {
-    dl->AddRect(a, b, Rgba(90, 100, 150), h * 0.5f, 0, 1.5f * u);
+  const ImGuiIO& io = ImGui::GetIO();
+  const std::vector<Place> places = Places();
+  static const char* const kNames[][2] = {
+      {"Figuren", "Figures"},     {"Spielmodus", "Game modes"}, {"Zusammen spielen", "Play together"}, {"Erfolge", "Achievements"},
+      {"Spielst\xC3\xA4nde", "Saves"}, {"3DS-Spiele", "3DS games"},  {"Einstellungen", "Settings"}};
+  const float step = std::min(166 * u, (width - 96 * u) / float(places.size()));
+  const float r = std::min(33 * u, (bottom - top - 34 * u) * 0.5f);
+  const float x0 = width * 0.5f - step * float(places.size() - 1) * 0.5f;
+  int hit = -1;
+  for (size_t i = 0; i < places.size(); ++i) {
+    const ImVec2 c{x0 + step * float(i), top + r + 4 * u};
+    const ImVec2 a{c.x - step * 0.48f, top}, b{c.x + step * 0.48f, bottom};
+    const bool over = ImGui::IsMouseHoveringRect(a, b);
+    if (over && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) {
+      place_ = int(i);
+      top_focus_ = -1;
+    }
+    if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) hit = int(i);
+    const bool on = place_ == int(i);
+    if (on) {
+      for (int k = 5; k > 0; --k) dl->AddCircleFilled(c, r + float(k) * 4 * u, Rgba(255, 210, 90, 16), 48);
+    }
+    dl->AddCircleFilled(c, r + 5 * u, Rgba(10, 24, 66, 200), 48);
+    dl->AddCircleFilled(c, r, on ? Rgba(44, 92, 172) : Rgba(28, 62, 128), 48);
+    dl->AddCircle(c, r, on ? kGold : Rgba(95, 146, 216), 48, (on ? 3.2f : 2.4f) * u);
+    if (const ImTextureID symbol = LoadUiTexture(kUiSymbolPlaces + int(places[i]))) {
+      const float half = r * (places[i] == Place::kModes ? 0.86f : 0.60f) * (on ? 1.06f : 1.0f);  // the medallion fills more
+      dl->AddImage(symbol, {c.x - half, c.y - half}, {c.x + half, c.y + half});
+    } else {
+      DrawPlaceSign(dl, int(places[i]), c, r * 0.66f, Rgba(233, 240, 255));
+    }
+    const char* name = kNames[size_t(places[i])][german_ ? 0 : 1];
+    float size = 18 * u;
+    if (const float w = TextWidth(bold_, size, name); w > step - 8 * u) size *= (step - 8 * u) / w;
+    Text(dl, bold_, size, {c.x - TextWidth(bold_, size, name) * 0.5f, c.y + r + 9 * u}, on ? kGold : kWhite, name);
   }
-  const ImVec2 p1{a.x + 22 * u, cy + 2 * u}, p2{a.x + 52 * u, cy + 2 * u};
-  for (int i = 0; i < 3; ++i) {
-    dl->AddCircleFilled({p1.x + (p2.x - p1.x) * (0.3f + 0.2f * float(i)), cy - 9 * u}, 1.8f * u, kGold);
-  }
-  DrawPortalEmblem(dl, p1, 11 * u, Rgba(255, 225, 90), Rgba(150, 100, 20));
-  DrawPortalEmblem(dl, p2, 11 * u, Rgba(120, 155, 210), Rgba(26, 46, 96));
-  Text(dl, bold_, ts, {a.x + 72 * u, cy - ts * 0.58f}, kWhite, label);
-  badge_left_ = a.x - 8 * u;  // DrawUpdateAll keeps left of it
-  return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+  return hit;
 }
 
 void LauncherUi::OpenCoop() {
@@ -3351,6 +3480,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
           const Found& f = found_[sc ? SuperChargersIndex() : ImaginatorsIndex()];
           wiiu_figures_.Start(sc ? WiiuFigures::Game::kSuperChargers : WiiuFigures::Game::kImaginators, chosen, f.rom,
                               f.exe.parent_path(), german_);
+          pictures_again_ = sc ? SuperChargersIndex() : ImaginatorsIndex();
         }
       } else if (folder_browser_.for_figures()) {
         // The Imaginators exe checks the files (figure_import.h); the toast says what came in.
@@ -3457,6 +3587,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     if (profiles_screen_.TakeChanged()) {
       // Another profile: its figures and pictures.
       figures_ = CountFigures();
+      run_kind_ = ActiveRunKind(found_);
       CountAchievements();
       hero_checked_ = -100.0;
     }
@@ -3522,6 +3653,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
       ds3_process_ = true;
       music_.Stop();  // the chosen card's title music would go on behind the game
     }
+    return true;
+  }
+  if (modes_screen_.is_open()) {
+    modes_screen_.Draw(width, height);
+    if (modes_screen_.TakeChanged()) run_kind_ = ActiveRunKind(found_);
     return true;
   }
   if (figures_screen_.is_open()) {
@@ -3722,7 +3858,6 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // and the controllers when the window is narrow): the Skylanders logo from Spyro's Adventure's disc
   // with our banner, or the lettering drawn from shapes without it.
   const bool profile_clicked = DrawProfileBadge(width, u);
-  const bool coop_clicked = coop_available_ && !coop_host_pick_ && DrawCoopButton(u);
   DrawUpdateAll(width, u);  // "Alle aktualisieren", while there are updates
   const float title_cx = TitlePlateCenter(bold_, width, badge_left_, u);
   if (!DrawTitleLogo(dl, bold_, background_art_.empty() ? std::filesystem::path() : background_art_[0], title_cx, u)) {
@@ -3740,7 +3875,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // On a window wider than 16:9 (ultrawide) or a tall one the width alone would make the cards
   // taller than the room between the title plate and the bar at the bottom; there the height
   // decides, the cards keep their shape. Each card's badge reaches below it (the gap in between).
-  const float area_top = 222 * u, area_bottom = height - 142 * u;
+  // Under them the places, but for picking the game to host.
+  const float places_h = coop_host_pick_ ? 0.0f : 122 * u;
+  const float area_top = 180 * u, area_bottom = height - 136 * u - places_h;
   const float row_gap = two_rows ? gap + 26 * u : 0.0f;
   const float room_h = (area_bottom - area_top - row_gap) / (two_rows ? 2.0f : 1.0f);
   if (room_h > 0 && card_h > room_h) {
@@ -3760,10 +3897,26 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // B or down goes back to the cards.
   const bool any_pad = AnyControllerConnected();
   const bool on_top = top_focus_ >= 0;
-  if (on_top) {
-    // Left to right: Play together (2, with the add-on), the controllers (0, with one), the profile (1).
+  const std::vector<Place> places = coop_host_pick_ ? std::vector<Place>() : Places();
+  place_ = std::min(place_, int(places.size()) - 1);
+  const bool on_places = place_ >= 0;
+  if (on_places) {
+    const int count = int(places.size());
+    if (pressed(ImGuiKey_LeftArrow) || pressed(ImGuiKey_GamepadDpadLeft) || pressed(ImGuiKey_GamepadLStickLeft)) {
+      place_ = (place_ + count - 1) % count;
+    }
+    if (pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight)) {
+      place_ = (place_ + 1) % count;
+    }
+    if (up) {
+      place_ = -1;
+    } else if (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_Space, false) ||
+               ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false)) {
+      OpenPlace(places[size_t(place_)]);
+    }
+  } else if (on_top) {
+    // Left to right: the controllers (0, with one), the profile (1).
     std::vector<int> order;
-    if (coop_available_ && !coop_host_pick_) order.push_back(2);
     if (any_pad) order.push_back(0);
     order.push_back(1);
     size_t at = size_t(std::find(order.begin(), order.end(), top_focus_) - order.begin());
@@ -3782,16 +3935,17 @@ bool LauncherUi::DrawScreens(float width, float height) {
         ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false)) {
       if (top_focus_ == 0) {
         OpenHubSettings(kHubControllerPage);
-      } else if (top_focus_ == 2) {
-        OpenCoop();
       } else {
         profiles_screen_.Open(&found_);
       }
     }
   } else if (up && (!two_rows || selected_ < per_row)) {
     top_focus_ = any_pad ? 0 : 1;
+  } else if (down && !places.empty()) {
+    // The place under the chosen card.
+    place_ = n > 1 ? int((selected_ * (places.size() - 1) + (n - 1) / 2) / (n - 1)) : 0;
   }
-  if (n && !on_top && top_focus_ < 0) {
+  if (n && !on_top && !on_places && top_focus_ < 0 && place_ < 0) {
     if (pressed(ImGuiKey_LeftArrow) || pressed(ImGuiKey_GamepadDpadLeft) || pressed(ImGuiKey_GamepadLStickLeft)) {
       selected_ = (selected_ + n - 1) % n;
     }
@@ -3809,7 +3963,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
                          io.MousePos.y < y + card_h;
     if (hovered && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) {
       selected_ = i;
-      top_focus_ = -1;
+      top_focus_ = place_ = -1;
     }
     if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
       if (selected_ == i && coop_host_pick_) {
@@ -3827,12 +3981,15 @@ bool LauncherUi::DrawScreens(float width, float height) {
     // The chosen card looks chosen (lifted, framed, its button shown) only while the focus is on the
     // cards: with the top bar's controller or profile button focused, two things looked selected and
     // it wasn't clear what A presses (#59).
-    const bool card_focused = i == selected_ && top_focus_ < 0;
+    const bool card_focused = i == selected_ && top_focus_ < 0 && place_ < 0;
     const float target = card_focused ? 1.0f : 0.0f;
     lift_[i] = hub_.animations ? lift_[i] + (target - lift_[i]) * std::min(1.0f, io.DeltaTime * 12.0f) : target;
     DrawCard(i, x, y - lift_[i] * 12 * u, card_w, card_h, card_focused);
   }
-  if (!on_top && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_Space, false) ||
+  if (!places.empty()) {
+    if (const int hit = DrawPlaces(width, area_bottom + 14 * u, height - 124 * u, u); hit >= 0) OpenPlace(places[size_t(hit)]);
+  }
+  if (!on_top && !on_places && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_Space, false) ||
                   ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false))) {
     if (coop_host_pick_) {
       HostGame(selected_);
@@ -3868,9 +4025,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
       selected_ < found_.size() && !found_[selected_].exe.empty()) {
     saves_screen_.Open(selected_, found_[selected_].exe, GameBackground(selected_));
   }
-  // L3 / C or the button at the top: play together online (coop_ui.h), when the co-op add-on is installed.
-  if (!coop_host_pick_ && (coop_clicked || ImGui::IsKeyPressed(ImGuiKey_GamepadL3, false) ||
-                          ImGui::IsKeyPressed(ImGuiKey_C, false))) {
+  // L3 / C or its place: play together online (coop_ui.h), when the co-op add-on is installed.
+  if (!coop_host_pick_ && (ImGui::IsKeyPressed(ImGuiKey_GamepadL3, false) || ImGui::IsKeyPressed(ImGuiKey_C, false))) {
     OpenCoop();
   }
   // Back / P: the profiles (profiles_ui.h).
@@ -3927,8 +4083,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
     coop_screen_.OpenTogether(selected_ < found_.size() ? GameBackground(selected_) : std::filesystem::path());
     back = false;
   }
-  if (back && on_top) {  // from the top bar: back to the cards, not quit
-    top_focus_ = -1;
+  if (back && (on_top || on_places)) {  // from the top bar or the places: back to the cards, not quit
+    top_focus_ = place_ = -1;
     back = false;
   }
   const bool quit = back && !import_.running();
@@ -3994,7 +4150,10 @@ bool LauncherUi::DrawScreens(float width, float height) {
     dl->PathStroke(kGold, 0, 2.5f * u);
     Text(dl, regular_, size, {x + 38 * u, y + 7 * u}, kWhite, note.c_str(), wrap);
   }
-  float hx = bar_l + 28 * u;
+  // In the middle, as on the other pages, by the row's width in the last frame.
+  static float hint_width = 0;
+  const float hint_left = std::max(bar_l + 28 * u, (bar_l + bar_r - hint_width) * 0.5f);
+  float hx = hint_left;
   // Smaller when it doesn't fit the bar (handheld mode, a narrow window).
   static HintRowFit hint_row;
   const float hs = hint_row.Size(22 * u);
@@ -4003,7 +4162,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     // Play together > Host: only what picks the game, and a banner over the cards.
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Gastgeber sein" : "Host this game");
     hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
-    hint_row.End(bar_l + 28 * u, hx, bar_r - 28 * u);
+    hint_row.End(hint_left, hx, hint_left + bar_r - bar_l - 56 * u);
     const char* banner = german_ ? "W\xC3\xA4hle das Spiel, das bei dir l\xC3\xA4uft" : "Pick the game you host";
     const float bs = 24 * u, bw = TextWidth(bold_, bs, banner) + 60 * u;
     const ImVec2 ba{(width - bw) * 0.5f, 146 * u}, bb{ba.x + bw, ba.y + 44 * u};
@@ -4011,22 +4170,17 @@ bool LauncherUi::DrawScreens(float width, float height) {
     dl->AddRect(ba, bb, kGold, 22 * u, 0, 2.0f * u);
     Text(dl, bold_, bs, {ba.x + 30 * u, ba.y + (44 * u - bs) * 0.5f - 2 * u}, kGold, banner);
   } else {
-  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Starten" : "Play");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Einstellungen" : "Settings", "Tab");
+  // The places have their own round buttons; their old keys (Start, RB, RT, R3, L3, LB) still work.
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
+            place_ >= 0 || top_focus_ >= 0 ? (german_ ? "\xC3\x96" "ffnen" : "Open") : (german_ ? "Starten" : "Play"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Spiel einstellen" : "Game settings", "Tab");
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Disc einlesen" : "Add a disc", "D");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "Start", Rgba(80, 90, 140), german_ ? "Figuren" : "Figures");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "RB", Rgba(80, 90, 140), german_ ? "Erfolge" : "Achievements");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "RT", Rgba(80, 90, 140), german_ ? "Spielst\xC3\xA4nde" : "Saves");
   hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Profile" : "Profiles", "P");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "R3", Rgba(80, 90, 140), "3DS", "3");
-  if (coop_available_) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "L3", Rgba(80, 90, 140), german_ ? "Zusammen" : "Together", "C");
-  }
-  hx = Hint(dl, bold_, hs, {hx, hy}, "LB", Rgba(80, 90, 140), "Launcher");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
             import_.running() ? (german_ ? "Einlesen abbrechen" : "Stop") : (german_ ? "Beenden" : "Quit"));
-  hint_row.End(bar_l + 28 * u, hx, bar_r - 28 * u);
+  hint_row.End(hint_left, hx, hint_left + bar_r - bar_l - 56 * u);
   }
+  hint_width = hx - hint_left - hs;  // without the gap behind the last one
   // A message in a panel between the title and the cards, over them when it is long; it was plain text across the
   // cards, hardly readable. progress: a bar under the text when 0..1.
   auto DrawNotice = [&](const std::string& text, ImU32 edge, float progress) {
