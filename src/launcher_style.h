@@ -109,6 +109,9 @@ inline void DrawRow(ImDrawList* dl, ImVec2 a, ImVec2 b, bool chosen) {
 void DrawPageTitle(ImDrawList* dl, ImFont* bold, ImFont* regular, float u, const std::string& title,
                    const std::string& sub = {});
 
+// A Skylander's round picture on a small stone portal, in a round place of radius `r`.
+void DrawSkylanderOnPortal(ImDrawList* dl, ImTextureID face, ImVec2 c, float r);
+
 // A question over the page: everything behind it dark, a framed panel from `a` to `b`.
 void DrawQuestionPanel(ImDrawList* dl, float width, float height, ImVec2 a, ImVec2 b, float u);
 

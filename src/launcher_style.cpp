@@ -13,6 +13,7 @@
 #include "imgui_internal.h"
 #include "hints.h"
 #include "textures.h"
+#include "portal_rex/stone_portal.h"
 
 // The shapes of the start screen (moved here from launcher_ui.cpp unchanged, 2026-12-08), for every screen.
 
@@ -184,6 +185,14 @@ constexpr float kTopV = 0.42f, kBottomV = 0.80f;  // where its stretchable middl
 // 2026-11-20).
 constexpr float kLightU0 = 0.425f, kLightU1 = 0.575f, kLightV0 = 0.898f, kLightV1 = 0.985f;
 }  // namespace
+
+void DrawSkylanderOnPortal(ImDrawList* dl, ImTextureID face, ImVec2 c, float r) {
+  const ImVec2 p{c.x, c.y + r * 0.50f};
+  const ImU32 light = IM_COL32(150, 214, 255, 255);
+  skylanders::menu_draw::DrawStonePortal(dl, p, r * 0.80f, light, false, skylanders::portal::Element::kNone, true);
+  DrawRoundPicture(dl, face, {c.x, c.y - r * 0.18f}, r * 0.66f, IM_COL32_WHITE);
+  skylanders::menu_draw::DrawStonePortal(dl, p, r * 0.80f, light, true, skylanders::portal::Element::kNone, true);
+}
 
 float StoneCard::BottomY(float v) const { return b.y - bottom_h + (v - kBottomV) / (1.0f - kBottomV) * bottom_h; }
 

@@ -2886,11 +2886,7 @@ bool LauncherUi::DrawFiguresPlace(ImDrawList* dl, ImVec2 c, float r) {
   if (file.empty() && size_t(selected_) < hero_pictures_.size()) file = hero_pictures_[size_t(selected_)];
   const ImTextureID face = file.empty() ? ImTextureID{} : LoadTexture(file);
   if (!face) return false;
-  const ImVec2 p{c.x, c.y + r * 0.50f};
-  const ImU32 light = Rgba(150, 214, 255);
-  skylanders::menu_draw::DrawStonePortal(dl, p, r * 0.80f, light, false, skylanders::portal::Element::kNone, true);
-  DrawRoundPicture(dl, face, {c.x, c.y - r * 0.18f}, r * 0.66f, kWhite);
-  skylanders::menu_draw::DrawStonePortal(dl, p, r * 0.80f, light, true, skylanders::portal::Element::kNone, true);
+  DrawSkylanderOnPortal(dl, face, c, r);
   return true;
 }
 

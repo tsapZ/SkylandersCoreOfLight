@@ -13,6 +13,7 @@
 #include "hints.h"
 #include "hub_log.h"
 #include "imgui.h"
+#include "launcher_style.h"
 #include "nxe_art.h"
 #include "portal/run_logic.h"
 #include "profiles.h"
@@ -129,6 +130,23 @@ void DrawKindSign(ImDrawList* dl, RunKind kind, ImVec2 c, float r, ImU32 col) {
   const int symbol = kind == RunKind::kSoulGems   ? kUiSymbolGem
                      : kind == RunKind::kNuzlocke ? kUiSymbolNuzlocke
                                                   : kUiSymbolPortal;
+  // The normal game: the portal with the Skylander played last, as the start screen's Figures place.
+  if (kind == RunKind::kNormal) {
+    static std::filesystem::path last;
+    static double looked = -100;
+    if (ImGui::GetTime() > looked + 10.0) {
+      looked = ImGui::GetTime();
+      last = LastPlayedPicture();
+    }
+    const ImTextureID ring = LoadUiTexture(kUiStoneRing), face = last.empty() ? ImTextureID{} : LoadTexture(last);
+    if (ring && face) {
+      const float in = r * 1.06f, o = in * 1.2f;
+      dl->AddCircleFilled(c, in, Rgba(24, 44, 88), 48);
+      DrawSkylanderOnPortal(dl, face, c, in);
+      dl->AddImage(ring, {c.x - o, c.y - o}, {c.x + o, c.y + o});
+      return;
+    }
+  }
   if (const ImTextureID texture = LoadUiTexture(symbol)) {
     const float half = r * 1.4f;
     dl->AddImage(texture, {c.x - half, c.y - half}, {c.x + half, c.y + half});
