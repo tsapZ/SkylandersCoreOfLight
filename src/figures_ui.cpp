@@ -406,6 +406,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
     f.id = sp::ReadFigureId(*data);
     f.variant = sp::ReadFigureVariant(*data);
     f.file = it->path();
+    f.uid = uint32_t((*data)[0]) | (uint32_t((*data)[1]) << 8) | (uint32_t((*data)[2]) << 16) | (uint32_t((*data)[3]) << 24);
     f.owned = true;
     f.stats = sp::ParseFigureStats(*data);
     f.trap = sp::ReadTrapVillain(*data);
@@ -545,6 +546,21 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   };
   std::stable_sort(owned_.begin(), owned_.end(), [&](const Figure& a, const Figure& b) {
     return std::make_pair(game_index(a.game), a.name) < std::make_pair(game_index(b.game), b.name);
+  });
+  // The mystery chests of one kind share a card with their number, as in the games' portal menu (Core of Light #290: a
+  // collection has dozens of each). Two files of one serial number are copies of one chest.
+  std::map<uint16_t, std::set<uint32_t>> chest_numbers;
+  for (const Figure& f : owned_) {
+    if (f.id == sp::kChestId && !f.file.empty()) chest_numbers[f.variant].insert(f.uid);
+  }
+  std::set<uint16_t> chest_cards;
+  std::erase_if(owned_, [&](Figure& f) {
+    const auto numbers = f.id == sp::kChestId ? chest_numbers.find(f.variant) : chest_numbers.end();
+    if (numbers == chest_numbers.end()) return false;
+    if (!chest_cards.insert(f.variant).second) return true;
+    f.chests = int(numbers->second.size());
+    f.name = sp::ChestCardName(std::move(f.name));
+    return false;
   });
   for (const sp::SkylanderInfo& info : sp::AllSkylanders()) {
     if (info.category == "Unreleased") continue;
@@ -1334,12 +1350,13 @@ void FiguresScreen::Draw(float width, float height) {
       if (!by_element) {
         const float ts = 15 * u;
         // A name that is too long goes on in a second line, from the last space that fits.
-        std::string first = f.name, second;
+        const std::string label = f.chests > 1 ? f.name + " x" + std::to_string(f.chests) : f.name;
+        std::string first = label, second;
         while (TextWidth(bold_, ts, first) > step - 8 * u) {
           const size_t space = first.rfind(' ');
           if (space == std::string::npos || space == 0) break;
           first.resize(space);
-          second = f.name.substr(space + 1);
+          second = label.substr(space + 1);
         }
         float line = at.y + r + 9 * u;
         for (const std::string& part : {first, second}) {
@@ -1466,6 +1483,7 @@ void FiguresScreen::Draw(float width, float height) {
       group += ", " + badge;
     }
     if (!f.game.empty()) group += (group.empty() ? "" : ", ") + f.game;
+    if (f.chests > 1) group = std::to_string(f.chests) + (german_ ? " St\xC3\xBC" "ck, " : " of them, ") + group;
     Text(dl, regular_, 17 * u, {name_x, y}, kDim, Fit(regular_, 17 * u, group, beside));
     y += 32 * u;
     // The Soul Gem of its character: found and in which game, or not found yet.
