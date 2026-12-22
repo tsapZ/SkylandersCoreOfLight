@@ -1583,7 +1583,7 @@ void FiguresScreen::Draw(float width, float height) {
     const auto pale = [](float v) { return 0.35f + 0.65f * v; };
     const ImU32 light =
         item ? Rgba(168, 226, 255) : ImGui::ColorConvertFloat4ToU32({pale(ec.x), pale(ec.y), pale(ec.z), 1});
-    skylanders::menu_draw::DrawStonePortal(dl, portal, pr, light, false);
+    skylanders::menu_draw::DrawStonePortal(dl, portal, pr, light, false, f.element);
     const float big = pr * 0.615f;
     const ImVec2 face{cx, portal.y + pr * 0.05f - big};
     for (int i = 5; i >= 1; --i) dl->AddCircleFilled(face, big + 4 * u * float(i), (light & 0x00FFFFFF) | (13u << 24), 64);

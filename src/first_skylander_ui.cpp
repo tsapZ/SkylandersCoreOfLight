@@ -258,7 +258,9 @@ void FirstSkylanderScreen::DrawChoice(ImDrawList* dl, int index, float width, fl
   const float r = std::min(150 * u, step * 0.40f) * (mine ? 1 + 0.35f * go : on ? 1.05f : 1.0f);
   const ImVec2 c{x, height * 0.60f};
   if (x < -2 * r || x > width + 2 * r) return;
-  skylanders::menu_draw::DrawStonePortal(dl, c, r, look.light, false, sp::Element::kNone, !animations_);
+  // The chosen one's symbol comes to the front, where it can be seen to glow.
+  const sp::Element lit = mine || on ? choice.element : sp::Element::kNone;
+  skylanders::menu_draw::DrawStonePortal(dl, c, r, look.light, false, lit, !animations_);
 
   const float flash = Span(t, 1.3f, 1.5f) * (1 - Span(t, 1.5f, 2.2f));
   const float big = r * 0.66f;
@@ -295,7 +297,7 @@ void FirstSkylanderScreen::DrawChoice(ImDrawList* dl, int index, float width, fl
       skylanders::menu_draw::DrawElementShape(dl, f, size * 0.62f, choice.element, kWhite, look.face, look.light);
     }
   }
-  skylanders::menu_draw::DrawStonePortal(dl, c, r, look.light, true, mine || on ? choice.element : sp::Element::kNone, !animations_);
+  skylanders::menu_draw::DrawStonePortal(dl, c, r, look.light, true, lit, !animations_);
   if (chosen_ < 0) {
     Centred(dl, bold_, 27 * u, {c.x, c.y + r * skylanders::menu_draw::kStonePortalBelow + 12 * u}, on ? kGold : kWhite,
             german_ ? look.de : look.en);

@@ -117,8 +117,8 @@ const char* KindText(RunKind kind, bool german) {
       return german ? "Erst die Starter. Seelensteine und geschaffte Level bringen neue Skylanders."
                     : "Starters first. Soul Gems and finished levels bring new Skylanders.";
     case RunKind::kNuzlocke:
-      return german ? "Am Anfang einer aus drei Packs. Wer f\xC3\xA4llt, ist f\xC3\xBCr den ganzen Durchlauf weg."
-                    : "One out of three packs at first. A Skylander that falls is gone for the whole run.";
+      return german ? "Am Anfang w\xC3\xA4hlst du eins von drei Elementen. Wer f\xC3\xA4llt, ist f\xC3\xBCr den ganzen Durchlauf weg."
+                    : "You start with one of three elements. A Skylander that falls is gone for the whole run.";
     default:
       return german ? "Alle Figuren sind von Anfang an da." : "Every figure is there from the start.";
   }
@@ -303,7 +303,7 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
   }
   if (kind_ == RunKind::kNuzlocke) {
     const std::string times = values_.at("run_redraw");
-    rows.push_back({"run_redraw", german_ ? "Die drei Packs neu ziehen" : "Draw the three packs again",
+    rows.push_back({"run_redraw", german_ ? "Die drei Elemente neu ziehen" : "Draw the three elements again",
                     times == "0" ? (german_ ? "Nie" : "Never") : times + "x"});
   }
   const std::string team = values_.at("run_team_size");
