@@ -48,6 +48,6 @@ by itself. More looks better in fast scenes, but needs that much upload.
 - **The video encoder is busy:** the host's graphics card sends the picture. A recording program (OBS for example) can
   take its encoder; close it and invite again.
 - **Choppy picture:** choose a lower picture quality, and use a cable instead of Wi-Fi if you can.
-- **Report it:** *Report a problem* in the launcher, on both PCs if possible. The report says how the connection ran
+- **Report it:** *Report a problem* in the launcher, on one of the two PCs: it holds the numbers of both sides. The report says how the connection ran
   (ping, picture, losses, why it ended). That part has no names, IP addresses, codes or figure names in it.
   Send it in an [issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues) or on Discord, whichever you prefer.

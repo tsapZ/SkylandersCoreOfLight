@@ -38,6 +38,16 @@ int main() {
   Is("ENDED the host ended the session", "ENDED the host ended the session");
   Is("ENDED connection failed", "ENDED connection failed");
 
+  Is("LIVE fps=59 kbps=950 ping=41.5 decode=2.2 screen=9.1 gap=140 lost=3 picture=1920x1080",
+     "LIVE fps=59 kbps=950 ping=41.5 decode=2.2 screen=9.1 gap=140 lost=3 picture=1920x1080");
+  // The other side's lines, by the same rules.
+  Is("OTHER LIVE fps=12 name=Maxmustermann", "OTHER LIVE fps=12");
+  Is("OTHER CONNECTED 16 host:192.0.2.17:65167", "OTHER CONNECTED host");
+  Is("OTHER PEER 416 0 4d61786d75737465726d616e6e", "");
+  Is("OTHER Maxmustermann", "");
+  Is("OTHER OTHER LIVE fps=12", "");
+  Is("OTHER ", "");
+
   // What never goes along.
   Is("CONNECTED 16 host:192.0.2.17:65167 srflx:203.0.113.9:50000", "CONNECTED host srflx");
   Is("CONNECTED 16 prflx:[2001:db8::17]:65167 relay:203.0.113.9:50000", "CONNECTED prflx relay");

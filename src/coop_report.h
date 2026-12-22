@@ -34,8 +34,16 @@ inline bool CoopReportNumber(std::string_view v) {
   return digits > 0;
 }
 
-// The line for the log, empty when nothing of it may go there.
+// The line for the log, empty when nothing of it may go there. The add-on has the same rules (its src/session_line.h):
+// change both together.
 inline std::string CoopReportLine(std::string_view line) {
+  // "OTHER <line>": what the other side's add-on said, so one player's report holds both. Not to be trusted: the same
+  // rules, once more.
+  if (line.starts_with("OTHER ")) {
+    if (line.substr(6).starts_with("OTHER")) return {};
+    const std::string kept = CoopReportLine(line.substr(6));
+    return kept.empty() ? kept : "OTHER " + kept;
+  }
   const size_t space = line.find(' ');
   const std::string_view tag = line.substr(0, space);
   const std::string_view rest = space == std::string_view::npos ? std::string_view{} : line.substr(space + 1);
@@ -43,14 +51,15 @@ inline std::string CoopReportLine(std::string_view line) {
 
   // Numbers: "key=value" words with a known key.
   static constexpr std::string_view kNumbers[] = {"CHECK", "RATE", "RATECTL", "RTT", "VIDEO", "LOOP",
-                                                  "CAPTURED", "AUDIO", "GUEST", "TUNING"};
+                                                  "CAPTURED", "AUDIO", "GUEST", "TUNING", "LIVE"};
   static constexpr std::string_view kKeys[] = {
       "rtt", "shown", "latency", "kbps", "start", "t", "target", "from", "queue", "frame_loss", "packet_loss",
       "arrived_kbps", "changes", "min", "mean", "last", "n", "got", "median", "p95", "max", "frames", "sent",
       "encode_median", "decode_median", "latency_median", "latency_p95", "latency_max", "keyframes", "send", "transit",
       "tick_late_median", "tick_late_p95", "ping_max", "picture_max", "lock_max", "encode_max", "send_max", "slow",
       "arrived", "replaced", "callback_max", "heard", "decoded", "sound", "first", "no_channel", "drops", "lost",
-      "nacked", "resent", "profile"};
+      "nacked", "resent", "profile", "fps", "ping", "decode", "screen", "gap",
+      "picture", "jitter"};
   if (std::find(std::begin(kNumbers), std::end(kNumbers), tag) != std::end(kNumbers)) {
     std::string out;
     size_t at = 0;
