@@ -351,7 +351,9 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   std::set<std::pair<uint16_t, uint16_t>> have;
   // The games' copies of a real toy before they write to it (Figures\real): not a figure file of
   // its own to put on, but the toy is the player's, so it counts as owned (TrapTeamRecomp #22).
-  std::map<std::pair<uint16_t, uint16_t>, fs::path> real_toys;
+  // Creation crystals by their number too: each holds an Imaginator of its own, and three of one shape were one card
+  // (auraoflucario991 on Discord, 2026-12-22). 0 for every other toy.
+  std::map<std::tuple<uint16_t, uint16_t, uint32_t>, fs::path> real_toys;
   // A real Spyro's Adventure chase toy's copy renamed to its chase name ("Red Drill Sergeant <uid>.dump", Core of
   // Light #219; the games then keep that copy and name): owns the chase figure's card, not its base's.
   std::map<const sp::SkylanderInfo*, fs::path> real_twins;
@@ -488,19 +490,34 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
     if (c.twin && chase_toys.insert(c.uid).second) real_twins.emplace(c.twin, c.file);
   }
   for (const RealCopy& c : real_copies) {
-    if (!chase_toys.contains(c.uid)) real_toys.emplace(std::pair{c.id, c.variant}, c.file);
+    if (chase_toys.contains(c.uid)) continue;
+    const sp::SkylanderInfo* info = sp::FindSkylander(c.id, c.variant);
+    const bool crystal = info && info->category == "Creation Crystals";
+    real_toys.emplace(std::tuple{c.id, c.variant, crystal ? c.uid : 0u}, c.file);
   }
   for (const auto& [key, copy] : real_toys) {
-    const sp::SkylanderInfo* info = sp::FindSkylander(key.first, key.second);
+    const auto [toy_id, toy_variant, toy_number] = key;  // the number only of a crystal
+    const sp::SkylanderInfo* info = sp::FindSkylander(toy_id, toy_variant);
     if (!info) continue;
     // The catalog's version of it, as for the files above.
     const std::pair<uint16_t, uint16_t> plain{info->id, info->variant};
-    if (have.contains(plain) || marked_.contains(plain)) continue;
+    if (toy_number) {
+      // Its own dump in the folder already is its card; another crystal's isn't.
+      const uint32_t number = toy_number;
+      if (std::any_of(owned_.begin(), owned_.end(), [&](const Figure& mine) {
+            return mine.uid == number && mine.id == plain.first;
+          })) {
+        continue;
+      }
+    } else if (have.contains(plain) || marked_.contains(plain)) {
+      continue;
+    }
     const auto data = sp::LoadFigureFile(copy);
     if (!data) continue;
     Figure f;
     f.id = plain.first;
     f.variant = plain.second;
+    f.uid = toy_number;
     f.owned = true;
     f.stats = sp::ParseFigureStats(*data);
     f.trap = sp::ReadTrapVillain(*data);
@@ -584,6 +601,18 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
       }
     };
     pick(f);
+    // The player's crystals of this kind: a card each, under the Imaginator's name (their card stood for the one played
+    // furthest). Two files of one number are copies of one crystal.
+    if (info.category == "Creation Crystals") {
+      std::set<uint32_t> numbers;
+      for (const Figure& mine : owned_) {
+        if (mine.id != f.id || mine.variant != f.variant || mine.marked || !numbers.insert(mine.uid).second) continue;
+        Figure card = mine;
+        card.another = numbers.size() > 1;
+        catalog_.push_back(std::move(card));
+      }
+      if (!numbers.empty()) continue;
+    }
     const Figure base = f;
     catalog_.push_back(std::move(f));
     // Its chase figures after it, like the portal menu's versions (Core of Light #195): Spyro's Adventure's always,
@@ -1211,6 +1240,7 @@ void FiguresScreen::Draw(float width, float height) {
                                   [&](const sp::SkylanderInfo& t) { return &t == f.twin; })) {
           continue;
         }
+        if (f.another) continue;
         if (kind >= 0 && f.game != kGames[kind]) continue;
         if (kind == kTabFavourites && !IsFavourite(f)) continue;
         ++total;

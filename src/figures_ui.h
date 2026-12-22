@@ -67,6 +67,9 @@ class FiguresScreen {
     std::optional<skylanders::portal::TrapContents> trap;  // a Trap Team trap: the villain inside
     std::filesystem::path file;
     uint32_t uid = 0;  // the toy's serial number, the data's first four bytes
+    // One more creation crystal of a kind that has a card already (each holds an Imaginator of its own): a card of its
+    // own, but not part of the collection's count.
+    bool another = false;
     int chests = 1;    // a card for this many mystery chests of one kind (Core of Light #290); `file` is one of them
     // Ever played: its data has play time, XP, gold or a last played date (#15: a figure that
     // never was is shown slightly greyed, real or made with the emulated portal alike).
