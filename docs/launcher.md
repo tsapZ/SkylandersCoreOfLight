@@ -309,12 +309,14 @@ exe and gets out of the way while the game runs; no game needs it.
   column, and the chosen figure stands in a stone portal at the right with its details below. Under
   the game tabs a second row (LT / RT, PageUp / PageDown or a click) has the kinds the tab has:
   "Skylander", "Kristalle" (Imaginators' creation crystals), "Fahrzeuge" (SuperChargers' and
-  Imaginators' vehicles) and "Fallen" (Trap Team's traps, by the element they are made for); it is
-  left out with only one. A kind goes by the toy's number: the never released ones are under one
+  Imaginators' vehicles), "Fallen" (Trap Team's traps, by the element they are made for) and
+  "Magische Objekte" (the magic items and adventure packs, in rows with their names); it is
+  left out with only one. Imaginators' mystery chests of one kind share a card with their number. A Skylander
+  has **one card for all its versions** ("x3" on it, 2026-12-22, tne5 on Discord, as in the games' portal menu): it
+  shows the owner's version played most, A opens the versions, B goes back to the card. A kind goes by the toy's number: the never released ones are under one
   category of their own. The details put their rows closer and leave the hat's picture out when they
   wouldn't fit (with a hat they ran over the hints); traps and magic items have no level or gold
-  there. The last tab, **"Magische Objekte"**, has the magic
-  items and adventure packs of every game, by game, and the Skylander tabs leave them out. X
+  there. X
   switches to every Skylander of a game, the
   owner's marked ("11 von 54 dabei"), each with the progress of the owner's figure. Y on a
   Skylander without a file marks it **"Hab ich"** (I own it: on the shelf, not as a file); it then

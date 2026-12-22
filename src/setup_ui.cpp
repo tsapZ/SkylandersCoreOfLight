@@ -264,14 +264,6 @@ void SetupScreen::AddDisc(const std::filesystem::path& disc) {
   nearby_ = true;
 }
 
-uint64_t SetupScreen::NeededBytes() const {
-  uint64_t bytes = 0;
-  for (const Row& r : rows_) {
-    if (r.chosen) bytes += r.bytes + kInstallBytes;
-  }
-  return bytes ? bytes + kSpareBytes : 0;
-}
-
 void SetupScreen::Draw(float width, float height, const Launcher& launcher) {
   ImGui::SetNextWindowPos({0, 0});
   ImGui::SetNextWindowSize({width, height});
@@ -460,20 +452,31 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
       Text(dl, regular_, 20 * u, {sx, y + 17 * u}, col, FitStart(regular_, 20 * u, state, right - sx - 18 * u));
     }
   }
-  // The room the chosen ones need, and what is free where they go.
-  const uint64_t needed = NeededBytes();
-  std::optional<uint64_t> free;
-  std::string drive;
+  // The room the chosen ones need, and what is free where they go. A game that is installed already stays in its folder,
+  // which can be on another drive than the games folder: counted per drive, shown is the first one without the room.
+  struct Drive {
+    std::string name;
+    uint64_t needed = 0;
+    std::optional<uint64_t> free;
+    bool Room() const { return !free || *free >= needed; }
+  };
+  std::vector<Drive> drives;
   for (size_t i = 0; i < rows_.size(); ++i) {
     if (!rows_[i].chosen) continue;
     const fs::path folder = launcher.found && i < launcher.found->size() && !(*launcher.found)[i].exe.empty()
                                 ? (*launcher.found)[i].exe.parent_path()
                                 : GamesFolder();
-    free = FreeBytes(folder);
-    drive = Utf8(folder.root_name());
-    break;
+    const std::string name = Utf8(folder.root_name());
+    auto it = std::find_if(drives.begin(), drives.end(), [&](const Drive& d) { return d.name == name; });
+    if (it == drives.end()) it = drives.insert(drives.end(), Drive{name, kSpareBytes, FreeBytes(folder)});
+    it->needed += rows_[i].bytes + kInstallBytes;
   }
-  const bool room = !needed || !free || *free >= needed;
+  const auto full = std::find_if(drives.begin(), drives.end(), [](const Drive& d) { return !d.Room(); });
+  const bool room = full == drives.end();
+  const Drive shown = !room ? *full : drives.empty() ? Drive{} : drives.front();
+  const uint64_t needed = shown.needed;
+  const std::optional<uint64_t> free = shown.free;
+  const std::string& drive = shown.name;
   {
     const float y = top + n * (row_h + 4 * u);
     const bool on = selected_ == n;

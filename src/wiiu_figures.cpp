@@ -700,7 +700,19 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
       code = RunPython(args, std::ref(out));
     }
     if (code != 0) {
-      const std::string why = LastLine(out);
+      std::string why = LastLine(out);
+      // The converter reads some of the game's archives through others: with only a part of the game's files in the
+      // folder it stops on a nonsense offset or a missing file (Core of Light #273, a player who had left files out to
+      // save space).
+      for (const char* sign : {"struct.error", "FileNotFoundError", "KeyError"}) {
+        if (code < 0 || why.find(sign) == std::string::npos) continue;
+        HubWarn("Wii U figures: " + why);
+        why = german ? "In deinem Wii-U-Spiel fehlen wohl Dateien. Nimm das ganze Spiel, am einfachsten die .wua so, wie sie ist. (" +
+                           why + ")"
+                     : "Your Wii U game seems to be missing files. Use the complete game, the easiest is the .wua as it is. (" +
+                           why + ")";
+        break;
+      }
       // A stop half way is undone by the take-out button: the tool wrote its manifest before each change.
       return end((german ? "Das ging nicht: " : "That didn't work: ") +
                  (code == -2   ? std::string(german ? "Der Konverter wurde beendet (zu wenig Speicher?)."

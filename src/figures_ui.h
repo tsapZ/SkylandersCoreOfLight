@@ -66,13 +66,24 @@ class FiguresScreen {
     std::optional<skylanders::portal::FigureStats> stats;
     std::optional<skylanders::portal::TrapContents> trap;  // a Trap Team trap: the villain inside
     std::filesystem::path file;
+    uint32_t uid = 0;  // the toy's serial number, the data's first four bytes
+    int chests = 1;    // a card for this many mystery chests of one kind (Core of Light #290); `file` is one of them
     // Ever played: its data has play time, XP, gold or a last played date (#15: a figure that
     // never was is shown slightly greyed, real or made with the emulated portal alike).
     bool played() const {
       return stats && (stats->play_seconds || stats->xp || stats->gold || stats->last_played);
     }
   };
-  std::vector<const Figure*> Shown() const;
+  // The tab's figures: one per Skylander for its versions (`cards`), or every one of them; with a Skylander's versions
+  // open (versions_of_) only those.
+  std::vector<const Figure*> Shown(bool cards = true) const;
+  // How many versions the tab has of this card's Skylander.
+  int VersionsOf(const Figure& f, const std::vector<const Figure*>& all) const;
+  // Chooses the first shown figure `is` says yes to; with its card's versions closed, the card it is on.
+  template <typename Is>
+  void Select(Is is);
+  // From a Skylander's versions back to the cards, its own chosen.
+  void CloseVersions();
   // A character's Soul Gem in one game, over all of the profile's saves there: found in one of them, only "one of
   // two" known (soul_gem_view.h), or not found yet. By FavouriteName, so every version of the character has it.
   enum class GemState { kMissing, kMaybe, kFound };
@@ -94,8 +105,8 @@ class FiguresScreen {
   std::vector<Figure> owned_;    // one per figure file
   std::vector<Figure> catalog_;  // every released Skylander, marked if owned
   // The tab: one of the kinds below, or a game's index in kGames. Tabs() lists the ones there are,
-  // in their order: every game, the favourites (once there is one), each game, the magic items.
-  static constexpr int kTabEvery = -1, kTabFavourites = -2, kTabItems = -3;
+  // in their order: every game, the favourites (once there is one), each game.
+  static constexpr int kTabEvery = -1, kTabFavourites = -2;
   int tab_ = kTabEvery;
   std::vector<int> Tabs() const;
   bool marks_enabled_ = true;    // "I own it" marks (hub_settings.h)
@@ -103,13 +114,15 @@ class FiguresScreen {
   HintBar hint_bar_;             // the hints at the bottom
   bool all_ = false;             // every Skylander of the game, not only the owner's
   int selected_ = 0;
+  // The Skylander whose versions are open (its FavouriteName; empty: none).
+  std::string versions_of_;
   // Which of the tab's figures the columns show (one column per element, as in the games' portal menu): 0 the
   // Skylanders, or one of the kinds below, which stay on their own.
   int kind_ = 0;
-  static constexpr int kKindCrystals = -1, kKindVehicles = -2, kKindTraps = -3;
+  static constexpr int kKindCrystals = -1, kKindVehicles = -2, kKindTraps = -3, kKindItems = -4;
   // A figure's kind: one of the kinds above, or 0 for a character.
   static int KindOf(const Figure& f);
-  // The kinds the current tab has; none for the favourites and the magic items, which are shown together.
+  // The kinds the current tab has; none for the favourites, which are shown together. The magic items (and adventure packs) stand in rows with their names.
   std::vector<int> Kinds() const;
   // A figure's round portrait: the games' picture of it on its element's colour, `grey` the picture's brightness.
   void DrawFace(ImDrawList* dl, ImVec2 c, float r, const Figure& f, int grey, int alpha);
