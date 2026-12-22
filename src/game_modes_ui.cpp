@@ -244,6 +244,12 @@ void GameModesScreen::ReadRun() {
     standing_ = line;
     for (size_t i = 0; i < fallen.size(); ++i) {
       standing_ += (i ? ", " : german_ ? "\nGefallen: " : "\nFallen: ") + fallen[i];
+      // Where and at which level, as the portal menu says it (a run from before that was kept has neither).
+      const logic::Grave grave = logic::GraveOf(run, fallen[i]);
+      const std::string level = grave.level ? "Level " + std::to_string(grave.level) : std::string();
+      if (!grave.place.empty() || !level.empty()) {
+        standing_ += " (" + grave.place + (grave.place.empty() || level.empty() ? "" : ", ") + level + ")";
+      }
     }
   } else {
     std::snprintf(line, sizeof(line),
