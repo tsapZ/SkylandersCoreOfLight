@@ -865,7 +865,20 @@ fs::path FigurePicture(uint16_t id, uint16_t variant, const std::string& game) {
 fs::path LastPlayedPicture() {
   // The portal menu's list (portal_menu.cpp RecentFile): a line per entry, newest first, its files parted by |. A figure's file
   // has its catalogue name unless the player renamed it; those are passed over.
-  std::ifstream in(FiguresDir() / "portal_menu_recent_p1.txt");
+  // Each game has its own list ("portal_menu_recent_p1_Giants.txt"), the one without a name is from before that: the newest.
+  fs::path list;
+  fs::file_time_type newest{};
+  std::error_code ec;
+  for (size_t i = 0; i <= kGames.size(); ++i) {
+    const std::string game = i < kGames.size() ? std::string("_") + kGames[i].name_en : std::string();
+    const fs::path file = FiguresDir() / PathFromUtf8("portal_menu_recent_p1" + game + ".txt");
+    const fs::file_time_type time = fs::last_write_time(file, ec);
+    if (!ec && (list.empty() || time > newest)) {
+      list = file;
+      newest = time;
+    }
+  }
+  std::ifstream in(list);
   std::string line;
   for (int i = 0; i < 12 && std::getline(in, line); ++i) {
     if (!line.empty() && line.back() == '\r') line.pop_back();
