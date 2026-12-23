@@ -2264,7 +2264,9 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
   if (pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight)) {
     if (cols > 1 && group_at_ < rows) group_at_ = std::min(group_at_ + rows, n - 1);
   }
-  const float row = 38 * u, pw = std::min((cols > 1 ? 860 : 560) * u, width - 96 * u), ph = 160 * u + row * float(rows);
+  // Every game's twelve rows still leave room above the hints.
+  const float row = (rows > 10 ? 35 : 38) * u, pw = std::min((cols > 1 ? 860 : 560) * u, width - 96 * u);
+  const float ph = 144 * u + row * float(rows);
   const ImVec2 a{(width - pw) * 0.5f, std::max(20 * u, (height - ph) * 0.5f - 20 * u)};
   DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
   const float x = a.x + 28 * u, w = pw - 56 * u;
@@ -2313,7 +2315,7 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
     marked += g.marked;
   }
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    Text(dl, bold_, 18 * u, {x, a.y + ph - 44 * u}, Rgba(110, 220, 110), Fit(bold_, 18 * u, message_, w));
+    Text(dl, bold_, 18 * u, {x, a.y + ph - 38 * u}, Rgba(110, 220, 110), Fit(bold_, 18 * u, message_, w));
   }
   // X: all of the chosen groups that are still missing; Y: the marks of the chosen groups back (figures with a file stay).
   const bool mark = missing && (once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X));
