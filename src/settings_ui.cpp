@@ -73,8 +73,10 @@ bool DrawResolutionExample(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, flo
     const float u0 = float((tile - 1) % 2) * 0.5f, v0 = float((tile - 1) / 2) * 0.5f, mid = (a.x + b.x) * 0.5f;
     // Half a pixel in from the next tile.
     const float in_u = 0.5f / 1280.0f, in_v = 0.5f / 604.0f;
+    // A lower field shows the picture's upper part, not a squeezed one.
+    const float part = std::min(1.0f, (b.y - a.y) / ((b.x - a.x) * 302.0f / 640.0f));
     dl->AddImageRounded(sheet, {right ? mid : a.x, a.y}, {right ? b.x : mid, b.y}, {u0 + (right ? 0.25f : in_u), v0 + in_v},
-                        {u0 + (right ? 0.5f - in_u : 0.25f), v0 + 0.5f - in_v}, IM_COL32_WHITE, 10 * u,
+                        {u0 + (right ? 0.5f - in_u : 0.25f), v0 + 0.5f * part - in_v}, IM_COL32_WHITE, 10 * u,
                         right ? ImDrawFlags_RoundCornersRight : ImDrawFlags_RoundCornersLeft);
   };
   half(1, false);
@@ -556,10 +558,12 @@ void SettingsScreen::Draw(float width, float height) {
   const auto heading_above = [&](int i) {
     return edit_->headings ? look::HeadingAbove(size_t(i), size_t(n), row_look) : look::kNoHeading;
   };
-  // Room for all the page's headings, so the number of rows shown stays the same while the list scrolls.
-  float headings_h = 0;
-  for (int i = 0; i < n; ++i) headings_h += heading_above(i) ? heading_h : 0.0f;
-  const int visible = std::max(1, int((bottom - list_top - 24 * u - headings_h) / row_h));
+  // How many rows fit from `from` on, and the first row from which the list shows up to `to`: headings take room too.
+  std::vector<float> heights(size_t(n), row_h);
+  for (int i = 0; i < n; ++i) heights[size_t(i)] += heading_above(i) ? heading_h : 0.0f;
+  const float list_h = bottom - list_top - 42 * u;
+  const auto fitting = [&](int from) { return int(look::RowsFitting(heights, size_t(from), list_h)); };
+  const auto first_for = [&](int to) { return int(look::FirstShowing(heights, size_t(std::max(0, to)), list_h)); };
   // The mouse wheel scrolls the view a row per notch and leaves the choice where it is.
   if (!asking) {
     wheel_ += io.MouseWheel;
@@ -569,10 +573,12 @@ void SettingsScreen::Draw(float width, float height) {
   }
   if (follow) {
     if (row_ < scroll_) scroll_ = row_;
-    if (row_ >= scroll_ + visible) scroll_ = row_ - visible + 1;
+    scroll_ = std::max(scroll_, first_for(std::min(row_, n - 1)));
   }
-  scroll_ = std::clamp(scroll_, 0, std::max(0, n - visible));
-  const int first = scroll_;
+  scroll_ = std::clamp(scroll_, 0, first_for(n - 1));
+  const int first = scroll_, visible = fitting(first);
+  // A quiet plate under the rows: the game's logo behind them made them hard to read.
+  dl->AddRectFilled({left - 8 * u, list_top - 6 * u}, {left + list_w + 8 * u, bottom - 22 * u}, Rgba(7, 13, 38, 165), 14 * u);
   float next_y = list_top;
   for (int i = first; i < std::min(n, first + visible); ++i) {
     const GameSetting& s = settings[i];
@@ -674,8 +680,14 @@ void SettingsScreen::Draw(float width, float height) {
     const std::string& name = german_ ? s.de : s.en;
     float info_y = list_top + 16 * u;  // where the title's line begins
     bool shown = false;
-    if (s.cvar == "resolution_scale" && bottom - list_top > 470 * u) {
-      const float picture_h = std::min((pw - 40 * u) * 302.0f / 640.0f, 250 * u);
+    std::string help = german_ ? s.help_de : s.help_en;
+    if (const GameSetting* needs = nullptr; !Enabled(s, &needs) && needs) {
+      help = (german_ ? "Nur mit \xE2\x80\x9E" + needs->de + "\xE2\x80\x9C an. " : "Only with \"" + needs->en + "\" on. ") + help;
+    }
+    const float help_h = regular_->CalcTextSizeA(20 * u, FLT_MAX, pw - 40 * u, help.c_str()).y;
+    // The example takes what the text and two lines of values leave.
+    const float picture_h = std::min({(pw - 40 * u) * 302.0f / 640.0f, 250 * u, bottom - info_y - help_h - 204 * u});
+    if (s.cvar == "resolution_scale" && picture_h > 90 * u) {
       shown = DrawResolutionExample(dl, bold_, {px + 20 * u, info_y + 4 * u}, {px + pw - 20 * u, info_y + 4 * u + picture_h}, u,
                                     std::atoi(s.value.c_str()), ValueLabel(s));
       if (shown) info_y += picture_h + 20 * u;
@@ -696,14 +708,10 @@ void SettingsScreen::Draw(float width, float height) {
     } else {
       Text(dl, bold_, 24 * u, {px + 20 * u, info_y}, kWhite, name, pw - 40 * u);
     }
-    std::string help = german_ ? s.help_de : s.help_en;
-    if (const GameSetting* needs = nullptr; !Enabled(s, &needs) && needs) {
-      help = (german_ ? "Nur mit \xE2\x80\x9E" + needs->de + "\xE2\x80\x9C an. " : "Only with \"" + needs->en + "\" on. ") + help;
-    }
     const float help_y = info_y + 42 * u;
     Text(dl, regular_, 20 * u, {px + 20 * u, help_y}, kDim, help, pw - 40 * u);
     // Every value under the explanation, the current one lit: a click sets it.
-    float values_y = help_y + regular_->CalcTextSizeA(20 * u, FLT_MAX, pw - 40 * u, help.c_str()).y + 18 * u;
+    float values_y = help_y + help_h + 18 * u;
     const bool on_off = s.type == "bool" && s.options.empty();
     const int values = on_off ? 2 : s.type == "action" || s.type == "key" ? 0 : int(s.options.size());
     int now = on_off ? (IsOn(s.value) ? 1 : 0) : -1;
@@ -721,7 +729,7 @@ void SettingsScreen::Draw(float width, float height) {
         values_y += 40 * u;
       }
       const ImVec2 p{vx, values_y}, q{vx + w, values_y + 32 * u};
-      if (q.y > bottom - 60 * u) break;  // no room: the row itself steps through them
+      if (q.y > bottom - 24 * u) break;  // no room: the row itself steps through them
       const bool over = !asking && Enabled(s) && io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
       dl->AddRectFilled(p, q, i == now ? Rgba(47, 99, 184) : over ? Rgba(38, 62, 118) : Rgba(20, 36, 76), 8 * u);
       if (i == now) dl->AddRect(p, q, kGold, 8 * u, 0, 2 * u);
