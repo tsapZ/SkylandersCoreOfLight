@@ -209,6 +209,7 @@ void Ds3Screen::OpenSettings() {
   const Ds3Game& g = Ds3Games()[d->game];
   const std::string newest = Ds3NewestVersion();
   const bool newer = installed_[d->game] != "?" && !newest.empty() && VersionLess(installed_[d->game], newest);
+  settings_file_ = Ds3TitleFolder(g) / "settings.ini";
   settings_loader_.SetReady(Ds3Settings(g, installed_[d->game], newer ? newest : std::string(), folder_, install_folder_));
   settings_.Open(std::string(german_ ? g.name_de : g.name_en) + " (3DS)", &settings_loader_, GameBackground(d->game));
 }
@@ -416,6 +417,29 @@ void Ds3Screen::DrawCard(ImDrawList* dl, const Card& card, ImVec2 a, ImVec2 b, b
 }
 
 void Ds3Screen::Draw(float width, float height) {
+  // The install, when it's done: its message, what is there now, and the start it was for.
+  {
+    std::string text;
+    bool ok = false;
+    if (install_.TakeResult(text, ok)) {
+      RefreshInstalled();
+      if (settings_.is_open()) settings_.ShowMessage(text);
+      const bool start = ok && start_after_ && !busy_ && !started_;
+      start_after_ = false;
+      if (start) {
+        std::string error;
+        if (void* p = StartDs3Game(install_dump_, german_, error)) {
+          started_ = p;
+          started_key_ = PlayKey(Ds3Games()[install_dump_.game]);
+          Say(german_ ? "Das Spiel startet ..." : "The game is starting ...", false);
+        } else {
+          Say(error, true);
+        }
+      } else {
+        Say(text, !ok);
+      }
+    }
+  }
   // X: the launcher's folder browser on top (pad and keyboard); what it chose becomes the folder.
   if (browser_.is_open()) {
     browser_.Draw(width, height);
@@ -431,6 +455,11 @@ void Ds3Screen::Draw(float width, float height) {
   // Y: a game's settings, the screen the Xbox 360 games have.
   if (settings_.is_open()) {
     settings_.Draw(width, height);
+    // A corner chosen here counts, also when the small screen was dragged somewhere else in the game before.
+    if (settings_.TakeSaved().contains("pip_corner") && !settings_file_.empty()) {
+      WriteGameSetting(settings_file_, "", "pip_x", "int", "-1");
+      WriteGameSetting(settings_file_, "", "pip_y", "int", "-1");
+    }
     const std::string action = settings_.TakeAction();
     if (action == kDs3Folder) browser_.Open(folder_);
     if (action == kDs3Update) {
@@ -467,28 +496,6 @@ void Ds3Screen::Draw(float width, float height) {
     report_count_ = false;
   }
   const bool searching = scan_ != nullptr;
-  // The install, when it's done: its message, what is there now, and the start it was for.
-  {
-    std::string text;
-    bool ok = false;
-    if (install_.TakeResult(text, ok)) {
-      RefreshInstalled();
-      const bool start = ok && start_after_ && !busy_ && !started_;
-      start_after_ = false;
-      if (start) {
-        std::string error;
-        if (void* p = StartDs3Game(install_dump_, german_, error)) {
-          started_ = p;
-          started_key_ = PlayKey(Ds3Games()[install_dump_.game]);
-          Say(german_ ? "Das Spiel startet ..." : "The game is starting ...", false);
-        } else {
-          Say(error, true);
-        }
-      } else {
-        Say(text, !ok);
-      }
-    }
-  }
 
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
   auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };

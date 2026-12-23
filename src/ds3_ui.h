@@ -87,6 +87,7 @@ class Ds3Screen {
   FileBrowser browser_;       // X: the folder, with the pad
   SettingsScreen settings_;   // Y: the chosen game's
   SettingsLoader settings_loader_;
+  std::filesystem::path settings_file_;  // the settings.ini of the game whose settings are open
   void* started_ = nullptr;
   std::string started_key_;
   std::string message_;

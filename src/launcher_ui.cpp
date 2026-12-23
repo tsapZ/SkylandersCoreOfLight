@@ -2640,6 +2640,8 @@ void LauncherUi::ApplyReleases() {
       // on arm64) never goes onto this machine.
       if (!AssetFitsThisPlatform(r.asset)) continue;
       if (r.repo != game.repo) continue;
+      // From an earlier check, when a beta was installed here: a stable version is offered stable ones only.
+      if (!BetterRelease(r.version, "", i < installed_versions_.size() ? installed_versions_[i] : std::string())) continue;
       // The release's setup when it's newer than the one here, or there is none here.
       if (setups_[i].empty() || VersionLess(SetupVersion(game, setups_[i]), r.version)) {
         setups_[i] = DownloadsDir() / LocalAssetPath(r);
@@ -2659,6 +2661,7 @@ void LauncherUi::ApplyReleases() {
   const std::string extension = kPortableExtension;
 #endif
   for (const Release& r : releases_) {
+    if (!BetterRelease(r.version, "", COREOFLIGHT_VERSION)) continue;
     if (r.repo == "SkylandersCoreOfLight" && r.asset.ends_with(extension) && VersionLess(COREOFLIGHT_VERSION, r.version)) {
       hub_update_ = r;
     }
