@@ -57,7 +57,8 @@ int main() {
   Is("FIGURE PICKED Sparky's Spyro", "");
   Is("CAPTURE Maxmustermann's game", "");
   Is("SOUND process 1234", "");
-  Is("OWNGAME Maxmustermann", "");
+  Is("OWNGAME Maxmustermann", "OWNGAME");
+  Is("OWNGAME ready", "OWNGAME ready");
   Is("something nobody knows yet", "");
   Is("", "");
   Is("ERROR can't read C:\\Users\\Maxmustermann\\Figures\\Sparky.bin", "ERROR other");
