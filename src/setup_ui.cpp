@@ -19,6 +19,8 @@
 #include "imgui.h"
 #include "nxe_art.h"
 #include "platform.h"
+#include "profiles.h"
+#include "profiles_ui.h"  // DrawProfilePicture
 
 namespace coreoflight {
 namespace {
@@ -121,9 +123,13 @@ void SetupScreen::Init(ImFont* regular, ImFont* bold, bool german) {
   german_ = german;
 }
 
-void SetupScreen::Open() {
+void SetupScreen::Open(bool ask_name, bool name_required) {
   open_ = true;
   page_ = Page::kWelcome;
+  ask_name_ = ask_name;
+  name_required_ = name_required;
+  only_name_ = leave_after_name_ = false;
+  name_.clear();
   selected_ = 0;
   rows_.assign(AllGames().size(), Row{});
   search_.reset();
@@ -133,6 +139,19 @@ void SetupScreen::Open() {
   stopping_ = false;
   job_ = {};
   FindGameFolders();
+}
+
+void SetupScreen::OpenForName() {
+  Open(true, true);
+  only_name_ = true;
+  AskName(true);
+}
+
+void SetupScreen::AskName(bool leave_after) {
+  page_ = Page::kName;
+  leave_after_name_ = leave_after;
+  name_missing_ = -1;
+  name_entry_.Start(name_entry_.name());  // what was typed before going back
 }
 
 void SetupScreen::FindGameFolders() {
@@ -191,6 +210,7 @@ void SetupScreen::UseGamesFolder(const std::filesystem::path& dir) {
 
 SetupScreen::Job SetupScreen::TakeJob() { return std::exchange(job_, Job{}); }
 std::string SetupScreen::TakeLanguage() { return std::exchange(language_, {}); }
+std::string SetupScreen::TakeName() { return std::exchange(name_, {}); }
 bool SetupScreen::TakeFinished() { return std::exchange(finished_, false); }
 
 // The discs the search has found since the last look: the first disc of each game, with its size.
@@ -249,8 +269,11 @@ void SetupScreen::TakeSearchResults() {
 }
 
 void SetupScreen::AddDisc(const std::filesystem::path& disc) {
-  if (page_ == Page::kWelcome) page_ = Page::kDiscs;  // dropped on the window before
-  if (page_ != Page::kDiscs) return;
+  // Dropped on the window before: on to the discs, the name first when there is none yet.
+  if (page_ == Page::kWelcome && ask_name_) AskName(false);
+  else if (page_ == Page::kWelcome) page_ = Page::kDiscs;
+  if (page_ == Page::kName) leave_after_name_ = false;
+  else if (page_ != Page::kDiscs) return;
   // Read by the search's worker, not here: its default.xex and whole tree can be large and slow, and
   // the look in the folder beside it then reuses this result instead of reading the disc again.
   message_.clear();
@@ -284,6 +307,9 @@ void SetupScreen::Draw(float width, float height, const Launcher& launcher) {
   switch (page_) {
     case Page::kWelcome:
       DrawWelcome(width, height);
+      break;
+    case Page::kName:
+      DrawName(width, height);
       break;
     case Page::kDiscs:
       TakeSearchResults();
@@ -337,8 +363,9 @@ void SetupScreen::DrawWelcome(float width, float height) {
          german_ ? "Spielst\xC3\xA4nde, Erfolge und Figuren aller Spiele. A: anderer Ordner"
                  : "Saves, achievements and figures of every game. A: another folder");
   }
-  Button(dl, bold_, u, left, y + 180 * u, 380 * u, german_ ? "Weiter: Discs suchen" : "Next: find my discs",
-         selected_ == 2);
+  const std::string next = ask_name_ ? (german_ ? "Weiter: dein Name" : "Next: your name")
+                                     : (german_ ? "Weiter: Discs suchen" : "Next: find my discs");
+  Button(dl, bold_, u, left, y + 180 * u, 380 * u, next, selected_ == 2);
   if (Up() && selected_ > 0) --selected_;
   if (Down() && selected_ < 2) ++selected_;
   if (selected_ == 0 && (Left() || Right() || Accept())) {
@@ -350,18 +377,80 @@ void SetupScreen::DrawWelcome(float width, float height) {
   } else if (selected_ == 1 && Accept()) {
     job_ = {Job::Kind::kPickDataFolder, 0, {}};
   } else if (selected_ == 2 && Accept()) {
-    page_ = Page::kDiscs;
-    selected_ = 0;
+    if (ask_name_) {
+      AskName(false);
+    } else {
+      page_ = Page::kDiscs;
+      selected_ = 0;
+    }
   }
   if (Back()) {
-    finished_ = true;
-    open_ = false;
+    // The discs can be skipped, the name can't.
+    if (ask_name_ && name_required_) {
+      AskName(true);
+    } else {
+      finished_ = true;
+      open_ = false;
+    }
   }
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Weiter" : "Next");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "\xC3\x9C" "berspringen" : "Skip");
+  hint_bar_.End(hx);
+}
+
+// The main profile's name (the owner, 2026-12-23): asked for once, at the very first start. The page never suggests one,
+// and the name goes nowhere but into the profile (LauncherUi, from TakeName).
+void SetupScreen::DrawName(float width, float height) {
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  const float u = UiScale(width, height);
+  DrawBackdrop(dl, width, height, {});
+  Title(dl, bold_, u, german_ ? "Dein Name" : "Your name");
+  const float w = std::min(720 * u, width - 96 * u), x = (width - w) * 0.5f;
+  const std::string about = german_ ? "So hei\xC3\x9Ft dein Profil. Jedes Profil hat eigene Spielst\xC3\xA4nde, eigene Figuren und einen "
+                                      "eigenen Spielmodus."
+                                    : "This is the name of your profile. Each profile has its own saves, figures and game mode.";
+  float y = 84 * u;
+  Text(dl, regular_, 20 * u, {x, y}, kWhite, about, w);
+  y += regular_->CalcTextSizeA(20 * u, FLT_MAX, w, about.c_str()).y + 14 * u;
+  // Its picture so far, where there is room beside the keys.
+  if (x > 200 * u) {
+    const ImVec2 c{x * 0.5f, y + 60 * u};
+    DrawProfilePicture(dl, ActiveProfile(), c, 60 * u);
+    dl->AddCircle(c, 60 * u, kGold, 64, 2.5f * u);
+  }
+  const float note = PageBottom(height, u) - 30 * u;
+  const NameEntry::Result result =
+      name_entry_.Draw(dl, regular_, bold_, {x, y}, w, std::min(400 * u, note - 10 * u - y), u, german_);
+  const bool missing = name_missing_ >= 0 && ImGui::GetTime() - name_missing_ < 4.0;
+  Text(dl, missing ? bold_ : regular_, 18 * u, {x, note}, missing ? kRed : kDim,
+       missing ? (german_ ? "Gib bitte einen Namen ein." : "Please enter a name.")
+               : (german_ ? "Name und Bild lassen sich sp\xC3\xA4ter unter Profile \xC3\xA4ndern."
+                          : "You can change the name and the picture later under Profiles."));
+  if (result == NameEntry::Result::kDone && name_entry_.name().empty()) {
+    name_missing_ = ImGui::GetTime();
+  } else if (result == NameEntry::Result::kDone) {
+    name_ = name_entry_.name();
+    ask_name_ = false;
+    if (!leave_after_name_) {
+      page_ = Page::kDiscs;
+      selected_ = 0;
+    } else {
+      finished_ = !only_name_;  // with only the name asked for, the setup itself wasn't seen
+      open_ = false;
+    }
+  } else if (result == NameEntry::Result::kCancel && !only_name_) {
+    page_ = Page::kWelcome;
+  }
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  for (const NameEntry::Hint& hint : NameEntry::Hints(german_)) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, hint.button, hint.col, hint.label, hint.key);
+  }
+  if (!only_name_) hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
   hint_bar_.End(hx);
 }
 

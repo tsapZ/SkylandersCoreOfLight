@@ -45,4 +45,13 @@ inline void ReplacePrivateWord(std::string& text, std::string_view from, std::st
   text = std::move(out);
 }
 
+// Takes a profile's name out where a game's log has it: as the setting user_name (the launcher starts each game with it)
+// and as a folder under "profile". Not everywhere: a profile called "Spyro" would take the games' names out too.
+inline void ReplaceProfileName(std::string& text, const std::string& name) {
+  if (name.empty()) return;
+  for (const char* before : {"user_name=", "user_name = ", "user_name=\"", "user_name = \"", "\\profile\\", "/profile/"}) {
+    ReplacePrivateWord(text, before + name, before + std::string("%PROFILE%"));
+  }
+}
+
 }  // namespace coreoflight

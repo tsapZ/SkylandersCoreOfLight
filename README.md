@@ -181,7 +181,7 @@ game's logo and background, and every figure, hat and achievement its picture.</
 
 1. Download `CoreOfLightSetup-<version>.exe` from the [Releases](https://github.com/tsapZ/SkylandersCoreOfLight/releases)
    page and run it. It's about 6 MB and needs no admin rights.
-2. Start Core of Light. On the first start it asks for your language, then for your discs, as ISO
+2. Start Core of Light. On the first start it asks for your language, a name for your profile and your discs, as ISO
    files or unpacked folders (one per game; it finds the others in the same folder by itself). It
    says how much room each game needs, then downloads and installs them one after the other.
 3. Pick a game and press **A**.

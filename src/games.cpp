@@ -391,14 +391,8 @@ bool StartGame(const Found& game, std::string& error, void** process, const std:
   // (skylanders-portal settings_menu.h, #10).
   std::vector<std::string> args = ProfileArgs(game.exe);
   args.emplace_back("--started_by_launcher=true");
-  // The profile's name as the player's gamertag, where a game shows one (the SDK's user_name, up to
-  // 15 characters; quotes left out so the command line stays whole).
-  std::string name = ActiveProfile().name;
-  std::erase(name, '"');
-  size_t keep = std::min<size_t>(name.size(), 15);
-  while (keep > 0 && keep < name.size() && (static_cast<unsigned char>(name[keep]) & 0xC0) == 0x80) --keep;
-  name.resize(keep);  // whole UTF-8 characters only
-  if (!name.empty()) args.push_back("--user_name=" + name);
+  // The profile's name as the player's gamertag, where a game shows one (the SDK's user_name).
+  if (const std::string name = PlayerName(ActiveProfile()); !name.empty()) args.push_back("--user_name=" + name);
   args.insert(args.end(), more.begin(), more.end());
   void* spawned = SpawnProcess(game.exe, args, game.workdir);
   if (!spawned) {

@@ -28,6 +28,7 @@ struct HubSettings {
   bool auto_update_games = true;  // a game's update found by the daily check installs without asking (#27)
   std::string handheld = "auto";  // handheld mode (#39): "auto" (handheld.h DetectHandheld), "on", "off"
   bool setup_done = false;        // the first-run setup (setup_ui.h) finished or skipped
+  bool ask_name = false;          // a first start that has no name for the main profile yet (profile_rules.h AsksForName)
   std::string games_dir;          // where the games are and new ones go (the setup or "Spiele-Ordner"); empty: %LOCALAPPDATA%\Programs
   bool old_data_kept = false;     // the old per-game folders were kept when asked (data_move.h): not asked again
   std::string ds3_folder;         // where the 3DS screen looks for the cartridge dumps (ds3_ui.h); empty: Downloads

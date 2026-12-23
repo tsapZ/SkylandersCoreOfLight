@@ -159,6 +159,15 @@ std::string GivenName(const Profile& p) {
   return IsMainProfile(p) && (p.name == "Hauptprofil" || p.name == "Main profile") ? std::string() : p.name;
 }
 
+std::string PlayerName(const Profile& p) {
+  std::string name = p.name;
+  std::erase(name, '"');  // so the command line stays whole
+  size_t keep = std::min<size_t>(name.size(), 15);
+  while (keep > 0 && keep < name.size() && (static_cast<unsigned char>(name[keep]) & 0xC0) == 0x80) --keep;
+  name.resize(keep);
+  return name;
+}
+
 void SetActiveProfile(const Profile& p) {
   for (size_t i = 0; i < g_profiles.size(); ++i) {
     if (g_profiles[i].id == p.id) g_active = i;

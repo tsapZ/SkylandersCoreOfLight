@@ -1,6 +1,9 @@
-// profile_rules.h: which game's hero a profile without a picture shows. No files and no window.
+// profile_rules.h: which game's hero a profile without a picture shows, and when the first start asks for a name. No
+// window; the look for a player's data runs on folders made in the system's temporary folder.
 
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <set>
 #include <string>
 
@@ -41,6 +44,42 @@ int main() {
     CHECK(DefaultPictureGame("p6", 6, has) == 2u);
     CHECK(!DefaultPictureGame("", 6, [](size_t) { return false; }));
     CHECK(!DefaultPictureGame("p2", 0, [](size_t) { return true; }));
+  }
+
+  // The name asked for at the first start: a new installation yes, somebody who has data here no.
+  {
+    CHECK(AsksForName(false, false, false));
+    CHECK(!AsksForName(true, false, false));  // an update, the main profile still called "Main profile"
+    CHECK(!AsksForName(true, false, true));
+    CHECK(AsksForName(true, true, false));  // closed in the middle of the first start: asked again
+    CHECK(!AsksForName(true, true, true));
+    CHECK(!AsksForName(false, false, true));
+  }
+  // What counts as data.
+  {
+    namespace fs = std::filesystem;
+    const fs::path base = fs::temp_directory_path() / "coreoflight_profile_rules_test";
+    fs::remove_all(base);
+    CHECK(!HasPlayerData(base / "Skylanders"));  // not there yet
+    fs::create_directories(base / "Skylanders" / "Figures");
+    CHECK(!HasPlayerData(base / "Skylanders"));  // only empty folders
+    std::ofstream(base / "Skylanders" / "coreoflight.toml") << "[\"Hub\"]\n";
+    CHECK(HasPlayerData(base / "Skylanders"));
+    fs::remove(base / "Skylanders" / "coreoflight.toml");
+    fs::create_directories(base / "Skylanders" / "Giants" / "saves");
+    std::ofstream(base / "Skylanders" / "Giants" / "saves" / "slot") << "x";
+    CHECK(HasPlayerData(base / "Skylanders"));  // played before without the launcher
+    fs::remove_all(base);
+  }
+  // An empty name is none, and neither is one of spaces.
+  {
+    CHECK(TrimmedName("").empty());
+    CHECK(TrimmedName("   ").empty());
+    CHECK(TrimmedName("\t ").empty());
+    CHECK(TrimmedName("  Kaos ") == "Kaos");
+    CHECK(TrimmedName("Flynn der 2.") == "Flynn der 2.");
+    CHECK(FitsInAName("A") && FitsInAName("\xC3\x84") && FitsInAName(" ") && FitsInAName("-"));
+    CHECK(!FitsInAName("#") && !FitsInAName(";") && !FitsInAName("\""));
   }
 
   if (g_failures) {

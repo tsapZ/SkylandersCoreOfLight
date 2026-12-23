@@ -46,6 +46,14 @@ int main() {
   ReplacePrivateWord(empty_word, "", "x");
   CHECK(empty_word == "tim");
 
+  // A profile's name goes where a game's log has it, not out of a game's name.
+  std::string log = "Config: user_name = \"Spyro\"\n--user_name=Spyro --vsync=true\nD:\\x\\profile\\Spyro\\a\nSpyro's Adventure";
+  coreoflight::ReplaceProfileName(log, "Spyro");
+  CHECK(log == "Config: user_name = \"%PROFILE%\"\n--user_name=%PROFILE% --vsync=true\nD:\\x\\profile\\%PROFILE%\\a\n"
+               "Spyro's Adventure");
+  coreoflight::ReplaceProfileName(log, "");
+  CHECK(log.ends_with("Spyro's Adventure"));
+
   if (g_failures) {
     std::fprintf(stderr, "%d private_words check(s) failed\n", g_failures);
     return 1;

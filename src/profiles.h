@@ -40,6 +40,8 @@ const Profile& ActiveProfile();
 bool IsMainProfile(const Profile& p);
 // Its name when the player gave it one; "" for the main profile's "Main profile".
 std::string GivenName(const Profile& p);
+// The name a game started with this profile gets as its player's name (--user_name): up to 15 bytes, whole characters.
+std::string PlayerName(const Profile& p);
 // Makes it the one used (remembered in Profiles\profiles.ini).
 void SetActiveProfile(const Profile& p);
 

@@ -111,6 +111,7 @@ set(COREOFLIGHT_SOURCES
   src/nxe_art.cpp
   src/profiles.cpp
   src/profiles_ui.cpp
+  src/name_entry.cpp
   src/achievements.cpp
   src/achievements_ui.cpp
   src/soul_gems.cpp
@@ -363,7 +364,7 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_shared_graphics_test PRIVATE src)
   target_compile_features(coreoflight_shared_graphics_test PRIVATE cxx_std_20)
   add_test(NAME shared_graphics COMMAND coreoflight_shared_graphics_test)
-  # Small rules about profiles (profile_rules.h, header only), no files and no window.
+  # Small rules about profiles (profile_rules.h, header only), no window.
   add_executable(coreoflight_profile_rules_test tests/profile_rules_test.cpp)
   target_include_directories(coreoflight_profile_rules_test PRIVATE src)
   target_compile_features(coreoflight_profile_rules_test PRIVATE cxx_std_20)

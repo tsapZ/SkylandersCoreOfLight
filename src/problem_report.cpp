@@ -24,6 +24,7 @@
 #include "platform.h"
 #include "portal_rex/problem_report.h"  // skylanders-portal: SessionSummary
 #include "private_words.h"
+#include "profiles.h"
 #include "xiso.h"
 
 namespace coreoflight {
@@ -278,7 +279,10 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
   const fs::path filename = PathFromUtf8(name);
 
   const auto words = PrivateWords();
+  std::vector<std::string> profile_names;
+  for (const Profile& p : LoadProfiles(german)) profile_names.push_back(PlayerName(p));
   auto clean = [&](std::string text) {
+    for (const std::string& name : profile_names) ReplaceProfileName(text, name);
     for (const auto& [from, to] : words) ReplacePrivateWord(text, from, to);
     return text;
   };

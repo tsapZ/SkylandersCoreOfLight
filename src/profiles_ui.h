@@ -12,6 +12,7 @@
 #include "imgui.h"
 #include "launcher_style.h"
 #include "games.h"
+#include "name_entry.h"
 #include "profiles.h"
 
 struct ImDrawList;
@@ -55,11 +56,7 @@ class ProfilesScreen {
   size_t selected_ = 0;  // profiles_.size() is the "new profile" card
   Mode mode_ = Mode::kList;
   bool delete_chosen_ = false;  // kDelete: the delete button is chosen (the keep button is first)
-  char name_[64] = {};
-  bool focus_name_ = false;
-  // The on-screen keyboard of kName: the key the pad is on, capitals (on for the first letter).
-  int osk_row_ = 1, osk_col_ = 0;
-  bool osk_caps_ = true;
+  NameEntry name_entry_;  // kName
   // The choice for kPicture: the profile's own figures, then a tab for each game: its own figures, and the older ones
   // as this game shows them.
   struct PictureChoice {

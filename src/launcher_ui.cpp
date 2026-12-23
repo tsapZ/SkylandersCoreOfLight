@@ -35,6 +35,7 @@
 #include "profiles.h"
 #include "saves.h"
 #include "portal_rex/stone_portal.h"
+#include "profile_rules.h"
 #include "textures.h"
 #include "whats_new.h"
 #include "wua_unpack.h"
@@ -226,6 +227,8 @@ void LauncherUi::Init(const std::filesystem::path& launcher_dir, ImFont* regular
   // the figures, saves and profiles below are read from there; the old ones are offered for deleting.
   // Not with portable data (#47): a PC the stick visits keeps its own old folders.
   if (skylanders::PortableFolder().empty()) MoveOldData();
+  // Looked at before the launcher writes anything there itself.
+  const bool has_player_data = HasPlayerData(SkylandersDir());
   hub_ = LoadHubSettings();
   ApplyHubSettings();
   old_data_ = OldDataToDelete();
@@ -236,8 +239,19 @@ void LauncherUi::Init(const std::filesystem::path& launcher_dir, ImFont* regular
   if (!Offline() && UpdateCheckDue()) StartUpdateCheck(false, "the last check is over six hours old");
   else AutoUpdateGames();  // updates the last check found and that weren't installed yet
   // The first-run setup: on a first start with no game there (a friend's PC, not a developer's).
+  // A new installation is asked for the main profile's name in it, or on that page alone with games there already.
+  const bool ask_name =
+      AsksForName(has_player_data, hub_.ask_name, !GivenName(LoadProfiles(german_).front()).empty());
   if (!hub_.setup_done && std::none_of(found_.begin(), found_.end(), [](const Found& f) { return !f.exe.empty(); })) {
-    setup_.Open();
+    setup_.Open(ask_name, !Offline());
+  } else if (ask_name && !Offline()) {
+    setup_.OpenForName();
+  }
+  if (ask_name && !Offline()) {
+    // Closed before there is a name: asked again next time, though the settings file is there by then.
+    std::error_code ec;
+    std::filesystem::create_directories(HubSettingsFile().parent_path(), ec);
+    WriteGameSetting(HubSettingsFile(), "Hub", "ask_name", "bool", "true");
   }
 }
 
@@ -3614,6 +3628,18 @@ bool LauncherUi::DrawScreens(float width, float height) {
       WriteGameSetting(HubSettingsFile(), "Hub", "language", "string", language);
       ApplyHubSettings();
       LoadProfiles(german_);
+    }
+    if (const std::string name = setup_.TakeName(); !name.empty()) {
+      Profile main = LoadProfiles(german_).front();
+      main.name = name;
+      const bool saved = SaveProfile(main);
+      LoadProfiles(german_);
+      if (saved) {
+        WriteGameSetting(HubSettingsFile(), "Hub", "ask_name", "bool", "false");
+      } else {
+        HubWarn("first start: the profile's name could not be saved, asked again next time");
+        ShowToast(german_ ? "Der Name lie\xC3\x9F sich nicht speichern" : "The name could not be saved", 8.0);
+      }
     }
     if (setup_.TakeFinished()) {
       hub_.setup_done = true;

@@ -85,6 +85,7 @@ HubSettings LoadHubSettings() {
   s.auto_update_games = IsOn(get("auto_update_games"), s.auto_update_games);
   if (const std::string handheld = get("handheld"); handheld == "on" || handheld == "off") s.handheld = handheld;
   s.setup_done = IsOn(get("setup_done"), s.setup_done);
+  s.ask_name = IsOn(get("ask_name"), s.ask_name);
   s.games_dir = Unescaped(get("games_dir"));
   s.old_data_kept = IsOn(get("old_data_kept"), s.old_data_kept);
   s.ds3_folder = Unescaped(get("ds3_folder"));

@@ -31,7 +31,14 @@ exe and gets out of the way while the game runs; no game needs it.
 - **First-run setup** (`src/setup_ui.cpp`; the owner's wish, 2026-10-23, for friends trying the
   games): on a start with no game installed and `setup_done` not set in `coreoflight.toml`.
   - *Willkommen*: what the launcher is, that the discs are the player's own, the language (left /
-    right), A on to the discs, B skips the setup.
+    right), A on to the name or the discs, B skips the setup.
+  - *Dein Name* (the owner, 2026-12-23): the main profile's name, typed with the profiles page's on-screen
+    keyboard (`src/name_entry.cpp`). Only on a new installation (no file in the data folder yet,
+    `src/profile_rules.h`); somebody who updates keeps "Hauptprofil" and isn't asked. It can't be skipped: B on
+    *Willkommen* leads here too and ends the setup after it, an empty name isn't taken, and a launcher closed before
+    asks again (`ask_name` in `coreoflight.toml`). With games there already only this page comes. Started with
+    `--offline` nothing is required: B on *Willkommen* leaves as before, "Weiter" still shows the page. The name goes
+    into the profile only, not into the launcher's log; the problem report takes it out of the games' logs.
   - *Deine Discs*: the six games, nothing looked for unasked (the owner's wish). A on a game
     opens the launcher's file browser (pad and keyboard) for its disc (an ISO or an unpacked
     folder), or a disc is dropped on the window; it is known by its default.xex and goes to its
