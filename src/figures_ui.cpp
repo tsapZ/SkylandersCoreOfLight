@@ -20,6 +20,7 @@
 #include "profiles.h"
 #include "imgui.h"
 #include "launcher_style.h"
+#include "mark_groups.h"
 #include "nxe_art.h"
 #include "platform.h"
 #include "portal/figure_catalog.h"
@@ -296,6 +297,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   LoadGems();
   copying_ = false;
   managing_ = false;
+  grouping_ = false;
   figures_dir_ = figures_dir;
   selected_ = 0;
   versions_of_.clear();
@@ -741,8 +743,14 @@ FiguresScreen::~FiguresScreen() {
 }
 
 void FiguresScreen::ToggleMark(const Figure& f) {
-  const auto key = std::make_pair(f.id, f.variant);
+  const auto key = std::make_pair(f.id, f.variant);  // f is in one of the lists SaveMarks reads again
   if (!marked_.erase(key)) marked_.insert(key);
+  if (!SaveMarks()) return;
+  // Not a chase card: it has the same id and variant, comes right after, and takes no mark (review).
+  Select([&](const Figure& other) { return other.id == key.first && other.variant == key.second && !other.twin; });
+}
+
+bool FiguresScreen::SaveMarks() {
   std::string text = "# Skylanders: Core of Light, the figures marked \"I own it\" (id, variant)\n";
   for (const auto& [id, variant] : marked_) text += std::to_string(id) + "\t" + std::to_string(variant) + "\n";
   std::error_code ec;
@@ -751,10 +759,10 @@ void FiguresScreen::ToggleMark(const Figure& f) {
   {
     std::ofstream out(temp, std::ios::binary | std::ios::trunc);
     out << text;
-    if (!out) return;
+    if (!out) return false;
   }
   fs::rename(temp, MarksFile(), ec);
-  // The lists again (f is one of them: only `key` is used from here), the same figure chosen.
+  const bool written = !ec;
   const int tab = tab_;
   const bool all = all_;
   const std::string versions = versions_of_;
@@ -762,8 +770,34 @@ void FiguresScreen::ToggleMark(const Figure& f) {
   tab_ = tab;
   all_ = all;
   versions_of_ = versions;
-  // Not a chase card: it has the same id and variant, comes right after, and takes no mark (review).
-  Select([&](const Figure& other) { return other.id == key.first && other.variant == key.second && !other.twin; });
+  return written;
+}
+
+void FiguresScreen::OpenGroups() {
+  groups_.clear();
+  CountGroups();
+  for (MarkGroup& g : groups_) g.chosen = MarkGroupPlace(g.name) < kMarkGroupsChosen;
+  group_at_ = 0;
+  message_.clear();
+  grouping_ = !groups_.empty();
+}
+
+void FiguresScreen::CountGroups() {
+  for (MarkGroup& g : groups_) g.total = g.missing = g.marked = 0;
+  for (const Figure& f : catalog_) {
+    if (f.twin || f.another || (tab_ >= 0 && f.game != kGames[tab_])) continue;
+    const sp::SkylanderInfo* info = sp::FindSkylander(f.id, f.variant);
+    if (!info) continue;
+    const std::string name = MarkGroupOf(*info);
+    auto g = std::find_if(groups_.begin(), groups_.end(), [&](const MarkGroup& have) { return have.name == name; });
+    if (g == groups_.end()) g = groups_.insert(groups_.end(), MarkGroup{name});
+    ++g->total;
+    g->missing += f.owned ? 0 : 1;
+    g->marked += f.marked ? 1 : 0;
+  }
+  std::stable_sort(groups_.begin(), groups_.end(), [](const MarkGroup& a, const MarkGroup& b) {
+    return MarkGroupPlace(a.name) < MarkGroupPlace(b.name);
+  });
 }
 
 // Player 1's file of the games' portal menu (skylanders-portal portal_menu.cpp FavouritesFile):
@@ -1205,6 +1239,17 @@ void FiguresScreen::Draw(float width, float height) {
   }
   if (managing_) {
     DrawManage(width, height, u);
+    ImGui::End();
+    return;
+  }
+  if (grouping_) {
+    DrawGroups(width, height, u);
+    ImGui::End();
+    return;
+  }
+  // L3 / G: whole groups marked in one go (#297).
+  if (marks_enabled_ && (ImGui::IsKeyPressed(ImGuiKey_GamepadL3, false) || ImGui::IsKeyPressed(ImGuiKey_G, false))) {
+    OpenGroups();
     ImGui::End();
     return;
   }
@@ -1841,6 +1886,9 @@ void FiguresScreen::Draw(float width, float height) {
                   : (german_ ? "L\xC3\xB6schen" : "Delete"),
               "Del");
   }
+  if (marks_enabled_) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "L3", Rgba(80, 90, 140), german_ ? "Gruppen eintragen" : "Mark groups", "G");
+  }
   hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Rangliste" : "Leaderboard");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
   hint_bar_.End(hx);
@@ -2193,6 +2241,117 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
   const float hy = foot.y, hs = hint_bar_.Size();
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : "Keep it");
+  hint_bar_.End(hx);
+}
+
+void FiguresScreen::DrawGroups(float width, float height, float u) {
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  const ImGuiIO& io = ImGui::GetIO();
+  auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
+  auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
+  const int n = int(groups_.size());
+  // Two columns once one would get too long.
+  const int cols = n > 9 ? 2 : 1, rows = (n + cols - 1) / cols;
+  if (pressed(ImGuiKey_UpArrow) || pressed(ImGuiKey_GamepadDpadUp) || pressed(ImGuiKey_GamepadLStickUp)) {
+    group_at_ = (group_at_ + n - 1) % n;
+  }
+  if (pressed(ImGuiKey_DownArrow) || pressed(ImGuiKey_GamepadDpadDown) || pressed(ImGuiKey_GamepadLStickDown)) {
+    group_at_ = (group_at_ + 1) % n;
+  }
+  if (pressed(ImGuiKey_LeftArrow) || pressed(ImGuiKey_GamepadDpadLeft) || pressed(ImGuiKey_GamepadLStickLeft)) {
+    if (group_at_ >= rows) group_at_ -= rows;
+  }
+  if (pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight)) {
+    if (cols > 1 && group_at_ < rows) group_at_ = std::min(group_at_ + rows, n - 1);
+  }
+  const float row = 38 * u, pw = std::min((cols > 1 ? 860 : 560) * u, width - 96 * u), ph = 160 * u + row * float(rows);
+  const ImVec2 a{(width - pw) * 0.5f, std::max(20 * u, (height - ph) * 0.5f - 20 * u)};
+  DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
+  const float x = a.x + 28 * u, w = pw - 56 * u;
+  const std::string where = tab_ >= 0 ? std::string(kGames[tab_]) : (german_ ? "alle Spiele" : "every game");
+  Text(dl, bold_, 26 * u, {x, a.y + 20 * u}, kGold,
+       Fit(bold_, 26 * u, (german_ ? "Hab ich: ganze Gruppen, " : "I own it: whole groups, ") + where, w));
+  Text(dl, regular_, 17 * u, {x, a.y + 56 * u}, kDim,
+       german_ ? "F\xC3\xBCr deine Sammlung im Launcher. Figuren-Dateien entstehen dabei nicht."
+               : "For your collection in the launcher. It makes no figure files.",
+       w);
+  const float cw = (w - (cols > 1 ? 20 * u : 0)) / float(cols), top = a.y + 96 * u;
+  bool clicked = false;
+  for (int i = 0; i < n; ++i) {
+    const MarkGroup& g = groups_[size_t(i)];
+    const ImVec2 p{x + float(i / rows) * (cw + 20 * u), top + float(i % rows) * row}, q{p.x + cw, p.y + row - 5 * u};
+    if (io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y) {
+      if (io.MouseDelta.x != 0 || io.MouseDelta.y != 0) group_at_ = i;
+      if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+        group_at_ = i;
+        clicked = true;
+      }
+    }
+    if (i == group_at_) DrawChosenRow(dl, p, q);
+    // The box, ticked when the group is chosen.
+    const float s = 18 * u, by = (p.y + q.y - s) * 0.5f, bx = p.x + 10 * u;
+    dl->AddRectFilled({bx, by}, {bx + s, by + s}, Rgba(8, 14, 36, 235), 4 * u);
+    dl->AddRect({bx, by}, {bx + s, by + s}, g.chosen ? kGold : Rgba(120, 150, 215, 200), 4 * u, 0, 1.6f * u);
+    if (g.chosen) {
+      dl->AddLine({bx + 4 * u, by + 9 * u}, {bx + 8 * u, by + 13 * u}, kGold, 2.6f * u);
+      dl->AddLine({bx + 8 * u, by + 13 * u}, {bx + 14 * u, by + 5 * u}, kGold, 2.6f * u);
+    }
+    const std::string count = std::to_string(g.total - g.missing) + "/" + std::to_string(g.total);
+    const float tw = TextWidth(regular_, 17 * u, count);
+    Text(dl, regular_, 17 * u, {q.x - tw - 12 * u, p.y + 7 * u}, kDim, count);
+    const std::string name = g.name.starts_with("Series ") ? Badge(g.name, german_) : Category(g.name, german_);
+    Text(dl, bold_, 19 * u, {bx + s + 12 * u, p.y + 5 * u}, g.chosen ? kWhite : kDim,
+         Fit(bold_, 19 * u, name, cw - tw - s - 48 * u));
+  }
+  if (clicked || once(ImGuiKey_GamepadFaceDown) || once(ImGuiKey_Enter) || once(ImGuiKey_Space)) {
+    groups_[size_t(group_at_)].chosen = !groups_[size_t(group_at_)].chosen;
+  }
+  int missing = 0, marked = 0;
+  for (const MarkGroup& g : groups_) {
+    if (!g.chosen) continue;
+    missing += g.missing;
+    marked += g.marked;
+  }
+  if (!message_.empty() && ImGui::GetTime() < message_until_) {
+    Text(dl, bold_, 18 * u, {x, a.y + ph - 44 * u}, Rgba(110, 220, 110), Fit(bold_, 18 * u, message_, w));
+  }
+  // X: all of the chosen groups that are still missing; Y: the marks of the chosen groups back (figures with a file stay).
+  const bool mark = missing && (once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X));
+  const bool unmark = !mark && marked && (once(ImGuiKey_GamepadFaceUp) || once(ImGuiKey_Y) || once(ImGuiKey_C));
+  if (mark || unmark) {
+    for (const Figure& f : catalog_) {
+      if (f.twin || f.another || (tab_ >= 0 && f.game != kGames[tab_]) || (mark ? f.owned : !f.marked)) continue;
+      const sp::SkylanderInfo* info = sp::FindSkylander(f.id, f.variant);
+      if (!info) continue;
+      const std::string name = MarkGroupOf(*info);
+      if (std::none_of(groups_.begin(), groups_.end(), [&](const MarkGroup& g) { return g.chosen && g.name == name; })) {
+        continue;
+      }
+      if (mark) marked_.insert({f.id, f.variant}); else marked_.erase({f.id, f.variant});
+    }
+    const bool saved = SaveMarks();
+    grouping_ = true;  // Open closed the page
+    CountGroups();
+    message_ = !saved ? (german_ ? "Die Liste lie\xC3\x9F sich nicht speichern." : "The list could not be saved.")
+               : mark ? std::to_string(missing) + (german_ ? " eingetragen." : " marked as yours.")
+                      : std::to_string(marked) + (german_ ? " wieder ausgetragen." : " marks taken back.");
+    message_until_ = ImGui::GetTime() + 5.0;
+  } else if (once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight) || once(ImGuiKey_GamepadL3) || once(ImGuiKey_G)) {
+    grouping_ = false;
+  }
+  const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
+  float hx = foot.x;
+  const float hy = foot.y, hs = hint_bar_.Size();
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Ausw\xC3\xA4hlen" : "Choose");
+  if (missing) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
+              ((german_ ? "Hab ich alle (" : "I own them all (") + std::to_string(missing) + ")").c_str());
+  }
+  if (marked) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
+              ((german_ ? "Wieder austragen (" : "Take the marks back (") + std::to_string(marked) + ")").c_str());
+  }
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
   hint_bar_.End(hx);
 }
 
