@@ -40,7 +40,37 @@ tap rt
 wait 1
 tap rb
 wait 2
+# The Minis come first there, the magic items last (since 2026-12-22): down to the last row, where the list ends. The second A picks a
+# version if the item has several, and is a jump in the game when the first one did it already.
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
+tap down
+wait 0.3
 log shot opt_items
+wait 3
+tap a
+wait 3
+log shot opt_item_version
 wait 3
 tap a
 wait 12

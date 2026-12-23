@@ -15,7 +15,9 @@ are in [RULES.md](RULES.md).
 | `version <x.y.z-beta.N> [--repos ...] [--status "<line>"] [--push]` | sets the release version (a game's `installer/<Repo>.iss`, the launcher's `CMakeLists.txt`), commits (and pushes) |
 | `build [--recipe package-installer\|package-linux] [--test]` | builds: the games with `just`, the launcher with CMake and `tools/package_installer.ps1` (Windows) or `tools/package_linux.sh` and `tools/package_appimage.sh` (Linux); a log per repository. On Linux it checks clang 19 and the development packages before the first build, and the packaging step writes a `.provenance` sidecar (version and SHA-256) next to each unversioned tarball |
 | `check [--history]` | what would stop a release: uncommitted changes, game data or figure files in git, a build machine path (`Users\...` / `/home/...`) in tracked files (or, with `--history`, in any commit), a private e-mail in a commit, a build machine path in a staged exe or DLL, the developer kit in a staged exe, or a private repository (the developer kit, GiantsDecomp) built into the release build folder |
-| `publish --notes <folder> [--platforms windows linux\|all] [--add] [--early <why>] [--dry-run]` | the GitHub releases, each with its setup (the launcher: setup and portable ZIP). `--platforms` chooses the assets to upload (default: this machine's OS); the notes and the architecture list are taken from the assets actually present. The notes come from `<folder>\<Repo>.md` and `common.md`; the install, problem and disclaimer paragraphs are added. Refuses what fails `check`, isn't pushed, is already released, or has no current version-matched assets (a Linux tarball must have a `.provenance` sidecar naming this version with a matching SHA-256). `--add` is for a release that exists (the Linux tarball built after the Windows release): it uploads the assets the release lacks and rewrites its notes for everything on it, with the same `--notes` folder. A new release of a repo whose last one is under 12 hours old is refused (RULES.md) unless `--early "<why>"` gives the reason (a crash fix, a broken setup) |
+| `publish --notes <folder> [--platforms windows linux\|all] [--add] [--early <why>] [--dry-run]` | the GitHub releases, each with its setup (the launcher: setup and portable ZIP). `--platforms` chooses the assets to upload (default: this machine's OS); the notes and the architecture list are taken from the assets actually present. The notes come from `<folder>\<Repo>.md` and `common.md`; the install, problem and disclaimer paragraphs are added. Refuses what fails `check`, isn't pushed, is already released, or has no current version-matched assets (a Linux tarball must have a `.provenance` sidecar naming this version with a matching SHA-256). `--add` is for a release that exists (the Linux tarball built after the Windows release): it uploads the assets the release lacks and rewrites its notes for everything on it, with the same `--notes` folder. A new release of a repo whose last one is under 20 hours old is refused (RULES.md) unless `--early "<why>"` gives the reason (a crash fix, a broken setup) |
+
+| `yank <version> --repos <Repo> --why "<text>" [--undo] [--dry-run]` | withdraws a bad release: keeps its files in `SKYLANDERS_WORK\yanked`, takes them off GitHub and puts the reason on top of its notes. The launcher skips a release without a setup, so new players get the one before; `--undo` puts everything back |
 
 `--repos` takes repository names, `games` or `all` (the default). A release then goes:
 
@@ -29,6 +31,16 @@ are in [RULES.md](RULES.md).
 Test after the packaging build, not before it: every `build` runs the CMake configure again, which
 writes the SDK's `rex/version.h` with a new time, so the game relinks and the tested exe isn't the
 one that ships.
+
+## Going back
+
+When a release turns out bad (a lost save, the same crash from two players):
+
+1. `release.py yank <version> --repos <Repo> --why "<what happens, in one sentence>"`: nobody else gets it.
+2. Players who have it stay on it, the launcher only goes up. So release the last good code again: a branch from its tag, the
+   next beta number, build, check, the game's smoke test, `publish --early "<why>"`. Only when the save or settings format
+   changed in between, fix forward instead.
+3. Fix the cause in the next day's bundle.
 
 ## Linux
 
@@ -96,7 +108,7 @@ saves and figures are never touched.
 
 | Script | What it does |
 |---|---|
-| `smoke.ps1 -Repo <Repo> -Route <route> [-Build devkit]` | one run along a route with window shots, then one verdict line: crash or trouble lines, whether the script reached its end, the FPS samples. `-Build devkit` runs the developer kit's build (`out\build\win-amd64-devkit`, the private SkylandersDevKit: level loading and level sweeps) |
+| `smoke.ps1 -Repo <Repo> -Route <route> [-Build devkit]` | one run along a route with window shots, then one verdict line: crash or trouble lines, whether the script reached its end, the FPS samples. A save route also has its written figure files checked (`figure_check.py`), and `-Again` starts on the save and figures the run before left, as the Vulkan run of `smoke_all.ps1` does. `-Build devkit` runs the developer kit's build (`out\build\win-amd64-devkit`, the private SkylandersDevKit: level loading and level sweeps) |
 | `selftest.ps1` | the tools themselves, a few seconds: every PowerShell script parses, every Python script compiles, every list parameter splits a comma list (`powershell -File` hands "A,B" over as one string); before a release |
 | `smoke_all.ps1` | `smoke.ps1` for all six games with their usual route, about 15 minutes; after anything that touches every game. `-Vulkan` runs each route again on Vulkan and keeps both sets of pictures (`runs\smoke\<Repo>_d3d12`, `_vulkan`) to compare: use it when the SDK or a GPU default changes |
 | `crash_hunt.ps1 -Repo <Repo> -Route <route> [-Seconds 1800] [-Seed 2]` | a route, then random play for that long (`wander.py`), a shot every minute, the threads' call chains every three |

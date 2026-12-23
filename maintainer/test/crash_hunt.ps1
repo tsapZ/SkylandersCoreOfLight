@@ -16,7 +16,7 @@ $script = Join-Path $t.Run "wander.txt"
 python (Join-Path $PSScriptRoot "wander.py") $prefix $Seconds $Seed $script | Out-Null
 $shots = ((1..[int](($Seconds + 400) / 60)) | ForEach-Object { "wait 60; shot m{0:D2}" -f $_ }) -join "; "
 $log = Invoke-Game $Repo $script $t.UserData $t.Run $shots $Extra -Build $Build
-Get-Verdict $Repo $log
+Get-Verdict $Repo $log $head.Expect $head.Reject
 if ($log) {
   "  wander end: $(@(Select-String -Path $log -Pattern 'wander end').Count), last lines:"
   Get-Content $log -Tail 4 | ForEach-Object { "    " + $_.Substring(0, [Math]::Min(180, $_.Length)) }

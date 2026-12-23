@@ -2,6 +2,7 @@
 # SWAPFORCE_2; the first is empty and started a new game, the opening scenes) -> Woodburrow, Grim
 # Creeper on the portal.
 # save: yes
+# expect: Where: town_* at
 # shots: wait 116, full a, wait 6, full b
 wait 14
 place 0 {figures}\Swap Force\Grim Creeper.dump

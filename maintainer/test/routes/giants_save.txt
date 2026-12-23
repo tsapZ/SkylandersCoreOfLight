@@ -4,6 +4,7 @@
 # the slot menu 2 s after Story. Every press comes well after its screen is up: an early one lands
 # on the screen before and the rest of the route slips by one (then slot 1 starts a new game).
 # save: yes
+# expect: Where: Level_* at
 # shots: wait 70, shot slots, wait 75, full a, wait 6, full b
 wait 10
 place 0 {figures}\Spyro's Adventure\Chop Chop.dump

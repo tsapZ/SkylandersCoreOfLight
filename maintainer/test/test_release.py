@@ -317,5 +317,77 @@ class UndeclaredSiblings(unittest.TestCase):
         self.assertIn("SIBLING_ADDRESS_MAPS", problems[0])
 
 
+class Yank(unittest.TestCase):
+    """`yank` against a pretended GitHub: the order of its steps, and that nothing is deleted before it is kept."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.work = pathlib.Path(self._tmp.name)
+        self.body = "- **A fix.**\n\nInstall text\n"
+        self.assets = {"ExampleSetup-1.0.0-beta.2.exe": b"setup", "Example-linux.tar.gz": b"linux"}
+        self.calls = []
+        self.cut_download = False
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def gh(self, *args):
+        import json
+        if self.body is None:
+            return 1, ""
+        return 0, json.dumps({"body": self.body, "assets": [{"name": n, "size": len(d)} for n, d in self.assets.items()]})
+
+    def run_cmd(self, cmd, **_):
+        what = cmd[2]
+        self.calls.append(what)
+        if what == "download":
+            for name, data in self.assets.items():
+                (pathlib.Path(cmd[cmd.index("-D") + 1]) / name).write_bytes(data[:2] if self.cut_download else data)
+        elif what == "edit":
+            self.body = pathlib.Path(cmd[cmd.index("-F") + 1]).read_text(encoding="utf-8")
+        elif what == "delete-asset":
+            del self.assets[cmd[4]]
+        elif what == "upload":
+            for f in cmd[4:cmd.index("-R")]:
+                self.assets[pathlib.Path(f).name] = pathlib.Path(f).read_bytes()
+        return 0
+
+    def yank(self, **kw):
+        a = types.SimpleNamespace(version="1.0.0-beta.2", repos=["SSARecomp"], why="Saves can get lost.", undo=False, dry_run=False)
+        a.__dict__.update(kw)
+        with mock.patch.object(release, "gh", self.gh), mock.patch.object(release, "run", self.run_cmd), \
+                mock.patch.object(sk, "WORK", self.work), mock.patch("builtins.print"):
+            release.cmd_yank(a)
+
+    def test_files_are_kept_then_removed_and_come_back(self):
+        before, files = self.body, dict(self.assets)
+        self.yank()
+        self.assertEqual(self.calls, ["download", "edit", "delete-asset", "delete-asset"])
+        self.assertEqual(self.assets, {})
+        self.assertTrue(self.body.startswith(release.YANK_MARK + "Saves can get lost."))
+        self.yank(undo=True)
+        self.assertEqual(self.assets, files)
+        self.assertEqual(self.body, before)
+
+    def test_a_cut_download_deletes_nothing(self):
+        self.cut_download = True
+        with self.assertRaises(SystemExit):
+            self.yank()
+        self.assertEqual(self.calls, ["download"])
+        self.assertEqual(len(self.assets), 2)
+
+    def test_dry_run_and_bad_calls_change_nothing(self):
+        self.yank(dry_run=True)
+        for bad in ({"why": " "}, {"repos": ["SSARecomp", "GiantsRecomp"]}, {"version": "latest"}):
+            with self.assertRaises(SystemExit):
+                self.yank(**bad)
+        self.assertEqual(self.calls, [])
+
+    def test_a_second_reason_replaces_the_first(self):
+        once = release.yanked_notes("Text\n", "One.")
+        self.assertEqual(release.yanked_notes(once, "Two."), release.YANK_MARK + "Two.\n\nText\n")
+        self.assertEqual(release.yanked_notes(once, None), "Text\n")
+
+
 if __name__ == "__main__":
     unittest.main()

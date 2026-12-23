@@ -34,6 +34,9 @@ foreach ($f in Get-ChildItem $maint -Recurse -Filter *.py) {
     }
   }
 }
+# The release tool's own unit tests: synthetic files only, a few seconds.
+$out = @(& python -I (Join-Path $PSScriptRoot "test_release.py") 2>&1 | ForEach-Object { "$_" })
+if ($LASTEXITCODE -ne 0) { $problems += "test_release.py: " + (@($out | Where-Object { $_ -match "^(FAIL|ERROR|FAILED)" }) -join "; ") }
 $problems | ForEach-Object { $_ }
 if ($problems.Count) { "selftest: $($problems.Count) problem(s)" } else { "selftest ok" }
 exit $problems.Count
