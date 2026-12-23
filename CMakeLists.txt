@@ -106,6 +106,7 @@ set(COREOFLIGHT_SOURCES
   src/hints.cpp
   src/hub_log.cpp
   src/updates.cpp
+  src/version_order.cpp
   src/nxe_art.cpp
   src/profiles.cpp
   src/profiles_ui.cpp
@@ -255,6 +256,11 @@ if(BUILD_TESTING)
   add_test(NAME exit_code_text COMMAND coreoflight_exit_code_text_test)
   # The games' package list (package_list.h, ImaginatorsRecomp #19): a hand-made list read, written back, grown;
   # real lists can be given as arguments.
+  add_executable(coreoflight_version_order_test tests/version_order_test.cpp src/version_order.cpp)
+  target_include_directories(coreoflight_version_order_test PRIVATE src)
+  target_compile_features(coreoflight_version_order_test PRIVATE cxx_std_20)
+  add_test(NAME version_order COMMAND coreoflight_version_order_test)
+
   add_executable(coreoflight_package_list_test tests/package_list_test.cpp src/package_list.cpp)
   target_include_directories(coreoflight_package_list_test PRIVATE src)
   target_compile_features(coreoflight_package_list_test PRIVATE cxx_std_20)

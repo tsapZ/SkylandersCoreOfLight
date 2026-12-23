@@ -381,11 +381,12 @@ uint64_t Now() { return NowFileTimeTicks(); }
 }  // namespace
 
 std::optional<Release> FetchLatestRelease(const std::string& repo, const std::string& asset_prefix,
-                                          const std::string& extension, const std::string& tag_prefix, bool* answered) {
+                                          const std::string& extension, const std::string& tag_prefix, bool* answered,
+                                          const std::string& installed) {
   if (answered) *answered = false;
   // /releases rather than /releases/latest: that one leaves out pre-releases, and ours are betas.
   std::string body;
-  const std::string url = "https://api.github.com/repos/" + std::string(kOwner) + "/" + repo + "/releases?per_page=10";
+  const std::string url = "https://api.github.com/repos/" + std::string(kOwner) + "/" + repo + "/releases?per_page=30";  // a stable one may have many betas after it
   if (!HttpGet(url, {"Accept: application/vnd.github+json", "X-GitHub-Api-Version: 2022-11-28"},
                [&](const char* data, size_t n) {
                  body.append(data, n);
@@ -404,7 +405,7 @@ std::optional<Release> FetchLatestRelease(const std::string& repo, const std::st
     if (const Json* draft = r.Get("draft"); draft && draft->flag) continue;
     std::string version = r.String("tag_name");
     if (!tag_prefix.empty() && version.starts_with(tag_prefix)) version.erase(0, tag_prefix.size());
-    if (version.empty() || (best && !VersionLess(best->version, version))) continue;
+    if (version.empty() || !BetterRelease(version, best ? best->version : std::string(), installed)) continue;
     const std::string wanted = asset_prefix + "-" + version + extension;
     const std::string wanted_plain = asset_prefix + extension;
     const Json* assets = r.Get("assets");

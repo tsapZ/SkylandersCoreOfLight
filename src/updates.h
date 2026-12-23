@@ -43,10 +43,10 @@ inline bool AssetFitsThisPlatform(const std::string& asset) {
 // tsapZ/3dsrecomp's tags are skylanders-<version>). `answered`, when given, tells apart "GitHub
 // answered but has no such asset" (true) from "no answer at all" (false), so an arm64 machine with
 // no arm64 release yet doesn't report a network problem. Blocks (a few hundred milliseconds): call
-// it from a background thread.
+// it from a background thread. `installed`: the version here, which decides whether betas count (version_order.h).
 std::optional<Release> FetchLatestRelease(const std::string& repo, const std::string& asset_prefix,
                                           const std::string& extension = ".exe", const std::string& tag_prefix = "v",
-                                          bool* answered = nullptr);
+                                          bool* answered = nullptr, const std::string& installed = {});
 
 // The releases kept from the last check, and when it was (Windows file time; 0: never).
 std::vector<Release> LoadKnownReleases(uint64_t* checked = nullptr);

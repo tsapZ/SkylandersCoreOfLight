@@ -14,6 +14,8 @@
 #include <utility>
 #include <vector>
 
+#include "version_order.h"
+
 namespace coreoflight {
 
 struct Game {
@@ -164,11 +166,9 @@ bool StartGameInstall(size_t game, const std::filesystem::path& setup, std::stri
                       void** process, bool update = false, const std::filesystem::path& dir = {});
 // Updates: the version the game's setup put at `exe` (DisplayVersion of its uninstall entry, when
 // that entry's InstallLocation holds this exe), empty for a game not installed by its setup (a
-// developer's build); a setup's version from its name (<Repo>Setup-<version>.exe); and whether
-// version a is older than b (0.1.0-alpha.2 < 0.1.0-beta.1 < 0.1.0, numbers as numbers).
+// developer's build); a setup's version from its name (<Repo>Setup-<version>.exe).
 std::string InstalledVersion(const Game& game, const std::filesystem::path& exe);
 std::string SetupVersion(const Game& game, const std::filesystem::path& setup);
-bool VersionLess(const std::string& a, const std::string& b);
 // Why the last install of `game` stopped, from its setup log ("ROM: ..." lines and the like);
 // empty if the log says nothing.
 std::string GameInstallError(size_t game);

@@ -2400,7 +2400,7 @@ void LauncherUi::StartUpdateCheck(bool manual, const std::string& why) {
   // The repository, its asset's name before "-<version>" and the asset's extension: the launcher's
   // setup, or its ZIP for the portable one (portable.h), and each game's setup.
   struct Wanted {
-    std::string repo, prefix, extension;
+    std::string repo, prefix, extension, installed;
   };
 #ifdef _WIN32
   std::vector<Wanted> repos = {portable_ ? Wanted{"SkylandersCoreOfLight", kPortablePrefix, kPortableExtension}
@@ -2412,12 +2412,14 @@ void LauncherUi::StartUpdateCheck(bool manual, const std::string& why) {
     repos.push_back({game.repo, std::string(game.repo), std::string("-linux-") + COREOFLIGHT_LINUX_ARCH + ".tar.gz"});
   }
 #endif
+  repos[0].installed = COREOFLIGHT_VERSION;
+  for (size_t i = 0; i < AllGames().size() && i < installed_versions_.size(); ++i) repos[i + 1].installed = installed_versions_[i];
   std::thread([work = work_, repos] {
     std::vector<Release> found;
     bool answered = false;
     for (const Wanted& w : repos) {
       bool this_one = false;
-      if (auto release = FetchLatestRelease(w.repo, w.prefix, w.extension, "v", &this_one)) found.push_back(*release);
+      if (auto release = FetchLatestRelease(w.repo, w.prefix, w.extension, "v", &this_one, w.installed)) found.push_back(*release);
       answered = answered || this_one;
     }
     // Nothing at all: no network (or GitHub down); the releases known before stay.
