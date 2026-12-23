@@ -18,6 +18,8 @@ inline constexpr WhatsNewLine kWhatsNew[] = {
      "Einstellungen mit Symbolen, Überschriften und einem Beispiel daneben, mit Namen, die man aus anderen Spielen kennt."},
     {"Launcher settings: resolution, frame rate and VSync for all games on one page.",
      "Launcher-Einstellungen: Auflösung, Bildrate und VSync für alle Spiele auf einer Seite."},
+    {"Play together: a guest with a PlayStation controller opens the portal menu with the touchpad.",
+     "Zusammen spielen: Gäste mit PlayStation-Controller öffnen das Portal-Menü mit dem Touchpad."},
     {"Figures: mark a whole group \"I own it\" in one go. Messages have the new look.",
      "Figuren: eine ganze Gruppe auf einmal als „Hab ich“ markieren. Meldungen im neuen Look."},
 };
