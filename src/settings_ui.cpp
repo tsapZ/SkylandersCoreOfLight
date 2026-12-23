@@ -878,7 +878,8 @@ void SettingsScreen::Draw(float width, float height) {
     DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
                message_kind_, message_);
   }
-  {
+  // The file these rows are saved in; the page for all games writes the games' own files, so there it would mislead.
+  if (settings.empty() || !IsForAllGames(settings.front().cvar)) {
     const std::u8string file = edit_->config_file.u8string();
     Text(dl, regular_, 15 * u, {left, bottom - 16 * u}, Rgba(120, 130, 160), std::string(file.begin(), file.end()));
   }
