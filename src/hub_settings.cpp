@@ -149,9 +149,9 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   language.cvar = "language";
   language.en = "Language";
   language.de = "Sprache";
-  language.help_en = "The language of the launcher's menus. Automatic follows Windows. Each game's own "
+  language.help_en = "The language of the launcher's menus. Automatic follows your system. Each game's own "
                      "language is on its card (Y).";
-  language.help_de = "Die Sprache der Men\xC3\xBCs in Core of Light. Automatisch folgt Windows. Die Sprache jedes "
+  language.help_de = "Die Sprache der Men\xC3\xBCs in Core of Light. Automatisch folgt deinem System. Die Sprache jedes "
                      "Spiels steht auf seiner Karte (Y).";
   language.type = "string";
   language.category = kCategory;
