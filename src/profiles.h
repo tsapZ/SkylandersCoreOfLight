@@ -53,6 +53,10 @@ bool DeleteProfile(const Profile& p, bool to_recycle_bin = true);
 
 // The file of the profile's picture; empty if it has none, or no game has left it yet.
 std::filesystem::path ProfilePicture(const Profile& p);
+// What a profile shows while it has none: a game's hero from the pictures the games left (profile_rules.h
+// DefaultPictureGame); empty while no game has left one. Only for drawing: it is never saved, so a picked picture wins
+// and what other parts read from the profile stays "no picture". Looked for every 10 seconds, so each frame can ask.
+std::filesystem::path DefaultProfilePicture(const Profile& p);
 // The profile's figure folder and its games' picture folder (Skylanders\Pictures).
 std::filesystem::path ProfileFiguresDir(const Profile& p);
 std::filesystem::path ProfilePicturesDir(const Profile& p);

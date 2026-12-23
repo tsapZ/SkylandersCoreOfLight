@@ -9,12 +9,17 @@
 #include <utility>
 #include <vector>
 
+#include "imgui.h"
 #include "launcher_style.h"
 #include "games.h"
 #include "profiles.h"
 
 struct ImDrawList;
 namespace coreoflight {
+
+// A profile's round picture, as every screen shows it: the one picked, else its default (DefaultProfilePicture), else the
+// portal's emblem on the profile's colour.
+void DrawProfilePicture(ImDrawList* dl, const Profile& p, ImVec2 center, float radius);
 
 class ProfilesScreen {
  public:

@@ -396,7 +396,9 @@ exe and gets out of the way while the game runs; no game needs it.
   name is taken). X renames it with an on-screen keyboard (the pad moves over the keys, A types,
   X deletes, Y a space, LB capitals, Start done; a keyboard types straight in), Back deletes it into the
   recycle bin after asking, with "Behalten" chosen first (left / right to "Löschen", then A). `Profiles\profiles.ini` remembers the active profile and the main profile's name
-  and picture. The games themselves still call their player "User".
+  and picture. A profile without a picture shows a game's hero from the pictures the games left (the main
+  profile the first game's, the next profile the next one's), and the portal's emblem on a colour while there is
+  none; that is only drawn, never saved (`DefaultProfilePicture`, 2026-12-23).
 - **Achievements** (RB / E, for the chosen game; LB / RB switch the game): the game's own list
   with its pictures, the active profile's unlocked ones bright with their date, how many and the
   gamerscore; each card shows "Erfolge 2 / 46". Up / down move a row, left / right between the

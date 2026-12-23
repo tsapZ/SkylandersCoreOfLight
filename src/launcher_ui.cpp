@@ -1622,26 +1622,7 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
        on_run ? Rgba(214, 180, 255) : kDim, label.c_str());
   Text(dl, bold_, 24 * u, {c.x - radius - 14 * u - TextWidth(bold_, 24 * u, p.name.c_str()), c.y - 6 * u}, kWhite,
        p.name.c_str());
-  bool drawn = false;
-  if (p.has_picture) {
-    const std::filesystem::path picture = ProfilePicture(p);
-    if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
-      dl->AddCircleFilled(c, radius, Rgba(40, 50, 100));
-      DrawRoundPicture(dl, texture, c, radius, kWhite);
-      drawn = true;
-    }
-  }
-  if (!drawn) {
-    dl->AddCircleFilled(c, radius, Rgba(60, 70, 140));
-    // The whole first letter, as profiles_ui.cpp takes it: one byte of a UTF-8 letter ("Élodie", a Cyrillic name)
-    // drew a "?".
-    std::string initial = p.name.empty() ? std::string("?") : p.name.substr(0, 1);
-    while (initial.size() < p.name.size() && (static_cast<unsigned char>(p.name[initial.size()]) & 0xC0) == 0x80) {
-      initial += p.name[initial.size()];
-    }
-    Text(dl, bold_, 30 * u, {c.x - TextWidth(bold_, 30 * u, initial.c_str()) * 0.5f, c.y - 17 * u}, kWhite,
-         initial.c_str());
-  }
+  DrawProfilePicture(dl, p, c, radius);
   dl->AddCircle(c, radius, kGold, 48, 2.5f * u);
   // Light round the profile's border (the owner's wish, 2026-10-24: little sparks along it): a glow
   // that breathes, three sparks circling at their own pace and motes drifting off. Off with the

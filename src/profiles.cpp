@@ -13,6 +13,7 @@
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
 #include "portal/figure_stats.h"
+#include "profile_rules.h"
 
 namespace coreoflight {
 namespace {
@@ -196,6 +197,23 @@ bool SaveProfile(const Profile& p) {
 
 fs::path ProfilePicture(const Profile& p) {
   return p.has_picture ? FigurePicture(p.picture_id, p.picture_variant, p.picture_game) : fs::path();
+}
+
+fs::path DefaultProfilePicture(const Profile& p) {
+  struct Looked {
+    uint64_t at = 0;
+    fs::path picture;
+  };
+  static std::map<std::string, Looked> cache;  // the launcher's one thread draws
+  Looked& looked = cache[p.id];
+  const uint64_t now = MonotonicMs();
+  if (looked.at && now - looked.at < 10'000) return looked.picture;
+  looked = {std::max<uint64_t>(now, 1), {}};
+  DefaultPictureGame(p.id, AllGames().size(), [&](size_t game) {
+    looked.picture = FigurePicture(AllGames()[game].hero_id, AllGames()[game].hero_variant);
+    return !looked.picture.empty();
+  });
+  return looked.picture;
 }
 
 bool DeleteProfile(const Profile& p, bool to_recycle_bin) {

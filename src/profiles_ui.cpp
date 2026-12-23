@@ -20,6 +20,7 @@
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
 #include "portal/figure_info.h"
+#include "profile_rules.h"
 #include "textures.h"
 
 namespace coreoflight {
@@ -35,7 +36,7 @@ const ImU32 kWhite = Rgba(255, 255, 255);
 const ImU32 kDim = Rgba(180, 190, 215);
 const ImU32 kPanel = Rgba(24, 30, 70, 235);
 const ImU32 kEdge = Rgba(90, 100, 150);
-// A profile without a picture gets its initial on one of these.
+// The portal's emblem stands on one of these for a profile no picture is there for.
 const ImU32 kColors[] = {Rgba(80, 170, 70), Rgba(230, 130, 40), Rgba(150, 90, 220),
                          Rgba(40, 150, 220), Rgba(220, 60, 60), Rgba(240, 180, 40)};
 
@@ -86,27 +87,20 @@ std::vector<fs::path> FigureFiles(const Profile& p) {
   return files;
 }
 
-// The profile's picture, or its initial on a colour.
-void DrawPicture(ImDrawList* dl, ImFont* bold, const Profile& p, size_t index, ImVec2 center, float radius) {
-  if (p.has_picture) {
-    const fs::path picture = ProfilePicture(p);
-    if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
-      dl->AddCircleFilled(center, radius, Rgba(40, 50, 100));
-      DrawRoundPicture(dl, texture, center, radius, kWhite);
-      return;
-    }
-  }
-  dl->AddCircleFilled(center, radius, kColors[index % std::size(kColors)]);
-  std::string initial = p.name.empty() ? "?" : p.name.substr(0, 1);
-  // The whole first character when it is more than one byte of UTF-8.
-  while (initial.size() < p.name.size() && (static_cast<unsigned char>(p.name[initial.size()]) & 0xC0) == 0x80) {
-    initial += p.name[initial.size()];
-  }
-  const float size = radius * 1.1f;
-  Text(dl, bold, size, {center.x - TextWidth(bold, size, initial) * 0.5f, center.y - size * 0.55f}, kWhite, initial);
-}
-
 }  // namespace
+
+void DrawProfilePicture(ImDrawList* dl, const Profile& p, ImVec2 center, float radius) {
+  fs::path picture = ProfilePicture(p);
+  if (picture.empty()) picture = DefaultProfilePicture(p);
+  if (const ImTextureID texture = picture.empty() ? ImTextureID{} : LoadTexture(picture)) {
+    dl->AddCircleFilled(center, radius, Rgba(40, 50, 100), 64);
+    DrawRoundPicture(dl, texture, center, radius, kWhite);
+    return;
+  }
+  const ImU32 color = kColors[ProfileNumber(p.id) % std::size(kColors)];
+  dl->AddCircleFilled(center, radius, color, 64);
+  DrawPortalEmblem(dl, center, radius * 0.74f, Rgba(255, 255, 255, 235), color);
+}
 
 void ProfilesScreen::Init(ImFont* regular, ImFont* bold, bool german) {
   regular_ = regular;
@@ -403,7 +397,7 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
   }
   const Profile& p = profiles_[index];
   const bool active = p.id == ActiveProfile().id;
-  DrawPicture(dl, bold_, p, index, {x + w * 0.5f, y + 120 * s}, 70 * s);
+  DrawProfilePicture(dl, p, {x + w * 0.5f, y + 120 * s}, 70 * s);
   Centered(dl, bold_, 30 * s, x, w, y + 206 * s, kWhite, Fit(bold_, 30 * s, p.name, w - 30 * s));
   if (IsMainProfile(p)) {
     const std::string about = german_ ? "Deine Daten wie die Spiele sie kennen" : "Your data as the games keep it";
