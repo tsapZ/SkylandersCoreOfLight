@@ -143,7 +143,7 @@ std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string
                "Alles l\xC3\xA4uft in diesem Tempo, auch die Musik. 100 % ist das des 3DS.", "100",
                {{"50", "50 %", "50 %"}, {"75", "75 %", "75 %"}, {"100", "100 %", "100 %"}, {"125", "125 %", "125 %"},
                 {"150", "150 %", "150 %"}, {"200", "200 %", "200 %"}}),
-      m.Switch("show_fps", "Frame rate counter", "Bildrate anzeigen", "In the corner of the picture.", "In der Ecke des Bildes.", false),
+      m.Switch("show_fps", "Show FPS", "FPS anzeigen", "In the corner of the picture.", "In der Ecke des Bildes.", false),
   };
 
   GameSettingsPage own{"Game", "Spiel", {}};

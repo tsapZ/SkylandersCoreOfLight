@@ -291,7 +291,7 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
                   "Start baut sie neu (am Anfang ruckelt es kurz). Einen Versuch wert, wenn das Bild nach "
                   "einem Update oder einer ge\xC3\xA4nderten Grafikeinstellung Fehler zeigt.";
   reset.type = "action";
-  reset.options = {{"", "Empty it", "Leeren"}};
+  reset.options = {{"", "Clear", "Leeren"}};
   auto page = std::find_if(out->pages.begin(), out->pages.end(),
                            [](const GameSettingsPage& p) { return p.en == "Graphics"; });
   (page != out->pages.end() ? *page : out->pages.back()).settings.push_back(std::move(reset));

@@ -160,21 +160,21 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                       {"english", "English", "English"}};
   page.settings.push_back(language);
   page.settings.push_back(Switch(
-      "figures_only_mine", "Figures: only mine", "Figuren: nur meine",
+      "figures_only_mine", "Show only my figures", "Nur meine Figuren zeigen",
       "On: the figure library opens on your figures. Off: on every Skylander, yours highlighted. X "
       "switches in the library too.",
       "An: Die Figuren-Bibliothek \xC3\xB6" "ffnet mit deinen Figuren. Aus: mit allen Skylandern, deine "
       "hervorgehoben. X wechselt auch in der Bibliothek.",
       settings.figures_only_mine));
   page.settings.push_back(Switch(
-      "figures_marks", "\"I own it\" marks", "\xE2\x80\x9EHab ich\xE2\x80\x9C-Markierungen",
+      "figures_marks", "Mark figures I own", "Eigene Figuren markieren",
       "On: Y marks a Skylander you have no file of (a figure on the shelf) as yours. Off: only figure "
       "files count, and marks are left out.",
       "An: Y markiert einen Skylander, von dem du keine Datei hast (Figur im Regal), als deinen. Aus: "
       "Nur Figurendateien z\xC3\xA4hlen, Markierungen bleiben weg.",
       settings.figures_marks));
   page.settings.push_back(Switch(
-      "figures_progress", "Figures: collection progress", "Figuren: Sammlungsstand",
+      "figures_progress", "Show collection progress", "Sammlungsstand zeigen",
       "For collectors: each tab of the figure library says how many of its figures you have, e.g. "
       "84/120, and the library shows every figure, the ones you don't have yet greyed.",
       "F\xC3\xBCr Sammler: Jeder Reiter der Figuren-Bibliothek zeigt, wie viele seiner Figuren du hast, "
@@ -328,7 +328,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                         "drin: die Spiele (richte sie wieder von deinen Discs ein) und die Bilder und HD-Pakete "
                         "(die kommen wieder).";
   export_data.type = "action";
-  export_data.options = {{"", "To the desktop", "Auf den Desktop"}};
+  export_data.options = {{"", "Save to desktop", "Auf den Desktop"}};
   data_page.settings.push_back(std::move(export_data));
   // A button: one game's saves into a file (#161: a save for a friend, or for the Deck); the game and
   // the figures are picked next (LauncherUi::DrawExportGame).
@@ -344,7 +344,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                         "\xE2\x80\x9EMeine Daten importieren\xE2\x80\x9C nimmt die Datei: Dort werden die "
                         "Spielst\xC3\xA4nde des Spiels erst gesichert und dann ersetzt.";
   export_game.type = "action";
-  export_game.options = {{"", "Choose the game", "Spiel w\xC3\xA4hlen"}};
+  export_game.options = {{"", "Choose game", "Spiel w\xC3\xA4hlen"}};
   data_page.settings.push_back(std::move(export_game));
   GameSetting import_data;
   import_data.cvar = "import_data";
@@ -360,11 +360,11 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                         "\xE2\x80\x9ESpielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C ersetzt die Spielst\xC3\xA4nde "
                         "dieses Spiels, wenn du es sagst; deine werden vorher gesichert.";
   import_data.type = "action";
-  import_data.options = {{"", "Choose the file", "Datei w\xC3\xA4hlen"}};
+  import_data.options = {{"", "Choose file", "Datei w\xC3\xA4hlen"}};
   data_page.settings.push_back(std::move(import_data));
   // The games' updates without asking (#27, the owner's wish: on unless someone wants to keep a version).
   help_page.settings.push_back(Switch(
-      "auto_update_games", "Update games by themselves", "Spiele automatisch aktualisieren",
+      "auto_update_games", "Update games automatically", "Spiele automatisch aktualisieren",
       "On: a game's new version, found by the daily check, is installed right away, one game after the "
       "other (a running game first ends).\nOff: the update waits on the game's card until you pick it.",
       "An: Die neue Version eines Spiels, gefunden bei der t\xC3\xA4glichen Suche, wird gleich installiert, "
@@ -398,7 +398,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                    "Textdatei auf dem Desktop. Dein Windows-Benutzername und der Name des PCs werden "
                    "entfernt. Schick sie mit und schreib dazu, was passiert ist.";
   report.type = "action";
-  report.options = {{"", "Make the report", "Bericht erstellen"}};
+  report.options = {{"", "Create report", "Bericht erstellen"}};
   help_page.settings.insert(help_page.settings.begin(), std::move(report));  // what this tab is opened for
   out->pages.push_back(std::move(page));
   out->pages.push_back(std::move(data_page));
@@ -473,7 +473,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
                    "die, die es annimmt, kommen zu deinen Figuren (mit ihrem Dateinamen). Eine Figur, die du "
                    "schon hast, bleibt, wie sie ist.";
   import.type = "action";
-  import.options = {{"", "Choose a folder", "Ordner w\xC3\xA4hlen"}};
+  import.options = {{"", "Choose folder", "Ordner w\xC3\xA4hlen"}};
   if (imaginators) page.settings.push_back(std::move(import));
   // A button: Imaginators in another language from its PS3 disc (language_import.h; the owner's
   // wish, 2026-10-25); its value says which one it speaks (LauncherUi::LanguageLabel).
