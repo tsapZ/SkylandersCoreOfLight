@@ -16,8 +16,10 @@ inline constexpr WhatsNewLine kWhatsNew[] = {
      "Neuer Spielmodus: Nuzlocke. Ein Skylander, der fällt, ist für den Durchlauf raus. Dafür die Spiele aktualisieren."},
     {"Settings with symbols, headings and an example beside each one, under names other games use too.",
      "Einstellungen mit Symbolen, Überschriften und einem Beispiel daneben, mit Namen, die man aus anderen Spielen kennt."},
-    {"Messages and questions of the launcher have the new look.",
-     "Meldungen und Fragen des Launchers haben den neuen Look."},
+    {"Launcher settings: resolution, frame rate and VSync for all games on one page.",
+     "Launcher-Einstellungen: Auflösung, Bildrate und VSync für alle Spiele auf einer Seite."},
+    {"Figures: mark a whole group \"I own it\" in one go. Messages have the new look.",
+     "Figuren: eine ganze Gruppe auf einmal als „Hab ich“ markieren. Meldungen im neuen Look."},
 };
 
 }  // namespace coreoflight
