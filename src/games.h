@@ -106,7 +106,7 @@ struct Found {
   // The game's own settings file next to its exe (<stem>.toml), key -> value, for the card.
   std::unordered_map<std::string, std::string> settings;
   DiscResult disc;
-  // Whether this copy can play its own online co-op with another copy (SuperChargers' option online_party_folder), found in the
+  // Whether this copy can play its own online co-op with another copy (SuperChargers' option online_party_hold), found in the
   // exe itself on the disc check's thread: false until then.
   std::shared_ptr<std::atomic<bool>> own_copies = std::make_shared<std::atomic<bool>>(false);
   // Found in the games folder without its setup's uninstall entry: copied there (another drive, a

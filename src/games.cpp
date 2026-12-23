@@ -318,9 +318,10 @@ fs::path FindExe(const Game& game, const fs::path& launcher_dir,
   return {};
 }
 
-// The option's name in the program's text; the file in parts of 1 MB.
+// The option's name in the program's text; the file in parts of 1 MB. Not online_party_folder: SuperChargers 0.11.0-beta.5
+// has that one already, but there the guest could hang at the first level.
 bool KnowsOwnCopies(const fs::path& exe) {
-  constexpr std::string_view kOption = "online_party_folder";
+  constexpr std::string_view kOption = "online_party_hold";
   std::ifstream in(exe, std::ios::binary);
   std::string part(size_t(1) << 20, '\0');
   size_t kept = 0;  // the end of the part before, in case the name lies across

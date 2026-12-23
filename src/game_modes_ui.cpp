@@ -112,6 +112,9 @@ RunKind KindOf(const std::map<std::string, std::string>& values) {
 
 constexpr RunKind kKinds[] = {RunKind::kNormal, RunKind::kSoulGems, RunKind::kNuzlocke};
 
+// How many of them the page shows, Nuzlocke being the last.
+int KindsShown(RunKind now) { return kNuzlockeOffered || now == RunKind::kNuzlocke ? 3 : 2; }
+
 const char* KindText(RunKind kind, bool german) {
   switch (kind) {
     case RunKind::kSoulGems:
@@ -374,6 +377,8 @@ void GameModesScreen::Draw(float width, float height) {
   const bool accept = once(ImGuiKey_Enter) || once(ImGuiKey_Space) || once(ImGuiKey_GamepadFaceDown);
   const bool back = once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight);
   const bool can_restart = kind_ != RunKind::kNormal && !game_running_;
+  const int kinds = KindsShown(kind_);
+  kind_row_ = std::min(kind_row_, kinds - 1);
   if (ask_new_) {
     if (up || down || go_left || go_right) ask_yes_ = !ask_yes_;
     if (back) {
@@ -389,8 +394,8 @@ void GameModesScreen::Draw(float width, float height) {
       ask_yes_ = false;  // "No" first: a second press by mistake deletes nothing
     }
     if (option_ < 0) {
-      if (up) kind_row_ = (kind_row_ + 2) % 3;
-      if (down) kind_row_ = (kind_row_ + 1) % 3;
+      if (up) kind_row_ = (kind_row_ + kinds - 1) % kinds;
+      if (down) kind_row_ = (kind_row_ + 1) % kinds;
       if (accept) ChooseKind(kKinds[kind_row_]);
       else if (go_right && !rows.empty()) option_ = 0;
     } else {
@@ -406,7 +411,7 @@ void GameModesScreen::Draw(float width, float height) {
   const float top = 122 * u, bottom = PageBottom(height, u);
   const float col_w = (width - 2 * left - 40 * u) * 0.5f, gap = 16 * u;
   const float mode_h = std::min(136 * u, (bottom - top - 2 * gap) / 3);
-  for (int i = 0; i < 3; ++i) {
+  for (int i = 0; i < kinds; ++i) {
     const ImVec2 a{left, top + float(i) * (mode_h + gap)}, b{a.x + col_w, a.y + mode_h};
     if (!ask_new_ && Over(a, b)) {
       if (moved) {
