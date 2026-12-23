@@ -623,7 +623,7 @@ void SettingsScreen::Draw(float width, float height) {
     }
     const bool changed = !s.cvar.empty() && changes_.count(s.cvar);
     const std::string& label = german_ ? s.de : s.en;
-    const ImU32 greyed = Rgba(110, 118, 150);
+    const ImU32 greyed = chosen ? Rgba(190, 204, 232) : Rgba(110, 118, 150);  // readable on the blue row too
     DrawSettingSymbol(dl, LookOf(s).symbol, {a.x + 30 * u, (a.y + b.y) * 0.5f}, 21 * u,
                       !enabled ? greyed : chosen ? kWhite : Rgba(176, 200, 240));
     Text(dl, chosen ? bold_ : regular_, 21 * u, {a.x + 52 * u, y + 7 * u}, !enabled ? greyed : changed ? kGold : kWhite, label);
