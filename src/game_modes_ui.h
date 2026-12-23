@@ -19,9 +19,9 @@ struct ImFont;
 namespace coreoflight {
 
 enum class RunKind { kNormal, kSoulGems, kNuzlocke };
-// Whether the page offers Nuzlocke: the same as the games' portal menu (skylanders-portal, run_nuzlocke_offered), so both
-// turn on together. Who has it on already keeps seeing it.
-inline constexpr bool kNuzlockeOffered = false;
+// Whether the page offers Nuzlocke, as the games' portal menu does since their versions of 2026-12-24 (skylanders-portal,
+// run_nuzlocke_offered).
+inline constexpr bool kNuzlockeOffered = true;
 // The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
 RunKind ActiveRunKind(const std::vector<Found>& found);
 const char* RunKindName(RunKind kind, bool german);

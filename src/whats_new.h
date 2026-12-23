@@ -12,12 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"The start screen has round places, the 3DS games stand on stone cards of their own, and names and titles look like the logo.",
-     "Der Startbildschirm hat runde Plätze, die 3DS-Spiele stehen auf eigenen Steinkarten, und Namen und Titel sehen aus wie das Logo."},
-    {"One card per Skylander, whichever version you have, and your own Imaginators show their own picture.",
-     "Eine Karte pro Skylander, egal welche Version du hast, und eigene Imaginators zeigen ihr eigenes Bild."},
-    {"Play together: a full minute to paste the reply code. Stable versions are only offered stable updates.",
-     "Zusammen spielen: eine ganze Minute für den Antwort-Code. Stabile Versionen bekommen nur stabile Updates angeboten."},
+    {"New game mode: Nuzlocke. A Skylander that falls is out of the run for good. Update the games for it.",
+     "Neuer Spielmodus: Nuzlocke. Ein Skylander, der fällt, ist für den Durchlauf raus. Dafür die Spiele aktualisieren."},
+    {"Settings with symbols, headings and an example beside each one, under names other games use too.",
+     "Einstellungen mit Symbolen, Überschriften und einem Beispiel daneben, mit Namen, die man aus anderen Spielen kennt."},
+    {"Messages and questions of the launcher have the new look.",
+     "Meldungen und Fragen des Launchers haben den neuen Look."},
 };
 
 }  // namespace coreoflight
