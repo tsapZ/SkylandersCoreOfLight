@@ -1276,16 +1276,16 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     status = text("Mach einen neuen Code und versuch es noch mal.", "Make a new code and try again.");
     if (!host) status = text("Lass dir einen neuen Code schicken und versuch es noch mal.", "Ask for a new code and try again.");
   } else if (host && !s.given) {
-    // Within about 30 s of it showing on the friend's side: the add-on's ICE gives up 39.5 s after it has both codes
-    // (libjuice), the first two-machine test ran out with a text file between the PCs (2026-12-08).
-    status = s.copied ? text("Die Antwort muss hier sein, etwa 30 Sekunden nachdem dein Freund sie bekommen hat.",
-                             "The reply has to be here within about 30 seconds of your friend getting it.")
+    // Ten minutes from it showing on the friend's side (the add-on's cmake/PatientIce.cmake). It was 39.5 s, and players
+    // ran out of it (2026-12-08, 2026-12-23).
+    status = s.copied ? text("Dein Freund bekommt daraus eine Antwort. F\xC3\xBCg sie hier innerhalb von zehn Minuten ein.",
+                             "Your friend gets a reply from it. Paste it here within ten minutes.")
                       : text("Egal wie: Chat, Discord, Mail.", "Any way you like: a chat, Discord, a mail.");
   } else if (!host && !s.given) {
     status = text("Dein Freund w\xC3\xA4hlt \"Gastgeber sein\" und schickt dir seinen Code.",
                   "Your friend chooses \"Host a game\" and sends you their code.");
   } else if (!host && !s.code.empty()) {
-    status = text("Dein Freund muss sie in etwa 30 Sekunden einf\xC3\xBCgen.", "Your friend has about 30 seconds to paste it.");
+    status = text("Dein Freund hat zehn Minuten, um sie einzuf\xC3\xBCgen.", "Your friend has ten minutes to paste it.");
   }
   if (!status.empty()) CenteredText(dl, regular_, 18 * u, width * 0.5f, line, width - 120 * u, status_col, status, 1.2f);
 
