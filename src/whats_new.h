@@ -12,12 +12,12 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"A new look, the same as the new portal menu in the games: the figures stand in a column per element, the chosen one in a stone portal.",
-     "Neuer Look, wie das neue Portal-Menü in den Spielen: Die Figuren stehen nach Element in Spalten, die gewählte in einem Steinportal."},
-    {"Traps are sorted by element, vehicles and creation crystals have their own row.",
-     "Fallen sind nach Element sortiert, Fahrzeuge und Kreationskristalle haben ihre eigene Reihe."},
-    {"Games installed by an Xbox 360 are read, and online co-op starts when the graphics card can't encode the video.",
-     "Von einer Xbox 360 installierte Spiele werden gelesen, und Online-Koop startet auch, wenn die Grafikkarte das Video nicht kodieren kann."},
+    {"The start screen has round places, the 3DS games stand on stone cards of their own, and names and titles look like the logo.",
+     "Der Startbildschirm hat runde Plätze, die 3DS-Spiele stehen auf eigenen Steinkarten, und Namen und Titel sehen aus wie das Logo."},
+    {"One card per Skylander, whichever version you have, and your own Imaginators show their own picture.",
+     "Eine Karte pro Skylander, egal welche Version du hast, und eigene Imaginators zeigen ihr eigenes Bild."},
+    {"Play together: a full minute to paste the reply code. Stable versions are only offered stable updates.",
+     "Zusammen spielen: eine ganze Minute für den Antwort-Code. Stabile Versionen bekommen nur stabile Updates angeboten."},
 };
 
 }  // namespace coreoflight
