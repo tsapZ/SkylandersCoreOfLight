@@ -32,7 +32,7 @@ class ProfilesScreen {
   void DrawCard(size_t index, float x, float y, float w, float h, bool selected);
   void StartPictureChoice();
   void DrawPictureChoice(ImDrawList* dl, float width, float height, float u);
-  void Message(const std::string& text);
+  void Message(const std::string& text, NoticeKind kind = NoticeKind::kGood);
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
@@ -71,6 +71,7 @@ class ProfilesScreen {
   size_t picture_tab_ = 0;
   int picture_ = 0, picture_scroll_ = 0;
   std::string message_;
+  NoticeKind message_kind_ = NoticeKind::kGood;
   double message_until_ = 0;
 };
 

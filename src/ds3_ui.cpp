@@ -413,7 +413,7 @@ void Ds3Screen::DrawCard(ImDrawList* dl, const Card& card, ImVec2 a, ImVec2 b, b
     const std::string when = (german_ ? "Zuletzt gespeichert " : "Last saved ") + FileTimeDate(last_saved_[card.game], german_);
     Text(dl, regular_, 13.5f * s, {a.x + 30 * s, b.y - 66 * s}, kLine, Fit(regular_, 13.5f * s, when, w - 48 * s));
   }
-  if (go) DrawCardButton(dl, bold_, {mid, b.y - 142 * s}, s, go);
+  if (go) DrawCardButton(dl, bold_, {mid, b.y - 142 * s}, b.x - a.x, s, go);
 }
 
 void Ds3Screen::Draw(float width, float height) {
@@ -553,10 +553,12 @@ void Ds3Screen::Draw(float width, float height) {
     dl->AddRectFilled(a, {a.x + bw, a.y + 12 * u}, Rgba(20, 30, 70, 220), 6 * u);
     dl->AddRectFilled(a, {a.x + bw * p, a.y + 12 * u}, kGold, 6 * u);
   } else {
-    const bool message = !message_.empty() && ImGui::GetTime() < message_until_;
+    if (!message_.empty() && ImGui::GetTime() < message_until_) {
+      DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
+                 message_bad_ ? NoticeKind::kBad : NoticeKind::kGood, message_);
+    }
     const std::string line =
-        message             ? message_
-        : !dumps_.empty()   ? std::string()
+        !dumps_.empty()   ? std::string()
         : searching         ? (german_ ? "Suche die 3DS-Spiele ..." : "Looking for the 3DS games ...")
                             : (german_ ? "Lege Dumps deiner eigenen Module (.cci oder .3ds, europ\xC3\xA4ische Fassung) in deinen Ordner unten, "
                                          "oder w\xC3\xA4hle mit X einen anderen."
@@ -566,7 +568,7 @@ void Ds3Screen::Draw(float width, float height) {
       const float size = std::min(19 * u, 19 * u * (width - 130 * u) / std::max(1.0f, TextWidth(bold_, 19 * u, line)));
       const float w = TextWidth(bold_, size, line), y = bar_top - 42 * u;
       dl->AddRectFilled({(width - w) * 0.5f - 18 * u, y - 6 * u}, {(width + w) * 0.5f + 18 * u, y + size + 10 * u}, Rgba(14, 22, 54, 200), 16 * u);
-      Text(dl, bold_, size, {(width - w) * 0.5f, y}, message ? (message_bad_ ? Rgba(255, 160, 150) : kGreen) : kWhite, line);
+      Text(dl, bold_, size, {(width - w) * 0.5f, y}, kWhite, line);
     }
   }
 

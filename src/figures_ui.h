@@ -235,6 +235,7 @@ class FiguresScreen {
   bool IsFavourite(const Figure& f) const;
   std::vector<std::string> favourites_;
   std::string message_;
+  NoticeKind message_kind_ = NoticeKind::kInfo;
   double message_until_ = 0;
 };
 

@@ -34,6 +34,9 @@ float TextWidth(ImFont* font, float size, const char* text) { return font->CalcT
 
 }  // namespace
 
+// (Defined with the bar below; the button of a card needs it.)
+static void StoneInside(ImVec2 a, ImVec2 b, float rim, float out, ImVec2 (&pts)[8]);
+
 // The point `d` along a rounded rectangle's border, clockwise from the end of its top left corner.
 ImVec2 AlongRoundedRect(ImVec2 a, ImVec2 b, float r, float d) {
   const float w = b.x - a.x - 2 * r, h = b.y - a.y - 2 * r, q = 1.5707963f * r;
@@ -253,12 +256,16 @@ void DrawCardYear(ImDrawList* dl, ImFont* bold, const StoneCard& card, float s, 
   Text(dl, bold, size, {a.x + 12 * s, a.y + 8 * s}, Rgba(255, 255, 255), text);
 }
 
-void DrawCardButton(ImDrawList* dl, ImFont* bold, ImVec2 at, float s, const char* label) {
-  const float size = 24 * s, w = TextWidth(bold, size, label) + 60 * s;
-  const ImVec2 a{at.x - w * 0.5f, at.y};
-  dl->AddRectFilled(a, {a.x + w, a.y + 44 * s}, Rgba(170, 120, 20), 22 * s);
-  dl->AddRectFilled({a.x + 3 * s, a.y + 3 * s}, {a.x + w - 3 * s, a.y + 41 * s}, kGold, 19 * s);
-  Text(dl, bold, size, {a.x + 30 * s, a.y + 8 * s}, Rgba(60, 35, 0), label);
+void DrawCardButton(ImDrawList* dl, ImFont* bold, ImVec2 at, float card_w, float s, const char* label) {
+  const float w = card_w * 0.8f, h = 50 * s, rim = 0.42f * s;
+  const ImVec2 a{at.x - w * 0.5f, at.y - 4 * s}, b{a.x + w, a.y + h};
+  DrawStonePanel(dl, a, b, rim);
+  ImVec2 inside[8];
+  StoneInside(a, b, rim, 0, inside);
+  dl->AddConvexPolyFilled(inside, 8, Rgba(44, 92, 172));
+  float size = 21 * s;
+  if (const float wide = TextWidth(bold, size, label), room = w - 34 * s; wide > room) size *= room / wide;
+  Text(dl, bold, size, {at.x - TextWidth(bold, size, label) * 0.5f, (a.y + b.y) * 0.5f - 1.5f * s - size * 0.56f}, kGold, label);
 }
 
 ImU32 GameColour(size_t game) {
@@ -338,6 +345,127 @@ void DrawBottomBar(ImDrawList* dl, ImVec2 a, ImVec2 b, float u) {
   dl->AddLine({a.x + c + 4 * u, a.y + 3 * u}, {b.x - c - 4 * u, a.y + 3 * u}, Rgba(190, 220, 250, 110), 1.5f * u);
 }
 
+// The inside of the bar's picture at `rim`: within its stone, with the cut corners. `out` makes it bigger all round.
+static void StoneInside(ImVec2 a, ImVec2 b, float rim, float out, ImVec2 (&pts)[8]) {
+  const float cut_x = 25 * rim, cut_y = 22 * rim;
+  a = {a.x + 21 * rim - out, a.y + 18 * rim - out};
+  b = {b.x - 21 * rim + out, b.y - 24 * rim + out};
+  const ImVec2 all[8] = {{a.x, a.y + cut_y}, {a.x + cut_x, a.y}, {b.x - cut_x, a.y}, {b.x, a.y + cut_y},
+                         {b.x, b.y - cut_y}, {b.x - cut_x, b.y}, {a.x + cut_x, b.y}, {a.x, b.y - cut_y}};
+  std::copy(all, all + 8, pts);
+}
+
+// A light round the stone's outline that fades to nothing over `reach`: one mesh with the fade in its corners' colours.
+// Shapes laid over each other showed their edges as steps (the owner, 2026-12-23).
+static void DrawStoneGlow(ImDrawList* dl, ImVec2 a, ImVec2 b, float rim, float reach, ImU32 colour, float strength) {
+  constexpr int kRings = 12, kPoints = 8 * 5;  // each of the 8 corners as an arc of 5 points: the light goes round them
+  const ImU32 rgb = colour & ~IM_COL32_A_MASK;
+  ImVec2 edge[8];
+  StoneInside(a, b, rim, 5 * rim, edge);  // begins under the stone
+  dl->PrimReserve(kRings * kPoints * 6, (kRings + 1) * kPoints);
+  const ImVec2 white = ImGui::GetFontTexUvWhitePixel();
+  const ImDrawIdx first = ImDrawIdx(dl->_VtxCurrentIdx);
+  for (int ring = 0; ring <= kRings; ++ring) {
+    const float t = float(ring) / kRings, out = reach * t;
+    const float fade = strength * (1 - t) * (1 - t);
+    const ImU32 col = rgb | (ImU32(std::lround(255 * fade)) << IM_COL32_A_SHIFT);
+    for (int p = 0; p < kPoints; ++p) {
+      const int corner = p / 5;
+      // The directions the two edges at this corner face; between them the arc.
+      const ImVec2 at = edge[corner], before = edge[(corner + 7) % 8], after = edge[(corner + 1) % 8];
+      const float from = std::atan2(-(at.x - before.x), at.y - before.y), to0 = std::atan2(-(after.x - at.x), after.y - at.y);
+      float turn = to0 - from;
+      while (turn < 0) turn += 6.2831853f;
+      const float angle = from + turn * float(p % 5) / 4.0f;
+      dl->PrimWriteVtx({at.x + std::cos(angle) * out, at.y + std::sin(angle) * out}, white, col);
+    }
+  }
+  for (int ring = 0; ring < kRings; ++ring) {
+    for (int p = 0; p < kPoints; ++p) {
+      const int q = (p + 1) % kPoints;
+      const ImDrawIdx i0 = ImDrawIdx(first + ring * kPoints + p), i1 = ImDrawIdx(first + ring * kPoints + q);
+      const ImDrawIdx o0 = ImDrawIdx(i0 + kPoints), o1 = ImDrawIdx(i1 + kPoints);
+      dl->PrimWriteIdx(i0); dl->PrimWriteIdx(o0); dl->PrimWriteIdx(o1);
+      dl->PrimWriteIdx(i0); dl->PrimWriteIdx(o1); dl->PrimWriteIdx(i1);
+    }
+  }
+}
+
+void DrawStonePanel(ImDrawList* dl, ImVec2 a, ImVec2 b, float rim, bool chosen) {
+  constexpr float kW = 1811.0f, kH = 110.0f, kCapX = 54.0f, kCapY = 46.0f;  // the picture, and its corners in it
+  const float cx = kCapX * rim, cy = kCapY * rim;
+  const ImTextureID bar = LoadUiTexture(kUiOptionBar);
+  if (!bar || b.x - a.x < 2 * cx || b.y - a.y < 2 * cy) {
+    DrawCardFrame(dl, a, b, 20 * rim, rim, chosen);
+    return;
+  }
+  ImVec2 inside[8];
+  if (chosen) DrawStoneGlow(dl, a, b, rim, 46 * rim, Rgba(255, 190, 64), 0.42f);
+  // The edges keep the stone's grain: as much of the picture as the panel is wide, all of it at most.
+  const float x[4] = {a.x, a.x + cx, b.x - cx, b.x}, y[4] = {a.y, a.y + cy, b.y - cy, b.y};
+  const float shown = std::min(kCapX + (b.x - a.x - 2 * cx) / rim, kW - kCapX);
+  const float us[3][2] = {{0, kCapX / kW}, {kCapX / kW, shown / kW}, {1 - kCapX / kW, 1}};
+  const float vs[3][2] = {{0, kCapY / kH}, {kCapY / kH, 1 - kCapY / kH}, {1 - kCapY / kH, 1}};
+  for (int row = 0; row < 3; ++row) {
+    for (int col = 0; col < 3; ++col) {
+      dl->AddImage(bar, {x[col], y[row]}, {x[col + 1], y[row + 1]}, {us[col][0], vs[row][0]}, {us[col][1], vs[row][1]});
+    }
+  }
+  // The middle is one stretched strip of the picture, which shows as stripes: its own colour over it.
+  StoneInside(a, b, rim, 0, inside);
+  dl->AddConvexPolyFilled(inside, 8, Rgba(28, 47, 78));
+  if (chosen) dl->AddPolyline(inside, 8, kGold, ImDrawFlags_Closed, 3.2f * rim);
+}
+
+void DrawNoticeSymbol(ImDrawList* dl, NoticeKind kind, ImVec2 c, float r) {
+  const ImU32 colour = kind == NoticeKind::kGood ? Rgba(112, 214, 124)
+                       : kind == NoticeKind::kBad ? Rgba(246, 120, 108)
+                                                  : kGold;
+  const float thick = std::max(1.5f, r * 0.19f);
+  if (kind == NoticeKind::kBusy) {
+    const float from = float(ImGui::GetTime()) * 5.0f;
+    dl->PathArcTo(c, r * 0.86f, from, from + 4.2f, 24);
+    dl->PathStroke(colour, 0, thick);
+    return;
+  }
+  dl->AddCircleFilled(c, r, Rgba(14, 26, 58), 32);
+  dl->AddCircle(c, r, colour, 32, thick * 0.8f);
+  if (kind == NoticeKind::kGood) {
+    const ImVec2 tick[3] = {{c.x - r * 0.42f, c.y + r * 0.02f}, {c.x - r * 0.1f, c.y + r * 0.36f}, {c.x + r * 0.46f, c.y - r * 0.32f}};
+    dl->AddPolyline(tick, 3, colour, 0, thick);
+    return;
+  }
+  // An "i", and the same upside down as "!".
+  const float up = kind == NoticeKind::kBad ? -1.0f : 1.0f;
+  dl->AddLine({c.x, c.y - up * r * 0.12f}, {c.x, c.y + up * r * 0.52f}, colour, thick);
+  dl->AddCircleFilled({c.x, c.y - up * r * 0.45f}, thick * 0.62f, colour);
+}
+
+float DrawNotice(ImDrawList* dl, ImFont* bold, ImFont* regular, ImVec2 corner, bool right, float most, float u, NoticeKind kind,
+                 const std::string& text, float progress) {
+  const float size = 18 * u, side = 24 * u, over = 19 * u, radius = 14 * u, text_x = side + 2 * radius + 12 * u;
+  const float room = std::max(120 * u, most - text_x - side);
+  float text_w = std::min(room, regular->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x + 1);
+  if (progress >= 0) text_w = std::max(text_w, std::min(room, 250 * u));
+  const float text_h = regular->CalcTextSizeA(size, FLT_MAX, text_w, text.c_str()).y;
+  const float w = text_x + text_w + side, h = std::max(text_h, 2 * radius) + 2 * over + 3 * u + (progress >= 0 ? 22 * u : 0.0f);
+  const ImVec2 a{right ? corner.x - w : corner.x, corner.y}, b{a.x + w, a.y + h};
+  DrawStonePanel(dl, a, b, 0.55f * u);
+  // One line stands level with the symbol; more begin at the top, the symbol beside the first ones.
+  const float top = a.y + over, line_y = top + std::max(0.0f, radius - text_h * 0.5f);
+  DrawNoticeSymbol(dl, kind, {a.x + side + radius, top + radius}, radius);
+  dl->AddText(regular, size, {a.x + text_x, line_y}, Rgba(255, 255, 255), text.c_str(), nullptr, text_w);
+  if (progress >= 0) {
+    char percent[16];
+    std::snprintf(percent, sizeof(percent), "%d %%", int(progress * 100));
+    const float y = top + std::max(text_h, 2 * radius) + 10 * u, x0 = a.x + text_x, x1 = b.x - side - 50 * u;
+    dl->AddRectFilled({x0, y}, {x1, y + 8 * u}, Rgba(12, 22, 50), 4 * u);
+    dl->AddRectFilled({x0, y}, {x0 + (x1 - x0) * std::clamp(progress, 0.0f, 1.0f), y + 8 * u}, kGold, 4 * u);
+    Text(dl, bold, 16 * u, {b.x - side - TextWidth(bold, 16 * u, percent), y - 6 * u}, Rgba(255, 255, 255), percent);
+  }
+  return b.y;
+}
+
 float PageBottom(float height, float u) { return height - 92 * u; }
 
 // RT opens the saves on the start screen, by its S key; between the tabs of a page it is Page Down, as LT is Page Up.
@@ -396,12 +524,13 @@ void DrawChosenRow(ImDrawList* dl, ImVec2 a, ImVec2 b) {
 }
 
 void DrawStoneRow(ImDrawList* dl, ImVec2 a, ImVec2 b, float u) {
-  for (int g = 4; g >= 1; --g) {
-    const float o = 2 * u * float(g);
-    dl->AddRectFilled({a.x - o, a.y - o}, {b.x + o, b.y + o}, Rgba(255, 176, 26, 16), 9 * u + o);
-  }
+  // The light and the blue follow the bar's cut corners: as rectangles they stuck out behind them.
+  const float rim = (b.y - a.y) / 110.0f;
+  ImVec2 pts[8];
+  DrawStoneGlow(dl, a, b, rim, 13 * u, Rgba(255, 184, 48), 0.5f);
   DrawBottomBar(dl, a, b, u * 0.6f);
-  dl->AddRectFilled({a.x + 6 * u, a.y + 4 * u}, {b.x - 6 * u, b.y - 4 * u}, Rgba(60, 130, 230, 90), 6 * u);
+  StoneInside(a, b, rim, 0, pts);
+  dl->AddConvexPolyFilled(pts, 8, Rgba(60, 130, 230, 90));
 }
 
 void DrawSettingSymbol(ImDrawList* dl, const char* symbol, ImVec2 centre, float size, ImU32 colour) {
@@ -444,7 +573,13 @@ void DrawPageTitle(ImDrawList* dl, ImFont* bold, ImFont* regular, float u, const
 
 void DrawQuestionPanel(ImDrawList* dl, float width, float height, ImVec2 a, ImVec2 b, float u) {
   dl->AddRectFilled({0, 0}, {width, height}, Rgba(5, 9, 26, 175));
-  DrawCardFrame(dl, {a.x - 8 * u, a.y - 8 * u}, {b.x + 8 * u, b.y + 8 * u}, 26 * u, u, false);
+  DrawStonePanel(dl, {a.x - 14 * u, a.y - 13 * u}, {b.x + 14 * u, b.y + 18 * u}, 0.75f * u);
+}
+
+void DrawPanelButton(ImDrawList* dl, ImVec2 a, ImVec2 b, bool over) {
+  const float r = (b.y - a.y) * 0.24f, line = std::max(1.0f, (b.y - a.y) * 0.035f);
+  dl->AddRectFilled(a, b, over ? Rgba(47, 99, 184) : Rgba(12, 23, 52), r);
+  dl->AddRect(a, b, over ? kGold : Rgba(92, 128, 184), r, 0, line);
 }
 
 void DrawChoiceButton(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, float size, const std::string& label, bool chosen,
@@ -460,8 +595,11 @@ void DrawChoiceButton(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, float si
 void DrawSwitch(ImDrawList* dl, ImVec2 right, float h, bool on, bool enabled) {
   const float w = h * 1.95f, r = h * 0.5f;
   const ImVec2 a{right.x - w, right.y - r}, b{right.x, right.y + r};
-  dl->AddRectFilled(a, b, !enabled ? Rgba(50, 56, 84) : on ? Rgba(52, 168, 83) : Rgba(74, 82, 116), r);
-  dl->AddCircleFilled({on ? b.x - r : a.x + r, right.y}, r * 0.78f, enabled ? Rgba(255, 255, 255) : Rgba(140, 148, 176), 32);
+  // Gold is on, as for every other value; a hole in the plate, not a phone's green switch (the look review, 2026-12-23).
+  dl->AddRectFilled(a, b, on && enabled ? Rgba(34, 82, 158) : Rgba(10, 19, 46), r);
+  dl->AddRect(a, b, enabled ? (on ? Rgba(136, 184, 240) : Rgba(84, 108, 158)) : Rgba(66, 78, 112), r, 0, std::max(1.0f, h * 0.07f));
+  const ImVec2 knob{on ? b.x - r : a.x + r, right.y};
+  dl->AddCircleFilled(knob, r * 0.68f, !enabled ? Rgba(96, 108, 142) : on ? kGold : Rgba(150, 166, 202), 32);
 }
 
 ImVec2 HintBar::Begin(ImDrawList* dl, float width, float height, float u) {

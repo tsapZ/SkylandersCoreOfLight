@@ -30,7 +30,7 @@ class SavesScreen {
 
  private:
   void Load();
-  void Message(const std::string& text);
+  void Message(const std::string& text, NoticeKind kind = NoticeKind::kGood);
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
@@ -49,6 +49,7 @@ class SavesScreen {
   int column_ = 0;        // 0 the saves, 1 the copies
   bool confirm_ = false;  // "replace the save with this copy?"
   std::string message_;
+  NoticeKind message_kind_ = NoticeKind::kGood;
   double message_until_ = 0;
 };
 

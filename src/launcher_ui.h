@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "launcher_style.h"
 #include "achievements_ui.h"
 #include "data_move.h"
 #include "data_transfer.h"
@@ -143,6 +144,11 @@ class LauncherUi {
   int figures_ = 0;
   std::string error_;
   double error_until_ = 0;
+  NoticeKind error_kind_ = NoticeKind::kBad;
+  void ShowNotice(NoticeKind kind, double seconds);  // error_ from now on for `seconds`
+  // The start screen's messages stand at its top left, one under the other: where the next one goes.
+  float notice_y_ = 0;
+  float notice_most_ = 0;
   // A game whose last achievement came with the game that just ended: its platinum trophy shown
   // over the cards for a while (Refresh).
   int platinum_new_ = -1;

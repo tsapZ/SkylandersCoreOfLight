@@ -878,10 +878,10 @@ void CoopScreen::Draw(float width, float height) {
   float hx = hx0;
   for (const BarHint& hint : hints) hx = Hint(dl, bold_, hs, {hx, hy}, hint.button, hint.color, hint.label.c_str(), hint.key);
   hint_row.End(hx0, hx, bar_r - 28 * u);
-  // A short note (a missing add-on) at the bar's right end; on a card being invited it stands on the card.
+  // A short note (a missing add-on) at the top right, as on every page; on a card being invited it stands on the card.
   if (!message_.empty() && ImGui::GetTime() < message_until_ && !message_on_card_) {
-    const float ms = 19 * u;
-    Text(dl, bold_, ms, {bar_r - 30 * u - TextWidth(bold_, ms, message_), hy + (hs - ms) * 0.5f}, kGold, message_);
+    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
+               NoticeKind::kInfo, message_);
   }
   ImGui::End();
 }

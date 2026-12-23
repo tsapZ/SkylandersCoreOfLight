@@ -32,7 +32,7 @@ class SettingsScreen {
   // The button row (type "action") A was pressed on since the last call: its cvar, or empty.
   std::string TakeAction();
   // A line next to the hints for a few seconds (what an action did).
-  void ShowMessage(const std::string& text);
+  void ShowMessage(const std::string& text, NoticeKind kind = NoticeKind::kInfo);
   // A setting's value as it is on the screen now, unsaved changes included (the music volume is
   // heard while it changes); empty when the screen doesn't have it.
   std::string EditedValue(const std::string& cvar) const;
@@ -100,6 +100,7 @@ class SettingsScreen {
   std::string action_;
   bool confirm_discard_ = false;
   std::string message_;
+  NoticeKind message_kind_ = NoticeKind::kInfo;
   double message_until_ = 0;
   std::pair<std::string, std::string> note_title_;
   std::vector<std::pair<std::string, std::string>> note_lines_;

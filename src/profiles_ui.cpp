@@ -160,8 +160,9 @@ void ProfilesScreen::Load() {
   selected_ = std::min(selected_, profiles_.size());
 }
 
-void ProfilesScreen::Message(const std::string& text) {
+void ProfilesScreen::Message(const std::string& text, NoticeKind kind) {
   message_ = text;
+  message_kind_ = kind;
   message_until_ = ImGui::GetTime() + 6.0;
 }
 
@@ -233,7 +234,7 @@ void ProfilesScreen::StartPictureChoice() {
   if (picture_tabs_.empty()) {
     Message(german_ ? "Noch keine Bilder: jedes Spiel legt die Bilder seiner Figuren ab, wenn es einmal "
                       "ein paar Minuten lief."
-                    : "No pictures yet: each game leaves its figures' pictures once it ran for a few minutes.");
+                    : "No pictures yet: each game leaves its figures' pictures once it ran for a few minutes.", NoticeKind::kInfo);
     return;
   }
   // On the picture it has, in the first tab that shows it.
@@ -387,14 +388,7 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
 void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, bool selected) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float s = h / 420.0f;
-  const float r = 22 * s;
-  if (selected) {
-    for (int k = 6; k > 0; --k) {
-      const float grow = k * 7 * s;
-      dl->AddRectFilled({x - grow, y - grow}, {x + w + grow, y + h + grow}, Rgba(255, 210, 90, 10), r + grow);
-    }
-  }
-  DrawCardFrame(dl, {x, y}, {x + w, y + h}, r * 1.3f, s * 1.15f, selected);
+  DrawStonePanel(dl, {x - 6 * s, y - 6 * s}, {x + w + 6 * s, y + h + 9 * s}, 0.8f * s, selected);
   if (index == profiles_.size()) {  // the "new profile" card
     const ImVec2 c{x + w * 0.5f, y + 150 * s};
     dl->AddCircle(c, 60 * s, kDim, 48, 4 * s);
@@ -412,8 +406,9 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
   DrawPicture(dl, bold_, p, index, {x + w * 0.5f, y + 120 * s}, 70 * s);
   Centered(dl, bold_, 30 * s, x, w, y + 206 * s, kWhite, Fit(bold_, 30 * s, p.name, w - 30 * s));
   if (IsMainProfile(p)) {
-    Centered(dl, regular_, 17 * s, x, w, y + 244 * s, kDim,
-             german_ ? "Deine Daten wie die Spiele sie kennen" : "Your data as the games keep it");
+    const std::string about = german_ ? "Deine Daten wie die Spiele sie kennen" : "Your data as the games keep it";
+    const float size = std::min(17 * s, 17 * s * (w - 40 * s) / std::max(1.0f, TextWidth(regular_, 17 * s, about)));
+    Centered(dl, regular_, size, x, w, y + 244 * s, kDim, about);
   }
   char figures[96];
   std::snprintf(figures, sizeof(figures), german_ ? "%d Figuren, %u G" : "%d figures, %u G",
@@ -430,10 +425,10 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
   Text(dl, regular_, 18 * s, {x + 22 * s, y + 308 * s}, kDim, saves, w - 44 * s);
   if (active) {
     const std::string tag = german_ ? "Aktiv" : "Active";
-    const float tw = TextWidth(bold_, 20 * s, tag) + 28 * s;
-    const ImVec2 a{x + (w - tw) * 0.5f, y + h - 54 * s};
-    dl->AddRectFilled(a, {a.x + tw, a.y + 34 * s}, kGold, 17 * s);
-    Text(dl, bold_, 20 * s, {a.x + 14 * s, a.y + 5 * s}, Rgba(60, 35, 0), tag);
+    // A tick and the word, no pill.
+    const float tw = TextWidth(bold_, 20 * s, tag) + 32 * s, tx = x + (w - tw) * 0.5f, ty = y + h - 40 * s;
+    DrawNoticeSymbol(dl, NoticeKind::kGood, {tx + 11 * s, ty}, 11 * s);
+    Text(dl, bold_, 20 * s, {tx + 32 * s, ty - 11.5f * s}, kGold, tag);
   }
 }
 
@@ -846,7 +841,7 @@ void ProfilesScreen::Draw(float width, float height) {
           selected_ = 0;
         } else {
           Message(german_ ? "Das Profil lie\xC3\x9F sich nicht l\xC3\xB6schen (l\xC3\xA4uft ein Spiel damit?)"
-                          : "Could not delete the profile (is a game running with it?)");
+                          : "Could not delete the profile (is a game running with it?)", NoticeKind::kBad);
         }
         Load();
         mode_ = Mode::kList;
@@ -860,7 +855,8 @@ void ProfilesScreen::Draw(float width, float height) {
   }
   if (!own_bar) hint_bar_.End(hx);
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    Text(dl, regular_, 20 * u, {48 * u, PageBottom(height, u) - 10 * u}, Rgba(110, 220, 110), message_, width - 96 * u);
+    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
+               message_kind_, message_);
   }
   ImGui::End();
 }

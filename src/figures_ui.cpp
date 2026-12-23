@@ -790,6 +790,7 @@ void FiguresScreen::ToggleFavourite(const Figure& f) {
                      : (german_ ? f.character + " ist kein Favorit mehr." : f.character + " is no favourite any more.");
   }
   message_until_ = ImGui::GetTime() + 4.0;
+  message_kind_ = NoticeKind::kInfo;
 }
 
 const fs::path* FiguresScreen::Picture(const Figure& f) {
@@ -1530,6 +1531,7 @@ void FiguresScreen::Draw(float width, float height) {
       message_ = german_ ? "Es gibt kein anderes Profil (Profile: Back im Startbildschirm)."
                          : "There is no other profile (Profiles: Back on the start screen).";
       message_until_ = ImGui::GetTime() + 5.0;
+      message_kind_ = NoticeKind::kInfo;
     } else {
       copy_figure_ = *shown[selected_];
       copy_target_ = 0;
@@ -1543,6 +1545,7 @@ void FiguresScreen::Draw(float width, float height) {
       message_ = german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch schreiben."
                          : "Close the game first: it could still write this figure.";
       message_until_ = ImGui::GetTime() + 5.0;
+      message_kind_ = NoticeKind::kInfo;
     } else {
       manage_figure_ = *shown[selected_];
       manage_choice_ = 0;
@@ -1582,6 +1585,7 @@ void FiguresScreen::Draw(float width, float height) {
       message_ = german_ ? "Noch kein Upgrade-Baum: Das Spiel legt ihn ab, wenn die Figur einmal darin war."
                          : "No upgrade tree yet: the game leaves it once the figure has been in it.";
       message_until_ = ImGui::GetTime() + 5.0;
+      message_kind_ = NoticeKind::kInfo;
     }
   }
   // The chosen figure at the right: standing in the stone portal, what the library knows of it below.
@@ -1806,8 +1810,8 @@ void FiguresScreen::Draw(float width, float height) {
   const std::string counted = (german_ ? "Profil " : "Profile ") + ActiveProfile().name + ": " + count;
   Text(dl, regular_, 17 * u, {left, count_y}, kDim, counted);
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    Text(dl, regular_, 17 * u, {left + TextWidth(regular_, 17 * u, counted) + 26 * u, count_y}, Rgba(110, 220, 110),
-         message_);
+    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
+               message_kind_, message_);
   }
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
@@ -2173,6 +2177,7 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
                              : (german_ ? "Die Figur lie\xC3\x9F sich nicht l\xC3\xB6schen."
                                         : "Could not delete the figure."));
     message_until_ = ImGui::GetTime() + 6.0;
+    message_kind_ = done ? NoticeKind::kGood : NoticeKind::kBad;
     // The lists again (f is gone with them), the same tab and chip; after a reset the same figure
     // chosen, after a delete the one that took its place.
     const int tab = tab_, kind = kind_, selected = selected_;
@@ -2237,6 +2242,7 @@ void FiguresScreen::DrawCopy(float width, float height, float u) {
     message_ = copied ? (german_ ? "Kopiert ins Profil " : "Copied to the profile ") + target.name
                       : (german_ ? "Konnte nicht kopieren" : "Could not copy");
     message_until_ = ImGui::GetTime() + 5.0;
+    message_kind_ = copied ? NoticeKind::kGood : NoticeKind::kBad;
     copying_ = false;
   } else if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) {
     copying_ = false;

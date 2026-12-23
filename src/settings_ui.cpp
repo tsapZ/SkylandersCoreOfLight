@@ -49,6 +49,17 @@ std::string FitStart(ImFont* font, float size, std::string text, float width) {
   return "..." + text;
 }
 
+// The same cut at its end, for a value in words.
+std::string FitEnd(ImFont* font, float size, std::string text, float width) {
+  if (TextWidth(font, size, text.c_str()) <= width) return text;
+  while (text.size() > 4 && TextWidth(font, size, (text + "...").c_str()) > width) {
+    while (text.size() > 1 && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80) text.pop_back();
+    text.pop_back();
+  }
+  while (!text.empty() && (text.back() == ' ' || text.back() == '(')) text.pop_back();
+  return text + "...";
+}
+
 // A hint: the controller button or the keyboard key (hints.h), and what it does.
 float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* button, ImU32 col,
            const char* label, const char* key = nullptr) {
@@ -169,8 +180,9 @@ std::map<std::string, std::string> SettingsScreen::TakeSaved() { return std::exc
 
 std::string SettingsScreen::TakeAction() { return std::exchange(action_, {}); }
 
-void SettingsScreen::ShowMessage(const std::string& text) {
+void SettingsScreen::ShowMessage(const std::string& text, NoticeKind kind) {
   message_ = text;
+  message_kind_ = kind;
   message_until_ = ImGui::GetTime() + 6.0;
 }
 
@@ -432,6 +444,7 @@ void SettingsScreen::Save() {
     std::snprintf(text, sizeof(text), "%s", german_ ? "Nichts ge\xC3\xA4ndert" : "Nothing changed");
   }
   message_ = text;
+  message_kind_ = !ok ? NoticeKind::kBad : n ? NoticeKind::kGood : NoticeKind::kInfo;
   message_until_ = ImGui::GetTime() + 3.0;
 }
 
@@ -578,7 +591,7 @@ void SettingsScreen::Draw(float width, float height) {
   scroll_ = std::clamp(scroll_, 0, first_for(n - 1));
   const int first = scroll_, visible = fitting(first);
   // A quiet plate under the rows: the game's logo behind them made them hard to read.
-  dl->AddRectFilled({left - 8 * u, list_top - 6 * u}, {left + list_w + 8 * u, bottom - 22 * u}, Rgba(7, 13, 38, 165), 14 * u);
+  dl->AddRectFilled({left - 8 * u, list_top - 6 * u}, {width - left + 8 * u, bottom - 12 * u}, Rgba(7, 13, 38, 175), 14 * u);
   float next_y = list_top;
   for (int i = first; i < std::min(n, first + visible); ++i) {
     const GameSetting& s = settings[i];
@@ -589,7 +602,7 @@ void SettingsScreen::Draw(float width, float height) {
       next_y += heading_h;
     }
     const ImVec2 a{left, next_y}, b{left + list_w, next_y + row_h};
-    const float y = next_y + 2 * u;  // the texts' line
+    const float line_y = next_y + (row_h - 21 * u) * 0.5f - 1.5f * u;  // the texts' line, their capitals in the middle
     next_y += row_h;
     const bool hovered = !asking && io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y &&
                          io.MousePos.y < b.y;
@@ -624,10 +637,13 @@ void SettingsScreen::Draw(float width, float height) {
     const bool changed = !s.cvar.empty() && changes_.count(s.cvar);
     const std::string& label = german_ ? s.de : s.en;
     const ImU32 greyed = chosen ? Rgba(190, 204, 232) : Rgba(110, 118, 150);  // readable on the blue row too
-    DrawSettingSymbol(dl, LookOf(s).symbol, {a.x + 30 * u, (a.y + b.y) * 0.5f}, 21 * u,
-                      !enabled ? greyed : chosen ? kWhite : Rgba(176, 200, 240));
-    Text(dl, chosen ? bold_ : regular_, 21 * u, {a.x + 52 * u, y + 7 * u}, !enabled ? greyed : changed ? kGold : kWhite, label);
-    const float vs = 21 * u;
+    // Rows after one with the same symbol go without: seven keyboards below each other say nothing.
+    if (i == first || heading || std::string_view(LookOf(s).symbol) != LookOf(settings[size_t(i - 1)]).symbol) {
+      DrawSettingSymbol(dl, LookOf(s).symbol, {a.x + 30 * u, (a.y + b.y) * 0.5f}, 21 * u,
+                        !enabled ? greyed : chosen ? kWhite : Rgba(176, 200, 240));
+    }
+    Text(dl, chosen ? bold_ : regular_, 21 * u, {a.x + 52 * u, line_y}, !enabled ? greyed : changed ? kGold : kWhite, label);
+    float vs = 21 * u;
     if (slider) {
       const float f = float(std::atoi(s.value.c_str()) - s.slider_min) / float(s.slider_max - s.slider_min);
       const float cy = (a.y + b.y) * 0.5f;
@@ -635,13 +651,19 @@ void SettingsScreen::Draw(float width, float height) {
       dl->AddRectFilled({bar_x0, cy - 4 * u}, {bar_x0 + bar_w * f, cy + 4 * u}, enabled ? kGold : greyed, 4 * u);
       dl->AddCircleFilled({bar_x0 + bar_w * f, cy}, (chosen ? 10 : 8) * u, enabled ? kWhite : greyed);
       const std::string value = ValueLabel(s);
-      Text(dl, bold_, vs, {bar_x0 - 18 * u - TextWidth(bold_, vs, value.c_str()), y + 7 * u}, enabled ? kGold : greyed,
+      Text(dl, bold_, vs, {bar_x0 - 18 * u - TextWidth(bold_, vs, value.c_str()), line_y}, enabled ? kGold : greyed,
            value);
       continue;
     }
     // The value keeps clear of the label (a folder's path is long).
     const float room = list_w - TextWidth(bold_, 21 * u, label.c_str()) - 150 * u;
-    const std::string value = FitStart(bold_, vs, ValueLabel(s), std::max(room, 80 * u));
+    std::string value = ValueLabel(s);
+    if (s.type == "action") {
+      value = FitStart(bold_, vs, value, std::max(room, 80 * u));
+    } else {
+      while (vs > 16 * u && TextWidth(bold_, vs, value.c_str()) > room) vs -= u;
+      value = FitEnd(bold_, vs, value, std::max(room, 80 * u));
+    }
     const float vw = TextWidth(bold_, vs, value.c_str());
     const float vx = b.x - 40 * u - vw;
     if (left_click) {
@@ -652,13 +674,13 @@ void SettingsScreen::Draw(float width, float height) {
     }
     if (s.type == "bool" && s.options.empty()) {
       // On and off as a switch, as in the games' menus; the words stand beside the explanation.
-      DrawSwitch(dl, {b.x - 18 * u, (a.y + b.y) * 0.5f}, 23 * u, IsOn(s.value), enabled);
+      DrawSwitch(dl, {b.x - 40 * u, (a.y + b.y) * 0.5f}, 23 * u, IsOn(s.value), enabled);
       continue;
     }
-    Text(dl, bold_, vs, {vx, y + 7 * u}, enabled ? kGold : greyed, value);
+    Text(dl, bold_, vs, {vx, line_y + (21 * u - vs) * 0.5f}, enabled ? kGold : greyed, value);
     if (chosen && enabled && s.type != "action" && (!s.options.empty() || s.type == "bool")) {
-      Text(dl, bold_, vs, {vx - 28 * u, y + 7 * u}, kGold, "<");
-      Text(dl, bold_, vs, {b.x - 28 * u, y + 7 * u}, kGold, ">");
+      Text(dl, bold_, 21 * u, {vx - 24 * u, line_y}, kGold, "<");
+      Text(dl, bold_, 21 * u, {b.x - 33 * u, line_y}, kGold, ">");
     }
   }
   // Small arrows at the list's right end when rows are hidden above or below: the launcher's
@@ -676,7 +698,7 @@ void SettingsScreen::Draw(float width, float height) {
   const float px = left + list_w + 34 * u, pw = width - px - left;
   if (pw > 160 * u && row_ < n) {
     const GameSetting& s = settings[row_];
-    DrawCardFrame(dl, {px, list_top - 4 * u}, {px + pw, bottom - 14 * u}, 24 * u, u, false);
+    DrawStonePanel(dl, {px - 4 * u, list_top - 6 * u}, {px + pw + 6 * u, bottom - 10 * u}, 0.7f * u);
     const std::string& name = german_ ? s.de : s.en;
     float info_y = list_top + 16 * u;  // where the title's line begins
     bool shown = false;
@@ -684,7 +706,26 @@ void SettingsScreen::Draw(float width, float height) {
     if (const GameSetting* needs = nullptr; !Enabled(s, &needs) && needs) {
       help = (german_ ? "Nur mit \xE2\x80\x9E" + needs->de + "\xE2\x80\x9C an. " : "Only with \"" + needs->en + "\" on. ") + help;
     }
-    const float help_h = regular_->CalcTextSizeA(20 * u, FLT_MAX, pw - 40 * u, help.c_str()).y;
+    const bool on_off = s.type == "bool" && s.options.empty();
+    const int values = on_off ? 2 : s.type == "action" || s.type == "key" ? 0 : int(s.options.size());
+    const auto value_text = [&](int i) {
+      return on_off ? std::string(i ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off"))
+                    : (german_ ? s.options[size_t(i)].de : s.options[size_t(i)].en);
+    };
+    const auto value_w = [&](int i) { return std::max(TextWidth(bold_, 17 * u, value_text(i).c_str()) + 26 * u, 62 * u); };
+    // How high the values will be, so the text leaves them room: it gets smaller until every one of them fits.
+    float values_h = values > 0 ? 32 * u : 0.0f;
+    for (int i = 0, x = 0; i < values; ++i) {
+      if (x > 0 && float(x) + value_w(i) > pw - 40 * u) {
+        x = 0;
+        values_h += 40 * u;
+      }
+      x += int(value_w(i) + 9 * u);
+    }
+    float help_size = 20 * u;
+    const auto help_height = [&] { return regular_->CalcTextSizeA(help_size, FLT_MAX, pw - 40 * u, help.c_str()).y; };
+    while (help_size > 15 * u && info_y + 80 * u + help_height() + 18 * u + values_h > bottom - 38 * u) help_size -= 0.5f * u;
+    const float help_h = help_height();
     // The example takes what the text and two lines of values leave.
     const float picture_h = std::min({(pw - 40 * u) * 302.0f / 640.0f, 250 * u, bottom - info_y - help_h - 204 * u});
     if (s.cvar == "resolution_scale" && picture_h > 90 * u) {
@@ -709,11 +750,9 @@ void SettingsScreen::Draw(float width, float height) {
       Text(dl, bold_, 24 * u, {px + 20 * u, info_y}, kWhite, name, pw - 40 * u);
     }
     const float help_y = info_y + 42 * u;
-    Text(dl, regular_, 20 * u, {px + 20 * u, help_y}, kDim, help, pw - 40 * u);
+    Text(dl, regular_, help_size, {px + 20 * u, help_y}, kDim, help, pw - 40 * u);
     // Every value under the explanation, the current one lit: a click sets it.
     float values_y = help_y + help_h + 18 * u;
-    const bool on_off = s.type == "bool" && s.options.empty();
-    const int values = on_off ? 2 : s.type == "action" || s.type == "key" ? 0 : int(s.options.size());
     int now = on_off ? (IsOn(s.value) ? 1 : 0) : -1;
     for (int i = 0; !on_off && i < values; ++i) {
       if (SameValue(s.options[size_t(i)].value, s.value)) now = i;
@@ -721,9 +760,8 @@ void SettingsScreen::Draw(float width, float height) {
     float vx = px + 20 * u;
     int wanted = -1;
     for (int i = 0; i < values; ++i) {
-      const std::string text = on_off ? (i ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off"))
-                                      : (german_ ? s.options[size_t(i)].de : s.options[size_t(i)].en);
-      const float size = 17 * u, w = std::max(TextWidth(bold_, size, text.c_str()) + 26 * u, 62 * u);
+      const std::string text = value_text(i);
+      const float size = 17 * u, w = value_w(i);
       if (vx + w > px + pw - 20 * u && vx > px + 21 * u) {
         vx = px + 20 * u;
         values_y += 40 * u;
@@ -827,8 +865,10 @@ void SettingsScreen::Draw(float width, float height) {
     }
   }
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    Text(dl, regular_, 18 * u, {left, bottom - 18 * u}, Rgba(110, 220, 110), message_);
-  } else {
+    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
+               message_kind_, message_);
+  }
+  {
     const std::u8string file = edit_->config_file.u8string();
     Text(dl, regular_, 15 * u, {left, bottom - 16 * u}, Rgba(120, 130, 160), std::string(file.begin(), file.end()));
   }

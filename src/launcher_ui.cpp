@@ -409,7 +409,7 @@ void LauncherUi::UpdateInstall() {
                   name.c_str(), static_cast<long long>(code), why.empty() ? "" : ": ", why.c_str());
     error_ = text;
   }
-  error_until_ = ImGui::GetTime() + 8.0;
+  ShowNotice(code == 0 && game < found_.size() && !found_[game].exe.empty() ? NoticeKind::kGood : NoticeKind::kBad, 8.0);
 }
 
 namespace {
@@ -610,8 +610,8 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 180 * u}, q{x + 270 * u, a.y + 232 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (270 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -628,7 +628,7 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
       error_ = (german_ ? "Auf dem Desktop: " : "On the desktop: ") + PathUtf8(report.filename());
       OpenInFileManager(report, true);
     }
-    error_until_ = ImGui::GetTime() + 8.0;
+    ShowNotice(report.empty() ? NoticeKind::kBad : NoticeKind::kGood, 8.0);
   } else if (no || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
     crash_code_ = 0;
   }
@@ -681,7 +681,7 @@ void* LauncherUi::TakeStartedProcess() {
 bool LauncherUi::FilesFree(size_t index) {
   auto say = [&](const char* de, const char* en) {
     error_ = german_ ? de : en;
-    error_until_ = ImGui::GetTime() + 6.0;
+    ShowNotice(NoticeKind::kInfo, 6.0);
   };
   // Its update running or queued ("Alle aktualisieren"): not while its files are being replaced.
   if (BeingUpdated(index)) {
@@ -702,7 +702,7 @@ bool LauncherUi::FilesFree(size_t index) {
 bool LauncherUi::DiscReady(size_t index) {
   auto say = [&](const char* de, const char* en) {
     error_ = german_ ? de : en;
-    error_until_ = ImGui::GetTime() + 6.0;
+    ShowNotice(NoticeKind::kInfo, 6.0);
   };
   switch (found_[index].disc.load()) {
     case DiscState::kMatches:
@@ -730,7 +730,7 @@ void LauncherUi::Start(size_t index) {
   // installed or has another disc version says so (nothing could run).
   auto say = [&](const char* de, const char* en) {
     error_ = german_ ? de : en;
-    error_until_ = ImGui::GetTime() + 6.0;
+    ShowNotice(NoticeKind::kInfo, 6.0);
   };
   if (found_[index].exe.empty()) {
     // Not installed: its setup, silently, when the launcher has one (games.h StartGameInstall);
@@ -744,11 +744,14 @@ void LauncherUi::Start(size_t index) {
       return;
     }
     if (index < setups_.size() && !setups_[index].empty()) {
-      if (!BeginInstall(index, false)) say("Der Installer lie\xC3\x9F sich nicht starten", "Could not start the installer");
+      if (!BeginInstall(index, false)) {
+        say("Der Installer lie\xC3\x9F sich nicht starten", "Could not start the installer");
+        error_kind_ = NoticeKind::kBad;
+      }
       return;
     }
-    say("Dieses Spiel ist nicht installiert (sein Installer aus seinem Projekt)",
-        "This game isn't installed (its installer from its project)");
+    say("Dieses Spiel ist noch nicht installiert. Seinen Installer gibt es auf seiner GitHub-Seite.",
+        "This game isn't installed yet. Its installer is on its GitHub page.");
     return;
   }
   if (!FilesFree(index)) return;
@@ -803,7 +806,7 @@ void LauncherUi::Start(size_t index) {
     track(process);
   } else {
     error_ = (german_ ? "Konnte nicht starten: " : "Could not start: ") + error;
-    error_until_ = ImGui::GetTime() + 6.0;
+    ShowNotice(NoticeKind::kBad, 6.0);
   }
 }
 
@@ -1045,8 +1048,8 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
         state_col = Rgba(240, 170, 60);
         break;
       case DiscState::kMissing:
-        state = german_ ? "Disc fehlt (rom\\default.xex)" : "Disc missing (rom\\default.xex)";
-        state_col = Rgba(240, 90, 90);
+        state = german_ ? "Disc fehlt noch" : "Needs its disc";
+        state_col = Rgba(255, 158, 146);  // light enough to read this small on the blue
         break;
       default:
         state = german_ ? "Disc wird gepr\xC3\xBC" "ft ..." : "Checking the disc ...";
@@ -1083,7 +1086,7 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   // add its disc.
   if (selected && !BeingUpdated(index) && (can_install || (installed && disc_state == DiscState::kMissing))) {
     const char* go = can_install ? (german_ ? "Installieren" : "Install") : (german_ ? "Disc einlesen" : "Add the disc");
-    DrawCardButton(dl, bold_, {x + w * 0.5f, y + h - 142 * s}, s, go);
+    DrawCardButton(dl, bold_, {x + w * 0.5f, y + h - 142 * s}, w, s, go);
   }
 }
 
@@ -1298,8 +1301,8 @@ bool LauncherUi::DrawWiiuRemove(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 158 * u}, q{x + 260 * u, a.y + 210 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -1947,8 +1950,8 @@ bool LauncherUi::DrawQuitConfirm(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 120 * u}, q{x + 220 * u, a.y + 172 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (220 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -1992,8 +1995,8 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -2048,8 +2051,8 @@ bool LauncherUi::DrawImportFiguresQuestion(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -2200,8 +2203,8 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -2247,8 +2250,8 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 76 * u}, q{x + 280 * u, b.y - 24 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (280 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -2311,8 +2314,8 @@ bool LauncherUi::DrawUpdateConfirm(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 170 * u}, q{x + 260 * u, a.y + 222 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -2325,7 +2328,7 @@ bool LauncherUi::DrawUpdateConfirm(float width, float height) {
     coop_host_pick_ = std::exchange(ask_update_to_host_, false);
     if (!BeginInstall(index, true)) {
       error_ = german_ ? "Der Installer lie\xC3\x9F sich nicht starten" : "Could not start the installer";
-      error_until_ = ImGui::GetTime() + 6.0;
+      ShowNotice(NoticeKind::kBad, 6.0);
     }
   } else if (no || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
     ask_update_ = -1;
@@ -2508,6 +2511,11 @@ void LauncherUi::UpdateReleases() {
   }
 }
 
+void LauncherUi::ShowNotice(NoticeKind kind, double seconds) {
+  error_kind_ = kind;
+  error_until_ = ImGui::GetTime() + seconds;
+}
+
 void LauncherUi::ShowToast(const std::string& text, double seconds) {
   toast_ = text;
   toast_until_ = ImGui::GetTime() + seconds;
@@ -2549,28 +2557,14 @@ void LauncherUi::DrawToast(float width, float height, bool start_screen) {
     text = toast_;
   }
   if (text.empty()) return;
-  ImDrawList* dl = ImGui::GetForegroundDrawList();
-  const float size = 20 * u;
-  const float pad = 18 * u, icon = spinning ? 28 * u : 0.0f;
-  const float w = std::min(width - 96 * u, TextWidth(regular_, size, text.c_str()) + 2 * pad + icon);
-  const float h = (progress >= 0 ? 66 : 48) * u;
-  // The start screen has room above its hints; on the other screens (the settings) that is where
-  // the description is, and the toast covered it (the owner, "Nach Updates suchen"): there it sits
-  // at the top right, next to the screen's title.
-  const ImVec2 b = start_screen ? ImVec2{width - 48 * u, height - 96 * u} : ImVec2{width - 48 * u, 30 * u + h};
-  const ImVec2 a{b.x - w, b.y - h};
-  DrawCardFrame(dl, a, b, 20 * u, 0.8f * u, false);
-  if (spinning) {
-    const ImVec2 c{a.x + pad + 8 * u, a.y + 24 * u};
-    const float a0 = float(ImGui::GetTime()) * 5.0f;
-    dl->PathArcTo(c, 8 * u, a0, a0 + 4.2f, 24);
-    dl->PathStroke(kGold, 0, 2.5f * u);
-  }
-  Text(dl, regular_, size, {a.x + pad + icon, a.y + 12 * u}, kWhite, text.c_str(), w - 2 * pad - icon + 8 * u);
-  if (progress >= 0) {
-    const ImVec2 p{a.x + pad, a.y + 46 * u}, q{b.x - pad, a.y + 54 * u};
-    dl->AddRectFilled(p, q, Rgba(40, 50, 100), 4 * u);
-    dl->AddRectFilled(p, {p.x + (q.x - p.x) * std::clamp(progress, 0.0f, 1.0f), q.y}, kGold, 4 * u);
+  // The start screen has its messages at the top left, beside the title; on the other screens the title is there and
+  // the message at the top right.
+  const NoticeKind kind = spinning ? NoticeKind::kBusy : NoticeKind::kInfo;
+  if (start_screen) {
+    notice_y_ = DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {36 * u, notice_y_}, false, notice_most_, u, kind, text, progress);
+  } else {
+    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u, kind,
+               text, progress);
   }
 }
 
@@ -2611,8 +2605,8 @@ bool LauncherUi::DrawUpdatesFound(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 74 * u}, q{x + 260 * u, b.y - 22 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -2737,7 +2731,7 @@ void LauncherUi::UpdateQueue() {
     for (size_t i = 0; i < update_failed_.size(); ++i) text += (i ? ", " : "") + update_failed_[i];
   }
   error_ = text;
-  error_until_ = ImGui::GetTime() + 8.0;
+  ShowNotice(update_failed_.empty() ? NoticeKind::kGood : NoticeKind::kBad, 8.0);
   update_total_ = 0;
   update_failed_.clear();
   if (hub_update_) hub_update_put_off_ = false;
@@ -3009,10 +3003,11 @@ void LauncherUi::DrawUpdateAll(float width, float u) {
   ImVec2 a{40 * u, 47 * u};
   if (a.x + w > plate_left - 12 * u) a = {40 * u, 176 * u};
   const ImVec2 b{a.x + w, a.y + h};
+  notice_y_ = std::max(notice_y_, b.y + 8 * u);  // messages below it
   const bool over = !update_total_ && io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y &&
                     io.MousePos.y < b.y;
-  dl->AddRectFilled(a, b, over ? Rgba(70, 80, 150, 245) : Rgba(24, 30, 70, 235), h * 0.5f);
-  dl->AddRect(a, b, kGold, h * 0.5f, 0, 2.5f * u);
+  DrawBottomBar(dl, a, b, u * 0.6f);
+  if (over) dl->AddRectFilled({a.x + 14 * u, a.y + 9 * u}, {b.x - 14 * u, b.y - 11 * u}, Rgba(60, 130, 230, 90), 4 * u);
   float x = a.x + 18 * u;
   if (update_total_) {
     // A turning arc while it works.
@@ -3061,7 +3056,7 @@ void LauncherUi::ApplyGamesFolder(const std::filesystem::path& chosen) {
     hub_screen_.ShowMessage(line);
   } else {
     error_ = line;
-    error_until_ = ImGui::GetTime() + 8.0;
+    ShowNotice(found ? NoticeKind::kGood : NoticeKind::kInfo, 8.0);
   }
 }
 
@@ -3090,7 +3085,7 @@ void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
     hub_screen_.ShowMessage(message);
   } else {
     error_ = message;
-    error_until_ = ImGui::GetTime() + 8.0;
+    ShowNotice(NoticeKind::kBad, 8.0);
   }
 }
 
@@ -3133,7 +3128,7 @@ void LauncherUi::TogglePortableData() {
     hub_screen_.ShowMessage(message);
   } else {
     error_ = message;
-    error_until_ = ImGui::GetTime() + 8.0;
+    ShowNotice(NoticeKind::kBad, 8.0);
   }
 }
 
@@ -3210,7 +3205,7 @@ void LauncherUi::TakeDataMove() {
     hub_screen_.ShowMessage(message);
   } else {
     error_ = message;
-    error_until_ = ImGui::GetTime() + 8.0;
+    ShowNotice(NoticeKind::kBad, 8.0);
   }
 }
 
@@ -3272,8 +3267,8 @@ bool LauncherUi::DrawOldData(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, b.y - 74 * u}, q{x + 300 * u, b.y - 22 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (300 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -3358,7 +3353,7 @@ void LauncherUi::UpdateDownload() {
     HubWarn("download: " + std::string(AllGames()[game].name_en) + (state == 3 ? ": the download failed" : ": its setup didn't start"));
     if (update_total_ && work_->update) update_failed_.push_back(name);
     error_ = name + (german_ ? ": Der Download ist fehlgeschlagen" : ": the download failed");
-    error_until_ = ImGui::GetTime() + 8.0;
+    ShowNotice(NoticeKind::kBad, 8.0);
   }
 }
 
@@ -3425,7 +3420,7 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
       }
       HubWarn("updates: Core of Light not updated: " + why);
       error_ = why;
-      error_until_ = ImGui::GetTime() + 8.0;
+      ShowNotice(NoticeKind::kBad, 8.0);
       hub_update_put_off_ = true;
     } else if (state == 2) {
       work_->download = 0;
@@ -3440,12 +3435,12 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
         return false;  // the launcher quits; the setup replaces it and starts the new one
       }
       error_ = german_ ? "Das Update lie\xC3\x9F sich nicht starten" : "Could not start the update";
-      error_until_ = ImGui::GetTime() + 8.0;
+      ShowNotice(NoticeKind::kBad, 8.0);
       hub_update_put_off_ = true;
     } else if (state == 3) {
       work_->download = 0;
       error_ = german_ ? "Der Download des Updates ist fehlgeschlagen" : "The update's download failed";
-      error_until_ = ImGui::GetTime() + 8.0;
+      ShowNotice(NoticeKind::kBad, 8.0);
       hub_update_put_off_ = true;
     }
     return true;
@@ -3454,8 +3449,8 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
     const ImVec2 p{x, a.y + 180 * u}, q{x + 260 * u, a.y + 232 * u};
     const bool over = io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
-    DrawRow(dl, p, q, over);
-    const float w = TextWidth(bold_, 24 * u, label) + 2 * 0.62f * 24 * u + 24 * u * 0.4f;
+    DrawPanelButton(dl, p, q, over);
+    const float w = TextWidth(bold_, 24 * u, label) + HintGlyphWidth(bold_, 24 * u, pad) + 24 * u * 0.4f;
     ButtonHint(dl, bold_, 24 * u, {p.x + (260 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
@@ -3909,6 +3904,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // and the controllers when the window is narrow): the Skylanders logo from Spyro's Adventure's disc
   // with our banner, or the lettering drawn from shapes without it.
   const bool profile_clicked = DrawProfileBadge(width, u);
+  // The messages' place: the top left corner, as wide as the title leaves it, at least enough for a few words a line.
+  notice_y_ = 26 * u;
+  notice_most_ = std::max(300 * u, TitlePlateCenter(bold_, width, badge_left_, u) - TitlePlateHalf(bold_, u) - 48 * u);
   DrawUpdateAll(width, u);  // "Alle aktualisieren", while there are updates
   const float title_cx = TitlePlateCenter(bold_, width, badge_left_, u);
   if (!DrawTitleLogo(dl, bold_, background_art_.empty() ? std::filesystem::path() : background_art_[0], title_cx, u)) {
@@ -4100,8 +4098,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
   const bool import_shown =
       import_.running() || (phase != DiscImport::Phase::kIdle && ImGui::GetTime() < import_shown_until_);
   const bool error_shown = !error_.empty() && ImGui::GetTime() < error_until_;
-  // No game ready yet (the first start): say how to set one up, with a button for the mouse. Above the cards: under
-  // them is the bar at the bottom, which hid it.
+  // No game ready yet (the first start): say how to set one up, a click opens the browser too. In the messages' corner
+  // (the owner, 2026-12-23: as a bar between the title and the cards it lay on both).
   if (!import_shown && !error_shown) {
     bool any_ready = false, checking = false;
     for (const Found& g : found_) {
@@ -4111,17 +4109,20 @@ bool LauncherUi::DrawScreens(float width, float height) {
       checking = checking || state == DiscState::kChecking;
     }
     if (!any_ready && !checking && !import_.running()) {
-      // Between the title and the cards, the chosen one a little higher: in a 16:9 window there is no more room than this.
-      const float bw = std::min(640 * u, width - 96 * u), bh = 40 * u;
-      const ImVec2 a{(width - bw) * 0.5f, std::max(127 * u, y0 - 24 * u - bh)}, b{a.x + bw, a.y + bh};
+      const char* title = german_ ? "Noch keine Disc eingelesen" : "No disc set up yet";
+      const char* what = german_ ? "ISO oder Ordner w\xC3\xA4hlen" : "Choose an ISO or a folder";
+      const float hs = 18 * u, text_x = 64 * u;
+      const float hint_w = HintGlyphWidth(bold_, hs, "X", "D") + hs * 0.4f + TextWidth(bold_, hs, what);
+      const float bw = text_x + std::max(TextWidth(bold_, 20 * u, title), hint_w) + 28 * u, bh = 94 * u;
+      const ImVec2 a{36 * u, notice_y_}, b{a.x + bw, a.y + bh};
       const bool over = io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y;
-      dl->AddRectFilled(a, b, over ? Rgba(70, 80, 150, 245) : Rgba(24, 30, 70, 240), 20 * u);
-      dl->AddRect(a, b, kGold, 20 * u, 0, 2.5f * u);
-      // Without the button: the hints below name it, as the controller or the keyboard has it.
-      const char* line = german_ ? "Noch keine Disc eingelesen  \xC2\xB7  Disc einlesen (ISO oder Ordner)"
-                                 : "No disc set up yet  \xC2\xB7  Add a disc (ISO or folder)";
-      Text(dl, bold_, 20 * u, {a.x + (bw - TextWidth(bold_, 20 * u, line)) * 0.5f, a.y + 7 * u}, kWhite, line);
+      DrawStonePanel(dl, a, b, 0.55f * u);
+      DrawNoticeSymbol(dl, NoticeKind::kInfo, {a.x + 38 * u, a.y + 31 * u}, 14 * u);
+      Text(dl, bold_, 20 * u, {a.x + text_x, a.y + 20 * u}, kGold, title);
+      Hint(dl, bold_, hs, {a.x + text_x, a.y + 51 * u}, "X", Rgba(50, 120, 220), what, "D");
+      if (over) dl->AddLine({a.x + text_x, a.y + 76 * u}, {a.x + text_x + hint_w, a.y + 76 * u}, kGold, 1.5f * u);
       if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) browser_.Open();
+      notice_y_ = b.y + 4 * u;
     }
   }
   // The chosen game's settings are read ahead (the game takes a few seconds to name them).
@@ -4234,42 +4235,26 @@ bool LauncherUi::DrawScreens(float width, float height) {
   hint_row.End(hint_left, hx, hint_left + bar_r - bar_l - 56 * u);
   }
   hint_width = hx - hint_left - hs;  // without the gap behind the last one
-  // A message in a panel between the title and the cards, over them when it is long; it was plain text across the
-  // cards, hardly readable. progress: a bar under the text when 0..1.
-  auto DrawNotice = [&](const std::string& text, ImU32 edge, float progress) {
+  // A message in the corner. progress: a bar under the text when 0..1.
+  auto notice = [&](const std::string& text, NoticeKind kind, float progress) {
     if (text.empty()) return;  // an import that has only begun
-    const float size = 20 * u, pad = 22 * u;
-    const float most = std::min(1000 * u, width - 96 * u) - 2 * pad;
-    const float wrap = progress >= 0 ? std::max(std::min(most, 600 * u), std::min(most, TextWidth(regular_, size, text.c_str())))
-                                     : std::min(most, TextWidth(regular_, size, text.c_str()) + 1);
-    const float text_h = regular_->CalcTextSizeA(size, FLT_MAX, wrap, text.c_str()).y;
-    const float h = text_h + 24 * u + (progress >= 0 ? 20 * u : 0.0f), w = wrap + 2 * pad;
-    const ImVec2 a{(width - w) * 0.5f, std::max(122 * u, y0 - 24 * u - h)}, b{a.x + w, a.y + h};
-    dl->AddRectFilled(a, b, Rgba(20, 26, 64, 250), 18 * u);
-    dl->AddRect(a, b, edge, 18 * u, 0, 3 * u);
-    Text(dl, regular_, size, {a.x + pad, a.y + 11 * u}, kWhite, text.c_str(), wrap);
-    if (progress < 0) return;
-    char percent[16];
-    std::snprintf(percent, sizeof(percent), "%d %%", int(progress * 100));
-    const float y = a.y + 11 * u + text_h + 8 * u, right = b.x - pad - 52 * u;
-    dl->AddRectFilled({a.x + pad, y}, {right, y + 12 * u}, Rgba(40, 50, 100), 6 * u);
-    dl->AddRectFilled({a.x + pad, y}, {a.x + pad + (right - a.x - pad) * progress, y + 12 * u}, kGold, 6 * u);
-    Text(dl, bold_, 18 * u, {b.x - pad - TextWidth(bold_, 18 * u, percent), y - 6 * u}, kWhite, percent);
+    notice_y_ = DrawNotice(dl, bold_, regular_, {36 * u, notice_y_}, false, notice_most_, u, kind, text, progress) + 4 * u;
   };
   // "B again" comes first: it waits for an answer.
   const bool asking = import_.running() && ImGui::GetTime() < cancel_import_until_;
   if (error_shown && !asking) {
-    DrawNotice(error_, kGold, -1.0f);  // good news too ("was updated"), so no red
+    notice(error_, error_kind_, -1.0f);
   } else if (import_shown) {
     std::string text = import_.message();
     if (asking) {
       text = german_ ? "Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet)."
                      : "B again: stop setting up the disc (it isn't set up then).";
     }
-    const ImU32 edge = phase == DiscImport::Phase::kFailed ? Rgba(240, 110, 110)
-                       : phase == DiscImport::Phase::kDone ? Rgba(110, 220, 110)
-                                                           : kGold;
-    DrawNotice(text, edge, phase == DiscImport::Phase::kUnpacking ? std::clamp(import_.progress(), 0.0f, 1.0f) : -1.0f);
+    const NoticeKind kind = asking                                ? NoticeKind::kInfo
+                            : phase == DiscImport::Phase::kFailed ? NoticeKind::kBad
+                            : phase == DiscImport::Phase::kDone   ? NoticeKind::kGood
+                                                                  : NoticeKind::kBusy;
+    notice(text, kind, phase == DiscImport::Phase::kUnpacking ? std::clamp(import_.progress(), 0.0f, 1.0f) : -1.0f);
   }
   // A new platinum trophy: a banner at the top, fading in and out.
   if (platinum_new_ >= 0 && size_t(platinum_new_) < AllGames().size() && ImGui::GetTime() < platinum_until_) {

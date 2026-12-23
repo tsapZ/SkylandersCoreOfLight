@@ -79,8 +79,9 @@ void DrawStoneFrame(ImDrawList* dl, const StoneCard& card);
 void DrawCardPicture(ImDrawList* dl, const StoneCard& card, ImTextureID picture, ImU32 colour, bool dim = false);
 // The year small in the window's corner; `s` the card's own scale (its height / 420).
 void DrawCardYear(ImDrawList* dl, ImFont* bold, const StoneCard& card, float s, int year);
-// The gold button on the chosen card, for what the bar's Play doesn't say ("Install"): `at` the middle of its top edge.
-void DrawCardButton(ImDrawList* dl, ImFont* bold, ImVec2 at, float s, const char* label);
+// The button on the chosen card, for what the bar's Play doesn't say ("Install"): a stone plate as wide on every card
+// and in every language, `at` the middle of its top edge, `card_w` the card's width.
+void DrawCardButton(ImDrawList* dl, ImFont* bold, ImVec2 at, float card_w, float s, const char* label);
 // Each game's colour (its index in AllGames), where a card has no picture.
 ImU32 GameColour(size_t game);
 // The medallion lit: a soft light round it in `halo`'s colour, the glowing petals over the plain ones in `tint`
@@ -91,6 +92,18 @@ void DrawStonePetals(ImDrawList* dl, const StoneCard& card, const float (&bright
 
 // The bar at the bottom: a long plate with cut corners, a light rim and a dark line inside it (morpheus284's bar).
 void DrawBottomBar(ImDrawList* dl, ImVec2 a, ImVec2 b, float u);
+
+// A panel of any size with the bar's stone rim and cut corners (its picture in nine pieces); `rim` 1 is the rim as
+// thick as in the picture at 110 high. `chosen`: in a soft gold light, with a gold line inside the stone.
+void DrawStonePanel(ImDrawList* dl, ImVec2 a, ImVec2 b, float rim, bool chosen = false);
+
+// A message ("Update installed", "The download failed"): a small stone panel with a symbol for its kind, over whatever
+// is there. Its top corner is at `corner`, the right one when `right`, and it grows down as far as the text needs, at
+// most `most` wide. With `progress` 0 .. 1 a bar under the text. Returns its bottom.
+enum class NoticeKind { kInfo, kGood, kBad, kBusy };
+void DrawNoticeSymbol(ImDrawList* dl, NoticeKind kind, ImVec2 centre, float radius);
+float DrawNotice(ImDrawList* dl, ImFont* bold, ImFont* regular, ImVec2 corner, bool right, float most, float u, NoticeKind kind,
+                 const std::string& text, float progress = -1.0f);
 
 // The pieces every page over the start screen is made of (the look of the games' portal menu, 2026-12-22): words as
 // tabs, one framed panel, the chosen row on a blue plate, the hints in the stone bar.
@@ -127,6 +140,9 @@ void DrawSkylanderOnPortal(ImDrawList* dl, ImTextureID face, ImVec2 c, float r);
 
 // A question over the page: everything behind it dark, a framed panel from `a` to `b`.
 void DrawQuestionPanel(ImDrawList* dl, float width, float height, ImVec2 a, ImVec2 b, float u);
+
+// The plate of a button on such a panel: sunk into the stone, blue with a gold rim under the mouse.
+void DrawPanelButton(ImDrawList* dl, ImVec2 a, ImVec2 b, bool over);
 
 // A button of a question: blue when chosen, red when it is one that takes something away.
 void DrawChoiceButton(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, float size, const std::string& label, bool chosen,

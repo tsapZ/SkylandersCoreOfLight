@@ -148,8 +148,9 @@ void SavesScreen::Load() {
   if (copies_.empty()) column_ = 0;
 }
 
-void SavesScreen::Message(const std::string& text) {
+void SavesScreen::Message(const std::string& text, NoticeKind kind) {
   message_ = text;
+  message_kind_ = kind;
   message_until_ = ImGui::GetTime() + 5.0;
 }
 
@@ -326,14 +327,15 @@ void SavesScreen::Draw(float width, float height) {
 
   if (backup_now && !slots_.empty() && !slots_[size_t(slot_)].written) {
     Message(german_ ? "Dieser Spielstand ist nicht mehr da: erst eine \xC3\xA4ltere Version zur\xC3\xBC" "ckholen"
-                    : "This save is gone: bring an older version back first");
+                    : "This save is gone: bring an older version back first", NoticeKind::kInfo);
   } else if (backup_now && !slots_.empty()) {
     // The name first: Load() makes the list anew.
     const std::string name = SlotName(slots_[size_t(slot_)], german_);
     const bool ok = BackupSave(ActiveProfile(), game, slots_[size_t(slot_)]);
     Load();
     Message(ok ? name + (german_ ? " gesichert" : " backed up")
-               : (german_ ? "Konnte nicht sichern: " : "Could not back it up: ") + LastSaveError());
+               : (german_ ? "Konnte nicht sichern: " : "Could not back it up: ") + LastSaveError(),
+            ok ? NoticeKind::kGood : NoticeKind::kBad);
   }
 
   // Hints for what is chosen, the message, or the question.
@@ -378,20 +380,22 @@ void SavesScreen::Draw(float width, float height) {
       confirm_ = false;
       if (running_game_ == int(game_)) {
         Message(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : "Close ") + (german_ ? game.name_de : game.name_en) +
-                (german_ ? "." : " first."));
+                (german_ ? "." : " first."), NoticeKind::kInfo);
       } else {
         const std::string name = SlotName(s, german_);  // before Load() makes the list anew
         const bool ok = RestoreSave(ActiveProfile(), game, s, c);
         Load();
         Message(ok ? name + (german_ ? " zur\xC3\xBC" "ckgeholt" : " brought back")
-                   : (german_ ? "Konnte nicht zur\xC3\xBC" "ckholen: " : "Could not bring it back: ") + LastSaveError());
+                   : (german_ ? "Konnte nicht zur\xC3\xBC" "ckholen: " : "Could not bring it back: ") + LastSaveError(),
+                ok ? NoticeKind::kGood : NoticeKind::kBad);
       }
     } else if (back) {
       confirm_ = false;
     }
   }
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    Text(dl, regular_, 19 * u, {left, PageBottom(height, u) - 20 * u}, Rgba(110, 220, 110), message_);
+    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
+               message_kind_, message_);
   }
   ImGui::End();
 }
