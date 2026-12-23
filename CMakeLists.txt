@@ -291,6 +291,12 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_version_order_test PRIVATE src)
   target_compile_features(coreoflight_version_order_test PRIVATE cxx_std_20)
   add_test(NAME version_order COMMAND coreoflight_version_order_test)
+  # The groups the figure library marks in one go (mark_groups.h, #297), over the portal library's whole catalog.
+  add_executable(coreoflight_mark_groups_test tests/mark_groups_test.cpp)
+  target_include_directories(coreoflight_mark_groups_test PRIVATE src)
+  target_link_libraries(coreoflight_mark_groups_test PRIVATE skylanders_portal_figures)
+  target_compile_features(coreoflight_mark_groups_test PRIVATE cxx_std_20)
+  add_test(NAME mark_groups COMMAND coreoflight_mark_groups_test)
 
   add_executable(coreoflight_package_list_test tests/package_list_test.cpp src/package_list.cpp)
   target_include_directories(coreoflight_package_list_test PRIVATE src)

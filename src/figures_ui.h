@@ -225,6 +225,21 @@ class FiguresScreen {
   // "<id>\t<variant>" a line; the games never read it.
   std::filesystem::path MarksFile() const;
   void ToggleMark(const Figure& f);
+  // Writes the marks and reads the lists again (pointers into them are gone after it), the same tab open.
+  bool SaveMarks();
+  // L3 / G: whole groups marked in one go, or their marks taken back (Core of Light #297; mark_groups.h). Of the open
+  // game's tab, or of every game. The chase figures that share their base's data take no mark, as above.
+  void OpenGroups();
+  void CountGroups();
+  void DrawGroups(float width, float height, float u);
+  struct MarkGroup {
+    std::string name;  // as mark_groups.h has it
+    bool chosen = false;
+    int total = 0, missing = 0, marked = 0;
+  };
+  std::vector<MarkGroup> groups_;
+  bool grouping_ = false;
+  int group_at_ = 0;
   std::set<std::pair<uint16_t, uint16_t>> marked_;
 
   // R3 / F: the figure's character is a favourite, or no longer one (#93). The same file as the

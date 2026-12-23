@@ -341,7 +341,10 @@ exe and gets out of the way while the game runs; no game needs it.
   Skylander without a file marks it **"Hab ich"** (I own it: on the shelf, not as a file); it then
   counts as owned and shows in "Meine Skylander" as "hab ich (ohne Datei)", and Y takes the mark
   back. The marks are the profile's, `Skylanders\owned.txt` next to its figure folder (one
-  `<id>\t<variant>` a line); the games never read it. R3 (F) makes the chosen figure's character a
+  `<id>\t<variant>` a line); the games never read it. L3 (G) marks whole groups in one go (#297): the
+  series, LightCores, Giants and so on of the open tab (`src/mark_groups.h`), each with how many are owned; X marks
+  what is missing in the chosen groups, Y takes their marks back. Chase variants are not chosen from the start, and
+  those that share their base's data take no mark. R3 (F) makes the chosen figure's character a
   **favourite** (#93) or takes it back: the games' portal menu file, player 1's
   (`Figures\portal_menu_favourites_p1.txt`, one character name a line, skylanders-portal
   `FavouriteName`: all versions of a character together, a swapper's halves under the swapper), so a
