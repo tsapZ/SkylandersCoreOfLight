@@ -867,6 +867,10 @@ def notes_for(repo, version, folder, assets):
         p = folder / name
         if p.exists():
             text = p.read_text(encoding="utf-8").strip()
+            # 2026-12-23: a copy of a finished release text went out with the head and the install part twice.
+            if head.split(". ")[0] in text or "**Install:**" in text or "Not affiliated with Activision" in text:
+                raise SystemExit(f"{repo}: {p} is a finished release text; it needs only the points, the head and the "
+                                 "install part are added here")
             for start, words in note_bullets(text):
                 for other_name, other_start, other_words in seen:
                     if other_name != name and same_news(words, other_words):
