@@ -14,6 +14,7 @@
 #include "imgui_internal.h"
 #include "hints.h"
 #include "textures.h"
+#include "portal/setting_look.h"
 #include "portal_rex/stone_portal.h"
 
 // The shapes of the start screen (moved here from launcher_ui.cpp unchanged, 2026-12-08), for every screen.
@@ -392,6 +393,31 @@ int DrawPageTabs(ImDrawList* dl, ImFont* bold, ImVec2 pos, float room, float siz
 
 void DrawChosenRow(ImDrawList* dl, ImVec2 a, ImVec2 b) {
   dl->AddRectFilled(a, b, Rgba(52, 84, 160, 235), (b.y - a.y) * 0.42f);
+}
+
+void DrawStoneRow(ImDrawList* dl, ImVec2 a, ImVec2 b, float u) {
+  for (int g = 4; g >= 1; --g) {
+    const float o = 2 * u * float(g);
+    dl->AddRectFilled({a.x - o, a.y - o}, {b.x + o, b.y + o}, Rgba(255, 176, 26, 16), 9 * u + o);
+  }
+  DrawBottomBar(dl, a, b, u * 0.6f);
+  dl->AddRectFilled({a.x + 6 * u, a.y + 4 * u}, {b.x - 6 * u, b.y - 4 * u}, Rgba(60, 130, 230, 90), 6 * u);
+}
+
+void DrawSettingSymbol(ImDrawList* dl, const char* symbol, ImVec2 centre, float size, ImU32 colour) {
+  const float k = size / 24.0f, thick = std::max(1.0f, 1.9f * k);
+  const ImVec2 o{centre.x - size * 0.5f, centre.y - size * 0.5f};
+  skylanders::setting_look::Strokes(
+      symbol,
+      [&](const float* xy, int points) {
+        for (int i = 0; i < points; ++i) dl->PathLineTo({o.x + xy[2 * i] * k, o.y + xy[2 * i + 1] * k});
+        dl->PathStroke(colour, 0, thick);
+      },
+      [&](float x, float y, float r, bool filled) {
+        const ImVec2 c{o.x + x * k, o.y + y * k};
+        if (filled) dl->AddCircleFilled(c, r * k, colour);
+        else dl->AddCircle(c, r * k, colour, 0, thick);
+      });
 }
 
 void DrawQuietRow(ImDrawList* dl, ImVec2 a, ImVec2 b) {

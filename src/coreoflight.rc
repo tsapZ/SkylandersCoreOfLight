@@ -25,3 +25,5 @@
 121 RCDATA "..\\assets\\ui\\heading\\plain.png"
 122 RCDATA "..\\assets\\ui\\heading\\heading.png"
 123 RCDATA "..\\assets\\ui\\heading\\ring.png"
+// The settings page's example of the resolution's steps (assets/ui/settings/README.md).
+124 RCDATA "..\\assets\\ui\\settings\\resolution.jpg"

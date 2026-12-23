@@ -56,6 +56,7 @@ struct GameSettingsPage {
 struct GameSettings {
   std::filesystem::path config_file;
   std::vector<GameSettingsPage> pages;
+  bool headings = false;  // a game's own pages: their rows stand under headings (portal/setting_look.h)
 };
 
 // Loads a game's settings pages on a background thread (about 2-3 s: the game starts far enough

@@ -110,6 +110,10 @@ int DrawPageTabs(ImDrawList* dl, ImFont* bold, ImVec2 pos, float room, float siz
 // The plate behind the chosen row of a list, and a quiet one behind the others.
 void DrawChosenRow(ImDrawList* dl, ImVec2 a, ImVec2 b);
 void DrawQuietRow(ImDrawList* dl, ImVec2 a, ImVec2 b);
+// The settings' chosen row: morpheus284's stone bar in a soft gold light; and a row's small symbol, strokes on a field
+// of 24 x 24 (skylanders-portal portal/setting_look.h).
+void DrawStoneRow(ImDrawList* dl, ImVec2 a, ImVec2 b, float u);
+void DrawSettingSymbol(ImDrawList* dl, const char* symbol, ImVec2 centre, float size, ImU32 colour);
 inline void DrawRow(ImDrawList* dl, ImVec2 a, ImVec2 b, bool chosen) {
   if (chosen) DrawChosenRow(dl, a, b); else DrawQuietRow(dl, a, b);
 }

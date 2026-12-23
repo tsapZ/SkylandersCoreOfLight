@@ -15,6 +15,8 @@
 #include "imgui_internal.h"  // GetKeyData: how long a key is held (the slider speeds up)
 #include "key_names.h"
 #include "nxe_art.h"
+#include "portal/setting_look.h"
+#include "textures.h"
 
 namespace coreoflight {
 namespace {
@@ -58,6 +60,36 @@ float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* but
 }
 
 bool IsOn(const std::string& v) { return v == "true" || v == "1"; }
+
+namespace look = skylanders::setting_look;
+look::Look LookOf(const GameSetting& s) { return look::LookOf(s.cvar, s.en); }
+
+// What a step of the internal resolution does: the same picture at 1x on the left and at `steps` on the right of a gold
+// line (kUiResolutionSteps, 1x to 4x two by two). False without the picture.
+bool DrawResolutionExample(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, float u, int steps, const std::string& name) {
+  const ImTextureID sheet = LoadUiTexture(kUiResolutionSteps);
+  if (!sheet) return false;
+  const auto half = [&](int tile, bool right) {
+    const float u0 = float((tile - 1) % 2) * 0.5f, v0 = float((tile - 1) / 2) * 0.5f, mid = (a.x + b.x) * 0.5f;
+    // Half a pixel in from the next tile.
+    const float in_u = 0.5f / 1280.0f, in_v = 0.5f / 604.0f;
+    dl->AddImageRounded(sheet, {right ? mid : a.x, a.y}, {right ? b.x : mid, b.y}, {u0 + (right ? 0.25f : in_u), v0 + in_v},
+                        {u0 + (right ? 0.5f - in_u : 0.25f), v0 + 0.5f - in_v}, IM_COL32_WHITE, 10 * u,
+                        right ? ImDrawFlags_RoundCornersRight : ImDrawFlags_RoundCornersLeft);
+  };
+  half(1, false);
+  half(std::clamp(steps, 1, 4), true);
+  const float mid = (a.x + b.x) * 0.5f, size = 17 * u;
+  dl->AddLine({mid, a.y}, {mid, b.y}, kGold, 2 * u);
+  const auto tag = [&](const std::string& text, bool right) {
+    const float w = TextWidth(bold, size, text.c_str()) + 18 * u, x = right ? b.x - w - 10 * u : a.x + 10 * u;
+    dl->AddRectFilled({x, b.y - 36 * u}, {x + w, b.y - 10 * u}, Rgba(10, 20, 53, 225), 7 * u);
+    Text(dl, bold, size, {x + 9 * u, b.y - 34 * u}, kWhite, text);
+  };
+  tag("1x", false);
+  tag(name, true);
+  return true;
+}
 
 // An option's value and the setting's: the same text, or the same number (a game writes its
 // double settings as "0.000000", the options say "0").
@@ -271,7 +303,7 @@ void SettingsScreen::Step(int step) {
       if (SameValue(s.options[i].value, s.value)) at = i;
     }
     const int n = int(s.options.size());
-    at = at < 0 ? (step > 0 ? 0 : n - 1) : (at + step + n) % n;
+    at = at < 0 ? (step > 0 ? (step - 1) % n : n - 1) : (at + step + n) % n;
     next = s.options[at].value;
   } else if (s.type == "bool") {
     next = IsOn(s.value) ? "false" : "true";
@@ -411,6 +443,11 @@ void SettingsScreen::Draw(float width, float height) {
           if (!s.cvar.empty()) original_.emplace(s.cvar, s.value);
         }
       }
+      for (const auto& list : {edit_, all_}) {
+        for (GameSettingsPage& page : list->pages) {
+          if (list->headings) look::Arrange(page.settings, [](const GameSetting& s) { return LookOf(s).heading; });
+        }
+      }
       LeaveOutHidden();
     }
   }
@@ -513,9 +550,16 @@ void SettingsScreen::Draw(float width, float height) {
   if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) dragging_ = -1;
   // The rows on the left, the chosen one's explanation on the right.
   const float list_top = top + 48 * u;
-  const float list_w = std::min(width * 0.58f, 760 * u);
-  const float row_h = 50 * u;
-  const int visible = std::max(1, int((bottom - list_top - 24 * u) / row_h));
+  const float list_w = std::min(width * 0.50f, 760 * u);
+  const float row_h = 45 * u, heading_h = 38 * u;
+  const auto row_look = [&](size_t i) { return LookOf(settings[i]); };
+  const auto heading_above = [&](int i) {
+    return edit_->headings ? look::HeadingAbove(size_t(i), size_t(n), row_look) : look::kNoHeading;
+  };
+  // Room for all the page's headings, so the number of rows shown stays the same while the list scrolls.
+  float headings_h = 0;
+  for (int i = 0; i < n; ++i) headings_h += heading_above(i) ? heading_h : 0.0f;
+  const int visible = std::max(1, int((bottom - list_top - 24 * u - headings_h) / row_h));
   // The mouse wheel scrolls the view a row per notch and leaves the choice where it is.
   if (!asking) {
     wheel_ += io.MouseWheel;
@@ -529,10 +573,18 @@ void SettingsScreen::Draw(float width, float height) {
   }
   scroll_ = std::clamp(scroll_, 0, std::max(0, n - visible));
   const int first = scroll_;
+  float next_y = list_top;
   for (int i = first; i < std::min(n, first + visible); ++i) {
     const GameSetting& s = settings[i];
-    const float y = list_top + (i - first) * row_h;
-    const ImVec2 a{left, y}, b{left + list_w, y + row_h - 8 * u};
+    const look::HeadingId heading = heading_above(i);
+    if (heading) {
+      const look::Heading& words = look::kHeadings[heading];
+      Text(dl, bold_, 18 * u, {left + 16 * u, next_y + (i > first ? 12 : 4) * u}, Rgba(143, 182, 234), german_ ? words.de : words.en);
+      next_y += heading_h;
+    }
+    const ImVec2 a{left, next_y}, b{left + list_w, next_y + row_h};
+    const float y = next_y + 2 * u;  // the texts' line
+    next_y += row_h;
     const bool hovered = !asking && io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y &&
                          io.MousePos.y < b.y;
     if (hovered && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) row_ = i;
@@ -558,25 +610,31 @@ void SettingsScreen::Draw(float width, float height) {
     }
     const bool chosen = i == row_;
     const bool enabled = Enabled(s);
-    DrawRow(dl, a, b, chosen);
+    if (chosen) {
+      DrawStoneRow(dl, a, b, u);
+    } else if (i > first && !heading && i != row_ + 1) {
+      dl->AddLine({a.x + 52 * u, a.y}, {b.x - 16 * u, a.y}, Rgba(130, 165, 240, 40), std::max(1.0f, u));
+    }
     const bool changed = !s.cvar.empty() && changes_.count(s.cvar);
     const std::string& label = german_ ? s.de : s.en;
     const ImU32 greyed = Rgba(110, 118, 150);
-    Text(dl, regular_, 22 * u, {a.x + 18 * u, y + 9 * u}, !enabled ? greyed : changed ? kGold : kWhite, label);
+    DrawSettingSymbol(dl, LookOf(s).symbol, {a.x + 30 * u, (a.y + b.y) * 0.5f}, 21 * u,
+                      !enabled ? greyed : chosen ? kWhite : Rgba(176, 200, 240));
+    Text(dl, chosen ? bold_ : regular_, 21 * u, {a.x + 52 * u, y + 7 * u}, !enabled ? greyed : changed ? kGold : kWhite, label);
     const float vs = 21 * u;
     if (slider) {
       const float f = float(std::atoi(s.value.c_str()) - s.slider_min) / float(s.slider_max - s.slider_min);
-      const float cy = y + row_h * 0.5f - 4 * u;
+      const float cy = (a.y + b.y) * 0.5f;
       dl->AddRectFilled({bar_x0, cy - 4 * u}, {bar_x1, cy + 4 * u}, Rgba(30, 38, 80), 4 * u);
       dl->AddRectFilled({bar_x0, cy - 4 * u}, {bar_x0 + bar_w * f, cy + 4 * u}, enabled ? kGold : greyed, 4 * u);
       dl->AddCircleFilled({bar_x0 + bar_w * f, cy}, (chosen ? 10 : 8) * u, enabled ? kWhite : greyed);
       const std::string value = ValueLabel(s);
-      Text(dl, bold_, vs, {bar_x0 - 18 * u - TextWidth(bold_, vs, value.c_str()), y + 10 * u}, enabled ? kGold : greyed,
+      Text(dl, bold_, vs, {bar_x0 - 18 * u - TextWidth(bold_, vs, value.c_str()), y + 7 * u}, enabled ? kGold : greyed,
            value);
       continue;
     }
     // The value keeps clear of the label (a folder's path is long).
-    const float room = list_w - TextWidth(regular_, 22 * u, label.c_str()) - 120 * u;
+    const float room = list_w - TextWidth(bold_, 21 * u, label.c_str()) - 150 * u;
     const std::string value = FitStart(bold_, vs, ValueLabel(s), std::max(room, 80 * u));
     const float vw = TextWidth(bold_, vs, value.c_str());
     const float vx = b.x - 40 * u - vw;
@@ -587,16 +645,14 @@ void SettingsScreen::Draw(float width, float height) {
       Step(on_back_arrow ? -1 : 1);
     }
     if (s.type == "bool" && s.options.empty()) {
-      // On and off as a switch, as in the games' menus.
-      const bool on = IsOn(s.value);
-      DrawSwitch(dl, {b.x - 18 * u, (a.y + b.y) * 0.5f}, 24 * u, on, enabled);
-      Text(dl, bold_, 18 * u, {b.x - 76 * u - TextWidth(bold_, 18 * u, value.c_str()), y + 11 * u}, enabled ? kDim : greyed, value);
+      // On and off as a switch, as in the games' menus; the words stand beside the explanation.
+      DrawSwitch(dl, {b.x - 18 * u, (a.y + b.y) * 0.5f}, 23 * u, IsOn(s.value), enabled);
       continue;
     }
-    Text(dl, bold_, vs, {vx, y + 10 * u}, enabled ? kGold : greyed, value);
+    Text(dl, bold_, vs, {vx, y + 7 * u}, enabled ? kGold : greyed, value);
     if (chosen && enabled && s.type != "action" && (!s.options.empty() || s.type == "bool")) {
-      Text(dl, bold_, vs, {vx - 28 * u, y + 10 * u}, kDim, "<");
-      Text(dl, bold_, vs, {b.x - 28 * u, y + 10 * u}, kDim, ">");
+      Text(dl, bold_, vs, {vx - 28 * u, y + 7 * u}, kGold, "<");
+      Text(dl, bold_, vs, {b.x - 28 * u, y + 7 * u}, kGold, ">");
     }
   }
   // Small arrows at the list's right end when rows are hidden above or below: the launcher's
@@ -607,25 +663,77 @@ void SettingsScreen::Draw(float width, float height) {
     dl->AddTriangleFilled({arrow_x - 9 * u, ay}, {arrow_x + 9 * u, ay}, {arrow_x, ay - 10 * u}, kDim);
   }
   if (first + visible < n) {
-    const float ay = list_top + visible * row_h;
+    const float ay = next_y + 4 * u;
     dl->AddTriangleFilled({arrow_x - 9 * u, ay}, {arrow_x + 9 * u, ay}, {arrow_x, ay + 10 * u}, kDim);
   }
   // The explanation.
-  const float px = left + list_w + 24 * u, pw = width - px - left;
+  const float px = left + list_w + 34 * u, pw = width - px - left;
   if (pw > 160 * u && row_ < n) {
     const GameSetting& s = settings[row_];
     DrawCardFrame(dl, {px, list_top - 4 * u}, {px + pw, bottom - 14 * u}, 24 * u, u, false);
-    Text(dl, bold_, 24 * u, {px + 20 * u, list_top + 16 * u}, kWhite, german_ ? s.de : s.en, pw - 40 * u);
+    const std::string& name = german_ ? s.de : s.en;
+    float info_y = list_top + 16 * u;  // where the title's line begins
+    bool shown = false;
+    if (s.cvar == "resolution_scale" && bottom - list_top > 470 * u) {
+      const float picture_h = std::min((pw - 40 * u) * 302.0f / 640.0f, 250 * u);
+      shown = DrawResolutionExample(dl, bold_, {px + 20 * u, info_y + 4 * u}, {px + pw - 20 * u, info_y + 4 * u + picture_h}, u,
+                                    std::atoi(s.value.c_str()), ValueLabel(s));
+      if (shown) info_y += picture_h + 20 * u;
+    }
+    if (!shown) {
+      // The row's symbol in morpheus284's ring, the title beside it.
+      const ImVec2 c{px + 50 * u, info_y + 34 * u};
+      dl->AddCircleFilled(c, 27 * u, Rgba(30, 66, 134));
+      if (const ImTextureID ring = LoadUiTexture(kUiStoneRing)) {
+        dl->AddImage(ring, {c.x - 32 * u, c.y - 32 * u}, {c.x + 32 * u, c.y + 32 * u});
+      } else {
+        dl->AddCircle(c, 28 * u, Rgba(118, 176, 236), 0, 3 * u);
+      }
+      DrawSettingSymbol(dl, LookOf(s).symbol, c, 29 * u, kWhite);
+      const float room = pw - 114 * u, one = TextWidth(bold_, 24 * u, name.c_str());
+      Text(dl, bold_, 24 * u, {px + 94 * u, info_y + (one > room ? 6 : 19) * u}, kWhite, name, room);
+      info_y += 38 * u;
+    } else {
+      Text(dl, bold_, 24 * u, {px + 20 * u, info_y}, kWhite, name, pw - 40 * u);
+    }
     std::string help = german_ ? s.help_de : s.help_en;
     if (const GameSetting* needs = nullptr; !Enabled(s, &needs) && needs) {
       help = (german_ ? "Nur mit \xE2\x80\x9E" + needs->de + "\xE2\x80\x9C an. " : "Only with \"" + needs->en + "\" on. ") + help;
     }
-    Text(dl, regular_, 20 * u, {px + 20 * u, list_top + 58 * u}, kDim, help, pw - 40 * u);
+    const float help_y = info_y + 42 * u;
+    Text(dl, regular_, 20 * u, {px + 20 * u, help_y}, kDim, help, pw - 40 * u);
+    // Every value under the explanation, the current one lit: a click sets it.
+    float values_y = help_y + regular_->CalcTextSizeA(20 * u, FLT_MAX, pw - 40 * u, help.c_str()).y + 18 * u;
+    const bool on_off = s.type == "bool" && s.options.empty();
+    const int values = on_off ? 2 : s.type == "action" || s.type == "key" ? 0 : int(s.options.size());
+    int now = on_off ? (IsOn(s.value) ? 1 : 0) : -1;
+    for (int i = 0; !on_off && i < values; ++i) {
+      if (SameValue(s.options[size_t(i)].value, s.value)) now = i;
+    }
+    float vx = px + 20 * u;
+    int wanted = -1;
+    for (int i = 0; i < values; ++i) {
+      const std::string text = on_off ? (i ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off"))
+                                      : (german_ ? s.options[size_t(i)].de : s.options[size_t(i)].en);
+      const float size = 17 * u, w = std::max(TextWidth(bold_, size, text.c_str()) + 26 * u, 62 * u);
+      if (vx + w > px + pw - 20 * u && vx > px + 21 * u) {
+        vx = px + 20 * u;
+        values_y += 40 * u;
+      }
+      const ImVec2 p{vx, values_y}, q{vx + w, values_y + 32 * u};
+      if (q.y > bottom - 60 * u) break;  // no room: the row itself steps through them
+      const bool over = !asking && Enabled(s) && io.MousePos.x >= p.x && io.MousePos.x < q.x && io.MousePos.y >= p.y && io.MousePos.y < q.y;
+      dl->AddRectFilled(p, q, i == now ? Rgba(47, 99, 184) : over ? Rgba(38, 62, 118) : Rgba(20, 36, 76), 8 * u);
+      if (i == now) dl->AddRect(p, q, kGold, 8 * u, 0, 2 * u);
+      Text(dl, bold_, size, {p.x + (w - TextWidth(bold_, size, text.c_str())) * 0.5f, p.y + 5 * u}, i == now ? kGold : kDim, text);
+      if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) wanted = i;
+      vx = q.x + 9 * u;
+    }
+    if (values > 0) values_y += 32 * u;
     // The note at the bottom (the launcher's "what's new"), below the help when there is room.
     if (!note_lines_.empty()) {
       const float line_size = 18 * u, wrap = pw - 64 * u;
-      const float help_bottom =
-          list_top + 58 * u + regular_->CalcTextSizeA(20 * u, FLT_MAX, pw - 40 * u, help.c_str()).y;
+      const float help_bottom = values_y;
       float note_h = 34 * u;
       for (const auto& [en, de] : note_lines_) {
         note_h += regular_->CalcTextSizeA(line_size, FLT_MAX, wrap, (german_ ? de : en).c_str()).y + 8 * u;
@@ -644,6 +752,8 @@ void SettingsScreen::Draw(float width, float height) {
         }
       }
     }
+    // Last: Step may make the rows anew.
+    if (wanted >= 0 && wanted != now) Step(now < 0 ? wanted + 1 : wanted - now);  // from no value a step forward begins at the first
   }
 
   // Hints, a message, and B: back. With unsaved changes B asks: A saves and closes, X throws the

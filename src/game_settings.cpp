@@ -197,6 +197,7 @@ bool HasText(const fs::path& file, std::string_view text) {
 std::shared_ptr<GameSettings> FromJson(const Json& root) {
   auto out = std::make_shared<GameSettings>();
   out->config_file = Utf8Path(root.Str("config_file"));
+  out->headings = true;
   const Json* pages = root.Get("pages");
   if (!pages || out->config_file.empty()) return nullptr;
   for (const Json& p : pages->items) {
