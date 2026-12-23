@@ -1090,7 +1090,67 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   }
 }
 
+// The settings file next to a game's exe, which its F4 menu writes.
+static std::filesystem::path GameSettingsFile(const Found& f) { return f.exe.parent_path() / (UserDataName(f.exe) + ".toml"); }
+
+std::vector<SharedGame> LauncherUi::SharedGames(std::vector<size_t>* which) const {
+  std::vector<SharedGame> games;
+  for (size_t i = 0; i < found_.size() && i < AllGames().size(); ++i) {
+    if (found_[i].exe.empty()) continue;
+    const Game& game = AllGames()[i];
+    games.push_back({game.key, game.name_en, game.name_de, &found_[i].settings,
+                     i < loaders_.size() && loaders_[i].state() == 1 ? loaders_[i].settings() : nullptr});
+    if (which) which->push_back(i);
+  }
+  return games;
+}
+
+bool LauncherUi::WriteIntoGame(size_t game, const std::string& category, const std::string& cvar, const std::string& type,
+                               const std::string& value) {
+  Found& f = found_[game];
+  if (!WriteGameSetting(GameSettingsFile(f), category, cvar, type, value)) {
+    HubWarn("settings for all games: could not write " + cvar + " into " + PathUtf8(GameSettingsFile(f)));
+    return false;
+  }
+  f.settings[cvar] = value;  // as ReadIni gives it: without the quotes
+  if (game < loaders_.size()) loaders_[game] = SettingsLoader();
+  return true;
+}
+
+void LauncherUi::SaveSharedGraphics(const std::map<std::string, std::string>& saved) {
+  std::vector<size_t> which;
+  const std::vector<SharedGame> games = SharedGames(&which);
+  const std::vector<SharedChange> changes = SharedGraphicsChanges(saved, games);
+  if (changes.empty()) return;
+  std::vector<size_t> failed;
+  for (const SharedChange& c : changes) {
+    size_t written = 0;
+    for (const size_t i : c.take) {
+      if (WriteIntoGame(which[i], c.row.category, c.row.cvar, c.row.type, c.value)) {
+        ++written;
+      } else if (std::find(failed.begin(), failed.end(), i) == failed.end()) {
+        failed.push_back(i);
+      }
+    }
+    HubLog("graphics for all games: " + c.row.cvar + " = " + c.value + " in " + std::to_string(written) + " of " +
+           std::to_string(games.size()) + " games");
+    // Where a game kept its own value the row says "Different per game" from now on.
+    const std::string cvar = kForAllGames + c.row.cvar;
+    hub_screen_.Adopt(cvar, SharedGraphicsValue(cvar, games), false);
+  }
+  const std::string message = SharedGraphicsMessage(changes, games, failed, german_);
+  if (hub_screen_.is_open()) {
+    hub_screen_.ShowMessage(message, failed.empty() ? NoticeKind::kGood : NoticeKind::kBad);
+  } else {
+    ShowToast(message, 8.0);  // saved while leaving
+  }
+}
+
 void LauncherUi::OpenHubSettings(int page) {
+  // The games' files as they are now: a game started on its own may have saved its F4 menu meanwhile.
+  for (Found& f : found_) {
+    if (!f.exe.empty()) f.settings = ReadIni(GameSettingsFile(f));
+  }
   // The vibration rows show this launcher's value, or while it has none the first game's (its F4
   // may have set one), else the games' default of 100 %.
   HubSettings shown = hub_;
@@ -1119,7 +1179,7 @@ void LauncherUi::OpenHubSettings(int page) {
     }
     if (!first) keys[k.cvar] = common;
   }
-  hub_loader_.SetReady(HubSettingsPages(shown, keys));
+  hub_loader_.SetReady(HubSettingsPages(shown, keys, SharedGames()));
   // What's new in this version, at the bottom right (#44).
   std::vector<std::pair<std::string, std::string>> news;
   for (const WhatsNewLine& line : kWhatsNew) news.emplace_back(line.en, line.de);
@@ -1779,7 +1839,7 @@ bool LauncherUi::Draw(float width, float height) {
       ApplyHubSettings();
       LoadProfiles(german_);
       for (Found& f : found_) {
-        if (!f.exe.empty()) f.settings = ReadIni(f.exe.parent_path() / (UserDataName(f.exe) + ".toml"));
+        if (!f.exe.empty()) f.settings = ReadIni(GameSettingsFile(f));
       }
       for (SettingsLoader& loader : loaders_) loader = SettingsLoader();
     }
@@ -3729,15 +3789,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
       for (const char* cvar : {"pad_rumble_p1", "pad_rumble_p2"}) {
         auto it = saved.find(cvar);
         if (it == saved.end()) continue;
-        for (Found& f : found_) {
-          if (f.exe.empty()) continue;
-          const std::filesystem::path toml = f.exe.parent_path() / (UserDataName(f.exe) + ".toml");
-          if (WriteGameSetting(toml, "Input", cvar, "int", it->second)) {
-            f.settings[cvar] = it->second;
-          } else {
-            HubWarn("controller page: could not write " + std::string(cvar) + " into " +
-                   std::string(reinterpret_cast<const char*>(toml.u8string().c_str())));
-          }
+        for (size_t i = 0; i < found_.size(); ++i) {
+          if (!found_[i].exe.empty()) WriteIntoGame(i, "Input", cvar, "int", it->second);
         }
       }
       // The keyboard page's keys (#156) go into every set-up game's settings file the same way, where
@@ -3745,18 +3798,12 @@ bool LauncherUi::DrawScreens(float width, float height) {
       for (const KeyBinding& k : KeyBindings()) {
         auto it = saved.find(k.cvar);
         if (it == saved.end() || it->second.empty()) continue;
-        for (Found& f : found_) {
-          if (f.exe.empty()) continue;
-          const std::filesystem::path toml = f.exe.parent_path() / (UserDataName(f.exe) + ".toml");
-          if (WriteGameSetting(toml, kKeyBindingCategory, k.cvar, "string", it->second)) {
-            f.settings[k.cvar] = it->second;  // as ReadIni gives it: without the quotes
-          } else {
-            HubWarn("keyboard page: could not write " + std::string(k.cvar) + " into " +
-                    std::string(reinterpret_cast<const char*>(toml.u8string().c_str())));
-          }
+        for (size_t i = 0; i < found_.size(); ++i) {
+          if (!found_[i].exe.empty()) WriteIntoGame(i, kKeyBindingCategory, k.cvar, "string", it->second);
         }
         HubLog("keyboard page: " + std::string(k.cvar) + " = " + it->second + " for every game");
       }
+      SaveSharedGraphics(saved);
     }
     // "Problem melden": the report on the desktop, shown in Explorer.
     const std::string action = hub_screen_.TakeAction();

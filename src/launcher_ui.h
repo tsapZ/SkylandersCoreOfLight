@@ -116,6 +116,14 @@ class LauncherUi {
   void HostGame(size_t game);
   // The launcher's own settings, on `page` (hub_settings.h kHubControllerPage for the pads).
   void OpenHubSettings(int page);
+  // The set-up games as the graphics page for all games takes them (shared_graphics.h); `which`: their places in found_.
+  std::vector<SharedGame> SharedGames(std::vector<size_t>* which = nullptr) const;
+  // One setting into a game's settings file (its F4 menu writes the same line); the game's settings page is read again
+  // when it is opened next.
+  bool WriteIntoGame(size_t game, const std::string& category, const std::string& cvar, const std::string& type,
+                     const std::string& value);
+  // The changed rows of the graphics page into every game, and what became of it as a message.
+  void SaveSharedGraphics(const std::map<std::string, std::string>& saved);
   // The vibration rows' values last seen on the controller page: a change buzzes that pad.
   std::string rumble_seen_[2];
   // Each game's achievements of the active profile, for its card.

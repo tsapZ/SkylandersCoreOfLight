@@ -73,7 +73,7 @@ float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* but
 bool IsOn(const std::string& v) { return v == "true" || v == "1"; }
 
 namespace look = skylanders::setting_look;
-look::Look LookOf(const GameSetting& s) { return look::LookOf(s.cvar, s.en); }
+look::Look LookOf(const GameSetting& s) { return look::LookOf(GameCvar(s.cvar), s.en); }
 
 // What a step of the internal resolution does: the same picture at 1x on the left and at `steps` on the right of a gold
 // line (kUiResolutionSteps, 1x to 4x two by two). False without the picture.
@@ -104,16 +104,7 @@ bool DrawResolutionExample(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, flo
   return true;
 }
 
-// An option's value and the setting's: the same text, or the same number (a game writes its
-// double settings as "0.000000", the options say "0").
-bool SameValue(const std::string& option, const std::string& value) {
-  if (option == value) return true;
-  char* end_a = nullptr;
-  char* end_b = nullptr;
-  const double a = std::strtod(option.c_str(), &end_a);
-  const double b = std::strtod(value.c_str(), &end_b);
-  return !option.empty() && !value.empty() && *end_a == '\0' && *end_b == '\0' && std::fabs(a - b) < 1e-6;
-}
+bool SameValue(const std::string& option, const std::string& value) { return SameSettingValue(option, value); }
 
 }  // namespace
 
@@ -161,7 +152,7 @@ void SettingsScreen::NoteChange(const std::string& cvar, const std::string& cate
   }
 }
 
-void SettingsScreen::Adopt(const std::string& cvar, const std::string& value) {
+void SettingsScreen::Adopt(const std::string& cvar, const std::string& value, bool hand_on) {
   if (!edit_) return;  // still loading: the game reads the file as it is now
   for (const auto& list : {edit_, all_}) {
     if (!list) continue;
@@ -173,7 +164,7 @@ void SettingsScreen::Adopt(const std::string& cvar, const std::string& value) {
   }
   changes_.erase(cvar);  // a choice not saved yet gives way to what is in the file now
   original_[cvar] = value;
-  saved_[cvar] = value;
+  if (hand_on) saved_[cvar] = value;
 }
 
 std::map<std::string, std::string> SettingsScreen::TakeSaved() { return std::exchange(saved_, {}); }
@@ -210,6 +201,7 @@ std::string SettingsScreen::ValueLabel(const GameSetting& s) const {
     if (s.value.empty()) return german_ ? "je Spiel anders" : "differs per game";
     return KeysLabel(s.value, german_);
   }
+  if (s.value == kDiffersPerGame) return german_ ? "Je nach Spiel" : "Different per game";
   for (const SettingChoice& o : s.options) {
     if (SameValue(o.value, s.value)) return german_ ? o.de : o.en;
   }
@@ -310,20 +302,31 @@ void SettingsScreen::Step(int step) {
     SetSlider(s, std::atoi(s.value.c_str()) + step);
     return;
   }
-  std::string next;
+  // A row for all games that opened with "Different per game" keeps that as its last value: a row changed by mistake goes
+  // back to it, and the games keep theirs.
+  const auto original = original_.find(s.cvar);
+  const bool differed = original != original_.end() && original->second == kDiffersPerGame;
   if (!s.options.empty()) {
-    int at = -1;
-    for (int i = 0; i < int(s.options.size()); ++i) {
-      if (SameValue(s.options[i].value, s.value)) at = i;
+    const int options = int(s.options.size()), n = options + (differed ? 1 : 0);
+    int at = differed && s.value == kDiffersPerGame ? options : -1;
+    for (int i = 0; i < options; ++i) {
+      if (SameValue(s.options[size_t(i)].value, s.value)) at = i;
     }
-    const int n = int(s.options.size());
     at = at < 0 ? (step > 0 ? (step - 1) % n : n - 1) : (at + step + n) % n;
-    next = s.options[at].value;
+    Choose(s, at < options ? s.options[size_t(at)].value : std::string(kDiffersPerGame));
   } else if (s.type == "bool") {
-    next = IsOn(s.value) ? "false" : "true";
-  } else {
-    return;  // a free value: the game's own menu (F10) has it
+    if (differed) {
+      static const char* const kValues[] = {"true", "false", kDiffersPerGame};
+      const int at = s.value == kDiffersPerGame ? 2 : IsOn(s.value) ? 0 : 1;
+      Choose(s, kValues[(at + step + 3) % 3]);
+    } else {
+      Choose(s, IsOn(s.value) ? "false" : "true");
+    }
   }
+  // Else a free value: the game's own menu (F10) has it.
+}
+
+void SettingsScreen::Choose(GameSetting& s, const std::string& next) {
   s.value = next;
   auto set = [&](const std::string& cvar, const std::string& value, const std::string& category,
                  const std::string& type) {
@@ -423,7 +426,8 @@ void SettingsScreen::Save() {
   if (!edit_) return;
   bool ok = true;
   for (const auto& [cvar, c] : changes_) {
-    ok = WriteGameSetting(edit_->config_file, c.category, cvar, c.type, c.value) && ok;
+    // A row for all games goes into theirs, not into the launcher's (LauncherUi, from TakeSaved).
+    if (!IsForAllGames(cvar)) ok = WriteGameSetting(edit_->config_file, c.category, cvar, c.type, c.value) && ok;
     saved_[cvar] = c.value;
     original_[cvar] = c.value;
   }
@@ -672,7 +676,7 @@ void SettingsScreen::Draw(float width, float height) {
       const bool on_back_arrow = io.MousePos.x >= vx - 40 * u && io.MousePos.x < vx - 4 * u;
       Step(on_back_arrow ? -1 : 1);
     }
-    if (s.type == "bool" && s.options.empty()) {
+    if (s.type == "bool" && s.options.empty() && s.value != kDiffersPerGame) {
       // On and off as a switch, as in the games' menus; the words stand beside the explanation.
       DrawSwitch(dl, {b.x - 40 * u, (a.y + b.y) * 0.5f}, 23 * u, IsOn(s.value), enabled);
       continue;
@@ -706,6 +710,11 @@ void SettingsScreen::Draw(float width, float height) {
     if (const GameSetting* needs = nullptr; !Enabled(s, &needs) && needs) {
       help = (german_ ? "Nur mit \xE2\x80\x9E" + needs->de + "\xE2\x80\x9C an. " : "Only with \"" + needs->en + "\" on. ") + help;
     }
+    const bool differs = s.value == kDiffersPerGame;
+    if (differs) {
+      help = (german_ ? "Deine Spiele haben hier verschiedene Werte und behalten sie, bis du einen w\xC3\xA4hlst.\n\n"
+                      : "Your games have different values here and keep them until you choose one.\n\n") + help;
+    }
     const bool on_off = s.type == "bool" && s.options.empty();
     const int values = on_off ? 2 : s.type == "action" || s.type == "key" ? 0 : int(s.options.size());
     const auto value_text = [&](int i) {
@@ -728,7 +737,7 @@ void SettingsScreen::Draw(float width, float height) {
     const float help_h = help_height();
     // The example takes what the text and two lines of values leave.
     const float picture_h = std::min({(pw - 40 * u) * 302.0f / 640.0f, 250 * u, bottom - info_y - help_h - 204 * u});
-    if (s.cvar == "resolution_scale" && picture_h > 90 * u) {
+    if (GameCvar(s.cvar) == "resolution_scale" && !differs && picture_h > 90 * u) {
       shown = DrawResolutionExample(dl, bold_, {px + 20 * u, info_y + 4 * u}, {px + pw - 20 * u, info_y + 4 * u + picture_h}, u,
                                     std::atoi(s.value.c_str()), ValueLabel(s));
       if (shown) info_y += picture_h + 20 * u;
@@ -753,7 +762,7 @@ void SettingsScreen::Draw(float width, float height) {
     Text(dl, regular_, help_size, {px + 20 * u, help_y}, kDim, help, pw - 40 * u);
     // Every value under the explanation, the current one lit: a click sets it.
     float values_y = help_y + help_h + 18 * u;
-    int now = on_off ? (IsOn(s.value) ? 1 : 0) : -1;
+    int now = on_off && !differs ? (IsOn(s.value) ? 1 : 0) : -1;
     for (int i = 0; !on_off && i < values; ++i) {
       if (SameValue(s.options[size_t(i)].value, s.value)) now = i;
     }
@@ -798,8 +807,9 @@ void SettingsScreen::Draw(float width, float height) {
         }
       }
     }
-    // Last: Step may make the rows anew.
-    if (wanted >= 0 && wanted != now) Step(now < 0 ? wanted + 1 : wanted - now);  // from no value a step forward begins at the first
+    if (wanted >= 0 && wanted != now) {
+      Choose(settings[size_t(row_)], on_off ? std::string(wanted ? "true" : "false") : s.options[size_t(wanted)].value);
+    }
   }
 
   // Hints, a message, and B: back. With unsaved changes B asks: A saves and closes, X throws the

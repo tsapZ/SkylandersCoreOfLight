@@ -5,16 +5,41 @@
 // writes and saves changes into the game's settings file, line by line, as the game's menu does.
 
 #include <atomic>
+#include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace coreoflight {
 
 struct Found;
+
+// The launcher's rows that set something in every game (shared_graphics.h) have this in front of the game's cvar: the
+// launcher has settings of its own by the same name (fullscreen), and SettingsScreen leaves writing them to LauncherUi.
+inline constexpr char kForAllGames[] = "all_games.";
+// Such a row's value while the games have different ones; no game takes it, so it is never written.
+inline constexpr char kDiffersPerGame[] = "\x01";
+inline bool IsForAllGames(std::string_view cvar) { return cvar.starts_with(kForAllGames); }
+// The game's own cvar of a row, with or without kForAllGames in front.
+inline std::string_view GameCvar(std::string_view cvar) {
+  return IsForAllGames(cvar) ? cvar.substr(sizeof(kForAllGames) - 1) : cvar;
+}
+
+// Two values of a setting: the same text, or the same number (a game writes its double settings as "0.000000", the
+// options say "0").
+inline bool SameSettingValue(const std::string& a, const std::string& b) {
+  if (a == b) return true;
+  char* end_a = nullptr;
+  char* end_b = nullptr;
+  const double x = std::strtod(a.c_str(), &end_a);
+  const double y = std::strtod(b.c_str(), &end_b);
+  return !a.empty() && !b.empty() && *end_a == '\0' && *end_b == '\0' && std::fabs(x - y) < 1e-6;
+}
 
 struct SettingChoice {
   std::string value, en, de;

@@ -137,7 +137,8 @@ void PortableDataLabels(std::string& en, std::string& de) {
 }
 
 std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
-                                               const std::map<std::string, std::string>& keys) {
+                                               const std::map<std::string, std::string>& keys,
+                                               const std::vector<SharedGame>& games) {
   auto out = std::make_shared<GameSettings>();
   out->config_file = HubSettingsFile();
   // Three tabs (the owner, 2026-12-17): one page had 24 rows, 8 of them in view, "Report a problem" the last.
@@ -403,6 +404,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   out->pages.push_back(std::move(page));
   out->pages.push_back(std::move(data_page));
   out->pages.push_back(std::move(help_page));
+  out->pages.push_back(SharedGraphicsPage(games));
   // The controllers (#35, the owner's idea: a click on a pad at the top): the vibration strength per
   // player, the same setting as each game's F4 > Controller, set here once for all games.
   GameSettingsPage pads{"Controller", "Controller", {}};

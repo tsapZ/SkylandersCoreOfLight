@@ -44,10 +44,13 @@ class SettingsScreen {
   void SetNote(std::pair<std::string, std::string> title, std::vector<std::pair<std::string, std::string>> lines);
   // A value the launcher wrote into the game's settings file itself (SuperChargers' language after an import): the
   // screen shows it as saved, and TakeSaved hands it on so the launcher reads the file again next time.
-  void Adopt(const std::string& cvar, const std::string& value);
+  // `hand_on` false: the launcher knows it already (a row for all games that some of them didn't take).
+  void Adopt(const std::string& cvar, const std::string& value, bool hand_on = true);
 
  private:
   void Step(int step);
+  // A row's new value: into the changes, on every row that shows the setting, a preset with all it stands for.
+  void Choose(GameSetting& s, const std::string& next);
   // A slider's value set (clamped), as Step does for the other rows.
   void SetSlider(GameSetting& s, int value);
   // A setting's new value goes into the changes, or out of them when it is the original again.

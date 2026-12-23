@@ -8,8 +8,10 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "game_settings.h"
+#include "shared_graphics.h"
 
 namespace coreoflight {
 
@@ -38,19 +40,19 @@ struct HubSettings {
 };
 
 // The "Controller" page's index in HubSettingsPages (a click on a pad at the top opens on it).
-constexpr int kHubControllerPage = 3;
+constexpr int kHubControllerPage = 4;
 
 std::filesystem::path HubSettingsFile();
 HubSettings LoadHubSettings();
 // Whether the menus are German with these settings.
 bool HubGerman(const HubSettings& settings);
-// The "Keyboard" page's index (#156: the keys of all six games at once).
-constexpr int kHubKeyboardPage = 2;
 
-// The settings as pages for SettingsScreen (one page, the current values). `keys`: the keyboard page's
-// values, keybind_* -> the keys every set-up game has (empty: they differ; missing: the default).
+// The settings as pages for SettingsScreen, the current values: the launcher's own, then the ones that go into every game
+// (graphics, controller, keyboard). `keys`: the keyboard page's values, keybind_* -> the keys every set-up game has
+// (empty: they differ; missing: the default). `games`: the set-up games, for the graphics page (shared_graphics.h).
 std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
-                                               const std::map<std::string, std::string>& keys = {});
+                                               const std::map<std::string, std::string>& keys = {},
+                                               const std::vector<SharedGame>& games = {});
 // The launcher's rows about one game (games.h Game::key), a tab in that game's settings; empty for a game without any.
 // They are buttons LauncherUi runs, not settings of the game.
 GameSettingsPage OneGameRows(const std::string& key);

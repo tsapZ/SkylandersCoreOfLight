@@ -89,6 +89,7 @@ set(COREOFLIGHT_SOURCES
   src/disc_report.cpp
   src/game_settings.cpp
   src/hub_settings.cpp
+  src/shared_graphics.cpp
   src/disc_import.cpp
   src/disc_search.cpp
   src/file_browser.cpp
@@ -357,6 +358,11 @@ if(BUILD_TESTING)
   add_executable(coreoflight_setup_language_test tests/setup_language_test.cpp)
   target_include_directories(coreoflight_setup_language_test PRIVATE src)
   add_test(NAME setup_language COMMAND coreoflight_setup_language_test)
+  # The graphics settings of all games at once (shared_graphics.h): which games take a value, no files and no window.
+  add_executable(coreoflight_shared_graphics_test tests/shared_graphics_test.cpp src/shared_graphics.cpp)
+  target_include_directories(coreoflight_shared_graphics_test PRIVATE src)
+  target_compile_features(coreoflight_shared_graphics_test PRIVATE cxx_std_20)
+  add_test(NAME shared_graphics COMMAND coreoflight_shared_graphics_test)
   # The Linux game install/update transaction (games.cpp, game_install.h): synthetic packages in a
   # scratch folder, no game or user data.
   if(NOT WIN32)

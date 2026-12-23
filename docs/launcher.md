@@ -167,13 +167,25 @@ exe and gets out of the way while the game runs; no game needs it.
   right faster the longer held, heard while it changes before it is saved), the animations,
   fullscreen (also at the start, from the first frame; `--fullscreen` on the command line, e.g.
   Steam's launch options on Bazzite or SteamOS, starts it in fullscreen whatever the setting says),
-  the games folder, the data folder; a second page "Controller" (#35) has the vibration strength
+  the games folder, the data folder; the page "Controller" (#35) has the vibration strength
   of player 1's and 2's controller (0-100 % in 10 % steps, the games' `pad_rumble_p1` / `_p2`):
   each change buzzes that pad (XInput slot 1 / 2) for a quarter second, and saving writes the value
   into every game's settings file too (`["Input"]`, as the game's F4 > Controller would). In every settings screen the mouse wheel scrolls the list
   and leaves the chosen row where it is (the pad and the arrow keys move the choice); after a save
   a game's settings are read again, so they show what was saved. The launcher's version is at the
   bottom right of the start screen.
+- **Graphics, all games** (*Grafik, alle Spiele*, a page of the launcher's own settings,
+  `src/shared_graphics.cpp`; the owner, 2026-12-23): the graphics rows every game has under the same name
+  and with the same values: internal resolution, sharpening and its strength, texture filtering,
+  fullscreen, window size, frame rate limit, VSync. A row shows the value all set-up games have (a
+  setting missing in a game's file counts as what the game starts with), or "Different per game" ("Je
+  nach Spiel"). Saving writes only the rows that were changed, into every set-up game's settings file;
+  a row that says "Different per game" stays as it is until a value is chosen, and can be put back to it
+  before saving. A game that doesn't offer a value keeps its own (Giants' frame rate limit ends at 165),
+  and the message says how many games took it. As with the vibration and the keyboard, a running game is
+  not asked: it reads its file at its next start. Left out: what differs per game (the preset, the
+  Native 3D picture, glow, motion blur, HD textures, the HUD on ultrawide, the monitor), the extra edge
+  smoothing and what is for trouble with one graphics card.
 - **Imaginators-Figuren importieren** (a row of Imaginators' own settings, Y > *Language and figures*, `OneGameRows`; `src/figure_import.cpp`, #34):
   Imaginators' own toys are signed by their maker, so nothing can make them; the launcher imports
   files of real ones instead (no download, no links). A folder is picked in the folder browser
