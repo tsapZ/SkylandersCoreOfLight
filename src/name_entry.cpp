@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "hints.h"
 #include "imgui_internal.h"  // ImTextCharToUtf8
 #include "profile_rules.h"
 
@@ -36,6 +37,8 @@ void NameEntry::Start(const std::string& name) {
 }
 
 std::vector<NameEntry::Hint> NameEntry::Hints(bool german) {
+  // Who types on a keyboard needs no button for a letter, a space or a capital.
+  if (KeyboardHintsShown()) return {{"Start", Rgba(80, 90, 140), german ? "Fertig" : "Done", "Enter"}};
   return {{"A", Rgba(70, 170, 70), german ? "Tippen" : "Type", nullptr},
           {"X", Rgba(50, 120, 220), german ? "L\xC3\xB6schen" : "Delete", ""},
           {"Y", Rgba(220, 180, 40), german ? "Leerzeichen" : "Space", ""},

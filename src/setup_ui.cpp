@@ -413,7 +413,10 @@ void SetupScreen::DrawName(float width, float height) {
                                       "eigenen Spielmodus."
                                     : "This is the name of your profile. Each profile has its own saves, figures and game mode.";
   float y = 84 * u;
-  Text(dl, regular_, 20 * u, {x, y}, kWhite, about, w);
+  // Without a name the line right above the field says so, not one at the bottom, away from where the player looks.
+  const bool missing = name_missing_ >= 0 && ImGui::GetTime() - name_missing_ < 4.0;
+  Text(dl, missing ? bold_ : regular_, 20 * u, {x, y}, missing ? kRed : kWhite,
+       missing ? (german_ ? "Gib bitte einen Namen ein." : "Please enter a name.") : about, w);
   y += regular_->CalcTextSizeA(20 * u, FLT_MAX, w, about.c_str()).y + 14 * u;
   // Its picture so far, where there is room beside the keys.
   if (x > 200 * u) {
@@ -424,11 +427,9 @@ void SetupScreen::DrawName(float width, float height) {
   const float note = PageBottom(height, u) - 30 * u;
   const NameEntry::Result result =
       name_entry_.Draw(dl, regular_, bold_, {x, y}, w, std::min(400 * u, note - 10 * u - y), u, german_);
-  const bool missing = name_missing_ >= 0 && ImGui::GetTime() - name_missing_ < 4.0;
-  Text(dl, missing ? bold_ : regular_, 18 * u, {x, note}, missing ? kRed : kDim,
-       missing ? (german_ ? "Gib bitte einen Namen ein." : "Please enter a name.")
-               : (german_ ? "Name und Bild lassen sich sp\xC3\xA4ter unter Profile \xC3\xA4ndern."
-                          : "You can change the name and the picture later under Profiles."));
+  Text(dl, regular_, 18 * u, {x, note}, kDim,
+       german_ ? "Name und Bild lassen sich sp\xC3\xA4ter unter Profile \xC3\xA4ndern."
+               : "You can change the name and the picture later under Profiles.");
   if (result == NameEntry::Result::kDone && name_entry_.name().empty()) {
     name_missing_ = ImGui::GetTime();
   } else if (result == NameEntry::Result::kDone) {

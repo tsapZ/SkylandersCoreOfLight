@@ -31,6 +31,8 @@ struct HintRowFit {
 
 // Once a frame, after ImGui::NewFrame: notes which input was used last.
 void UpdateHintInput();
+// Whether the hints show the keyboard's keys now, not the controller's buttons (keys or the mouse were used last).
+bool KeyboardHintsShown();
 
 // The kind of controller that pressed a button last (#29): the hints draw its buttons, PlayStation's
 // symbols (cross, circle, ...) and L1 / R1, Nintendo's letters in their places and L / R / ZL / ZR.

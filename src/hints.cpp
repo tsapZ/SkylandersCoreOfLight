@@ -121,6 +121,8 @@ float KeyWidth(ImFont* font, float size, const char* key) {
 
 }  // namespace
 
+bool KeyboardHintsShown() { return g_shown > 0.5f; }
+
 void UpdateHintInput() {
   ImGuiIO& io = ImGui::GetIO();
   for (int k = ImGuiKey_NamedKey_BEGIN; k < ImGuiKey_NamedKey_END; ++k) {
