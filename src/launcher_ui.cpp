@@ -4108,14 +4108,16 @@ bool LauncherUi::DrawScreens(float width, float height) {
       checking = checking || state == DiscState::kChecking;
     }
     if (!any_ready && !checking && !import_.running()) {
-      const float bw = std::min(760 * u, width - 96 * u), bh = 56 * u;
-      const ImVec2 a{(width - bw) * 0.5f, y0 - 24 * u - bh}, b{a.x + bw, a.y + bh};
+      // Between the title and the cards, the chosen one a little higher: in a 16:9 window there is no more room than this.
+      const float bw = std::min(640 * u, width - 96 * u), bh = 40 * u;
+      const ImVec2 a{(width - bw) * 0.5f, std::max(127 * u, y0 - 24 * u - bh)}, b{a.x + bw, a.y + bh};
       const bool over = io.MousePos.x >= a.x && io.MousePos.x < b.x && io.MousePos.y >= a.y && io.MousePos.y < b.y;
       dl->AddRectFilled(a, b, over ? Rgba(70, 80, 150, 245) : Rgba(24, 30, 70, 240), 20 * u);
-      dl->AddRect(a, b, kGold, 20 * u, 0, 3 * u);
-      const char* line = german_ ? "Noch keine Disc eingelesen  \xC2\xB7  X: Disc einlesen (ISO oder Ordner)"
-                                 : "No disc set up yet  \xC2\xB7  X: add a disc (ISO or folder)";
-      Text(dl, bold_, 22 * u, {a.x + (bw - TextWidth(bold_, 22 * u, line)) * 0.5f, a.y + 14 * u}, kWhite, line);
+      dl->AddRect(a, b, kGold, 20 * u, 0, 2.5f * u);
+      // Without the button: the hints below name it, as the controller or the keyboard has it.
+      const char* line = german_ ? "Noch keine Disc eingelesen  \xC2\xB7  Disc einlesen (ISO oder Ordner)"
+                                 : "No disc set up yet  \xC2\xB7  Add a disc (ISO or folder)";
+      Text(dl, bold_, 20 * u, {a.x + (bw - TextWidth(bold_, 20 * u, line)) * 0.5f, a.y + 7 * u}, kWhite, line);
       if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) browser_.Open();
     }
   }
