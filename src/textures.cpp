@@ -23,6 +23,9 @@
 #include <vector>
 
 #include "portal/picture_shape.h"
+#ifndef _WIN32
+#include "ui_pictures.h"
+#endif
 
 namespace coreoflight {
 namespace {
@@ -36,6 +39,30 @@ void NoteShape(uint64_t id, const uint8_t* rgba, int w, int h) {
   } else {
     g_square.erase(id);
   }
+}
+
+// The next smaller version: every pixel the mean of four, the colours weighed by how solid they are.
+std::vector<uint8_t> HalfOf(const uint8_t* p, unsigned w, unsigned h, unsigned& hw, unsigned& hh) {
+  hw = std::max(w / 2, 1u);
+  hh = std::max(h / 2, 1u);
+  std::vector<uint8_t> out(size_t(hw) * hh * 4);
+  for (unsigned y = 0; y < hh; ++y) {
+    const unsigned y0 = std::min(y * 2, h - 1), y1 = std::min(y * 2 + 1, h - 1);
+    for (unsigned x = 0; x < hw; ++x) {
+      const unsigned x0 = std::min(x * 2, w - 1), x1 = std::min(x * 2 + 1, w - 1);
+      const uint8_t* four[] = {p + (size_t(y0) * w + x0) * 4, p + (size_t(y0) * w + x1) * 4, p + (size_t(y1) * w + x0) * 4,
+                               p + (size_t(y1) * w + x1) * 4};
+      unsigned sum[4] = {}, alpha = 0;
+      for (const uint8_t* q : four) {
+        for (int c = 0; c < 3; ++c) sum[c] += unsigned(q[c]) * q[3];
+        alpha += q[3];
+      }
+      uint8_t* to = &out[(size_t(y) * hw + x) * 4];
+      for (int c = 0; c < 3; ++c) to[c] = alpha ? uint8_t((sum[c] + alpha / 2) / alpha) : four[0][c];
+      to[3] = uint8_t((alpha + 2) / 4);
+    }
+  }
+  return out;
 }
 
 #ifdef _WIN32
@@ -72,30 +99,6 @@ bool PixelsFrom(IWICBitmapDecoder* decoder, UINT& w, UINT& h, std::vector<uint8_
   if (converter) converter->Release();
   if (frame) frame->Release();
   return ok;
-}
-
-// The next smaller version: every pixel the mean of four, the colours weighed by how solid they are.
-std::vector<uint8_t> HalfOf(const uint8_t* p, UINT w, UINT h, UINT& hw, UINT& hh) {
-  hw = std::max(w / 2, 1u);
-  hh = std::max(h / 2, 1u);
-  std::vector<uint8_t> out(size_t(hw) * hh * 4);
-  for (UINT y = 0; y < hh; ++y) {
-    const UINT y0 = std::min(y * 2, h - 1), y1 = std::min(y * 2 + 1, h - 1);
-    for (UINT x = 0; x < hw; ++x) {
-      const UINT x0 = std::min(x * 2, w - 1), x1 = std::min(x * 2 + 1, w - 1);
-      const uint8_t* four[] = {p + (size_t(y0) * w + x0) * 4, p + (size_t(y0) * w + x1) * 4, p + (size_t(y1) * w + x0) * 4,
-                               p + (size_t(y1) * w + x1) * 4};
-      unsigned sum[4] = {}, alpha = 0;
-      for (const uint8_t* q : four) {
-        for (int c = 0; c < 3; ++c) sum[c] += unsigned(q[c]) * q[3];
-        alpha += q[3];
-      }
-      uint8_t* to = &out[(size_t(y) * hw + x) * 4];
-      for (int c = 0; c < 3; ++c) to[c] = alpha ? uint8_t((sum[c] + alpha / 2) / alpha) : four[0][c];
-      to[3] = uint8_t((alpha + 2) / 4);
-    }
-  }
-  return out;
 }
 
 ID3D11ShaderResourceView* TextureOf(const std::vector<uint8_t>& rgba, UINT w, UINT h) {
@@ -178,17 +181,29 @@ struct Entry {
 };
 std::unordered_map<std::string, Entry> g_textures;
 
+std::unordered_map<int, Entry> g_ui_textures;
+
 GLuint TextureOf(const uint8_t* rgba, int w, int h) {
   GLuint tex = 0;
   glGenTextures(1, &tex);
   glBindTexture(GL_TEXTURE_2D, tex);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
   glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+  // Its smaller versions, as on Windows: a picture drawn small would flicker and look rough without them.
+  std::vector<uint8_t> smaller;
+  unsigned mw = unsigned(w), mh = unsigned(h);
+  for (int level = 1; mw > 1 || mh > 1; ++level) {
+    unsigned hw = 0, hh = 0;
+    smaller = HalfOf(smaller.empty() ? rgba : smaller.data(), mw, mh, hw, hh);
+    glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA8, GLsizei(hw), GLsizei(hh), 0, GL_RGBA, GL_UNSIGNED_BYTE, smaller.data());
+    mw = hw;
+    mh = hh;
+  }
   NoteShape(tex, rgba, w, h);
   return tex;
 }
@@ -425,8 +440,20 @@ ImTextureID LoadUiTexture(int resource_id) {
   }
   return e.view ? reinterpret_cast<ImTextureID>(e.view) : ImTextureID{};
 #else
-  (void)resource_id;
-  return ImTextureID{};
+  Entry& e = g_ui_textures[resource_id];
+  // Built in: one try (once the window is there) is enough.
+  if (!e.tex && e.tried == std::chrono::steady_clock::time_point{} && g_gl_ready) {
+    e.tried = std::chrono::steady_clock::now();
+    for (const UiPicture* p = kUiPictures; p->id; ++p) {
+      if (p->id != resource_id) continue;
+      int w = 0, h = 0, channels = 0;
+      if (stbi_uc* rgba = stbi_load_from_memory(p->begin, int(p->end - p->begin), &w, &h, &channels, 4)) {
+        e.tex = TextureOf(rgba, w, h);
+        stbi_image_free(rgba);
+      }
+    }
+  }
+  return e.tex ? ImTextureID(uintptr_t(e.tex)) : ImTextureID{};
 #endif
 }
 
@@ -516,6 +543,10 @@ void ReleaseTextures() {
     if (e.tex) glDeleteTextures(1, &e.tex);
   }
   g_textures.clear();
+  for (auto& [id, e] : g_ui_textures) {
+    if (e.tex) glDeleteTextures(1, &e.tex);
+  }
+  g_ui_textures.clear();
 #endif
 }
 

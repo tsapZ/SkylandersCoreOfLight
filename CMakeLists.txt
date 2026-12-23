@@ -161,8 +161,37 @@ if(WIN32)
   file(GLOB_RECURSE COREOFLIGHT_UI_PICTURES CONFIGURE_DEPENDS assets/ui/*.png assets/ui/*.jpg)
   set_source_files_properties(src/coreoflight.rc PROPERTIES OBJECT_DEPENDS "${COREOFLIGHT_UI_PICTURES}")
 else()
+  # The same pictures inside the Linux program: every RCDATA line of the .rc as an .incbin with an entry in a table.
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS src/coreoflight.rc)
+  file(STRINGS src/coreoflight.rc COREOFLIGHT_RC_PICTURES REGEX "^[0-9]+ RCDATA ")
+  set(ui_data "")
+  set(ui_names "")
+  set(ui_table "")
+  set(ui_files "")
+  foreach(line IN LISTS COREOFLIGHT_RC_PICTURES)
+    string(REGEX REPLACE "^([0-9]+) RCDATA .*$" "\\1" id "${line}")
+    string(REGEX REPLACE "^.*assets(.*)\"$" "assets\\1" file "${line}")
+    string(REGEX REPLACE "[\\]+" "/" file "${file}")
+    set(file "${CMAKE_CURRENT_SOURCE_DIR}/${file}")
+    list(APPEND ui_files "${file}")
+    string(APPEND ui_data "__asm__(\".section .rodata\\n.balign 16\\n.globl ui_picture_${id}\\n.hidden ui_picture_${id}\\nui_picture_${id}:\\n\"\n  \".incbin \\\"${file}\\\"\\n.globl ui_picture_${id}_end\\n.hidden ui_picture_${id}_end\\nui_picture_${id}_end:\\n.byte 0\\n.previous\\n\");\n")
+    string(APPEND ui_names "extern const unsigned char ui_picture_${id}[], ui_picture_${id}_end[];\n")
+    string(APPEND ui_table "    {${id}, ui_picture_${id}, ui_picture_${id}_end},\n")
+  endforeach()
+  file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ui_pictures.cpp CONTENT "// Made by CMakeLists.txt from src/coreoflight.rc.
+#include \"ui_pictures.h\"
+@ui_data@
+extern \"C\" {
+@ui_names@}
+namespace coreoflight {
+const UiPicture kUiPictures[] = {
+@ui_table@    {0, nullptr, nullptr}};
+}
+" @ONLY)
+  set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/ui_pictures.cpp PROPERTIES OBJECT_DEPENDS "${ui_files}")
   add_executable(coreoflight
     ${COREOFLIGHT_SOURCES}
+    ${CMAKE_CURRENT_BINARY_DIR}/ui_pictures.cpp
     ${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp
     ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
   )
