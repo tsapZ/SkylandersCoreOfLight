@@ -183,6 +183,8 @@ class CoopScreen {
   bool DrawTwoCards(float width, float top, float bottom, float u, const TwoCards (&cards)[2], int& chosen,
                     const char* note);
   void StopAddon();
+  // A slot is free again; an add-on still running in it is asked to end and does so on its own (SayGoodbye).
+  void LetGo(int slot);
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;

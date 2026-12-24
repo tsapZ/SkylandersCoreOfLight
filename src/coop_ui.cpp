@@ -277,13 +277,30 @@ struct CoopScreen::Addon {
     if (in) WriteFile(in, data.data(), DWORD(data.size()), &put, nullptr);
   }
 
+  // The add-on ends by itself then: it tells the friend and closes the port it had the router open (its
+  // net/router_port.cpp). "END" for one that is connected or connecting, the closed pipe for one that waits for a code.
+  std::chrono::steady_clock::time_point asked_to_end{};
+  void AskToEnd() {
+    if (!in) return;
+    asked_to_end = std::chrono::steady_clock::now();
+    Write("END");
+    CloseHandle(in);
+    in = nullptr;
+  }
+
   bool Running() const { return process && WaitForSingleObject(process, 0) == WAIT_TIMEOUT; }
   void WaitEnd(int ms) const {
     if (process) WaitForSingleObject(process, DWORD(ms));
   }
 
   ~Addon() {
-    if (Running()) TerminateProcess(process, 0);
+    // Time for that, usually a fraction of it; an add-on from before 2026-12-24 is ended after it.
+    if (Running()) {
+      AskToEnd();
+      const auto until = asked_to_end + std::chrono::milliseconds(800), now = std::chrono::steady_clock::now();
+      if (now < until) WaitEnd(int(std::chrono::duration_cast<std::chrono::milliseconds>(until - now).count()));
+      if (Running()) TerminateProcess(process, 0);
+    }
     if (in) CloseHandle(in);
     if (reader.joinable()) reader.join();  // the pipe closes with the process
     if (out) CloseHandle(out);
@@ -292,6 +309,7 @@ struct CoopScreen::Addon {
 #else
   bool Start(const std::filesystem::path&, const std::wstring&) { return false; }
   void Write(const std::string&) {}
+  void AskToEnd() {}
   bool Running() const { return false; }
   void WaitEnd(int) const {}
 #endif
@@ -305,7 +323,13 @@ struct CoopScreen::Leaving {
 };
 
 CoopScreen::CoopScreen() : seats_(std::make_unique<SeatRow>()) {}
-CoopScreen::~CoopScreen() = default;
+CoopScreen::~CoopScreen() {
+  // All at once: each Addon waits for its own end, and together that is one wait.
+  for (auto& a : addons_) {
+    if (a) a->AskToEnd();
+  }
+  for (auto& l : leaving_) l->addon->AskToEnd();
+}
 
 void CoopScreen::Init(ImFont* regular, ImFont* bold, bool german) {
   regular_ = regular;
@@ -575,9 +599,17 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
          (host && own_copies_ ? ", own copies" : ""));
 }
 
+void CoopScreen::LetGo(int slot) {
+  if (addons_[slot] && addons_[slot]->Running()) {
+    SayGoodbye(slot);
+  } else {
+    addons_[slot].reset();
+    copied_[slot].clear();
+  }
+}
+
 void CoopScreen::StopAddon() {
-  for (auto& a : addons_) a.reset();
-  for (auto& c : copied_) c.clear();
+  for (int slot = 0; slot < kFriendSlots; ++slot) LetGo(slot);
   slot_ = 0;
   mode_ = Mode::kChoose;
 }
@@ -618,7 +650,7 @@ void CoopScreen::SayGoodbye(int slot) {
   // It tells the friend's side (a planned end, no drop there) and ends by itself within half a second; an add-on from
   // before 2026-12-16 doesn't know the line and is ended here.
   leaving->until = std::chrono::steady_clock::now() + std::chrono::seconds(2);
-  leaving->addon->Write("END");
+  leaving->addon->AskToEnd();
   leaving_.push_back(std::move(leaving));
   copied_[slot].clear();
 }
@@ -689,8 +721,7 @@ void CoopScreen::StartLobbyGame() {
       ++in;
       continue;
     }
-    addons_[slot].reset();
-    copied_[slot].clear();
+    LetGo(slot);
   }
   HubLog("coop: the host starts the game with " + std::to_string(in) + (in == 1 ? " friend" : " friends"));
   if (start_game_ && !start_game_()) {  // the launcher says why (Message)
@@ -1391,10 +1422,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
 // B on the seats: back to the choice or to the running game; a running connection stays (the game or the guest's window
 // goes on), anything else stops.
 void CoopScreen::Back(const SlotState& s) {
-  auto let_go = [&](int slot) {
-    addons_[slot].reset();
-    copied_[slot].clear();
-  };
+  auto let_go = [&](int slot) { LetGo(slot); };
   if (front_) {
     // Over the running game (#65): back to it. Whoever dropped is let go of, the others play on, and an invitation on
     // its way stays (the lobby's key brings its code back to paste the reply).
