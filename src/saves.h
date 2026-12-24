@@ -8,6 +8,11 @@
 // package\ (the save folder's files), header and manifest.txt (the two paths, relative to the user
 // data). The launcher's own copies have the same layout, in
 // Documents\Skylanders\Backups\<game key>\<profile id, "main" for the main profile>\<save>\<date>.
+// Imaginators keeps each photo of a slot's album as a save folder of its own beside the slot's,
+// IMAGINATORS_<slot>_ALBM_<number> (its code's "%s_%d_ALBM_%02d", at most 20 a slot, 300 KB each); the slot's own
+// file only lists them. They are no saves here: a copy of the slot has them in photos\<number>\ (package\, header and
+// manifest.txt again), and a copy without photos\ was made of a slot without any, by the SDK, or by an older
+// launcher, which kept each photo's copies like a save's own, in ...\<photo>\<date>.
 // While a save is being written its old version is in <user data>\save-backup\pending\... instead, in the same layout;
 // a game that stopped then puts it back at its next start.
 
@@ -42,17 +47,23 @@ struct SaveCopy {
 // three digits), plus one for SuperChargers and Imaginators, whose folders count from 0. 0 when the name has none
 // ("..._OPTIONS"). Seen in a player's folders: SuperChargers' only save SUPERCHARGERS_0, Imaginators _0 and _1,
 // Swap Force SWAPFORCE_1 and _2, Trap Team Save_Slot_1; SuperChargers' code formats the name with '%d' from the
-// save object's index unchanged (0x8299B0xx). `name` may carry more in front ("..._IMAGINATORS_0").
+// save object's index unchanged (0x8299B0xx). `name` may carry more in front ("..._IMAGINATORS_0"). 0 for a photo.
 int SaveFolderNumber(const std::string& name);
+// Whether a save folder is a photo of an Imaginators slot's album ("IMAGINATORS_0_ALBM_13"), no save.
+bool IsPhotoFolder(const std::string& name);
+// The photos of the slot that are there now, by name.
+std::vector<SaveSlot> PhotosOf(const SaveSlot& slot);
+// The photos there whose slot is gone: an import moves them out of the way of the new saves.
+std::vector<SaveSlot> PhotosWithoutSlot(const Profile& p, const std::filesystem::path& exe);
 
-// The profile's saves of the game (exe: which game), games first by number, then the options.
+// The profile's saves of the game (exe: which game), games first by number, then the options; photos are left out.
 std::vector<SaveSlot> ListSaves(const Profile& p, const std::filesystem::path& exe);
 // The same, with the saves that are gone but have a copy to bring back (`written` is 0): for the Saves screen.
 std::vector<SaveSlot> ListSavesWithCopies(const Profile& p, const Game& game, const std::filesystem::path& exe);
 // The copies of a save: the SDK's versions first, then the launcher's, newest first.
 std::vector<SaveCopy> ListCopies(const Profile& p, const Game& game, const std::filesystem::path& exe,
                                  const SaveSlot& slot);
-// Copies the save into the launcher's backups; `mark` names a marker file in the copy
+// Copies the save, its photos with it, into the launcher's backups; `mark` names a marker file in the copy
 // ("before-restore", "auto") that says how it was made.
 bool BackupSave(const Profile& p, const Game& game, const SaveSlot& slot, const char* mark = nullptr);
 // Puts the last whole version of every save the game crashed writing back in its place, as the game's next start does:
@@ -60,10 +71,12 @@ bool BackupSave(const Profile& p, const Game& game, const SaveSlot& slot, const 
 // the game runs. False when one couldn't be moved (LastSaveError).
 bool PutBackUnfinishedSaves(const Profile& p, const std::filesystem::path& exe);
 // Puts the copy back as the save; the save as it is now is backed up first (before_restore). Not while the game runs.
+// Its photos come back with it, over those of the same number; every other photo that is there stays. A photo the
+// save lists that is neither there nor in the copy is looked for in the other copies.
 bool RestoreSave(const Profile& p, const Game& game, const SaveSlot& slot, const SaveCopy& copy);
 // The automatic copies (the owner's wish, 2026-10-23: in case a save breaks): each save that changed
 // since its last automatic copy is copied (marked "auto"), and only the newest `keep` automatic
-// copies of a save stay. A save is about 100 KB. Half a save (the game crashed writing it) is left out. How many
+// copies of a save stay. A save is about 100 KB, a photo 300 KB. Half a save (the game crashed writing it) is left out. How many
 // were copied.
 int AutoBackup(const Profile& p, const Game& game, const std::filesystem::path& exe, size_t keep = 10);
 // Why the last copy or restore failed, for the message.

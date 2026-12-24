@@ -329,18 +329,24 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
       }
       // Each save folder's files and its header, named by their place in the game's user data. A file
       // that can't be read stops the export: half a save would be worse than none.
-      for (const SaveSlot& slot : slots) {
-        if (!ok) break;
-        if (slot.options) continue;  // the game's options belong to the PC it runs on
+      auto add = [&](const SaveSlot& save) {
         std::error_code ec;
-        for (fs::recursive_directory_iterator it(slot.folder, ec), end; ok && it != end; it.increment(ec)) {
+        for (fs::recursive_directory_iterator it(save.folder, ec), end; ok && it != end; it.increment(ec)) {
           if (ec) break;
           if (!it->is_regular_file(ec)) continue;
           ok = ReadAll(it->path(), bytes) && zip.Add("Save/" + Utf8(it->path().lexically_relative(user_data)), bytes);
         }
         ok = ok && !ec;
-        if (ok && fs::is_regular_file(slot.header, ec)) {
-          ok = ReadAll(slot.header, bytes) && zip.Add("Save/" + Utf8(slot.header.lexically_relative(user_data)), bytes);
+        if (ok && fs::is_regular_file(save.header, ec)) {
+          ok = ReadAll(save.header, bytes) && zip.Add("Save/" + Utf8(save.header.lexically_relative(user_data)), bytes);
+        }
+      };
+      for (const SaveSlot& slot : slots) {
+        if (!ok) break;
+        if (slot.options) continue;  // the game's options belong to the PC it runs on
+        add(slot);
+        for (const SaveSlot& photo : PhotosOf(slot)) {
+          if (ok) add(photo);
         }
         ++saves;
       }
@@ -527,12 +533,12 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     one_game_exe_ = games[size_t(one_game_)].exe;
     const Profile profile = ActiveProfile();
     const fs::path user_data = GameDataFolder(profile, one_game_exe_);
-    std::vector<std::string> in_file;  // the save folders in the file: <title id>/00000001/<save>
+    std::vector<std::string> in_file;  // the save folders in the file: <title id>/00000001/<save>, photos not counted
     for (Item& item : items_) {
       if (!item.save) continue;
       std::vector<std::string> parts;
       for (const fs::path& part : item.target) parts.push_back(Utf8(part));
-      if (parts.size() >= 4 && parts[2] == "00000001") {
+      if (parts.size() >= 4 && parts[2] == "00000001" && !IsPhotoFolder(parts[3])) {
         const std::string key = parts[1] + "/" + parts[3];
         if (std::find(in_file.begin(), in_file.end(), key) == in_file.end()) in_file.push_back(key);
       }
@@ -593,7 +599,8 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
     // A one-game file (#161): its saves replace that game's saves here, all or nothing (code review t18,
     // 2026-11-26: removing the old ones first and writing after could leave the game with none). In turn:
     //  1. every entry of the file read and its CRC checked (a damaged file changes nothing);
-    //  2. each save here copied into the backups (one that fails stops it; RT on the card puts one back);
+    //  2. each save here copied into the backups, its photos with it (one that fails stops it; RT on the card puts
+    //     one back);
     //  3. the file's saves written into "import-new" beside them (a full disk stops it here);
     //  4. the swap: the saves here moved into "import-old", the new ones moved in. A move that fails (a save
     //     in use, the game started some other way) is undone with every move before it;
@@ -641,6 +648,17 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
         }
         ++backed_up;
       }
+      // Imaginators' photos go with their save; those whose save is gone too, or the new save's would be mixed with them.
+      std::vector<SaveSlot> photos = PhotosWithoutSlot(profile, one_game_exe);
+      for (const SaveSlot& photo : photos) {
+        if (!BackupSave(profile, game, photo, "before-import")) {
+          no_backup();
+          return;
+        }
+      }
+      for (const SaveSlot& slot : slots) {
+        for (SaveSlot& photo : PhotosOf(slot)) photos.push_back(std::move(photo));
+      }
       std::error_code ec;
       fs::remove_all(Long(stage), ec);  // left by an import that was cut off
       fs::remove_all(Long(holding), ec);
@@ -681,14 +699,15 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
         return true;
       };
       bool swapped = true;
-      for (const SaveSlot& slot : slots) {
-        if (!swapped) break;
-        if (slot.options) continue;
-        swapped = move(slot.folder, holding / slot.folder.lexically_relative(user_data));
-        if (swapped && fs::exists(Long(slot.header), ec)) {
-          swapped = move(slot.header, holding / slot.header.lexically_relative(user_data));
+      auto move_out = [&](const SaveSlot& save) {
+        if (!swapped || save.options) return;
+        swapped = move(save.folder, holding / save.folder.lexically_relative(user_data));
+        if (swapped && fs::exists(Long(save.header), ec)) {
+          swapped = move(save.header, holding / save.header.lexically_relative(user_data));
         }
-      }
+      };
+      for (const SaveSlot& slot : slots) move_out(slot);
+      for (const SaveSlot& photo : photos) move_out(photo);
       for (const fs::path& unit : units) {
         if (!swapped) break;
         swapped = move(stage / unit, user_data / unit);

@@ -125,6 +125,72 @@ SaveSlot SlotOf(const fs::path& folder) {
   return s;
 }
 
+constexpr char kPhoto[] = "_ALBM_";    // between a slot's name and its photo's number
+constexpr char kPhotos[] = "photos";  // a copy's photos: <copy>\photos\<number>
+
+// A photo's number as its folder's name ends with it: one to three digits.
+bool PhotoNumber(const std::string& s) {
+  return !s.empty() && s.size() <= 3 && std::all_of(s.begin(), s.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
+// The slot a photo folder belongs to and the photo's number; false for any other save folder.
+bool SplitPhoto(const std::string& name, std::string& slot, std::string& number) {
+  const size_t at = name.rfind(kPhoto);
+  if (at == std::string::npos || at == 0) return false;
+  number = name.substr(at + sizeof(kPhoto) - 1);
+  slot = name.substr(0, at);
+  return PhotoNumber(number);
+}
+
+// The slot's photo of that number, there or not.
+SaveSlot PhotoSlot(const SaveSlot& slot, const std::string& number) {
+  return SlotOf(slot.folder.parent_path() / Utf8Path(slot.name + kPhoto + number));
+}
+
+// The folders of a copy's photos, each named by its number.
+std::vector<fs::path> PhotosInCopy(const fs::path& copy) {
+  std::vector<fs::path> out;
+  std::error_code ec;
+  for (fs::directory_iterator it(copy / kPhotos, ec), end; !ec && it != end; it.increment(ec)) {
+    std::error_code ec2;
+    if (PhotoNumber(PathUtf8(it->path().filename())) && fs::is_directory(it->path() / "package", ec2)) {
+      out.push_back(it->path());
+    }
+  }
+  return out;
+}
+
+// The numbers of the photos the slot's file lists: its album has each photo's name as plain text.
+std::vector<std::string> ListedPhotos(const SaveSlot& slot) {
+  std::vector<std::string> numbers;
+  const std::string key = slot.name + kPhoto;
+  std::error_code ec;
+  for (fs::directory_iterator it(slot.folder, ec), end; !ec && it != end; it.increment(ec)) {
+    std::ifstream in(it->path(), std::ios::binary);
+    const std::string bytes{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+    for (size_t at = bytes.find(key); at != std::string::npos; at = bytes.find(key, at + 1)) {
+      size_t stop = at + key.size();
+      while (stop < bytes.size() && bytes[stop] >= '0' && bytes[stop] <= '9') ++stop;
+      const std::string number = bytes.substr(at + key.size(), stop - at - key.size());
+      if (PhotoNumber(number) && std::find(numbers.begin(), numbers.end(), number) == numbers.end()) {
+        numbers.push_back(number);
+      }
+    }
+  }
+  return numbers;
+}
+
+// Whether the copy has every photo of the slot as it is now (half a photo: its last whole version, as BackupSave).
+bool HasPhotosOf(const fs::path& copy, const SaveSlot& slot) {
+  for (const SaveSlot& photo : PhotosOf(slot)) {
+    std::string name, number;
+    if (!SplitPhoto(photo.name, name, number)) continue;
+    const uint64_t now = Unfinished(photo) ? NewestFile(SdkCopy(photo, "pending") / "package") : photo.written;
+    if (NewestFile(copy / kPhotos / number / "package") < now) return false;
+  }
+  return true;
+}
+
 void SortSlots(std::vector<SaveSlot>& slots) {
   std::sort(slots.begin(), slots.end(), [](const SaveSlot& a, const SaveSlot& b) {
     if (a.options != b.options) return b.options;
@@ -156,6 +222,40 @@ bool ManifestSave(const fs::path& manifest, std::string& title, std::string& sav
   return true;
 }
 
+// The save folder, its header and a manifest like the SDK's into `to`.
+bool CopySave(const SaveSlot& slot, const fs::path& to) {
+  if (!CopyTree(slot.folder, to / "package")) return false;
+  std::error_code ec;
+  // A header that is there but can't be copied fails the copy: an import deletes the save after it
+  // (code review t18: the copy said yes without its header, and the header was gone).
+  if (fs::exists(slot.header, ec)) {
+    fs::copy_file(slot.header, to / "header", fs::copy_options::overwrite_existing, ec);
+  }
+  if (ec) return Failed(ec, slot.header);
+  // The SDK's manifest: the save folder and its header, relative to the user data.
+  const fs::path title = slot.folder.parent_path().parent_path();
+  const std::string header = std::string(kProfileFolder) + "\\" + PathUtf8(title.filename()) +
+                             "\\Headers\\00000001\\" + PathUtf8(slot.folder.filename()) + ".header";
+  std::ofstream manifest(to / "manifest.txt", std::ios::binary);
+  manifest << RelativeSave(slot) << "\n" << header << "\n";
+  manifest.close();
+  if (manifest.fail()) return Failed(std::make_error_code(std::errc::io_error), to / "manifest.txt");
+  return true;
+}
+
+// A copy's package and header in the save's place; what is there goes.
+bool PutInPlace(const fs::path& copy, const SaveSlot& slot) {
+  std::error_code ec;
+  fs::remove_all(slot.folder, ec);
+  if (!CopyTree(copy / "package", slot.folder)) return false;
+  if (fs::exists(copy / "header", ec)) {
+    fs::create_directories(slot.header.parent_path(), ec);
+    fs::copy_file(copy / "header", slot.header, fs::copy_options::overwrite_existing, ec);
+    if (ec) return Failed(ec, slot.header);
+  }
+  return true;
+}
+
 std::string NowName() {
   const LocalDateTime t = NowLocalDateTime();
   char text[32];
@@ -173,7 +273,29 @@ fs::path BackupsDir(const Profile& p, const Game& game, bool update) {
          (p.id.empty() ? fs::path("main") : Utf8Path(p.id));
 }
 
+bool IsPhotoFolder(const std::string& name) {
+  std::string slot, number;
+  return SplitPhoto(name, slot, number);
+}
+
+std::vector<SaveSlot> PhotosOf(const SaveSlot& slot) {
+  std::vector<SaveSlot> photos;
+  std::error_code ec;
+  for (fs::directory_iterator it(slot.folder.parent_path(), ec), end; !ec && it != end; it.increment(ec)) {
+    std::string name, number;
+    if (!SplitPhoto(PathUtf8(it->path().filename()), name, number) || name != slot.name) continue;
+    std::error_code ec2;
+    if (!it->is_directory(ec2)) continue;
+    SaveSlot photo = SlotOf(it->path());
+    photo.written = NewestFile(photo.folder);
+    if (photo.written) photos.push_back(std::move(photo));
+  }
+  SortSlots(photos);
+  return photos;
+}
+
 int SaveFolderNumber(const std::string& name) {
+  if (IsPhotoFolder(name)) return 0;
   const size_t at = name.rfind('_');
   if (at == std::string::npos || at + 1 >= name.size() || name.size() - at > 4) return 0;
   if (!std::all_of(name.begin() + at + 1, name.end(), [](char c) { return c >= '0' && c <= '9'; })) return 0;
@@ -190,7 +312,9 @@ int SaveFolderNumber(const std::string& name) {
   return game_is("SUPERCHARGERS") || game_is("IMAGINATORS") ? number + 1 : number;
 }
 
-std::vector<SaveSlot> ListSaves(const Profile& p, const fs::path& exe) {
+namespace {
+// Every save folder of the game with a file in it: the saves, or the photos.
+std::vector<SaveSlot> SaveFolders(const Profile& p, const fs::path& exe, bool photos) {
   std::vector<SaveSlot> slots;
   std::error_code ec;
   for (fs::directory_iterator title(UserData(p, exe) / kProfileFolder, ec), end; title != end; title.increment(ec)) {
@@ -201,12 +325,29 @@ std::vector<SaveSlot> ListSaves(const Profile& p, const fs::path& exe) {
       if (ec2) break;
       if (!save->is_directory(ec2)) continue;
       SaveSlot s = SlotOf(save->path());
+      if (IsPhotoFolder(s.name) != photos) continue;
       s.written = NewestFile(s.folder);
       if (s.written) slots.push_back(std::move(s));
     }
   }
   SortSlots(slots);
   return slots;
+}
+}  // namespace
+
+std::vector<SaveSlot> ListSaves(const Profile& p, const fs::path& exe) { return SaveFolders(p, exe, false); }
+
+std::vector<SaveSlot> PhotosWithoutSlot(const Profile& p, const fs::path& exe) {
+  const std::vector<SaveSlot> slots = ListSaves(p, exe);
+  std::vector<SaveSlot> photos = SaveFolders(p, exe, true);
+  std::erase_if(photos, [&](const SaveSlot& photo) {
+    std::string name, number;
+    SplitPhoto(photo.name, name, number);
+    return std::any_of(slots.begin(), slots.end(), [&](const SaveSlot& s) {
+      return s.name == name && s.folder.parent_path() == photo.folder.parent_path();
+    });
+  });
+  return photos;
 }
 
 bool PutBackUnfinishedSaves(const Profile& p, const fs::path& exe) {
@@ -231,6 +372,7 @@ std::vector<SaveSlot> ListSavesWithCopies(const Profile& p, const Game& game, co
     std::error_code ec;
     std::string title, save;
     if (!fs::is_directory(copy / "package", ec) || !ManifestSave(copy / "manifest.txt", title, save)) return;
+    if (IsPhotoFolder(save)) return;  // comes back with its slot
     const fs::path folder = data / kProfileFolder / Utf8Path(title) / "00000001" / Utf8Path(save);
     for (const SaveSlot& s : slots) {
       if (s.folder == folder) return;
@@ -296,38 +438,53 @@ bool BackupSave(const Profile& p, const Game& game, const SaveSlot& slot, const 
   for (int n = 2; fs::exists(to, ec) && n < 100; ++n) {
     to = backups / slot.folder.filename() / Utf8Path(NowName() + " (" + std::to_string(n) + ")");
   }
-  // A copy that fails half way is deleted again: ListCopies would offer its empty package as a copy to put back.
-  auto failed = [&](const std::error_code& why, const fs::path& path) {
-    Failed(why, path);
-    std::error_code ignore;
-    fs::remove_all(to, ignore);
-    return false;
-  };
-  if (!CopyTree(slot.folder, to / "package")) {
-    const std::string why = g_error;
-    std::error_code ignore;
-    fs::remove_all(to, ignore);
-    g_error = why;
+  bool ok = CopySave(slot, to);
+  for (const SaveSlot& photo : ok ? PhotosOf(slot) : std::vector<SaveSlot>{}) {
+    std::string name, number;
+    if (!SplitPhoto(photo.name, name, number)) continue;
+    // Half a photo (the game crashed writing it): its last whole version, which the game's next start puts back.
+    const fs::path pending = SdkCopy(photo, "pending"), photo_to = to / kPhotos / number;
+    ok = Unfinished(photo) ? CopyTree(pending, photo_to) : CopySave(photo, photo_to);
+    if (!ok) break;
+  }
+  if (!ok) {
+    // A copy that fails half way is deleted again: ListCopies would offer its empty package as a copy to put back.
+    fs::remove_all(to, ec);
     return false;
   }
-  // A header that is there but can't be copied fails the copy: an import deletes the save after it
-  // (code review t18: the copy said yes without its header, and the header was gone).
-  if (fs::exists(slot.header, ec)) {
-    fs::copy_file(slot.header, to / "header", fs::copy_options::overwrite_existing, ec);
-    if (ec) return failed(ec, slot.header);
-  } else if (ec) {
-    return failed(ec, slot.header);
-  }
-  // The SDK's manifest: the save folder and its header, relative to the user data.
-  const std::string save = RelativeSave(slot);
-  const fs::path title = slot.folder.parent_path().parent_path();
-  const std::string header = std::string(kProfileFolder) + "\\" + PathUtf8(title.filename()) +
-                             "\\Headers\\00000001\\" + PathUtf8(slot.folder.filename()) + ".header";
-  std::ofstream manifest(to / "manifest.txt", std::ios::binary);
-  manifest << save << "\n" << header << "\n";
   if (mark) std::ofstream(to / mark, std::ios::binary) << "1\n";
-  return manifest.good();
+  return true;
 }
+
+namespace {
+// The photos of a save just brought back. Its copy's own go in their place; then those its file lists that are still
+// missing come from another copy: the newest that isn't newer than the save (a photo's number is used again once the
+// photo is deleted, so a later one is another picture).
+bool RestorePhotos(const Profile& p, const Game& game, const SaveSlot& slot, const SaveCopy& copy,
+                   const std::vector<SaveCopy>& copies) {
+  std::error_code ec;
+  for (const fs::path& from : PhotosInCopy(copy.folder)) {
+    const SaveSlot photo = PhotoSlot(slot, PathUtf8(from.filename()));
+    if (Unfinished(photo) && !PutBackUnfinished(photo)) return false;
+    if (!PutInPlace(from, photo)) return false;
+  }
+  constexpr uint64_t kMinute = 600'000'000;  // the album's photo is written a moment before or after the slot
+  for (const std::string& number : ListedPhotos(slot)) {
+    const SaveSlot photo = PhotoSlot(slot, number);
+    if (fs::is_directory(photo.folder, ec) || Unfinished(photo)) continue;
+    std::vector<std::pair<uint64_t, fs::path>> found;
+    for (const SaveCopy& c : copies) {
+      const fs::path from = c.folder / kPhotos / number;
+      if (fs::is_directory(from / "package", ec)) found.emplace_back(NewestFile(from / "package"), from);
+    }
+    for (const SaveCopy& c : ListCopies(p, game, {}, photo)) found.emplace_back(c.written, c.folder);
+    std::erase_if(found, [&](const auto& f) { return !f.first || f.first > copy.written + kMinute; });
+    if (found.empty()) continue;  // the game says itself that the picture isn't there
+    if (!PutInPlace(std::max_element(found.begin(), found.end())->second, photo)) return false;
+  }
+  return true;
+}
+}  // namespace
 
 bool RestoreSave(const Profile& p, const Game& game, const SaveSlot& slot, const SaveCopy& copy) {
   std::error_code ec;
@@ -339,14 +496,17 @@ bool RestoreSave(const Profile& p, const Game& game, const SaveSlot& slot, const
     if (!PutBackUnfinished(slot)) return false;
     if (this_one) return true;
   }
-  if (fs::exists(slot.folder, ec) && !BackupSave(p, game, slot, "before-restore")) return false;
-  fs::remove_all(slot.folder, ec);
-  if (!CopyTree(copy.folder / "package", slot.folder)) return false;
-  if (fs::exists(copy.folder / "header", ec)) {
-    fs::create_directories(slot.header.parent_path(), ec);
-    fs::copy_file(copy.folder / "header", slot.header, fs::copy_options::overwrite_existing, ec);
+  const std::vector<SaveCopy> copies = ListCopies(p, game, {}, slot);
+  if (fs::exists(slot.folder, ec)) {
+    if (!BackupSave(p, game, slot, "before-restore")) return false;
+  } else {
+    // The slot is gone, its photos aren't: those the copy has another version of are kept as well.
+    for (const fs::path& from : PhotosInCopy(copy.folder)) {
+      const SaveSlot photo = PhotoSlot(slot, PathUtf8(from.filename()));
+      if (fs::exists(photo.folder, ec) && !BackupSave(p, game, photo, "before-restore")) return false;
+    }
   }
-  return !ec;
+  return PutInPlace(copy.folder, slot) && RestorePhotos(p, game, slot, copy, copies);
 }
 
 int AutoBackup(const Profile& p, const Game& game, const fs::path& exe, size_t keep) {
@@ -363,7 +523,9 @@ int AutoBackup(const Profile& p, const Game& game, const fs::path& exe, size_t k
       return autos;
     };
     std::vector<SaveCopy> autos = automatic();
-    if (!autos.empty() && autos.front().written >= slot.written) continue;  // unchanged since
+    if (!autos.empty() && autos.front().written >= slot.written && HasPhotosOf(autos.front().folder, slot)) {
+      continue;  // unchanged since
+    }
     if (!BackupSave(p, game, slot, "auto")) continue;
     ++made;
     autos = automatic();

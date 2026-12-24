@@ -1,11 +1,14 @@
 // saves.cpp after a crash in the middle of saving (Core of Light #255): the game's SDK has moved the last whole save to
 // save-backup/pending and puts it back at its next start. A version brought back before that start has to stay, the
-// automatic copy must not take the half written save, and a save whose folder is gone still shows its copies. Every
-// folder is made here; no real save is read.
+// automatic copy must not take the half written save, and a save whose folder is gone still shows its copies. And
+// Imaginators' photos, save folders of their own beside the slot's: no saves in the list, copied and brought back with
+// their slot, never deleted or mixed between slots. Every folder is made here; no real save or picture is read.
 
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <string>
 #include <vector>
@@ -56,6 +59,181 @@ static void SdkWrites(const fs::path& data, const char* kind, const std::string&
   Write(copy / "header", text + " header");
   Write(copy / "manifest.txt",
         "B13EBABEBABEBABE/41560911/00000001/Save_Slot_1\nB13EBABEBABEBABE/41560911/Headers/00000001/Save_Slot_1.header\n");
+}
+
+// Imaginators' slots and photos with made-up content, `minutes` ago. A photo has the game's 307,200 bytes.
+static fs::path ImFolder(const Profile& p) { return p.root / "Trap Team" / "B13EBABEBABEBABE" / "41560930" / "00000001"; }
+
+static void ImSave(const Profile& p, const std::string& name, const std::string& text, int minutes) {
+  const fs::path file = ImFolder(p) / name / (name + ".xsg");
+  Write(file, text);
+  fs::last_write_time(file, fs::file_time_type::clock::now() - std::chrono::minutes(minutes));
+  Write(ImFolder(p).parent_path() / "Headers" / "00000001" / (name + ".header"), name + " " + text.substr(0, 1));
+}
+
+static void Photo(const Profile& p, const std::string& name, char fill, int minutes) {
+  ImSave(p, name, std::string(307200, fill), minutes);
+}
+
+// The photo's first byte ('-' when it isn't there or isn't whole); its header has to be of the same version.
+static char PhotoIs(const Profile& p, const std::string& name) {
+  const std::string text = Read(ImFolder(p) / name / (name + ".xsg"));
+  if (text.size() != 307200) return '-';
+  const std::string header = Read(ImFolder(p).parent_path() / "Headers" / "00000001" / (name + ".header"));
+  return header == name + " " + text[0] ? text[0] : '?';
+}
+
+static std::string Listed(const std::string& slot, const std::vector<std::string>& numbers) {
+  std::string text = "slot of " + slot;
+  for (const std::string& n : numbers) text += std::string(1, '\0') + "save:\\" + slot + "_ALBM_" + n;
+  return text;
+}
+
+static void PhotoCases(const Game& game, const fs::path& exe, const std::function<Profile(const char*)>& start) {
+  std::error_code ec;
+  const std::string first = "IMAGINATORS_0", second = "IMAGINATORS_1";
+
+  {  // The names.
+    CHECK(IsPhotoFolder("IMAGINATORS_0_ALBM_13"));
+    CHECK(!IsPhotoFolder("IMAGINATORS_0") && !IsPhotoFolder("IMAGINATORS_OPTIONS") && !IsPhotoFolder("_ALBM_13"));
+    CHECK(!IsPhotoFolder("IMAGINATORS_0_ALBM_") && !IsPhotoFolder("IMAGINATORS_0_ALBM_1x"));
+    CHECK(SaveFolderNumber("IMAGINATORS_0_ALBM_13") == 0);
+    CHECK(SaveFolderNumber("IMAGINATORS_0") == 1 && SaveFolderNumber("IMAGINATORS_1") == 2);
+  }
+
+  {  // Two slots with photos of the same numbers: two saves in the list, and each copy has its own slot's photos.
+    const Profile p = start("photos");
+    ImSave(p, first, Listed(first, {"00", "13"}), 60);
+    ImSave(p, second, Listed(second, {"00"}), 60);
+    Photo(p, first + "_ALBM_00", 'a', 70);
+    Photo(p, first + "_ALBM_13", 'b', 61);
+    Photo(p, second + "_ALBM_00", 'c', 61);
+    CHECK(AutoBackup(p, game, exe) == 2);
+    CHECK(AutoBackup(p, game, exe) == 0);
+    auto slots = ListSavesWithCopies(p, game, exe);
+    CHECK(slots.size() == 2 && ListSaves(p, exe).size() == 2);
+    if (slots.size() != 2) return;
+    CHECK(slots[0].number == 1 && slots[1].number == 2);
+    CHECK(PhotosOf(slots[0]).size() == 2 && PhotosOf(slots[1]).size() == 1);
+
+    // Photo 00 taken anew, 13 deleted, 14 new; the slot's older version brings 00 and 13 back and leaves 14 alone.
+    ImSave(p, first, Listed(first, {"00", "14"}), 5);
+    Photo(p, first + "_ALBM_00", 'd', 6);
+    fs::remove_all(ImFolder(p) / (first + "_ALBM_13"), ec);
+    Photo(p, first + "_ALBM_14", 'e', 6);
+    auto copies = ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 1);
+    if (copies.empty()) return;
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(PhotoIs(p, first + "_ALBM_00") == 'a' && PhotoIs(p, first + "_ALBM_13") == 'b');
+    CHECK(PhotoIs(p, first + "_ALBM_14") == 'e');
+    CHECK(PhotoIs(p, second + "_ALBM_00") == 'c');
+    CHECK(ListSaves(p, exe).size() == 2);
+
+    // And back again: the copy made before has the photo that was replaced.
+    copies = ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 2 && copies[0].before_restore);
+    if (copies.size() != 2) return;
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(PhotoIs(p, first + "_ALBM_00") == 'd' && PhotoIs(p, first + "_ALBM_14") == 'e');
+    CHECK(PhotoIs(p, second + "_ALBM_00") == 'c');
+  }
+
+  {  // A copy without photos (the SDK's, or of a slot that had none then): the photos that are there stay.
+    const Profile p = start("photos kept");
+    ImSave(p, first, "no album yet", 60);
+    CHECK(AutoBackup(p, game, exe) == 1);
+    ImSave(p, first, Listed(first, {"00"}), 5);
+    Photo(p, first + "_ALBM_00", 'a', 6);
+    const auto slots = ListSaves(p, exe);
+    const auto copies = slots.empty() ? std::vector<SaveCopy>{} : ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 1);
+    if (copies.empty()) return;
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(Read(ImFolder(p) / first / (first + ".xsg")) == "no album yet");
+    CHECK(PhotoIs(p, first + "_ALBM_00") == 'a');
+  }
+
+  {  // The save is unchanged since its last copy, but a photo isn't in it (a copy of an older launcher): copied anew.
+    const Profile p = start("photos new");
+    ImSave(p, first, Listed(first, {"00"}), 60);
+    CHECK(AutoBackup(p, game, exe) == 1);
+    Photo(p, first + "_ALBM_00", 'a', 61);
+    CHECK(AutoBackup(p, game, exe) == 1);
+    CHECK(AutoBackup(p, game, exe) == 0);
+  }
+
+  {  // An older launcher copied each photo like a save. The slot's copy lists 00, 01 and 02, none is there any more:
+     // 00 has a copy from then, 01 only one that is newer than the save (another picture), 02 none.
+    const Profile p = start("photos old copies");
+    ImSave(p, first, Listed(first, {"00", "01", "02"}), 60);
+    CHECK(AutoBackup(p, game, exe) == 1);
+    const auto slots = ListSaves(p, exe);
+    if (slots.size() != 1) return;
+    Photo(p, first + "_ALBM_00", 'a', 70);
+    Photo(p, first + "_ALBM_01", 'b', 10);
+    for (const char* number : {"00", "01"}) {
+      SaveSlot photo;
+      photo.name = first + "_ALBM_" + number;
+      photo.folder = ImFolder(p) / photo.name;
+      photo.header = ImFolder(p).parent_path() / "Headers" / "00000001" / (photo.name + ".header");
+      CHECK(BackupSave(p, game, photo, "auto"));
+      fs::remove_all(photo.folder, ec);
+    }
+    CHECK(ListSavesWithCopies(p, game, exe).size() == 1);  // the photos' copies are no saves that are gone
+    const auto copies = ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 1);
+    if (copies.empty()) return;
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(PhotoIs(p, first + "_ALBM_00") == 'a');
+    CHECK(PhotoIs(p, first + "_ALBM_01") == '-' && PhotoIs(p, first + "_ALBM_02") == '-');
+  }
+
+  {  // The game crashed writing a photo: the copy takes its last whole version, once.
+    const Profile p = start("photo half");
+    const fs::path data = p.root / "Trap Team";
+    const std::string photo = first + "_ALBM_00";
+    ImSave(p, first, Listed(first, {"00"}), 60);
+    ImSave(p, photo, "ha", 1);
+    const fs::path pending = data / "save-backup" / "pending" / ("B13EBABEBABEBABE_41560930_00000001_" + photo);
+    Write(pending / "package" / (photo + ".xsg"), std::string(307200, 'w'));
+    fs::last_write_time(pending / "package" / (photo + ".xsg"),
+                        fs::file_time_type::clock::now() - std::chrono::minutes(70));
+    Write(pending / "header", photo + " w");
+    Write(pending / "manifest.txt", "B13EBABEBABEBABE/41560930/00000001/" + photo + "\n");
+    CHECK(AutoBackup(p, game, exe) == 1);
+    CHECK(AutoBackup(p, game, exe) == 0);
+    const auto slots = ListSavesWithCopies(p, game, exe);
+    CHECK(slots.size() == 1);
+    if (slots.size() != 1) return;
+    const auto copies = ListCopies(p, game, exe, slots[0]);
+    if (copies.empty()) return;
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(PhotoIs(p, photo) == 'w');
+    CHECK(!fs::exists(pending));  // else the game's next start would put it over the photo brought back
+  }
+
+  {  // The slot's folder is gone, a newer photo of the same number is there: kept in a copy before the older comes back.
+    const Profile p = start("photos slot gone");
+    ImSave(p, first, Listed(first, {"00"}), 60);
+    Photo(p, first + "_ALBM_00", 'a', 61);
+    CHECK(AutoBackup(p, game, exe) == 1);
+    fs::remove_all(ImFolder(p) / first, ec);
+    Photo(p, first + "_ALBM_00", 'b', 5);
+    CHECK(ListSaves(p, exe).empty() && PhotosWithoutSlot(p, exe).size() == 1);
+    const auto slots = ListSavesWithCopies(p, game, exe);
+    CHECK(slots.size() == 1);
+    if (slots.size() != 1) return;
+    const auto copies = ListCopies(p, game, exe, slots[0]);
+    if (copies.empty()) return;
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(PhotoIs(p, first + "_ALBM_00") == 'a');
+    CHECK(PhotosWithoutSlot(p, exe).empty());
+    const auto photos = PhotosOf(slots[0]);
+    const auto kept = photos.empty() ? std::vector<SaveCopy>{} : ListCopies(p, game, exe, photos[0]);
+    CHECK(kept.size() == 1);
+    if (kept.size() == 1) CHECK(Read(kept[0].folder / "package" / (first + "_ALBM_00.xsg")) == std::string(307200, 'b'));
+  }
 }
 
 int main() {
@@ -204,6 +382,8 @@ int main() {
       CHECK(ListSavesWithCopies(p, game, exe).empty());
     }
   }
+
+  PhotoCases(game, exe, start);
 
   fs::remove_all(base, ec);
   if (g_failures == 0) std::printf("saves: all tests passed\n");
