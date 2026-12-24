@@ -68,8 +68,9 @@ inline void ReadCoopNetLine(CoopNet& net, std::string_view line) {
   if (CoopNetValue(line, "code") == "outdated") net.code_old = true;
 }
 
-// `error`: the add-on's last ERROR sentence. `slow`: it is trying for longer than usual. `failed`: it gave up.
-inline CoopReason WhyNotConnected(const CoopNet& net, std::string_view error, bool slow, bool failed) {
+// `error`: the add-on's last ERROR sentence. `slow`: it is trying for longer than usual, `minute`: for a minute already.
+// `failed`: it gave up.
+inline CoopReason WhyNotConnected(const CoopNet& net, std::string_view error, bool slow, bool minute, bool failed) {
   if (error.starts_with("that code is from a newer")) return CoopReason::kVersions;  // also said by an older add-on
   if (!net.known) return CoopReason::kNone;
   if (net.code_old) return CoopReason::kCodeOld;
@@ -83,8 +84,11 @@ inline CoopReason WhyNotConnected(const CoopNet& net, std::string_view error, bo
     return CoopReason::kNone;
   }
   // From both sides' lines, not from `why`: both pages say the same then, and the same while it tries and after.
-  if (net.offline) return CoopReason::kOwnOffline;
-  if (net.friend_offline) return CoopReason::kFriendOffline;
+  // Without the internet two PCs in one home still find each other: said once that had its time.
+  if (net.offline || net.friend_offline) {
+    if (!failed && !minute) return CoopReason::kSlow;
+    return net.offline ? CoopReason::kOwnOffline : CoopReason::kFriendOffline;
+  }
   if (net.strict && net.friend_strict && !net.open_port && !net.friend_open_port) return CoopReason::kBothStrict;
   if (net.strict || net.friend_strict) return CoopReason::kStrict;
   return failed ? CoopReason::kNoAnswer : CoopReason::kSlow;
@@ -138,9 +142,10 @@ inline const char* CoopReasonText(CoopReason reason, bool failed, bool german) {
       return text("Ihr habt verschiedene Versionen. Aktualisiert Core of Light auf beiden PCs und macht dann neue Codes.",
                   "You have different versions. Update Core of Light on both PCs, then make new codes.");
     case CoopReason::kNoAnswer:
-      return text("Der andere PC hat nicht geantwortet, vielleicht war ein Code zu alt. Macht neue Codes und f\xC3\xBCgt die "
-                  "Antwort innerhalb einer Minute ein.",
-                  "The other PC didn't answer; a code may have been too old. Make new codes and paste the reply within a "
+      // An older add-on's code doesn't show a strict router, so new codes alone may never help: both update first.
+      return text("Der andere PC hat nicht geantwortet. Aktualisiert Core of Light auf beiden PCs, macht neue Codes und "
+                  "f\xC3\xBCgt die Antwort innerhalb einer Minute ein.",
+                  "The other PC didn't answer. Update Core of Light on both PCs, make new codes and paste the reply within a "
                   "minute.");
   }
   return "";
