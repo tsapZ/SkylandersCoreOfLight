@@ -100,8 +100,10 @@ const char* KindText(RunKind kind, bool german) {
       return german ? "Erst die Starter. Seelensteine und geschaffte Level bringen neue Skylanders."
                     : "Starters first. Soul Gems and finished levels bring new Skylanders.";
     case RunKind::kNuzlocke:
-      return german ? "Am Anfang w\xC3\xA4hlst du eins von drei Elementen. Wer f\xC3\xA4llt, ist f\xC3\xBCr den ganzen Durchlauf weg."
-                    : "You start with one of three elements. A Skylander that falls is gone for the whole run.";
+      return german ? "Am Anfang w\xC3\xA4hlst du eins von drei Elementen. Wer f\xC3\xA4llt, ist f\xC3\xBCr den ganzen Durchlauf weg. "
+                      "Braucht die aktuellen Versionen der Spiele."
+                    : "You start with one of three elements. A Skylander that falls is gone for the whole run. "
+                      "Needs the games' current versions.";
     default:
       return german ? "Alle Figuren sind von Anfang an da." : "Every figure is there from the start.";
   }
