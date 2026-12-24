@@ -637,6 +637,7 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
     while (!dir.empty() && (dir.back() == '\\' || dir.back() == '/')) dir.pop_back();
     if (!dir.empty()) args.push_back("--figures-dir=" + dir);
     if (figure_no_save_) args.push_back("--no-figure-save");
+    if (kLinuxBuild && german_) args.push_back("--lang=de");  // the line in its window: how to leave with the controller
   }
   if (!addons_[slot]->Start(addon, args)) {
     addons_[slot].reset();
@@ -1197,6 +1198,11 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     if (error.rfind("that code is from a newer", 0) == 0) return text("Verschiedene Versionen", "Different versions");
     // Linux: the picture needs the system's libavcodec, and it is missing or built without H.264; behind the colon the
     // add-on says which package brings it.
+    // Not on SteamOS, which has it and can't install anything: there it is a fault to look at.
+    if (error == "no H.264 decoder: SteamOS") {
+      return text("Der Video-Decoder dieses Decks startet nicht. Bitte schick einen Bericht.",
+                  "This Deck's video decoder didn't start. Please send a report.");
+    }
     if (const std::string start = "no H.264 decoder: "; error.rfind(start, 0) == 0) {
       const std::string package = error.substr(start.size());
       return german_ ? "Diesem PC fehlt der H.264-Decoder f\xC3\xBCr das Bild. Installiere das Paket " + package +
