@@ -88,6 +88,22 @@ inline void KeepValueAsChoice(GameSetting& s) {
   s.options.push_back({s.value, s.value, s.value});
 }
 
+// The option of a preset row whose settings are all as they are now (`now` gives a setting's value by its cvar), or
+// empty: the row then says "Custom". A frame rate limit of 60 is left out: a game's presets have it only to take back
+// the 30 of "As on the console", and "Performance" stays itself at 30 FPS, as in the game's own menu.
+template <typename Now>
+std::string PresetNow(const GameSetting& preset, const Now& now) {
+  for (const auto& [option, assignments] : preset.presets) {
+    bool all = !assignments.empty();
+    for (const auto& a : assignments) {
+      if (a.cvar == "frame_rate_limit" && a.value == "60") continue;
+      if (now(a.cvar) != a.value) all = false;
+    }
+    if (all) return option;
+  }
+  return {};
+}
+
 struct GameSettingsPage {
   std::string en, de;
   std::vector<GameSetting> settings;

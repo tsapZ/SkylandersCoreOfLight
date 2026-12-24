@@ -69,11 +69,12 @@ static void MakePackage(const fs::path& archive, const fs::path& root) {
 static int RunInstallWithShell(const char* shell, const fs::path& archive, const fs::path& dest,
                                const std::string& toml, const std::string& ver,
                                const std::string& scale, const std::string& lang,
-                               const std::string& res, const fs::path& log) {
+                               const std::string& res, const fs::path& log,
+                               const std::string& fastest_scene = "") {
   fs::create_directories(log.parent_path());
   std::string script = coreoflight::kGameInstallScript;
   std::vector<std::string> values = {archive.string(), dest.string(), toml, ver, scale, lang, res,
-                                     log.string(),   "game"};
+                                     log.string(),   "game",        fastest_scene};
   const pid_t pid = fork();
   if (pid == 0) {
     std::vector<char*> argv = {const_cast<char*>(shell), const_cast<char*>("-c"), script.data(),
@@ -92,8 +93,8 @@ static int RunInstallWithShell(const char* shell, const fs::path& archive, const
 
 static int RunInstall(const fs::path& archive, const fs::path& dest, const std::string& toml,
                       const std::string& ver, const std::string& scale, const std::string& lang,
-                      const std::string& res, const fs::path& log) {
-  return RunInstallWithShell("/bin/sh", archive, dest, toml, ver, scale, lang, res, log);
+                      const std::string& res, const fs::path& log, const std::string& fastest_scene = "") {
+  return RunInstallWithShell("/bin/sh", archive, dest, toml, ver, scale, lang, res, log, fastest_scene);
 }
 
 // No staging or rollback folder was left in the install or beside it.
@@ -170,6 +171,29 @@ int main(int argc, char** argv) {
   CHECK(Contains(fresh_toml, "resolution_scale = 2"));
   CHECK(ReadFile(dest / ".coreoflight-version") == "1.2.3\n");
   CHECK(NoWorkDirs(dest));
+
+  CHECK(!Contains(fresh_toml, "scene_size"));
+
+  // At 1x the new settings are the preset "Performance" (the console's scene size), or "Fastest" when the launcher
+  // names its scene size.
+  const fs::path pkg_scale = root / "pkg-scale";
+  WriteFile(pkg_scale / "game", "exe-1");
+  WriteFile(pkg_scale / "coreoflight.toml",
+            "[\"Graphics\"]\n"
+            "resolution_scale = 2   # 1-8\n"
+            "[\"UI/Presenter\"]\n"
+            "# present_effect = \"cas\"   # sharpen\n");
+  const fs::path archive_scale = root / "ssa-scale.tar.gz";
+  MakePackage(archive_scale, pkg_scale);
+  const fs::path weak = games / "weak", slow = games / "slow";
+  CHECK(RunInstall(archive_scale, weak, "coreoflight.toml", "1.2.3", "1", "german", "1920x1080", log) == 0);
+  const std::string weak_toml = ReadFile(weak / "coreoflight.toml");
+  CHECK(Contains(weak_toml, "[\"Graphics\"]\nscene_size = \"\"\nresolution_scale = 1\n"));
+  CHECK(Contains(weak_toml, "# present_effect = \"cas\""));
+  CHECK(RunInstall(archive_scale, slow, "coreoflight.toml", "1.2.3", "1", "german", "1920x1080", log, "960x544") == 0);
+  const std::string slow_toml = ReadFile(slow / "coreoflight.toml");
+  CHECK(Contains(slow_toml, "[\"Graphics\"]\nscene_size = \"960x544\"\nresolution_scale = 1\n"));
+  CHECK(Contains(slow_toml, "\npresent_effect = \"bilinear\"\n"));
 
   // An update keeps the user's settings, rom and saves with their inodes and permissions, and the
   // install folder keeps its own mode because it is never replaced.

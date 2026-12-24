@@ -133,6 +133,7 @@ set(COREOFLIGHT_SOURCES
   src/game_files.cpp
   src/handheld.cpp
   src/gpu_tier.cpp
+  src/gpu_names.cpp
   src/portable.cpp
   src/language_import.cpp
   src/package_list.cpp
@@ -308,6 +309,16 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_gpu_card_pick_test PRIVATE src)
   target_compile_features(coreoflight_gpu_card_pick_test PRIVATE cxx_std_20)
   add_test(NAME gpu_card_pick COMMAND coreoflight_gpu_card_pick_test)
+  # Which graphics cards get 1x in a new game, and which the smaller picture as well: names from players' logs.
+  add_executable(coreoflight_gpu_names_test tests/gpu_names_test.cpp src/gpu_names.cpp)
+  target_include_directories(coreoflight_gpu_names_test PRIVATE src)
+  target_compile_features(coreoflight_gpu_names_test PRIVATE cxx_std_20)
+  add_test(NAME gpu_names COMMAND coreoflight_gpu_names_test)
+  # The preset a game's settings are now (game_settings.h PresetNow).
+  add_executable(coreoflight_preset_now_test tests/preset_now_test.cpp)
+  target_include_directories(coreoflight_preset_now_test PRIVATE src)
+  target_compile_features(coreoflight_preset_now_test PRIVATE cxx_std_20)
+  add_test(NAME preset_now COMMAND coreoflight_preset_now_test)
   # Which cached release assets belong to this build's platform and architecture (#134).
   add_executable(coreoflight_asset_platform_test tests/asset_platform_test.cpp)
   target_include_directories(coreoflight_asset_platform_test PRIVATE src)

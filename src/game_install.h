@@ -53,6 +53,7 @@ namespace coreoflight {
 inline constexpr char kGameInstallScript[] =
     R"COLINSTALL(set -e
 archive="$1"; dest="$2"; toml="$3"; ver="$4"; scale="$5"; lang="$6"; res="$7"; log="$8"; exe="$9"
+fastest_scene="${10}"
 parent=$(dirname "$dest")
 base=$(basename "$dest")
 
@@ -400,6 +401,15 @@ elif [ -f "$stage/$toml" ]; then
   sed -i -E "s|^portal_mode[[:space:]]*=.*|portal_mode = \"hybrid\"|" "$stage/$toml"
   sed -i -E "s|^resolution[[:space:]]*=.*|resolution = \"$res\"|" "$stage/$toml"
   sed -i -E "s|^resolution_scale[[:space:]]*=.*|resolution_scale = $scale|" "$stage/$toml"
+  if [ "$scale" = "1" ]; then
+    # The preset "Performance" as the menu sets it: the 3D scene as large as on the console (without
+    # the line the games ask for 1280x720), or "Fastest": a smaller scene and plain scaling.
+    sed -i -E "/^scene_size[[:space:]]*=/d" "$stage/$toml"
+    sed -i -E "s|^resolution_scale[[:space:]]*=|scene_size = \"$fastest_scene\"\n&|" "$stage/$toml"
+    if [ -n "$fastest_scene" ]; then
+      sed -i -E "s|^#?[[:space:]]*present_effect[[:space:]]*=.*|present_effect = \"bilinear\"|" "$stage/$toml"
+    fi
+  fi
   if grep -qE "^#?[[:space:]]*language[[:space:]]*=" "$stage/$toml"; then
     sed -i -E "s|^#?[[:space:]]*language[[:space:]]*=.*|language = \"$lang\"|" "$stage/$toml"
   else
