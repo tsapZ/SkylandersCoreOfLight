@@ -183,7 +183,7 @@ exe and gets out of the way while the game runs; no game needs it.
   bottom right of the start screen.
 - **Graphics, all games** (*Grafik, alle Spiele*, a page of the launcher's own settings,
   `src/shared_graphics.cpp`; the owner, 2026-12-23): the graphics rows every game has under the same name
-  and with the same values: internal resolution, sharpening and its strength, texture filtering,
+  and with the same values: resolution, sharpening and its strength, distance sharpness,
   fullscreen, window size, frame rate limit, VSync. A row shows the value all set-up games have (a
   setting missing in a game's file counts as what the game starts with), or "Different per game" ("Je
   nach Spiel"). Saving writes only the rows that were changed, into every set-up game's settings file;
@@ -192,8 +192,8 @@ exe and gets out of the way while the game runs; no game needs it.
   and the message says how many games took it. A game whose update is running isn't written (the update
   puts its settings file back), and the message names it. Each game's value from before goes into the
   launcher's log. As with the vibration and the keyboard, a running game is not asked: it reads its file
-  at its next start. Left out: what differs per game (the preset, the Native 3D picture, glow, motion
-  blur, HD textures, the HUD on ultrawide, the monitor), the extra edge smoothing and what is for trouble
+  at its next start. Left out: what differs per game (the preset, the base resolution, glow, motion
+  blur, HD textures, the menus on ultrawide, the monitor), the extra smooth edges and what is for trouble
   with one graphics card.
 - **Imaginators-Figuren importieren** (a row of Imaginators' own settings, Y > *Language and figures*, `OneGameRows`; `src/figure_import.cpp`, #34):
   Imaginators' own toys are signed by their maker, so nothing can make them; the launcher imports
@@ -448,7 +448,7 @@ exe and gets out of the way while the game runs; no game needs it.
   `%APPDATA%\Skylanders\data-folder.txt` (UTF-8 with a byte order mark, the uninstaller reads it);
   an old folder that held only the launcher's settings (a fresh setup) goes at once, otherwise the
   same question. The uninstaller deletes the game folders in the data folder and the old ones.
-- **Shader cache** (a game's settings, "Grafik" page, last row): deletes the game's
+- **Graphics cache** (a game's settings, "Grafik" page, last row): deletes the game's
   `cache\shaders` (in the data folder and an old one in Documents); the game builds it again on its
   next start. For a picture with errors after an update or a graphics change.
 - **While a game runs** the launcher is minimized and hidden, draws nothing and takes no input, so
