@@ -140,7 +140,7 @@ int main() {
   in.StartImport(false, false);
   Wait(in);
   const std::string summary = in.TakeSummary();
-  CHECK(summary.find("saves are in (1)") != std::string::npos && summary.find("copies (1,") != std::string::npos);
+  CHECK(summary.find("saves from the file are imported (1)") != std::string::npos && summary.find("backups (1,") != std::string::npos);
   CHECK(Is("IMAGINATORS_0") == 'A' && Is("IMAGINATORS_0_ALBM_00") == 'a' && Is("IMAGINATORS_0_ALBM_13") == 'b');
   CHECK(Is("IMAGINATORS_1") == '-' && Is("IMAGINATORS_1_ALBM_00") == '-' && Is("IMAGINATORS_1_ALBM_07") == '-');
   CHECK(Is("IMAGINATORS_OPTIONS") == 'P');
