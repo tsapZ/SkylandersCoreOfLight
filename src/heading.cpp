@@ -5,6 +5,7 @@
 #include <cmath>
 #include <vector>
 
+#include "game_font.h"
 #include "textures.h"
 
 namespace coreoflight {
@@ -72,7 +73,7 @@ HeadingInk HeadingInkOf(ImU32 bright, ImU32 dark) {
 }
 
 float HeadingWidth(float size, std::string_view text) {
-  if (!LoadUiTexture(kUiHeading)) return 0;
+  if (GameFontUsed() || !LoadUiTexture(kUiHeading)) return 0;  // a game's own letters instead (game_font.h)
   return WidthOf(LettersOf(text)) * size / 100.0f;
 }
 

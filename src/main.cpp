@@ -53,6 +53,7 @@
 #include "portable.h"
 #include "portal/data_folder.h"
 #include "textures.h"
+#include "game_font.h"
 
 #ifdef _WIN32
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -690,6 +691,7 @@ ImFont* LoadFont(ImGuiIO& io, const wchar_t* windows_file, const wchar_t* own_fi
     const std::u8string u8 = path.u8string();
     if (ImFont* font = io.Fonts->AddFontFromFileTTF(reinterpret_cast<const char*>(u8.c_str()), 32.0f)) {
       g_fonts += (g_fonts.empty() ? "" : " ") + std::string(reinterpret_cast<const char*>(path.filename().u8string().c_str()));
+      coreoflight::RememberFontFile(font, path);
       return font;
     }
   }
@@ -1158,6 +1160,7 @@ ImFont* LoadLinuxFont(ImGuiIO& io, const char* own_file, bool bold) {
     const std::string utf8 = coreoflight::PathUtf8(path);
     if (ImFont* font = io.Fonts->AddFontFromFileTTF(utf8.c_str(), 32.0f)) {
       g_fonts += (g_fonts.empty() ? "" : " ") + coreoflight::PathUtf8(path.filename());
+      coreoflight::RememberFontFile(font, path);
       return font;
     }
   }
