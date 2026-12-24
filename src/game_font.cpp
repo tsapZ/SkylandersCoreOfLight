@@ -250,7 +250,7 @@ void TakeRead(Slot& slot, const std::string& key) {
   slot.reading.reset();
   const bool there = slot.bold.font && slot.row.font;
   slot.state = there ? Slot::State::kThere : Slot::State::kNone;
-  if (g_log && there) g_log("fonts: " + key + "'s own, read in " + std::to_string(reading->ms) + " ms");
+  if (g_log && there) g_log("fonts: " + key + " read in " + std::to_string(reading->ms) + " ms");
   if (g_log && !there && !slot.said) g_log("fonts: none usable in " + key + ", the usual one stays");
   slot.said = !there;
 }
