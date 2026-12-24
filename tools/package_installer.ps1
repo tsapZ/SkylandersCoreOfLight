@@ -57,8 +57,13 @@ foreach ($l in @(@("$dc\LICENSE", "libdatachannel.txt"), @("$dc\deps\libjuice\LI
   Copy-Item $from (Join-Path $staging "licenses\$($l[1])")
 }
 
-# libdatachannel and libjuice are MPL 2.0: whoever gets the program is told where their source is (used unchanged).
-$sources = "The online co-op program (coop\skylanders_coop.exe) uses these libraries unchanged. Their source code:`r`n"
+# libdatachannel and libjuice are MPL 2.0: whoever gets the program is told where their source is. The add-on builds
+# one file of libjuice changed (its cmake\PatientIce.cmake: more time for the reply code), so that file goes along.
+$juice = Join-Path $coop "out\build\patient_ice\agent.c"
+if (-not (Test-Path $juice)) { throw "$juice is missing: build the co-op add-on first (its build.cmd)" }
+if ((Get-Item $juice).LastWriteTime -gt (Get-Item $coopExe).LastWriteTime) { throw "$coopExe is older than its libjuice: build it again" }
+Copy-Item $juice (Join-Path $staging "licenses\libjuice-agent.c")
+$sources = "The online co-op program (coop\skylanders_coop.exe) uses these two libraries. Their source code is below. One file of libjuice, src/agent.c, is changed to leave more time for the reply code; the changed file is libjuice-agent.c next to this text, under the Mozilla Public License 2.0 like the original.`r`n"
 foreach ($s in @(@($dc, "https://github.com/paullouisageneau/libdatachannel"),
                  @("$dc\deps\libjuice", "https://github.com/paullouisageneau/libjuice"))) {
   $commit = git -C (Join-Path $coop $s[0]) rev-parse HEAD
