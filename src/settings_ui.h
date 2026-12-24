@@ -23,7 +23,7 @@ class SettingsScreen {
   // `background`: the game's dashboard background (nxe_art.h), or empty. `page`: the page it opens
   // on (the launcher's "Controller" page when a pad at the top is clicked).
   void Open(const std::string& title, SettingsLoader* loader, std::filesystem::path background = {},
-            int page = 0);
+            int page = 0, bool full_title = false);
   bool is_open() const { return open_; }
   // Draws the screen into the whole window; closes itself on B / Escape.
   void Draw(float width, float height);
@@ -82,6 +82,7 @@ class SettingsScreen {
   bool german_ = false;
   bool open_ = false;
   std::string title_;
+  bool full_title_ = false;  // the title says "settings" itself (the launcher's own)
   std::filesystem::path background_;  // the game's dashboard background, or empty
   SettingsLoader* loader_ = nullptr;
   std::shared_ptr<GameSettings> edit_;  // a copy that the changes go into

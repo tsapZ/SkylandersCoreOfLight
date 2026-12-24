@@ -1215,7 +1215,7 @@ void LauncherUi::OpenHubSettings(int page) {
   for (const WhatsNewLine& line : kWhatsNew) news.emplace_back(line.en, line.de);
   hub_screen_.SetNote({"New in Core of Light " COREOFLIGHT_VERSION, "Neu in Core of Light " COREOFLIGHT_VERSION},
                       std::move(news));
-  hub_screen_.Open(german_ ? "Einstellungen von Core of Light" : "Launcher settings", &hub_loader_, {}, page);
+  hub_screen_.Open(german_ ? "Einstellungen von Core of Light" : "Launcher settings", &hub_loader_, {}, page, true);
   for (int p = 0; p < 2; ++p) rumble_seen_[p].clear();
 }
 
