@@ -32,57 +32,6 @@ std::string Narrow(const wchar_t* text) {
 }
 #endif
 
-bool Has(const std::string& upper, std::string_view part) { return upper.find(part) != std::string::npos; }
-
-// A model number not followed by another digit: "RX 570" in "RX 570" and "RX 570 4GB", not in "RX 5700".
-bool HasModel(const std::string& upper, std::string_view model) {
-  for (size_t at = upper.find(model); at != std::string::npos; at = upper.find(model, at + 1)) {
-    const size_t end = at + model.size();
-    if (end == upper.size() || !std::isdigit(static_cast<unsigned char>(upper[end]))) return true;
-  }
-  return false;
-}
-
-}  // namespace
-
-std::string WeakGpuReason(const GpuInfo& gpu) {
-  std::string upper = gpu.name;
-  std::transform(upper.begin(), upper.end(), upper.begin(),
-                 [](unsigned char c) { return char(std::toupper(c)); });
-  // Integrated graphics share the main memory and have little or none of their own (AMD's APUs
-  // report 512 MB): the Ryzen and Core processors' graphics, Intel's UHD / Iris.
-  if (gpu.vram_mb < 1024) return "integrated graphics";
-  if (gpu.vendor == 0x8086) {
-    // Intel: everything but Arc is integrated; the small Arc A310 / A380 are weak too.
-    if (!Has(upper, "ARC")) return "Intel integrated graphics";
-    if (Has(upper, "A310") || Has(upper, "A380")) return "an entry-level Arc card";
-    return {};
-  }
-  if (gpu.vendor == 0x10DE) {
-    // NVIDIA: the GTX cards (up to the 16 series), GT and MX, and the smallest RTX.
-    if (Has(upper, "GTX") || Has(upper, " GT ") || Has(upper, " MX") ||
-        (Has(upper, "QUADRO") && !Has(upper, "RTX"))) {
-      return "a GTX-class card or older";
-    }
-    if (Has(upper, "RTX 3050") || Has(upper, "RTX 2050")) return "an entry-level RTX card";
-  }
-  if (gpu.vendor == 0x1002) {
-    // AMD: the cards before the RX 5700, Vega, and the small RX 6000s.
-    for (std::string_view old : {"RX 4", "RX 5300", "RX 5500", "RX 5600", "RX 6300", "RX 6400", "RX 6500", "VEGA",
-                                 "R9 ", "R7 ", "R5 ", "HD "}) {
-      if (Has(upper, old)) return "an older or entry-level Radeon";
-    }
-    for (std::string_view old : {"RX 550", "RX 560", "RX 570", "RX 580", "RX 590"}) {
-      if (HasModel(upper, old)) return "an older or entry-level Radeon";
-    }
-  }
-  // Too little memory for the games' targets at 2x either way.
-  if (gpu.vram_mb < 6 * 1024) return "less than 6 GB of graphics memory";
-  return {};
-}
-
-namespace {
-
 GpuInfo Detect() {
   GpuInfo gpu;
 #ifdef _WIN32
@@ -150,8 +99,10 @@ GpuInfo Detect() {
   }
   if (gpu.vram_mb == 0 && gpu.name.find("llvmpipe") != std::string::npos) {
     gpu.vram_mb = 512;
-  } else if (gpu.vram_mb == 0) {
-    return {};  // unknown VRAM (leave existing resolution scale untouched)
+  } else if (gpu.vram_mb == 0 && gpu.vendor != 0x8086) {
+    // Unknown memory: the setup's own scale stays. Intel never says it and goes by name (gpu_names.cpp); its laptop
+    // graphics got 2x here before.
+    return {};
   }
 #endif
   if (gpu.name.empty()) return gpu;  // none found (Wine without a driver): leave the scale as it was

@@ -612,8 +612,9 @@ bool StartGameInstall(size_t game, const fs::path& setup, std::string_view langu
   fs::remove(log, ec);
   // The screen's own size for the game's window, its settings at 2x (the "Quality" preset), or at
   // 1x in handheld mode (handheld.h, #39) and on a weak graphics card (gpu_tier.h), the portal on
-  // Automatic (hybrid, the games' default). Only a new setup writes these: the setup never
-  // overwrites a settings file.
+  // Automatic (hybrid, the games' default). At 1x the setup also writes the 3D scene's size, so the
+  // game starts with its preset "Performance", or "Fastest" on slow graphics inside the processor.
+  // Only a new setup writes these: the setup never overwrites a settings file.
   const bool light = g_handheld_active || DetectGpu().weak;
 #ifdef _WIN32
   const int w = GetSystemMetrics(SM_CXSCREEN), h = GetSystemMetrics(SM_CYSCREEN);
@@ -669,6 +670,10 @@ bool StartGameInstall(size_t game, const fs::path& setup, std::string_view langu
       resolution,
       PathUtf8(log),
       kGames[game].exe,
+      // "Fastest"'s scene size, each game's own (its settings_pages.cpp); empty: "Performance".
+      !light || !SlowIntegratedGraphics(DetectGpu()) ? ""
+      : std::string_view(kGames[game].key) == "ssa"  ? "1024x576"
+                                                     : "960x544",
   };
   void* spawned = SpawnProcess("/bin/sh", args, setup.parent_path(), true);
   if (!spawned) return false;

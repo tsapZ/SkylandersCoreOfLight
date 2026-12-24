@@ -24,9 +24,16 @@ struct GpuInfo {
 };
 const GpuInfo& DetectGpu();
 
-// Why a card counts as weak at 2x, or empty. By name, since the cards' own numbers (memory, ids)
-// don't say how fast they are; the line is about a GTX 1070, which runs the games at about 30 FPS
-// at 2x. Integrated graphics by their small memory of their own.
+// Why a card counts as weak at 2x, or empty (gpu_names.cpp). By name, since the cards' own numbers
+// (memory, ids) don't say how fast they are; the line is about a GTX 1070, which runs the games at
+// about 30 FPS at 2x. AMD's integrated graphics by their small memory of their own, Intel by name:
+// of its Arc only the desktop cards from the A580 on are strong, an Arc in a laptop is weak.
 std::string WeakGpuReason(const GpuInfo& gpu);
+
+// Graphics inside the processor that are too slow even for the preset "Performance" (Intel's UHD and
+// Iris Xe, AMD's older ones): a new game gets the preset "Fastest" on them, 1x with a smaller 3D
+// scene. An Arc isn't one. The Windows setups find this out by themselves (skylanders-portal
+// installer/weak_gpu.iss SlowIntegratedGpu, the same names); the launcher needs it on Linux.
+bool SlowIntegratedGraphics(const GpuInfo& gpu);
 
 }  // namespace coreoflight

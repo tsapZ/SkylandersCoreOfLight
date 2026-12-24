@@ -354,22 +354,16 @@ void SettingsScreen::Choose(GameSetting& s, const std::string& next) {
   for (auto& page : edit_->pages) {
     for (auto& preset : page.settings) {
       if (!preset.cvar.empty() || preset.presets.empty()) continue;
-      std::string match;
-      for (const auto& [option, assignments] : preset.presets) {
-        bool all = !assignments.empty();
-        for (const auto& a : assignments) {
-          std::string now;
-          for (const auto& p : edit_->pages) {
-            for (const auto& o : p.settings) {
-              if (o.cvar == a.cvar) now = o.value;
-            }
+      preset.value = PresetNow(preset, [&](const std::string& cvar) {
+        if (const auto c = changes_.find(cvar); c != changes_.end()) return c->second.value;
+        std::string now;
+        for (const auto& p : edit_->pages) {
+          for (const auto& o : p.settings) {
+            if (o.cvar == cvar) now = o.value;
           }
-          if (const auto c = changes_.find(a.cvar); c != changes_.end()) now = c->second.value;
-          if (now != a.value) all = false;
         }
-        if (all) match = option;
-      }
-      preset.value = match;
+        return now;
+      });
     }
   }
   confirm_discard_ = false;

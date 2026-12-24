@@ -69,11 +69,12 @@ static void MakePackage(const fs::path& archive, const fs::path& root) {
 static int RunInstallWithShell(const char* shell, const fs::path& archive, const fs::path& dest,
                                const std::string& toml, const std::string& ver,
                                const std::string& scale, const std::string& lang,
-                               const std::string& res, const fs::path& log) {
+                               const std::string& res, const fs::path& log,
+                               const std::string& fastest_scene = "") {
   fs::create_directories(log.parent_path());
   std::string script = coreoflight::kGameInstallScript;
   std::vector<std::string> values = {archive.string(), dest.string(), toml, ver, scale, lang, res,
-                                     log.string(),   "game"};
+                                     log.string(),   "game",        fastest_scene};
   const pid_t pid = fork();
   if (pid == 0) {
     std::vector<char*> argv = {const_cast<char*>(shell), const_cast<char*>("-c"), script.data(),
@@ -92,8 +93,8 @@ static int RunInstallWithShell(const char* shell, const fs::path& archive, const
 
 static int RunInstall(const fs::path& archive, const fs::path& dest, const std::string& toml,
                       const std::string& ver, const std::string& scale, const std::string& lang,
-                      const std::string& res, const fs::path& log) {
-  return RunInstallWithShell("/bin/sh", archive, dest, toml, ver, scale, lang, res, log);
+                      const std::string& res, const fs::path& log, const std::string& fastest_scene = "") {
+  return RunInstallWithShell("/bin/sh", archive, dest, toml, ver, scale, lang, res, log, fastest_scene);
 }
 
 // No staging or rollback folder was left in the install or beside it.
@@ -170,6 +171,74 @@ int main(int argc, char** argv) {
   CHECK(Contains(fresh_toml, "resolution_scale = 2"));
   CHECK(ReadFile(dest / ".coreoflight-version") == "1.2.3\n");
   CHECK(NoWorkDirs(dest));
+
+  CHECK(!Contains(fresh_toml, "scene_size"));
+
+  // At 1x the new settings are the preset "Performance" (the console's scene size), or "Fastest" when the launcher
+  // names its scene size.
+  const fs::path pkg_scale = root / "pkg-scale";
+  WriteFile(pkg_scale / "game", "exe-1");
+  WriteFile(pkg_scale / "coreoflight.toml",
+            "[\"Graphics\"]\n"
+            "resolution_scale = 2   # 1-8\n"
+            "[\"UI/Presenter\"]\n"
+            "# present_effect = \"cas\"   # sharpen\n");
+  const fs::path archive_scale = root / "ssa-scale.tar.gz";
+  MakePackage(archive_scale, pkg_scale);
+  const fs::path weak = games / "weak", slow = games / "slow";
+  CHECK(RunInstall(archive_scale, weak, "coreoflight.toml", "1.2.3", "1", "german", "1920x1080", log) == 0);
+  const std::string weak_toml = ReadFile(weak / "coreoflight.toml");
+  CHECK(Contains(weak_toml, "[\"Graphics\"]\nscene_size = \"\"\nresolution_scale = 1\n"));
+  CHECK(Contains(weak_toml, "\npresent_effect = \"fsr\"\n"));
+  CHECK(RunInstall(archive_scale, slow, "coreoflight.toml", "1.2.3", "1", "german", "1920x1080", log, "960x544") == 0);
+  const std::string slow_toml = ReadFile(slow / "coreoflight.toml");
+  CHECK(Contains(slow_toml, "[\"Graphics\"]\nscene_size = \"960x544\"\nresolution_scale = 1\n"));
+  CHECK(Contains(slow_toml, "\npresent_effect = \"bilinear\"\n"));
+
+  // Every package with this launcher and with an older one: the settings of a new game are a whole preset.
+  // Until December 2026 the packages came at 2x with the sharpening commented out.
+  const std::string old_package =
+      "[\"Graphics\"]\nresolution = \"1920x1080\"\nresolution_scale = 2   # 1-8\n"
+      "[\"UI/Presenter\"]\n# present_effect = \"cas\"   # sharpen\n[\"Game\"]\n# language = \"auto\"\n";
+  // Since then they are the setup's template at 2x (skylanders-portal just/game.just).
+  const std::string new_package =
+      "[\"Graphics\"]\nresolution = \"1920x1080\"\nresolution_scale = 2   # 1-8\n"
+      "[\"UI/Presenter\"]\npresent_effect = \"fsr\"   # sharpened\n[\"Game\"]\nlanguage = \"auto\"\n";
+  // One made at 1x, with the scene size as a line of its own.
+  const std::string scene_package =
+      "[\"Graphics\"]\nresolution = \"1920x1080\"\nscene_size = \"\"\nresolution_scale = 1   # 1-8\n"
+      "[\"UI/Presenter\"]\npresent_effect = \"fsr\"   # sharpened\n[\"Game\"]\nlanguage = \"auto\"\n";
+  int package = 0;
+  for (const std::string& settings : {old_package, new_package, scene_package}) {
+    const std::string name = "first-" + std::to_string(package++);
+    WriteFile(root / name / "game", "exe-1");
+    WriteFile(root / name / "coreoflight.toml", settings);
+    const fs::path archive = root / (name + ".tar.gz");
+    MakePackage(archive, root / name);
+    const auto first = [&](const std::string& scale, const std::string& fastest) {
+      const fs::path to = games / (name + "-" + scale + fastest);
+      CHECK(RunInstall(archive, to, "coreoflight.toml", "1.2.3", scale, "german", "2560x1440", log, fastest) == 0);
+      return ReadFile(to / "coreoflight.toml");
+    };
+    const std::string rest = "[\"Game\"]\nlanguage = \"german\"\n", size = "resolution = \"2560x1440\"\n";
+    // Quality: no scene size, the games' own 1280x720.
+    CHECK(first("2", "") == "[\"Graphics\"]\n" + size + "resolution_scale = 2\n[\"UI/Presenter\"]\npresent_effect = \"fsr\"\n" + rest);
+    // Performance and Fastest.
+    CHECK(first("1", "") == "[\"Graphics\"]\n" + size + "scene_size = \"\"\nresolution_scale = 1\n[\"UI/Presenter\"]\npresent_effect = \"fsr\"\n" + rest);
+    CHECK(first("1", "960x544") == "[\"Graphics\"]\n" + size + "scene_size = \"960x544\"\nresolution_scale = 1\n[\"UI/Presenter\"]\npresent_effect = \"bilinear\"\n" + rest);
+  }
+  // The launcher up to 0.8.0-beta.7 sets the scale and nothing else of these: at 2x a package without a scene size
+  // is Quality with it, one that has the line stays at the console's size, which is why no package may have it.
+  const auto beta7 = [&](const std::string& settings) {
+    const fs::path file = root / "beta7.toml";
+    WriteFile(file, settings);
+    const std::string cmd = "sed -i -E 's|^resolution_scale[[:space:]]*=.*|resolution_scale = 2|' '" + file.string() + "'";
+    CHECK(std::system(cmd.c_str()) == 0);
+    return ReadFile(file);
+  };
+  CHECK(!Contains(beta7(old_package), "scene_size") && Contains(beta7(old_package), "\n# present_effect"));
+  CHECK(!Contains(beta7(new_package), "scene_size") && Contains(beta7(new_package), "\npresent_effect = \"fsr\""));
+  CHECK(Contains(beta7(scene_package), "\nscene_size = \"\"\nresolution_scale = 2\n"));
 
   // An update keeps the user's settings, rom and saves with their inodes and permissions, and the
   // install folder keeps its own mode because it is never replaced.
