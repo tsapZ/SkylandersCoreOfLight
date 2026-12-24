@@ -10,6 +10,10 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
 #include <fcntl.h>
+#ifdef __linux__
+#include <link.h>
+#include <sys/mman.h>
+#endif
 #include <pthread.h>
 #include <unistd.h>
 #include <csignal>
@@ -27,6 +31,7 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "imgui.h"
@@ -1125,6 +1130,46 @@ void InstallCrashHandler() {
   for (const int sig : {SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS}) sigaction(sig, &sa, nullptr);
 }
 
+// Told to end from outside (a logout, a kill). In place of SDL's own handler, whose quit event looks like the player
+// closing the window.
+volatile std::sig_atomic_t g_end_signal = 0;
+void EndSignalHandler(int sig) { g_end_signal = sig; }
+
+#ifdef __linux__
+// An AppImage runs from a mount that a second process serves. When both are told to end together, the mount can be gone
+// first, and code that never ran before, such as SDL_Quit, can't be read any more: SIGBUS while closing. So the
+// launcher's own files (about 10 MB) are read in whole at the start. The lock keeps them there while a game needs the
+// memory: code first, as the usual limit of 8 MB doesn't hold everything.
+void KeepOwnFilesInMemory() {
+  if (!std::getenv("APPIMAGE")) return;
+  struct Pass {
+    std::string own_dir;
+    bool code;
+  };
+  for (const bool code : {true, false}) {
+    Pass pass{coreoflight::PathUtf8(LauncherDir()) + "/", code};
+    dl_iterate_phdr(
+        [](dl_phdr_info* info, size_t, void* data) -> int {
+          const Pass& pass = *static_cast<const Pass*>(data);
+          const std::string_view name = info->dlpi_name ? info->dlpi_name : "";
+          if (!name.empty() && !name.starts_with(pass.own_dir)) return 0;  // empty: the launcher itself
+          const uintptr_t page = uintptr_t(::sysconf(_SC_PAGESIZE));
+          for (int i = 0; i < info->dlpi_phnum; ++i) {
+            const auto& part = info->dlpi_phdr[i];
+            if (part.p_type != PT_LOAD || !(part.p_flags & PF_R) || !part.p_filesz) continue;
+            if (((part.p_flags & PF_X) != 0) != pass.code) continue;
+            const uintptr_t begin = (info->dlpi_addr + part.p_vaddr) & ~(page - 1);
+            const uintptr_t end = info->dlpi_addr + part.p_vaddr + part.p_filesz;
+            for (uintptr_t at = begin; at < end; at += page) (void)*reinterpret_cast<const volatile char*>(at);
+            if (!(part.p_flags & PF_W)) ::mlock(reinterpret_cast<const void*>(begin), end - begin);
+          }
+          return 0;
+        },
+        &pass);
+  }
+}
+#endif
+
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((noinline))
 #endif
@@ -1183,6 +1228,9 @@ int main(int argc, char* argv[]) {
 
   InstallCrashHandler();
   if (opts.test_crash) TriggerTestCrash();
+#ifdef __linux__
+  KeepOwnFilesInMemory();
+#endif
 
   SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "0");
   // The name page has its own keys for a pad: no second keyboard from Steam or Windows over them.
@@ -1292,8 +1340,9 @@ int main(int argc, char* argv[]) {
   uint64_t game_wait_since = 0;
   double last_mouse_use = 0.0;
   coreoflight::FramePace pace;
+  for (const int sig : {SIGTERM, SIGINT}) std::signal(sig, EndSignalHandler);
 
-  while (running) {
+  while (running && !g_end_signal) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
       ImGui_ImplSDL3_ProcessEvent(&event);
@@ -1403,6 +1452,9 @@ int main(int argc, char* argv[]) {
     }
   }
 
+  // A crash after this line happened while closing; a log that ends without it: killed, or crashed at work.
+  coreoflight::HubLog(g_end_signal ? "launcher: closing, told to by signal " + std::to_string(int(g_end_signal))
+                                   : std::string("launcher: closing"));
   g_ui = nullptr;
   ui.reset();
   if (game) coreoflight::CloseProcessHandle(game);
