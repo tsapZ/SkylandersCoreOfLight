@@ -226,7 +226,7 @@ void ProfilesScreen::StartPictureChoice() {
   if (picture_tabs_.empty()) {
     Message(german_ ? "Noch keine Bilder: jedes Spiel legt die Bilder seiner Figuren ab, wenn es einmal "
                       "ein paar Minuten lief."
-                    : "No pictures yet: each game leaves its figures' pictures once it ran for a few minutes.", NoticeKind::kInfo);
+                    : "No pictures yet: each game saves its figures' pictures once it has run for a few minutes.", NoticeKind::kInfo);
     return;
   }
   // On the picture it has, in the first tab that shows it.
@@ -606,7 +606,7 @@ void ProfilesScreen::Draw(float width, float height) {
           char text[160];
           std::snprintf(text, sizeof(text),
                         german_ ? (fresh ? "%d Figuren neu angelegt" : "%d Figuren kopiert")
-                                : (fresh ? "%d figures made new" : "%d figures copied"),
+                                : (fresh ? "%d figures copied as new" : "%d figures copied"),
                         copied);
           Message(text);
         }

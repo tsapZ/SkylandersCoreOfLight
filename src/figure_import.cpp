@@ -168,7 +168,7 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
     }
     if (verdict.empty()) {
       finish(german ? "Imaginators hat die Figuren nicht gepr\xC3\xBC" "ft (siehe Problem melden)."
-                    : "Imaginators didn't check the figures (see Report a problem).");
+                    : "Imaginators didn't check the figures (\"Report a problem\" has the log).");
       return;
     }
     // In: what passed and isn't there yet.

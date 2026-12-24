@@ -335,12 +335,12 @@ void SetupScreen::DrawWelcome(float width, float height) {
                  "dauert nur einen Moment: Core of Light sucht deine Discs (ISO-Dateien oder entpackte "
                  "Ordner), zeigt, wie viel Platz sie brauchen, und installiert die Spiele dazu."
                : "Here you play all six Xbox 360 Skylanders games on the PC. Setting up takes a moment: "
-                 "Core of Light looks for your discs (ISO files or unpacked folders), shows the room they "
-                 "need and installs the games for them.",
+                 "Core of Light looks for your discs (ISO files or unpacked folders), shows how much room "
+                 "they need and installs the games for them.",
        left + wrap);
   Text(dl, regular_, 20 * u, {left, 214 * u}, kDim,
        german_ ? "Die Dateien der Discs sind nicht dabei: es braucht deine eigenen Discs als ISO, entpackten Ordner oder von der Xbox 360 installiert."
-               : "No game data comes with it: it needs your own discs as ISOs, unpacked folders or installed by an Xbox 360.",
+               : "No game data comes with it: you need your own discs as ISOs, unpacked folders or games installed by an Xbox 360.",
        left + wrap);
   // The language, left / right.
   const float y = 286 * u;
@@ -515,7 +515,7 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     ImU32 col = kDim;
     switch (r.state) {
       case State::kReady:
-        state = german_ ? "Schon eingerichtet" : "Set up already";
+        state = german_ ? "Schon eingerichtet" : "Already set up";
         col = kGreen;
         break;
       case State::kFound: {

@@ -1721,7 +1721,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
                     german ? "Imaginators spricht jetzt %s (%d Texte, %d Stimmen, %d Filme). Im Spiel unter F4 > Spiel > "
                              "Sprache alles au\xC3\x9F" "er Italienisch."
                            : "Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > "
-                             "Language, anything but Italian.",
+                             "Language, choose anything but Italian.",
                     name.c_str(), job->texts, job->voices, job->movies);
     } else {
       // In place of the disc's other language (French on the French / Dutch disc): the game shows it

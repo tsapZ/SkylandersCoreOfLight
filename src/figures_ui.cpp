@@ -827,7 +827,7 @@ void FiguresScreen::ToggleFavourite(const Figure& f) {
     message_ = german_ ? "Die Favoriten lie\xC3\x9F" "en sich nicht speichern." : "Could not save the favourites.";
   } else {
     message_ = added ? (german_ ? f.character + " ist jetzt ein Favorit." : f.character + " is a favourite now.")
-                     : (german_ ? f.character + " ist kein Favorit mehr." : f.character + " is no favourite any more.");
+                     : (german_ ? f.character + " ist kein Favorit mehr." : f.character + " is no longer a favourite.");
   }
   message_until_ = ImGui::GetTime() + 4.0;
   message_kind_ = NoticeKind::kInfo;
@@ -1593,7 +1593,7 @@ void FiguresScreen::Draw(float width, float height) {
     }
     if (copy_targets_.empty()) {
       message_ = german_ ? "Es gibt kein anderes Profil (Profile: Back im Startbildschirm)."
-                         : "There is no other profile (Profiles: Back on the start screen).";
+                         : "There is no other profile yet. Make one under Profiles (Back on the start screen).";
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
     } else {
@@ -1647,7 +1647,7 @@ void FiguresScreen::Draw(float width, float height) {
     } else {
       // Say why nothing opens: the games leave a figure's tree once they have shown it.
       message_ = german_ ? "Noch kein Upgrade-Baum: Das Spiel legt ihn ab, wenn die Figur einmal darin war."
-                         : "No upgrade tree yet: the game leaves it once the figure has been in it.";
+                         : "No upgrade tree yet: it appears once the figure has been in the game.";
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
     }
@@ -1826,8 +1826,8 @@ void FiguresScreen::Draw(float width, float height) {
       Text(dl, regular_, 18 * u, {x, y}, kDim,
            f.marked ? (german_ ? "Als \xE2\x80\x9E" "Hab ich\xE2\x80\x9C markiert; im Figurenordner ist keine Datei von ihm. "
                                  "Y nimmt die Markierung zur\xC3\xBC" "ck."
-                               : "Marked \"I own it\"; there is no file of it in the figure folder. Y takes the mark "
-                                 "back.")
+                               : "Marked \"I own it\"; there is no file of it in the figure folder. Y removes the "
+                                 "mark.")
            : f.owned ? (german_ ? "Noch nicht gespielt: die Figur hat noch keinen Spielstand."
                                 : "Not played yet: the figure has no progress saved.")
                      : !marks_enabled_ || f.twin ? (german_ ? "Nicht in deinem Figurenordner."
@@ -2349,7 +2349,7 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
     CountGroups();
     message_ = !saved ? (german_ ? "Die Liste lie\xC3\x9F sich nicht speichern." : "The list could not be saved.")
                : mark ? std::to_string(missing) + (german_ ? " eingetragen." : " marked as yours.")
-                      : std::to_string(marked) + (german_ ? " wieder ausgetragen." : " marks taken back.");
+                      : std::to_string(marked) + (german_ ? " wieder ausgetragen." : " marks removed.");
     message_until_ = ImGui::GetTime() + 5.0;
   } else if (once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight) || once(ImGuiKey_GamepadL3) || once(ImGuiKey_G)) {
     grouping_ = false;
@@ -2364,7 +2364,7 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
   }
   if (marked) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
-              ((german_ ? "Wieder austragen (" : "Take the marks back (") + std::to_string(marked) + ")").c_str());
+              ((german_ ? "Wieder austragen (" : "Remove the marks (") + std::to_string(marked) + ")").c_str());
   }
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
   hint_bar_.End(hx);
@@ -2388,7 +2388,7 @@ void FiguresScreen::DrawCopy(float width, float height, float u) {
        Fit(bold_, 26 * u, (german_ ? "Kopieren: " : "Copy: ") + copy_figure_.name, pw - 56 * u));
   Text(dl, regular_, 18 * u, {a.x + 28 * u, a.y + 58 * u}, kDim,
        german_ ? "In welches Profil? Die Figur bleibt auch hier, wie sie ist."
-               : "Into which profile? The figure stays here as well, as it is.");
+               : "To which profile? The figure stays here too, unchanged.");
   for (int i = 0; i < n; ++i) {
     const float y = a.y + 96 * u + row * float(i);
     if (i == copy_target_) {

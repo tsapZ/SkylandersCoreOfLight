@@ -445,13 +445,13 @@ void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, b
   static const TwoCards kChoices[2] = {
       {"Fortschritt speichern", "Save my progress",
        "XP, Gold und H\xC3\xBC" "te, die deine Figuren bei deinem Freund bekommen, kommen in deine Dateien.",
-       "The XP, gold and hats your figures earn at your friend's come back into your files."},
-      {"Nur ausprobieren", "Just try", "Deine Figuren bleiben, wie sie sind.", "Your figures stay as they are."},
+       "The XP, gold and hats your figures earn in your friend's game are saved to your files."},
+      {"Nur ausprobieren", "Just try it out", "Deine Figuren bleiben, wie sie sind.", "Your figures stay as they are."},
   };
   if (DrawTwoCards(width, top, bottom, u, kChoices, save_choice_,
                    german_ ? "Deine Figur w\xC3\xA4hlst du im Spiel: \xC3\x96" "ffne mit deinem Controller das Portalmen\xC3\xBC, "
                              "dort sind auch deine eigenen Figuren. Die Story speichert das Spiel deines Freundes."
-                           : "You pick your figure in the game: open the portal menu with your controller, your own figures are "
+                           : "You pick your figure in the game: open the portal menu with your controller; your own figures are "
                              "there too. Your friend's game saves the story.")) {
     figure_no_save_ = save_choice_ == 1;
     StartAddon(false);
@@ -463,7 +463,7 @@ void CoopScreen::DrawWayChoice(float width, float top, float bottom, float u, bo
   static const TwoCards kWays[2] = {
       {"Jeder mit eigenem Spiel", "Each on their own copy",
        "Ihr spielt die Story im Koop, jeder auf seinem PC mit eigenem Bild und eigenen Figuren. Die Story speichert dein Spiel.",
-       "You play the story in co-op, each on their own PC with their own picture and figures. Your game saves the story."},
+       "You play the story in co-op, each on your own PC with your own picture and figures. Your game saves the story."},
       {"Mein Spiel teilen", "Share my game",
        "Dein Freund sieht dein Spiel und spielt als Spieler 2 mit. Er braucht das Spiel nicht.",
        "Your friend sees your game and plays along as player 2. They don't need the game."},
@@ -952,7 +952,7 @@ void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool 
        "The game runs here. Your friends see it and play along."},
       {"Bei einem Freund mitspielen", "Join a friend",
        "Das Spiel l\xC3\xA4uft bei deinem Freund. Du siehst es hier und spielst mit Controller oder Tastatur mit.",
-       "The game runs at your friend's. You see it here and play along with your controller or keyboard."},
+       "The game runs on your friend's PC. You see it here and play along with your controller or keyboard."},
   };
   const float avail_w = width - 80 * u, avail_h = bottom - top, gap = 32 * u;
   const bool side = avail_w >= 860 * u;
@@ -1135,8 +1135,8 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     if (error.rfind("both play their own copy of", 0) == 0) {
       return text("Dein Freund m\xC3\xB6" "chte SuperChargers mit dir auf zwei eigenen Kopien spielen. Daf\xC3\xBCr brauchst du das Spiel "
                   "hier in der neuesten Version, oder dein Freund w\xC3\xA4hlt \"Mein Spiel teilen\".",
-                  "Your friend wants to play SuperChargers with each of you on your own copy. For that you need the game here "
-                  "in the latest version, or your friend chooses \"Share my game\".");
+                  "Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version "
+                  "of the game here, or your friend can choose \"Share my game\".");
     }
     if (error.rfind("that is not a ", 0) == 0) {
       return host ? text("Das ist nicht die Antwort deines Freundes.", "That isn't your friend's reply.")
@@ -1324,7 +1324,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     const std::string missing = std::to_string(gap + 2), mate = std::to_string(gap + 1);
     status = german_ ? "Erst kommt Spieler " + missing + ": spiel ihn mit einem Controller hier oder lad Freund " + mate +
                            " ein."
-                     : "Player " + missing + " comes first: play them with a controller here, or invite friend " + mate +
+                     : "Player " + missing + " comes first: play as them with a controller here, or invite friend " + mate +
                            ".";
     status_col = kGold;
   } else if (s.in()) {
@@ -1348,8 +1348,8 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     // A minute from it showing on the friend's side (the add-on's cmake/PatientIce.cmake). It was 39.5 s, and players
     // ran out of it (2026-12-08, 2026-12-23).
     status = s.copied ? text("Dein Freund bekommt daraus eine Antwort. F\xC3\xBCg sie hier innerhalb einer Minute ein.",
-                             "Your friend gets a reply from it. Paste it here within a minute.")
-                      : text("Egal wie: Chat, Discord, Mail.", "Any way you like: a chat, Discord, a mail.");
+                             "Your friend pastes it and gets a reply. Paste that here within a minute.")
+                      : text("Egal wie: Chat, Discord, Mail.", "Any way you like: a chat, Discord, an email.");
   } else if (!host && !s.given) {
     status = text("Dein Freund w\xC3\xA4hlt \"Gastgeber sein\" und schickt dir seinen Code.",
                   "Your friend chooses \"Host a game\" and sends you their code.");

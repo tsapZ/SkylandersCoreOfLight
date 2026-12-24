@@ -151,7 +151,7 @@ std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string
     GameSetting language = m.Choice("language", "Language", "Sprache",
                                     "The language the game speaks from its next start on, if your cartridge has it.",
                                     "Die Sprache des Spiels ab dem n\xC3\xA4" "chsten Start, wenn dein Modul sie hat.", "0",
-                                    {{"0", "As the launcher", "Wie der Launcher"}, {"1", "English", "English"}, {"3", "Deutsch", "Deutsch"},
+                                    {{"0", "Same as the launcher", "Wie der Launcher"}, {"1", "English", "English"}, {"3", "Deutsch", "Deutsch"},
                                      {"2", "Fran\xC3\xA7" "ais", "Fran\xC3\xA7" "ais"}, {"4", "Italiano", "Italiano"},
                                      {"5", "Espa\xC3\xB1ol", "Espa\xC3\xB1ol"}, {"8", "Nederlands", "Nederlands"}});
     language.value = LanguageChoice(Ds3TitleFolder(game));
@@ -168,7 +168,7 @@ std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string
   own.settings.push_back(m.Switch("auto_backup", "Back up the save at each start", "Spielstand bei jedem Start sichern",
                                   "The last five copies are kept.", "Die letzten f\xC3\xBCnf Kopien bleiben.", true));
   own.settings.push_back(newest.empty()
-                             ? Button(kDs3Update, "Install again", "Neu installieren", "Gets this game's package again. Your save stays.",
+                             ? Button(kDs3Update, "Install again", "Neu installieren", "Downloads this game's package again. Your save stays.",
                                       "L\xC3\xA4" "dt das Paket dieses Spiels noch einmal. Dein Spielstand bleibt.", installed, installed)
                              : Button(kDs3Update, "Update", "Aktualisieren", "Version " + installed + " is installed. Your save stays.",
                                       "Installiert ist Version " + installed + ". Dein Spielstand bleibt.", newest, newest));

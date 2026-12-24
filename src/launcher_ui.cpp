@@ -574,9 +574,9 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
   // (#146), in place of the report line; the box grows to fit them.
   std::string dll_line, av_line;
   if (crash_code_ == 0xC0000135 && !crash_missing_dlls_.empty()) {
-    dll_line = (german_ ? "Fehlt im Spielordner: " : "Missing in the game's folder: ") + crash_missing_dlls_;
+    dll_line = (german_ ? "Fehlt im Spielordner: " : "Missing from the game's folder: ") + crash_missing_dlls_;
     av_line = german_ ? "Windows-Sicherheit hat sie vielleicht entfernt: Schutzverlauf > Wiederherstellen."
-                      : "Windows Security may have taken it: Protection history > Restore.";
+                      : "Windows Security may have removed it: Protection history > Restore.";
   } else if (coreoflight::ExitCodeIsIntegrityBlock(crash_code_, coreoflight::kLinuxBuild)) {
     // Windows refused to start the game (0xC0E90002, #181): no game log, so the report alone says little. Where the
     // usual cause is switched, in Windows' own words (German Windows: "Intelligente App-Steuerung").
@@ -633,7 +633,7 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
     ButtonHint(dl, bold_, 24 * u, {p.x + (270 * u - w) * 0.5f, p.y + 12 * u}, pad, col, label);
     return over && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   };
-  const bool yes = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Problem melden" : "Report it");
+  const bool yes = button(a.x + 50 * u, "A", Rgba(70, 170, 70), german_ ? "Problem melden" : "Report a problem");
   const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), german_ ? "Schlie\xC3\x9F" "en" : "Close");
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
@@ -707,11 +707,11 @@ bool LauncherUi::FilesFree(size_t index) {
     return false;
   }
   if ((index == ImaginatorsIndex() || index == SuperChargersIndex()) && language_import_.running()) {
-    say("Eine Sprache wird gerade eingespielt", "A language is being put in");
+    say("Eine Sprache wird gerade eingespielt", "A language is being imported");
     return false;
   }
   if ((index == ImaginatorsIndex() || index == SuperChargersIndex()) && wiiu_figures_.running()) {
-    say("Die Wii-U-Figuren werden gerade eingebaut", "The Wii U figures are being put in");
+    say("Die Wii-U-Figuren werden gerade eingebaut", "The Wii U figures are being added");
     return false;
   }
   return true;
@@ -1760,7 +1760,7 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
         text += german_ ? game + " benutzt es." : game + " uses it.";
       } else {
         text += german_ ? game + " spielt mit dem virtuellen Portal. Zum Benutzen: Einstellungen des Spiels (Y / Tab) > Portal > \"Automatisch\" oder \"Nur echtes USB-Portal\"."
-                        : game + " plays with the virtual portal. To use it: the game's settings (Y / Tab) > Portal > \"Automatic\" or \"Real USB portal only\".";
+                        : game + " plays with the virtual portal. To use the real one: the game's settings (Y / Tab) > Portal > \"Automatic\" or \"Real USB portal only\".";
       }
       ShowToast(text, 10.0);
     }
@@ -2060,11 +2060,11 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   std::string games;
   for (const std::string& g : data_transfer_.settings_differ()) games += (games.empty() ? "" : ", ") + g;
   const std::string text =
-      (german_ ? "Schon mit eigenen Einstellungen auf diesem PC: " : "Already with settings of their own on this PC: ") + games +
+      (german_ ? "Schon mit eigenen Einstellungen auf diesem PC: " : "These games already have settings on this PC: ") + games +
       (german_ ? ". Durch die aus der Datei ersetzen? Die jetzigen bleiben als Kopie daneben. Alles andere kommt so "
                  "oder so dazu, ohne etwas ungefragt zu \xC3\xBC" "berschreiben."
-               : ". Replace them with the ones from the file? The ones there now stay as a copy beside them. "
-                 "Everything else comes in either way, and nothing is overwritten without asking.");
+               : ". Replace them with the ones from the file? The current ones are kept as a copy next to them. "
+                 "Everything else is imported either way, and nothing is overwritten without asking.");
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -2270,7 +2270,7 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
                 german_ ? "In der Datei: %zu Spielst\xC3\xA4nde. Sie ersetzen deine %zu; deine kommen vorher in die "
                           "Kopien (RT auf der Karte holt einen zur\xC3\xBC" "ck). Bevor eine deiner Figuren ersetzt "
                           "wird, fragt der Launcher."
-                        : "In the file: %zu saves. They replace your %zu; yours go into the copies first (RT on the "
+                        : "In the file: %zu saves. They replace your %zu; yours go into the backups first (RT on the "
                           "card puts one back). You're asked before any of your figures is replaced.",
                 data_transfer_.one_game_saves(), data_transfer_.one_game_saves_here());
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text, nullptr, bw - 72 * u);
@@ -2319,7 +2319,7 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   const std::string text = ask_reimport_ +
                            (german_ ? ". Die Disc noch einmal einlesen? Spielst\xC3\xA4nde und Einstellungen bleiben."
-                                    : ". Take the disc again? Saves and settings stay.");
+                                    : ". Set up the disc again? Saves and settings stay.");
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -3188,7 +3188,7 @@ void LauncherUi::TogglePortableData() {
              reinterpret_cast<const char*>(to.u8string().c_str()));
       if (!aside.empty()) {
         const std::string name = reinterpret_cast<const char*>(aside.filename().u8string().c_str());
-        ShowToast(german_ ? "Der Ordner von vorher hei\xC3\x9Ft jetzt " + name : "The folder from before is now called " + name, 8.0);
+        ShowToast(german_ ? "Der Ordner von vorher hei\xC3\x9Ft jetzt " + name : "The old folder is now called " + name, 8.0);
       }
       return;
     }
@@ -3239,7 +3239,7 @@ void LauncherUi::TakeDataMove() {
     message = (german_ ? "Verschieben fehlgeschlagen: " : "The move failed: ") + error;
   } else if (!told) {
     HubWarn("data folder: copied to " + to + ", but the pointer file couldn't be written");
-    message = german_ ? "Kopiert, aber die Spiele lie\xC3\x9F" "en sich nicht umstellen" : "Copied, but the games couldn't be told";
+    message = german_ ? "Kopiert, aber die Spiele lie\xC3\x9F" "en sich nicht umstellen" : "Copied, but the games couldn't be switched to the new folder";
   } else {
     if (DocumentsMoved()) SetSkylandersDirOverride(new_dir);
     HubLog("data folder: now " + to + (old_deleted ? " (the old one held only the settings and is gone)" : ""));
@@ -3334,7 +3334,7 @@ bool LauncherUi::DrawOldData(float width, float height) {
   const std::string where = reinterpret_cast<const char*>(SkylandersDir().u8string().c_str());
   const std::string line1 = (german_ ? "Spielst\xC3\xA4nde und Figuren aller Spiele liegen jetzt in " : "Every game's saves and figures are now in ") + where + ".";
   const std::string line2 = (german_ ? "Die alten Ordner sind noch da, alles darin ist am neuen Ort: "
-                                     : "The old folders are still there, everything in them is in the new place: ") +
+                                     : "The old folders are still there; everything in them is in the new place too: ") +
                             OldDataNames(old_data_, 4, german_ ? "Dokumente\\" : "Documents\\");
   Text(dl, regular_, 21 * u, {a.x + 40 * u, a.y + 84 * u}, kWhite, line1.c_str(), bw - 80 * u);
   Text(dl, regular_, 19 * u, {a.x + 40 * u, a.y + 150 * u}, kDim, line2.c_str(), bw - 80 * u);
@@ -3940,7 +3940,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
         if (!check.changed.empty()) {
           what += (what.empty() ? "" : ", ") +
                   count(check.changed.size(), "%zu Datei ist nicht vollst\xC3\xA4ndig",
-                        "%zu Dateien sind nicht vollst\xC3\xA4ndig", "%zu file isn't whole", "%zu files aren't whole");
+                        "%zu Dateien sind nicht vollst\xC3\xA4ndig", "%zu file isn't complete", "%zu files aren't complete");
         }
         ask_reimport_ = what + ": " + names;
       }
@@ -4324,7 +4324,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     std::string text = import_.message();
     if (asking) {
       text = german_ ? "Noch einmal B: das Einlesen abbrechen (die Disc ist dann nicht eingerichtet)."
-                     : "B again: stop setting up the disc (it isn't set up then).";
+                     : "B again: stop setting up the disc (it won't be set up then).";
     }
     const NoticeKind kind = asking                                ? NoticeKind::kInfo
                             : phase == DiscImport::Phase::kFailed ? NoticeKind::kBad

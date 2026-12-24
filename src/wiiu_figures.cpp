@@ -730,7 +730,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     end(german ? std::string("Die Wii-U-Figuren sind in ") + tool.name_de + ": im Portalmen\xC3\xBC unter Nintendo." +
                      (update_list ? "" : " Das Titel-Update bekommt sie beim n\xC3\xA4" "chsten Start von hier.")
                : std::string("The Wii U figures are in ") + tool.name_en + ": in the portal menu under Nintendo." +
-                     (update_list ? "" : " The title update gets them at the next start from here."));
+                     (update_list ? "" : " The title update gets them the next time you start the game from here."));
   }).detach();
 }
 
@@ -772,7 +772,7 @@ void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& e
     Finish(*s, german ? std::string(tool.name_de) + " ist wieder wie vorher." +
                             (kept ? " Was ein Update seitdem ersetzt hat, bleibt so (coreoflight.log)." : "")
                       : std::string(tool.name_en) + " is back as it was." +
-                            (kept ? " What an update replaced since stays as it is (coreoflight.log)." : ""));
+                            (kept ? " Files an update has replaced since then stay as they are (see coreoflight.log)." : ""));
   }).detach();
 }
 

@@ -104,7 +104,7 @@ const char* KindText(RunKind kind, bool german) {
       return german ? "Am Anfang w\xC3\xA4hlst du eins von drei Elementen. Wer f\xC3\xA4llt, ist f\xC3\xBCr den ganzen Durchlauf weg. "
                       "Braucht die aktuellen Versionen der Spiele."
                     : "You start with one of three elements. A Skylander that falls is gone for the whole run. "
-                      "Needs the games' current versions.";
+                      "Needs the latest version of each game.";
     default:
       return german ? "Alle Figuren sind von Anfang an da." : "Every figure is there from the start.";
   }

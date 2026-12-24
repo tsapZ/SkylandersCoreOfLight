@@ -305,7 +305,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
         say(german ? "Diese SuperChargers-Disc ist ein anderer Build und l\xC3\xA4uft so nicht. Ihre Sprachen gehen aber: "
                      "Karte von SuperChargers: Y > Sprache und Figuren (SuperChargers zuerst von einer "
                      "passenden Disc einrichten)."
-                   : "This SuperChargers disc is another build and can't run as it is, but its languages can: "
+                   : "This SuperChargers disc is another build and can't run as it is, but you can use its languages: "
                      "SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).",
             Phase::kFailed);
         return;
@@ -334,8 +334,8 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
                    "Spiel ist f\xC3\xBCr den Code einer Disc gemacht, meist der europ\xC3\xA4ischen; siehe die "
                    "Seite des Spiels). Was f\xC3\xBCr eine Disc es ist, steht in Problem melden."
                  : "Core of Light doesn't know this disc: another game or another build (each game is made for "
-                   "one disc's code, mostly the European one's; see the game's page). Report a problem says "
-                   "which disc it is.",
+                   "one disc's code, usually the European one's; see the game's page). \"Report a problem\" "
+                   "says which disc it is.",
           Phase::kFailed);
       return;
     }
@@ -356,7 +356,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
                                " (* ist ein Sprachordner wie eng). Manche Entpack-Programme lassen die Ordner "
                                "in den Ordnern der Disc weg; nimm stattdessen die ISO."
                            : ": the folder isn't a complete copy of the disc, " + missing +
-                               " is missing (* is a language folder such as eng). Some extract tools leave "
+                               " is missing (* is a language folder such as eng). Some extraction tools leave "
                                "out the folders inside the disc's folders; pick the ISO instead."),
             Phase::kFailed);
         return;
@@ -369,7 +369,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       const std::vector<char> have((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
       if (!repair && !have.empty() && Sha256Hex(have.data(), have.size()) == hash &&
           MissingDiscFile(rom, games[game].rom_required).empty()) {
-        say(name + (german ? ": die Disc ist schon eingerichtet." : ": the disc is set up already."), Phase::kDone);
+        say(name + (german ? ": die Disc ist schon eingerichtet." : ": the disc is already set up."), Phase::kDone);
         return;
       }
     }

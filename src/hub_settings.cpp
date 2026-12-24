@@ -194,8 +194,8 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     volume.cvar = "music_volume";
     volume.en = "Music volume";
     volume.de = "Musik-Lautst\xC3\xA4rke";
-    volume.help_en = "How loud the title music plays in the launcher, heard while you change it: left / right "
-                     "(faster when held) or drag the bar. The games' own volume is in their settings.";
+    volume.help_en = "How loud the title music plays in the launcher. Press left / right (faster when held) or "
+                     "drag the bar; you hear the change right away. The games' own volume is in their settings.";
     volume.help_de = "Wie laut die Titelmusik in Core of Light spielt, schon beim Verstellen zu h\xC3\xB6ren: links / rechts "
                      "(gehalten schneller) oder den Balken ziehen. Die Lautst\xC3\xA4rke der Spiele steht in ihren "
                      "Einstellungen.";
@@ -323,9 +323,9 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   export_data.cvar = "export_data";
   export_data.en = "Export my data";
   export_data.de = "Meine Daten exportieren";
-  export_data.help_en = "For a new PC: your figures, saves (with their copies), achievements, profiles, the "
+  export_data.help_en = "For a new PC: your figures, saves (with their backups), achievements, profiles, the "
                         "launcher's settings and each game's settings in one file on the desktop. Not in it: the "
-                        "games (set them up from your discs again) and the pictures and HD packs (they come again).";
+                        "games (set them up from your discs again), the pictures (the games make them again) and HD packs.";
   export_data.help_de = "F\xC3\xBCr einen neuen PC: deine Figuren, Spielst\xC3\xA4nde (mit ihren Kopien), Erfolge, "
                         "Profile, die Einstellungen von Core of Light und jedes Spiels in einer Datei auf dem Desktop. Nicht "
                         "drin: die Spiele (richte sie wieder von deinen Discs ein) und die Bilder und HD-Pakete "
@@ -355,8 +355,8 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   import_data.de = "Meine Daten importieren";
   import_data.help_en = "Pick the file from \"Export my data\". Saves that are already here stay. When your settings or "
                         "Skylanders differ from the file's, you're asked whether to replace them; Skylanders are "
-                        "copied into the backups first. A file from \"Share one game's saves\" replaces that game's saves, after "
-                        "you say so; yours are copied into the backups first.";
+                        "copied into the backups first. A file from \"Share one game's saves\" replaces that game's saves, once "
+                        "you agree; yours are copied into the backups first.";
   import_data.help_de = "W\xC3\xA4hle die Datei aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C. Spielst\xC3\xA4nde, "
                         "die schon da sind, bleiben. Sind Einstellungen oder Skylander hier anders als in der Datei, "
                         "wirst du gefragt, ob sie ersetzt werden; Skylander werden vorher gesichert. Eine Datei aus "
@@ -369,7 +369,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   help_page.settings.push_back(Switch(
       "auto_update_games", "Update games automatically", "Spiele automatisch aktualisieren",
       "On: a game's new version, found by the daily check, is installed right away, one game after the "
-      "other (a running game first ends).\nOff: the update waits on the game's card until you pick it.",
+      "other (a running one after you close it).\nOff: the update waits on the game's card until you pick it.",
       "An: Die neue Version eines Spiels, gefunden bei der t\xC3\xA4glichen Suche, wird gleich installiert, "
       "ein Spiel nach dem anderen (ein laufendes erst nach dem Beenden).\nAus: Das Update wartet auf der "
       "Karte des Spiels, bis du es w\xC3\xA4hlst.",
@@ -440,8 +440,8 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     row.cvar = k.cvar;
     row.en = k.en;
     row.de = k.de;
-    row.help_en = "The key that plays this controller button, in all your games (each game's F4 > Keyboard "
-                  "is the same setting, for keys of its own).\n\nA (or a click), then the key you want. Esc keeps "
+    row.help_en = "The key for this controller button, in all your games (F4 > Keyboard in a game changes it "
+                  "for that game only).\n\nPress A (or click), then the key you want. Esc keeps "
                   "the old one, Delete puts the default back. Saving writes it into every game.";
     row.help_de = "Die Taste, die diese Controller-Taste spielt, in allen deinen Spielen (F4 > Tastatur im Spiel "
                   "ist dieselbe Einstellung, f\xC3\xBCr eigene Tasten eines Spiels).\n\nA (oder ein Klick), dann "
@@ -506,7 +506,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
   sc_language.en = "SuperChargers language";
   sc_language.de = "SuperChargers-Sprache";
   sc_language.help_en = "Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of "
-                        "the game has others, also one that can't run here itself (another build): pick the language, "
+                        "the game has others, even one that can't run here itself (another build): pick the language, "
                         "then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies "
                         "into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB "
                         "for a copy of your disc's own movies; your saves stay. The disc's own languages come back here "

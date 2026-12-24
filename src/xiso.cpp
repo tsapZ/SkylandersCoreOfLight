@@ -357,7 +357,7 @@ std::string NotADiscText(NotADisc why, bool german) {
                       "send me a problem report.";
     case NotADisc::kPackedOther:
       return german ? "Das ist ein Xbox-360-Paket, aber kein Spiel von einer Disc (ein Update oder ein Zusatz)."
-                    : "That's an Xbox 360 package, but not a disc's game (an update or an add-on).";
+                    : "That's an Xbox 360 package, but not a game from a disc (it's an update or an add-on).";
     case NotADisc::kOther:
       break;
   }
@@ -431,7 +431,7 @@ bool XisoImage::Extract(const fs::path& to, const std::function<bool(uint64_t, u
     if (folder_length + fs::path(std::u8string(reinterpret_cast<const char8_t*>(e->path.data()), e->path.size()))
                             .wstring()
                             .size() >= MAX_PATH) {
-      error = "path too long, over 260 characters: " + e->path + "; install the game into a shorter folder";
+      error = "path too long, over 260 characters: " + e->path + "; install the game into a folder with a shorter path";
       return false;
     }
   }

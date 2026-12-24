@@ -244,7 +244,7 @@ void FileBrowser::List(const fs::path& folder) {
                         IsVideoPart(folder) ? (german_ ? "Hier ist kein Spiel, nur der Videoteil der Disc"
                                                        : "No game here, only the disc's video part")
                         : german_           ? "Diesen Ordner einlesen (entpackte Disc)"
-                                            : "Take this folder (an unpacked disc)",
+                                            : "Use this folder (an unpacked disc)",
                         folder});
   }
   std::vector<std::pair<std::string, fs::path>> folders, isos;
@@ -342,7 +342,7 @@ void FileBrowser::Draw(float width, float height) {
     DrawPageTitle(dl, bold_, regular_, u,
          for_backup_     ? (german_ ? "W\xC3\xA4hle die Datei deines Exports" : "Choose the file you exported")
          : for_sc_language_ ? (german_ ? "W\xC3\xA4hle eine Xbox-360-Disc von SuperChargers mit der Sprache"
-                                       : "Choose an Xbox 360 disc of SuperChargers with the language")
+                                       : "Choose an Xbox 360 disc of SuperChargers that has the language")
          : for_language_ ? (german_ ? "W\xC3\xA4hle deine PS3-Disc von Imaginators" : "Choose your PS3 disc of Imaginators")
                          : (german_ ? "W\xC3\xA4hle deine Disc (ISO oder entpackter Ordner)"
                                     : "Choose your disc (ISO or unpacked folder)"));
@@ -483,7 +483,7 @@ void FileBrowser::Draw(float width, float height) {
          : for_figures_ ? (german_ ? "Unterordner z\xC3\xA4hlen mit. Imaginators pr\xC3\xBC" "ft jede Datei selbst; nur echte kommen dazu."
                                  : "Subfolders count too. Imaginators checks every file itself; only real ones come in.")
          : for_data_ ? (german_ ? "Darin kommt ein Ordner Skylanders mit allem: Spielst\xC3\xA4nde, Figuren, Profile."
-                              : "A Skylanders folder goes in it with everything: saves, figures, profiles.")
+                              : "A Skylanders folder with everything goes in here: saves, figures, profiles.")
          : german_ ? "Spiele in diesem Ordner und seinen Unterordnern werden gefunden, mit ihrer Disc; neue kommen hierher."
                    : "Games in this folder and its subfolders are found, with their disc; new ones go here.");
   } else {
@@ -496,7 +496,7 @@ void FileBrowser::Draw(float width, float height) {
                                   "Spielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C."
                                 : "The .zip from \"Export my data\" or \"Share one game's saves\".")
          : for_sc_language_ ? (german_ ? "Ihre .iso oder ihr entpackter Ordner, auch ein anderer Build; sie selbst bleibt, wie sie ist."
-                                      : "Its .iso or unpacked folder, another build too; the disc itself stays as it is.")
+                                      : "Its .iso or unpacked folder, another build is fine too; the disc itself stays as it is.")
          : for_language_ ? (german_ ? "Eine entschl\xC3\xBCsselte .iso oder ihr entpackter Ordner; sie selbst bleibt, wie sie ist."
                                   : "A decrypted .iso or its unpacked folder; the disc itself stays as it is.")
          : german_ ? "ISO, entpackte Disc oder von der Xbox 360 installiertes Spiel (mit seinem .data-Ordner)."

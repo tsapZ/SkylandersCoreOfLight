@@ -176,7 +176,7 @@ void AchievementsScreen::Draw(float width, float height) {
     Text(dl, regular_, 22 * u, {left, top + 20 * u}, kDim,
          german_ ? "Noch keine Erfolgsliste: das Spiel legt seine Erfolge mit Bildern ab, wenn es einmal "
                    "etwa eine halbe Minute lief."
-                 : "No list yet: the game leaves its achievements with their pictures once it ran for about "
+                 : "No list yet: the game saves its achievements and their pictures once it has run for about "
                    "half a minute.",
          width - 2 * left);
   } else {
@@ -367,7 +367,7 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
          !gem_list_.known
              ? (german_ ? "Noch keine Seelenstein-Liste: das Spiel legt sie ab, wenn es seine Spielst\xC3\xA4" "nde "
                           "liest. Starte es einmal mit diesem Profil."
-                        : "No Soul Gem list yet: the game leaves it when it reads its saves. Start it once with "
+                        : "No Soul Gem list yet: the game writes it when it reads its saves. Start it once with "
                           "this profile.")
              : (german_ ? "Noch kein Spielstand in diesem Spiel." : "No save in this game yet."),
          width - 2 * left);

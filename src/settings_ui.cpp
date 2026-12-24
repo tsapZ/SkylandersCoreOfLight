@@ -203,7 +203,7 @@ bool SettingsScreen::SetActionLabel(const std::string& cvar, const std::string& 
 std::string SettingsScreen::ValueLabel(const GameSetting& s) const {
   if (s.type == "key") {
     if (listen_cvar_ == s.cvar) return german_ ? "Taste dr\xC3\xBC" "cken ..." : "Press a key ...";
-    if (s.value.empty()) return german_ ? "je Spiel anders" : "differs per game";
+    if (s.value.empty()) return german_ ? "je Spiel anders" : "different per game";
     return KeysLabel(s.value, german_);
   }
   if (s.value == kDiffersPerGame) return german_ ? "Je nach Spiel" : "Different per game";
@@ -508,7 +508,7 @@ void SettingsScreen::Draw(float width, float height) {
                                              : "Reading the game's settings ...")
                                   : (german_ ? "Das Spiel hat seine Einstellungen nicht genannt (\xC3\xA4ltere Version? "
                                                "Neu bauen hilft)."
-                                             : "The game didn't tell its settings (an older build? Rebuilding helps).");
+                                             : "The game didn't report its settings (an older build? Rebuilding it helps).");
     Text(dl, regular_, 24 * u, {left, top + 20 * u}, kDim, text, width - 2 * left);
     const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
     hint_bar_.End(Hint(dl, bold_, hint_bar_.Size(), foot, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back"));

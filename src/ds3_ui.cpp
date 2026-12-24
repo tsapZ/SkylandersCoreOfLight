@@ -203,7 +203,7 @@ void Ds3Screen::MakeCards() {
 void Ds3Screen::OpenSettings() {
   const Ds3Dump* d = DumpOf(selected_);
   if (!d || installed_[d->game].empty()) {
-    Say(german_ ? "Erst installieren, dann gibt es hier etwas einzustellen." : "Install it first, then there is something to set.", true);
+    Say(german_ ? "Erst installieren, dann gibt es hier etwas einzustellen." : "Install it first, then you can change its settings.", true);
     return;
   }
   const Ds3Game& g = Ds3Games()[d->game];

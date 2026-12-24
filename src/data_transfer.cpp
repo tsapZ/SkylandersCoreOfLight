@@ -478,7 +478,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     if (method != 0 || size != usize) {
       // Packed again with compression (by Windows or another tool): this launcher only reads its own.
       error = german ? "Die Datei wurde neu gepackt; nimm bitte die Datei, wie der Export sie gemacht hat."
-                     : "The file was packed again; please take it as the export made it.";
+                     : "The file was packed again; please use the original one from the export.";
       return false;
     }
     Item item;
@@ -810,13 +810,13 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
       const Game& game = AllGames()[size_t(one_game)];
       std::snprintf(line, sizeof(line),
                     german ? "%s: Die Spielst\xC3\xA4nde aus der Datei sind drin (%zu)."
-                           : "%s: the file's saves are in (%zu).",
+                           : "%s: the saves from the file are imported (%zu).",
                     german ? game.name_de : game.name_en, one_game_saves);
       summary = line;
       if (backed_up) {
         std::snprintf(line, sizeof(line),
                       german ? " Deine bisherigen sind in den Kopien (%zu, RT auf der Karte)."
-                             : " Yours are in the copies (%zu, RT on its card).",
+                             : " Yours are in the backups (%zu, RT on its card).",
                       backed_up);
         summary += line;
       }
@@ -853,7 +853,7 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
     }
     if (waiting) {
       summary += german ? " Einstellungen nicht eingerichteter Spiele warten, bis sie eingerichtet sind: dann noch einmal importieren."
-                        : " Settings of games not set up yet wait until they are: then import again.";
+                        : " Some games aren't set up yet: set them up, then import again for their settings.";
     }
     if (!broken.empty()) {
       summary += german ? " Nicht lesbar: " : " Couldn't read: ";
