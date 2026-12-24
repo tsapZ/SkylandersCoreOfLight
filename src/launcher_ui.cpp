@@ -295,6 +295,7 @@ void LauncherUi::Refresh() {
   ApplyReleases();
   LoadProfiles(german_);
   figures_ = CountFigures();
+  run_kind_ = ActiveRunKind(found_);  // not only once the profiles or the modes page were open
   // The figure library's files read ahead on a worker, so its first open doesn't stand the UI still.
   figures_screen_.Prewarm(FiguresDir());
   const std::vector<GameAchievements> before = achievements_;
