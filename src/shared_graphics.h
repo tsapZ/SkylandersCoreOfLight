@@ -6,10 +6,10 @@
 // the rows the player changed into every game's settings file, and no other. Each game's own page stays for values of its
 // own. No window and no files here (LauncherUi reads and writes them), so tests/shared_graphics_test.cpp needs nothing else.
 //
-// Left out on purpose: the preset and the Native 3D picture (their sizes differ per game), glow and motion blur (another
-// look in each game, not all have them), the extra edge smoothing (darkens the picture), HD textures (a pack per game),
-// the HUD on ultrawide (not finished everywhere), the monitor (each game lists the screens itself), and what is for
-// trouble with one graphics card only: render path, graphics card, graphics interface.
+// Left out on purpose: the preset and the base resolution (their sizes differ per game), glow and motion blur (another
+// look in each game, not all have them), the extra smooth edges (darkens the picture), HD textures (a pack per game),
+// the menus on ultrawide (not finished everywhere), the monitor (each game lists the screens itself), and what is for
+// trouble with one graphics card only: graphics accuracy, graphics card, DirectX or Vulkan.
 
 #include <cstddef>
 #include <map>

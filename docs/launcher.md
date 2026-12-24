@@ -188,7 +188,7 @@ exe and gets out of the way while the game runs; no game needs it.
   bottom right of the start screen.
 - **Graphics, all games** (*Grafik, alle Spiele*, a page of the launcher's own settings,
   `src/shared_graphics.cpp`; the owner, 2026-12-23): the graphics rows every game has under the same name
-  and with the same values: internal resolution, sharpening and its strength, texture filtering,
+  and with the same values: resolution, sharpening and its strength, distance sharpness (texture filtering),
   fullscreen, window size, frame rate limit, VSync. A row shows the value all set-up games have (a
   setting missing in a game's file counts as what the game starts with), or "Different per game" ("Je
   nach Spiel"). Saving writes only the rows that were changed, into every set-up game's settings file;
