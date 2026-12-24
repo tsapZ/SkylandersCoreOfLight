@@ -125,6 +125,8 @@ class FiguresScreen {
   static constexpr int kKindCrystals = -1, kKindVehicles = -2, kKindTraps = -3, kKindItems = -4;
   // A figure's kind: one of the kinds above, or 0 for a character.
   static int KindOf(const Figure& f);
+  // Imaginators' battle class: a creation crystal's as its Imaginator was made, a Sensei's by the toy; else nullptr.
+  static const skylanders::portal::BattleClass* ClassOf(const Figure& f);
   // The kinds the current tab has; none for the favourites, which are shown together. The magic items (and adventure packs) stand in rows with their names.
   std::vector<int> Kinds() const;
   // A figure's round portrait: the games' picture of it on its element's colour, `grey` the picture's brightness.
@@ -164,6 +166,8 @@ class FiguresScreen {
   std::map<int, std::filesystem::path> element_pictures_;
   // The special toys' symbols by their name ("swapper", "sensei"; skylanders-portal ToyKindKey), as a game left them.
   std::map<std::string, std::filesystem::path> kind_pictures_;
+  // Imaginators' battle classes' symbols by the class's number (skylanders-portal BattleClass), as the game left them.
+  std::map<uint8_t, std::filesystem::path> class_pictures_;
 
   // A figure's upgrade tree as a game left it (Pictures\<game>\upgrades-<id>-<variant>.txt and its
   // pictures, skylanders-portal StartFigurePictureCache).
