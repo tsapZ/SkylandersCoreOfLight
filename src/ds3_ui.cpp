@@ -560,10 +560,12 @@ void Ds3Screen::Draw(float width, float height) {
     const std::string line =
         !dumps_.empty()   ? std::string()
         : searching         ? (german_ ? "Suche die 3DS-Spiele ..." : "Looking for the 3DS games ...")
-                            : (german_ ? "Lege Dumps deiner eigenen Module (.cci oder .3ds, europ\xC3\xA4ische Fassung) in deinen Ordner unten, "
-                                         "oder w\xC3\xA4hle mit X einen anderen."
-                                       : "Put dumps of your own cartridges (.cci or .3ds, European edition) in the folder below, or pick another "
-                                         "one with X.");
+                            : folder_.empty()
+            ? (german_ ? "W\xC3\xA4hle den Ordner mit Dumps deiner eigenen Module (.cci oder .3ds, europ\xC3\xA4ische Fassung)."
+                       : "Pick the folder with dumps of your own cartridges (.cci or .3ds, European edition).")
+            : (german_ ? "Lege Dumps deiner eigenen Module (.cci oder .3ds, europ\xC3\xA4ische Fassung) in den Ordner unten "
+                         "oder w\xC3\xA4hle einen anderen."
+                       : "Put dumps of your own cartridges (.cci or .3ds, European edition) in the folder below or pick another one.");
     if (!line.empty()) {
       const float size = std::min(19 * u, 19 * u * (width - 130 * u) / std::max(1.0f, TextWidth(bold_, 19 * u, line)));
       const float w = TextWidth(bold_, size, line), y = bar_top - 42 * u;
@@ -588,9 +590,11 @@ void Ds3Screen::Draw(float width, float height) {
   hint_bar_.End(hx);
   // Where the dumps are looked for (#213), small under the bar as the launcher's version on the start screen; where the games
   // go is in their settings.
-  const std::string where = FitStart(regular_, 12.5f * u, PathUtf8(std::filesystem::path(folder_).make_preferred()), width * 0.6f);
-  const std::string corner = (german_ ? "Dumps aus " : "Dumps from ") + where;
-  Text(dl, regular_, 12.5f * u, {width - 52 * u - TextWidth(regular_, 12.5f * u, corner), height - 26 * u}, Rgba(170, 190, 225, 190), corner);
+  if (!folder_.empty()) {
+    const std::string where = FitStart(regular_, 12.5f * u, PathUtf8(std::filesystem::path(folder_).make_preferred()), width * 0.6f);
+    const std::string corner = (german_ ? "Dumps aus " : "Dumps from ") + where;
+    Text(dl, regular_, 12.5f * u, {width - 52 * u - TextWidth(regular_, 12.5f * u, corner), height - 26 * u}, Rgba(170, 190, 225, 190), corner);
+  }
   ImGui::End();
 }
 
