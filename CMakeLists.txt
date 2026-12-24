@@ -332,6 +332,17 @@ if(BUILD_TESTING)
     target_link_libraries(coreoflight_saves_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
   endif()
   add_test(NAME saves COMMAND coreoflight_saves_test)
+  # One game's saves out and in (data_transfer.cpp #161), Imaginators' photos with them: folders the test makes itself.
+  add_executable(coreoflight_data_transfer_test tests/data_transfer_test.cpp src/data_transfer.cpp src/saves.cpp
+                 ${COREOFLIGHT_PLATFORM_SOURCES})
+  target_include_directories(coreoflight_data_transfer_test PRIVATE src ${PORTAL_DIR}/src)
+  target_compile_features(coreoflight_data_transfer_test PRIVATE cxx_std_20)
+  if(WIN32)
+    target_link_libraries(coreoflight_data_transfer_test PRIVATE bcrypt)
+  else()
+    target_link_libraries(coreoflight_data_transfer_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
+  endif()
+  add_test(NAME data_transfer COMMAND coreoflight_data_transfer_test)
   # The portable update's ZIP reader (portable.cpp ReadZipFiles): synthetic ZIPs only.
   add_executable(coreoflight_portable_zip_test tests/portable_package_test.cpp src/portable.cpp
                  ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp)

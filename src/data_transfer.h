@@ -16,7 +16,8 @@
 //
 // "Spielstände eines Spiels teilen" (#161: sharing a save with someone, or taking it to the Deck)
 // writes one game's saves of the profile in use, "Skylanders <game> saves <date>.zip": its save
-// folders with their headers under "Save/" (relative to the game's user data), not its options save,
+// folders with their headers under "Save/" (relative to the game's user data; Imaginators' photo folders
+// with them), not its options save,
 // copies or achievements, and the profile's figures under "Figures/" when asked. The marker says
 // "game: <key>". Its import, after the player says so, makes the file's saves that game's saves:
 // each save there now is copied into the launcher's backups first ("before-import", RT on the card
