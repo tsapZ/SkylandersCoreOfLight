@@ -800,7 +800,7 @@ void SettingsScreen::Draw(float width, float height) {
     if (!note_lines_.empty()) {
       const float line_size = 18 * u, wrap = pw - 64 * u;
       const float help_bottom = values_y;
-      // As many lines as there is room for, the first ones matter most.
+      // As many lines as there is room for, the first ones matter most; fewer than three are left out.
       const float room = bottom - 54 * u - help_bottom;
       float note_h = 34 * u;
       size_t shown_lines = 0;
@@ -811,7 +811,7 @@ void SettingsScreen::Draw(float width, float height) {
         ++shown_lines;
       }
       float ny = bottom - 30 * u - note_h;
-      if (shown_lines > 0) {
+      if (shown_lines >= std::min<size_t>(3, note_lines_.size())) {
         dl->AddLine({px + 20 * u, ny - 14 * u}, {px + pw - 20 * u, ny - 14 * u}, kEdge, 1.5f * u);
         Text(dl, bold_, 20 * u, {px + 20 * u, ny}, kGold, german_ ? note_title_.second : note_title_.first,
              pw - 40 * u);
