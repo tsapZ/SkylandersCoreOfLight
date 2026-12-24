@@ -107,7 +107,7 @@ struct Found {
   std::unordered_map<std::string, std::string> settings;
   DiscResult disc;
   // Whether this copy can play its own online co-op with another copy (SuperChargers' option online_party_hold), found in the
-  // exe itself on the disc check's thread: false until then.
+  // exe itself on the disc check's thread: false until then, and always while kOwnCopiesOffered (games.cpp) is.
   std::shared_ptr<std::atomic<bool>> own_copies = std::make_shared<std::atomic<bool>>(false);
   // Found in the games folder without its setup's uninstall entry: copied there (another drive, a
   // network drive, a Linux folder under Proton). Its version isn't known, so the newest setup is

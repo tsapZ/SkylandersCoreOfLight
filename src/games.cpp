@@ -319,6 +319,10 @@ fs::path FindExe(const Game& game, const fs::path& launcher_dir,
   return {};
 }
 
+// Whether "Each on their own copy" is there at all: the host's choice, and a guest telling the host that it can do it.
+// Off, it isn't released yet: the option in SuperChargers' exe alone would offer it to everybody who has that version.
+constexpr bool kOwnCopiesOffered = false;
+
 // The option's name in the program's text; the file in parts of 1 MB. Not online_party_folder: SuperChargers 0.11.0-beta.5
 // has that one already, but there the guest could hang at the first level.
 bool KnowsOwnCopies(const fs::path& exe) {
@@ -367,7 +371,7 @@ void FindGames(std::vector<Found>& found, const fs::path& launcher_dir) {
     // SuperChargers only: the one game with an online co-op of its own that works without Activision's servers.
     const fs::path own_exe = std::string_view(kGames[i].key) == "superchargers" ? found[i].exe : fs::path();
     std::thread([result = found[i].disc.shared(), xex = found[i].rom / "default.xex", i, own = found[i].own_copies, own_exe] {
-      if (!own_exe.empty() && KnowsOwnCopies(own_exe)) own->store(true);
+      if (kOwnCopiesOffered && !own_exe.empty() && KnowsOwnCopies(own_exe)) own->store(true);
       if (!IsFile(xex)) {
         result->store(DiscState::kMissing);
         return;
