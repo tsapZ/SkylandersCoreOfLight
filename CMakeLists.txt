@@ -88,6 +88,7 @@ set(COREOFLIGHT_SOURCES
   src/disc_id.cpp
   src/disc_report.cpp
   src/game_settings.cpp
+  src/settings_file.cpp
   src/hub_settings.cpp
   src/shared_graphics.cpp
   src/disc_import.cpp
@@ -370,6 +371,11 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_shared_graphics_test PRIVATE src)
   target_compile_features(coreoflight_shared_graphics_test PRIVATE cxx_std_20)
   add_test(NAME shared_graphics COMMAND coreoflight_shared_graphics_test)
+  # One setting into a settings file, the rest of it as it was (settings_file.h): files the test makes itself.
+  add_executable(coreoflight_settings_file_test tests/settings_file_test.cpp src/settings_file.cpp)
+  target_include_directories(coreoflight_settings_file_test PRIVATE src)
+  target_compile_features(coreoflight_settings_file_test PRIVATE cxx_std_20)
+  add_test(NAME settings_file COMMAND coreoflight_settings_file_test)
   # Small rules about profiles (profile_rules.h, header only), no window.
   add_executable(coreoflight_profile_rules_test tests/profile_rules_test.cpp)
   target_include_directories(coreoflight_profile_rules_test PRIVATE src)

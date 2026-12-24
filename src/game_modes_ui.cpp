@@ -17,6 +17,7 @@
 #include "nxe_art.h"
 #include "portal/run_logic.h"
 #include "profiles.h"
+#include "settings_file.h"
 #include "textures.h"
 
 namespace coreoflight {
@@ -57,28 +58,6 @@ std::optional<std::string> ReadAll(const std::filesystem::path& path) {
   std::ifstream in(path, std::ios::binary);
   if (!in.is_open()) return std::nullopt;
   return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-}
-
-// Through a temporary file, so a full disk or a power cut doesn't leave half a file.
-bool Replace(const std::filesystem::path& path, const std::string& text) {
-  std::error_code ec;
-  std::filesystem::create_directories(path.parent_path(), ec);
-  const std::filesystem::path temp = std::filesystem::path(path) += ".new";
-  {
-    std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-    out << text;
-    out.close();
-    if (!out) {
-      std::filesystem::remove(temp, ec);
-      return false;
-    }
-  }
-  std::filesystem::rename(temp, path, ec);
-  if (ec) {
-    std::error_code ignored;
-    std::filesystem::remove(temp, ignored);
-  }
-  return !ec;
 }
 
 // The games' own defaults (portal_rex/run_rules.cpp).
@@ -188,7 +167,7 @@ const char* RunKindName(RunKind kind, bool german) {
 
 std::map<std::string, std::string> ProfileMode(const std::vector<Found>& found) { return ReadMode(FiguresDir(), found); }
 std::optional<std::string> ReadModeText(const std::filesystem::path& path) { return ReadAll(path); }
-bool ReplaceModeText(const std::filesystem::path& path, const std::string& text) { return Replace(path, text); }
+bool ReplaceModeText(const std::filesystem::path& path, const std::string& text) { return ReplaceFileText(path, text); }
 
 std::optional<std::string> ReadRunText(const std::filesystem::path& path) {
   auto text = ReadAll(path);
@@ -205,7 +184,7 @@ bool ReplaceRunText(const std::filesystem::path& path, const std::string& text) 
     std::filesystem::copy_file(path, std::filesystem::path(path) += ".bak",
                                std::filesystem::copy_options::overwrite_existing, ec);
   }
-  return Replace(path, text);
+  return ReplaceFileText(path, text);
 }
 
 RunKind ActiveRunKind(const std::vector<Found>& found) { return KindOf(ReadMode(FiguresDir(), found)); }
@@ -245,7 +224,7 @@ void GameModesScreen::Set(const std::string& name, const std::string& value) {
   // Every setting, so all six games play by the same rules and not by their own settings files; what a newer version
   // wrote stays.
   for (const auto& [setting, now] : values_) text = logic::SetModeLine(text, setting, now);
-  if ((!before && std::filesystem::exists(path, ec)) || !Replace(path, text)) {
+  if ((!before && std::filesystem::exists(path, ec)) || !ReplaceFileText(path, text)) {
     error_ = german_ ? "Der Spielmodus konnte nicht gespeichert werden." : "The game mode couldn't be saved.";
     HubWarn("game mode: could not write game_mode.txt");
     return;

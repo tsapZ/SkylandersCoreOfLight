@@ -318,34 +318,6 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   return out;
 }
 
-// Where a line's comment starts (a '#' outside a quoted string after the '='), or npos.
-size_t CommentStart(const std::string& line) {
-  const size_t eq = line.find('=');
-  if (eq == std::string::npos) return std::string::npos;
-  bool quoted = false;
-  for (size_t i = eq + 1; i < line.size(); ++i) {
-    if (line[i] == '\\' && quoted) {
-      ++i;
-    } else if (line[i] == '"') {
-      quoted = !quoted;
-    } else if (line[i] == '#' && !quoted) {
-      return i;
-    }
-  }
-  return std::string::npos;
-}
-
-// The setting a line assigns ("portal_mode" for `portal_mode = "usb"   # comment`), or empty.
-std::string KeyOf(const std::string& line) {
-  const size_t start = line.find_first_not_of(" \t");
-  if (start == std::string::npos || line[start] == '#' || line[start] == '[') return {};
-  const size_t eq = line.find('=', start);
-  if (eq == std::string::npos) return {};
-  std::string key = line.substr(start, eq - start);
-  key.erase(key.find_last_not_of(" \t") + 1);
-  return key;
-}
-
 }  // namespace
 
 void SettingsLoader::Start(const Found& game, const std::string& key) {
@@ -373,82 +345,6 @@ std::shared_ptr<GameSettings> SettingsLoader::settings() const {
   if (!shared_) return nullptr;
   std::lock_guard lock(shared_->mutex);
   return shared_->settings;
-}
-
-bool WriteGameSetting(const fs::path& file, const std::string& category, const std::string& name,
-                      const std::string& type, const std::string& value) {
-  if (file.extension() == ".ini") {
-    std::vector<std::string> lines;
-    {
-      std::ifstream in(file);
-      for (std::string line; std::getline(in, line);) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        lines.push_back(line);
-      }
-    }
-    const std::string entry = name + "=" + (type == "bool" ? (value == "true" ? "1" : "0") : value);
-    const auto old = std::find_if(lines.begin(), lines.end(), [&](const std::string& line) { return line.rfind(name + "=", 0) == 0; });
-    if (old != lines.end()) *old = entry; else lines.push_back(entry);
-    std::error_code ec;
-    fs::create_directories(file.parent_path(), ec);
-    std::ofstream out(file, std::ios::trunc);
-    for (const std::string& line : lines) out << line << "\n";
-    return bool(out);
-  }
-  std::string toml_value = value;
-  if (type == "string") {
-    toml_value = "\"";
-    for (const char c : value) {
-      if (c == '\\' || c == '"') toml_value += '\\';
-      toml_value += c;
-    }
-    toml_value += "\"";
-  }
-  std::vector<std::string> lines;
-  {
-    std::ifstream in(file, std::ios::binary);
-    std::string line;
-    while (std::getline(in, line)) lines.push_back(line);
-  }
-  const bool crlf = !lines.empty() && !lines[0].empty() && lines[0].back() == '\r';
-  for (std::string& line : lines) {
-    if (!line.empty() && line.back() == '\r') line.pop_back();
-  }
-  const std::string entry = name + " = " + toml_value;
-  bool done = false;
-  for (std::string& line : lines) {
-    if (KeyOf(line) != name) continue;
-    // The comment after the value stays, in its column if the new value leaves room.
-    const size_t comment = CommentStart(line);
-    std::string replaced = entry;
-    if (comment != std::string::npos) {
-      replaced.append(comment > replaced.size() + 1 ? comment - replaced.size() : 2, ' ');
-      replaced += line.substr(comment);
-    }
-    line = replaced;
-    done = true;
-    break;
-  }
-  if (!done) {
-    const std::string quoted = "[\"" + category + "\"]", bare = "[" + category + "]";
-    for (size_t i = 0; i < lines.size() && !done; ++i) {
-      std::string header = lines[i];
-      header.erase(header.find_last_not_of(" \t") + 1);
-      if (header == quoted || header == bare) {
-        lines.insert(lines.begin() + ptrdiff_t(i) + 1, entry);
-        done = true;
-      }
-    }
-  }
-  if (!done) {
-    if (!lines.empty() && !lines.back().empty()) lines.emplace_back();
-    lines.push_back("[\"" + category + "\"]");
-    lines.push_back(entry);
-  }
-  std::ofstream out(file, std::ios::binary | std::ios::trunc);
-  if (!out) return false;
-  for (const std::string& line : lines) out << line << (crlf ? "\r\n" : "\n");
-  return bool(out);
 }
 
 }  // namespace coreoflight
