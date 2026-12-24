@@ -67,6 +67,7 @@ namespace {
 
 bool g_own_font = false;  // --own_font: the launcher's own font even where Segoe UI is (to see it)
 bool g_test_window = false;  // --test_window: off screen, never active, no controller
+std::string g_test_clipboard;  // --test_clipboard=: what a paste gives then, the PC's own clipboard is left alone
 std::string g_fonts;      // the fonts LoadFont took, for the start line
 #ifdef _WIN32
 bool g_game_running = false;
@@ -121,6 +122,7 @@ constexpr const char* kUsage =
     "  --install_dir=<folder>    where games installed from the launcher go\n"
     "  --offline                 no release check, no download\n"
     "  --test_window             off screen, never in front, no controller (scripted tests, Windows)\n"
+    "  --test_clipboard=<text>   with --test_window: pastes give this, the PC's clipboard is left alone\n"
     "  --coop_addon=<exe>        the co-op add-on from another place (test)\n"
     "  --coop_loopback_net=<n>   two players on one PC (test): the third number of this side's game addresses\n"
     "  --fullscreen              start fullscreen\n"
@@ -178,6 +180,8 @@ ParseResult ParseArgs(const std::vector<std::string>& args, LaunchOptions& opts,
         coreoflight::SetCoopLoopbackNet(std::atoi(std::string(arg.substr(20)).c_str()));
       } else if (arg == "--test_window") {
         g_test_window = true;
+      } else if (arg.starts_with("--test_clipboard=")) {
+        g_test_clipboard = arg.substr(17);
       } else if (arg == "--offline") {
         // No releases, no check, nothing downloaded or installed from GitHub (scripted tests).
         coreoflight::SetOffline(true);
@@ -834,6 +838,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
   io.IniFilename = nullptr;  // nothing to remember between runs
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad | ImGuiConfigFlags_NavEnableKeyboard;
   ImGui_ImplWin32_Init(hwnd);
+  if (g_test_window && !g_test_clipboard.empty()) {
+    ImGuiPlatformIO& clipboard = ImGui::GetPlatformIO();
+    clipboard.Platform_GetClipboardTextFn = [](ImGuiContext*) { return g_test_clipboard.c_str(); };
+    clipboard.Platform_SetClipboardTextFn = [](ImGuiContext*, const char*) {};
+  }
   ImGui_ImplDX11_Init(g_device, g_context);
   ImFont* regular = LoadFont(io, L"segoeui.ttf", L"NotoSans-Regular.ttf");
   ImFont* bold = LoadFont(io, L"segoeuib.ttf", L"NotoSans-Bold.ttf");

@@ -48,8 +48,10 @@ by itself. More looks better in fast scenes, but needs that much upload.
 
 ## If it doesn't work
 
-- **No connection:** some networks (mobile internet, some providers, some company or school networks) don't allow a
-  direct connection. Try the other person as the host first.
+- **No connection:** update Core of Light on both PCs first and make new codes. The launcher says above the seats what is
+  in the way and what the two of you can do. Two strict routers (often with mobile internet, some providers, company or
+  school networks) allow no direct connection: turn on UPnP in one of them, or both join the same free VPN and make new
+  codes. Radmin VPN worked for one player.
 - **The friend's controller does nothing:** before 0.8.0-beta.2 only Xbox-style controllers worked for a friend. Now
   PlayStation and Switch controllers work too, without DS4Windows. With several connected, the one you press a button
   on counts. The launcher says *No controller found* when it sees none.

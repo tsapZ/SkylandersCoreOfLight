@@ -48,6 +48,21 @@ int main() {
   Is("OTHER OTHER LIVE fps=12", "");
   Is("OTHER ", "");
 
+  // The two PCs' networks (NET): whole, and never an address, a name or a path in them.
+  for (const char* line : {"NET nat=strict stun=yes map=second_router ipv6=no vpn=no",
+                           "NET friend nat=normal stun=yes mapped=yes ipv6=yes", "NET help guesses=yes doors=no",
+                           "NET code=outdated", "NET map=refused",
+                           "NET tried host=2 srflx=2 prflx=0 v6=1 answered=0 heard=0 why=both_strict"}) {
+    Is(line, line);
+  }
+  Is("NET nat=203.0.113.9 map=upnp host=203 x=1 port=50000 why=Maxmustermann", "NET map=upnp host=203");
+  Is("NET friend nat=normal stun=203.0.113.9:50000 mapped=[2001:db8::17]:65167 ipv6=2001:db8::17", "NET friend nat=normal");
+  Is("NET tried host=192.0.2.17 srflx=12345 why=C:\\Users\\Maxmustermann\\x.txt", "NET tried");
+  Is("NET Maxmustermann", "");
+  Is("NET 203.0.113.9:50000", "");
+  Is("NET", "");
+  Is("OTHER NET nat=203.0.113.9 map=upnp", "OTHER NET map=upnp");
+
   // What never goes along.
   Is("CONNECTED 16 host:192.0.2.17:65167 srflx:203.0.113.9:50000", "CONNECTED host srflx");
   Is("CONNECTED 16 prflx:[2001:db8::17]:65167 relay:203.0.113.9:50000", "CONNECTED prflx relay");

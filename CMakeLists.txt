@@ -282,6 +282,11 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_coop_report_test PRIVATE src)
   target_compile_features(coreoflight_coop_report_test PRIVATE cxx_std_20)
   add_test(NAME coop_report COMMAND coreoflight_coop_report_test)
+  # Why two players' PCs don't find each other (coop_reason.h), from the add-on's NET lines.
+  add_executable(coreoflight_coop_reason_test tests/coop_reason_test.cpp)
+  target_include_directories(coreoflight_coop_reason_test PRIVATE src)
+  target_compile_features(coreoflight_coop_reason_test PRIVATE cxx_std_20)
+  add_test(NAME coop_reason COMMAND coreoflight_coop_reason_test)
 
   add_executable(coreoflight_exit_code_text_test tests/exit_code_text_test.cpp)
   target_include_directories(coreoflight_exit_code_text_test PRIVATE src)

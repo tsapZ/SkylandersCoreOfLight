@@ -84,6 +84,36 @@ inline std::string CoopReportLine(std::string_view line) {
     return out.empty() ? out : std::string(tag) + out;
   }
 
+  // What kind of network this PC and the friend's are behind and what was tried (net/connect_help.h): known words and small
+  // numbers, the add-on puts no address in them.
+  if (tag == "NET") {
+    static constexpr std::string_view kNetKeys[] = {"nat", "stun", "map", "ipv6", "vpn", "mapped", "guesses", "doors", "code",
+                                                    "host", "srflx", "prflx", "v6", "answered", "heard", "why"};
+    static constexpr std::string_view kNetWords[] = {
+        "yes", "no", "none", "normal", "strict", "unknown", "pcp", "natpmp", "upnp", "refused", "second_router", "late",
+        "outdated", "code_outdated", "own_blocked", "friend_blocked", "own_vpn", "both_strict", "own_strict", "friend_strict",
+        "no_answer"};
+    std::string out = "NET";
+    size_t at = 0;
+    while (at < rest.size()) {
+      size_t end = rest.find(' ', at);
+      if (end == std::string_view::npos) end = rest.size();
+      const std::string_view word = rest.substr(at, end - at);
+      const size_t eq = word.find('=');
+      const std::string_view value = eq == std::string_view::npos ? std::string_view{} : word.substr(eq + 1);
+      const bool number = !value.empty() && value.size() <= 4 && value.find_first_not_of("0123456789") == std::string_view::npos;
+      if (at == 0 && (word == "friend" || word == "help" || word == "tried")) {
+        out += " " + std::string(word);
+      } else if (eq != std::string_view::npos &&
+                 std::find(std::begin(kNetKeys), std::end(kNetKeys), word.substr(0, eq)) != std::end(kNetKeys) &&
+                 (number || std::find(std::begin(kNetWords), std::end(kNetWords), value) != std::end(kNetWords))) {
+        out += " " + std::string(word);
+      }
+      at = end + 1;
+    }
+    return out == "NET" ? std::string() : out;
+  }
+
   if (tag == "PICTURE") {  // "PICTURE 1920x1080 in 1920x1088"
     const std::string_view size = rest.substr(0, rest.find(' '));
     return CoopReportNumber(size) ? "PICTURE " + std::string(size) : std::string();
