@@ -20,8 +20,13 @@ inline constexpr WhatsNewLine kWhatsNew[] = {
      "Launcher-Einstellungen: Auflösung, Bildrate und VSync für alle Spiele auf einer Seite."},
     {"Play together: a guest with a PlayStation controller opens the portal menu with the touchpad.",
      "Zusammen spielen: Gäste mit PlayStation-Controller öffnen das Portal-Menü mit dem Touchpad."},
+#ifdef _WIN32
     {"Figures: mark a whole group \"I own it\" in one go. Messages have the new look.",
      "Figuren: eine ganze Gruppe auf einmal als „Hab ich“ markieren. Meldungen im neuen Look."},
+#else  // beta.6 and older took no typed name on Linux
+    {"Figures: mark a whole group \"I own it\" in one go. Profile names can be typed on the keyboard.",
+     "Figuren: eine ganze Gruppe auf einmal als „Hab ich“ markieren. Profilnamen lassen sich mit der Tastatur tippen."},
+#endif
 };
 
 }  // namespace coreoflight

@@ -800,18 +800,24 @@ void SettingsScreen::Draw(float width, float height) {
     if (!note_lines_.empty()) {
       const float line_size = 18 * u, wrap = pw - 64 * u;
       const float help_bottom = values_y;
+      // As many lines as there is room for, the first ones matter most.
+      const float room = bottom - 54 * u - help_bottom;
       float note_h = 34 * u;
+      size_t shown_lines = 0;
       for (const auto& [en, de] : note_lines_) {
-        note_h += regular_->CalcTextSizeA(line_size, FLT_MAX, wrap, (german_ ? de : en).c_str()).y + 8 * u;
+        const float h = regular_->CalcTextSizeA(line_size, FLT_MAX, wrap, (german_ ? de : en).c_str()).y + 8 * u;
+        if (note_h + h >= room) break;
+        note_h += h;
+        ++shown_lines;
       }
       float ny = bottom - 30 * u - note_h;
-      if (ny > help_bottom + 24 * u) {
+      if (shown_lines > 0) {
         dl->AddLine({px + 20 * u, ny - 14 * u}, {px + pw - 20 * u, ny - 14 * u}, kEdge, 1.5f * u);
         Text(dl, bold_, 20 * u, {px + 20 * u, ny}, kGold, german_ ? note_title_.second : note_title_.first,
              pw - 40 * u);
         ny += 34 * u;
-        for (const auto& [en, de] : note_lines_) {
-          const std::string& line = german_ ? de : en;
+        for (size_t i = 0; i < shown_lines; ++i) {
+          const std::string& line = german_ ? note_lines_[i].second : note_lines_[i].first;
           dl->AddCircleFilled({px + 28 * u, ny + line_size * 0.55f}, 3 * u, kGold);
           Text(dl, regular_, line_size, {px + 40 * u, ny}, kDim, line, wrap);
           ny += regular_->CalcTextSizeA(line_size, FLT_MAX, wrap, line.c_str()).y + 8 * u;
