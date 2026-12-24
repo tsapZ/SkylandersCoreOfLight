@@ -225,7 +225,13 @@ void ReadNext() {
   slot.reading = std::make_shared<Reading>();
   std::thread([reading = slot.reading, disc = g_discs[size_t(next)], read = g_read] {
     const auto start = std::chrono::steady_clock::now();
-    skylanders::GameFonts fonts = read ? read(disc.key, disc.rom) : ReadGameFonts(disc.key, disc.rom);
+    skylanders::GameFonts fonts;
+    try {
+      fonts = read ? read(disc.key, disc.rom) : ReadGameFonts(disc.key, disc.rom);
+    } catch (...) {
+      // A damaged file can ask for more memory than there is; out of a thread that would end the launcher, at every start.
+      fonts = {};
+    }
     const std::lock_guard lock(reading->mutex);
     reading->fonts = std::move(fonts);
     reading->ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();

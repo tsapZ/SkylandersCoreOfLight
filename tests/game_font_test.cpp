@@ -13,6 +13,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <mutex>
+#include <new>
 #include <set>
 #include <string>
 #include <thread>
@@ -82,6 +83,9 @@ skylanders::GameFonts ReadNothing(std::string_view key, const fs::path&) {
   g_read_keys.emplace_back(key);
   return {};
 }
+
+// As a damaged archive that says it holds more than fits into memory.
+skylanders::GameFonts ReadTooMuch(std::string_view, const fs::path&) { throw std::bad_alloc(); }
 
 // Frames until every font asked for is there. `page`: the game whose page is drawn in them, -1 for the start screen alone.
 void Frames(const char* setting, int last, int page = kEveryGame) {
@@ -271,6 +275,10 @@ int main(int argc, char** argv) {
     Check(FontFor(bold, words) == bold && OnPage(3, bold, words) == bold && RowFont(regular, words) == regular, "a damaged file");
   }
   Check(g_lines.size() == 1 && g_lines.front().find("disc") == std::string::npos, "one line, no path");
+  SetGameFonts(Discs({}), regular, bold, Log, ReadTooMuch);
+  SetGameFonts(Discs({3}), regular, bold, Log, ReadTooMuch);
+  Frames("auto", 3, 3);
+  Check(FontFor(bold, words) == bold && OnPage(3, bold, words) == bold, "a file that can't be read into memory");
   SetGameFonts(Discs({3}), regular, bold, Log, Read);  // its disc was read in again
   Frames("auto", 3);
   Check(FontFor(bold, words) != bold, "and there once the file is");
