@@ -555,7 +555,7 @@ void DrawQuietRow(ImDrawList* dl, ImVec2 a, ImVec2 b) {
 }
 
 void DrawPageTitle(ImDrawList* dl, ImFont* bold, ImFont* regular, float u, const std::string& title, const std::string& sub) {
-  if (!GameHeadingFont()) bold = UsualFont(bold);  // for a title with characters the heading letters lack
+  bold = UsualFont(bold);  // for a title with characters the heading letters lack
   const float size = 32 * u, x = 48 * u, y = 22 * u;
   float high = 30 * u, wide = HeadingWidth(high, title);
   if (const float room = ImGui::GetIO().DisplaySize.x * 0.6f; wide > room) {  // a long file or level name

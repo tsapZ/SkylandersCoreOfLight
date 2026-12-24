@@ -89,7 +89,7 @@ HubSettings LoadHubSettings() {
   s.games_dir = Unescaped(get("games_dir"));
   s.old_data_kept = IsOn(get("old_data_kept"), s.old_data_kept);
   s.ds3_folder = Unescaped(get("ds3_folder"));
-  s.game_font = get("game_font");
+  s.game_font = IsOn(get("game_font"), s.game_font);
   s.coop_show_me = IsOn(get("coop_show_me"), s.coop_show_me);
   if (const std::string v = get("coop_mbit"); !v.empty() && std::all_of(v.begin(), v.end(), ::isdigit) && v.size() < 4) {
     s.coop_mbit = std::clamp(std::stoi(v), 0, 40);

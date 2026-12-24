@@ -14,6 +14,7 @@
 #include "game_font_files.h"
 #include "hub_log.h"
 #include "imgui_internal.h"
+#include "name_font.h"
 
 namespace coreoflight {
 namespace {
@@ -47,7 +48,7 @@ struct Source {
 std::map<std::string, Source> g_sources;  // by ImFontConfig::Name: AddFont wants FontLoaderData empty
 std::map<ImFont*, std::filesystem::path> g_files;
 std::map<ImFont*, ImFont*> g_usual;  // a game's font -> the one it stands for
-ImFont *g_heading = nullptr, *g_row = nullptr;
+ImFont* g_row = nullptr;
 
 const Source& SourceOf(const ImFontConfig* src) { return *static_cast<const Source*>(src->FontLoaderData); }
 
@@ -183,30 +184,14 @@ ImFont* AddGameFont(const std::shared_ptr<const GameFont>& game, const char* nam
     merge.Flags |= ImFontFlags_NoLoadError;
     const std::u8string u8 = file.u8string();
     atlas->AddFontFromFileTTF(reinterpret_cast<const char*>(u8.c_str()), kReferenceSize, &merge);
-#ifdef _WIN32
-    // Segoe UI has no Japanese: Windows' own font for it comes last, for profile names. It lies next to Segoe UI.
-    const std::filesystem::path japanese = file.parent_path() / (bold ? "YuGothB.ttc" : "YuGothM.ttc");
-    if (std::error_code ec; std::filesystem::exists(japanese, ec)) {
-      const std::u8string japanese8 = japanese.u8string();
-      atlas->AddFontFromFileTTF(reinterpret_cast<const char*>(japanese8.c_str()), kReferenceSize, &merge);
-    }
-#endif
   }
+  AddNameFallback(font, bold, SystemFontFolders(), HubLog);
   return font;
 }
 
 }  // namespace
 
-GameFontUse GameFontUseOf(const std::string& setting) {
-  return setting == "headings" ? GameFontUse::kHeadings
-         : setting == "names"  ? GameFontUse::kNames
-         : setting == "all"    ? GameFontUse::kAll
-                               : GameFontUse::kOff;
-}
-
 void RememberFontFile(ImFont* font, const std::filesystem::path& file) { g_files[font] = file; }
-
-ImFont* GameHeadingFont() { return g_heading; }
 
 ImFont* RowFont(ImFont* regular) { return g_row ? g_row : regular; }
 
@@ -215,8 +200,8 @@ ImFont* UsualFont(ImFont* font) {
   return it == g_usual.end() ? font : it->second;
 }
 
-bool UseGameFont(GameFontUse use, const std::vector<Found>& games, ImFont*& regular, ImFont*& bold) {
-  if (use == GameFontUse::kOff || !g_usual.empty()) return false;
+bool UseGameFont(const std::vector<Found>& games, ImFont* regular, ImFont*& bold) {
+  if (g_row) return false;
   const auto start = std::chrono::steady_clock::now();
   for (const std::string_view key : kBestFirst) {
     for (size_t i = 0; i < games.size() && i < AllGames().size(); ++i) {
@@ -227,21 +212,14 @@ bool UseGameFont(GameFontUse use, const std::vector<Found>& games, ImFont*& regu
         continue;
       }
       ImFont* title = AddGameFont(fonts.title, "game font, bold", bold, true);
-      ImFont* body = use != GameFontUse::kHeadings ? AddGameFont(fonts.body, "game font", regular, false) : regular;
+      ImFont* body = AddGameFont(fonts.body, "game font", regular, false);
       if (!title || !body) return false;
       g_usual[title] = bold;
-      if (body != regular) g_usual[body] = regular;
+      g_usual[body] = regular;
       bold = title;
-      if (use == GameFontUse::kNames) {
-        g_row = body;
-      } else {
-        g_heading = title;
-        regular = body;
-      }
-      ImGui::GetIO().FontDefault = regular;
+      g_row = body;
       const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
-      HubLog("fonts: " + std::string(key) + "'s for " + (use == GameFontUse::kAll ? "all text, in " : use == GameFontUse::kNames ? "names and buttons, in " : "the bold text, in ") +
-             std::to_string(took.count()) + " ms");
+      HubLog("fonts: " + std::string(key) + "'s for names and buttons, in " + std::to_string(took.count()) + " ms");
       return true;
     }
   }
