@@ -65,9 +65,10 @@ const std::vector<Row>& Rows() {
             "Starts the games in fullscreen or in a window.", "Startet die Spiele im Vollbild oder im Fenster."),
        "true"},
       {Make("resolution", "Graphics", "string", "Window size", "Fenstergr\xC3\xB6\xC3\x9F" "e",
-            "How big a game's window is outside fullscreen. Wider than 16:9 (ultrawide) shows more to the sides.",
-            "Wie gro\xC3\x9F das Fenster eines Spiels au\xC3\x9F" "erhalb des Vollbilds ist. Breiter als 16:9 (Ultrawide) zeigt an den "
-            "Seiten mehr.",
+            "The window's size outside fullscreen, and the picture size the game works with.\n"
+            "Wider than 16:9 (ultrawide): shows more to the sides.",
+            "Die Gr\xC3\xB6\xC3\x9F" "e des Fensters au\xC3\x9F" "erhalb des Vollbilds, zugleich die Bildgr\xC3\xB6\xC3\x9F" "e, mit der "
+            "das Spiel arbeitet.\nBreiter als 16:9 (Ultrawide): zeigt an den Seiten mehr.",
             {{"", "Automatic", "Automatisch"},
              {"1280x720", "1280x720", "1280x720"},
              {"1920x1080", "1920x1080", "1920x1080"},
