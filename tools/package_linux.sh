@@ -107,6 +107,69 @@ mkdir -p "$stage/licenses"
 cp "$repo/thirdparty/imgui/LICENSE.txt" "$stage/licenses/imgui.txt"
 cp "$repo/thirdparty/zstd/LICENSE" "$stage/licenses/zstd.txt"
 cp "$repo/thirdparty/zarchive/LICENSE" "$stage/licenses/zarchive.txt"
+
+# The online co-op add-on (Play together > Join a friend), only when it is asked for: COREOFLIGHT_COOP=<its checkout>, built
+# there with its tools/build_linux.sh into out/linux (COREOFLIGHT_COOP_BUILD: another build folder). One program, nothing
+# beside it: the video decoder is the player's own system's. Without it the launcher simply has no Play together.
+# COREOFLIGHT_COOP_COMMITS="<libdatachannel's> <libjuice's>" when that checkout is a copy without git.
+if [ -n "${COREOFLIGHT_COOP:-}" ]; then
+  coop="$COREOFLIGHT_COOP"
+  coop_build="${COREOFLIGHT_COOP_BUILD:-$coop/out/linux}"
+  coop_bin="$coop_build/skylanders_coop"
+  if [ ! -x "$coop_bin" ]; then
+    echo "$coop_bin is missing: build the co-op add-on first (its tools/build_linux.sh)" >&2
+    exit 1
+  fi
+  mkdir -p "$stage/coop"
+  cp "$coop_bin" "$stage/coop/skylanders_coop"
+  chmod 0755 "$stage/coop/skylanders_coop"
+  if [ -n "${COREOFLIGHT_ARCH:-}" ] && command -v llvm-strip-19 >/dev/null 2>&1; then
+    llvm-strip-19 --strip-unneeded "$stage/coop/skylanders_coop"
+  elif command -v strip >/dev/null 2>&1; then
+    strip --strip-unneeded "$stage/coop/skylanders_coop"
+  fi
+  if list_deps "$stage/coop/skylanders_coop" | grep -E "not found|libav|libva|libSDL"; then
+    echo "the co-op add-on needs a library the package doesn't carry (above)" >&2
+    exit 1
+  fi
+  # The notices of the libraries in it, and where the source of the two MPL 2.0 ones is. The add-on builds a changed copy
+  # of one libjuice file (its cmake/PatientIce.cmake): that file comes along, as the licence asks.
+  dc="$coop/thirdparty/libdatachannel"
+  cp "$dc/LICENSE" "$stage/licenses/libdatachannel.txt"
+  cp "$dc/deps/libjuice/LICENSE" "$stage/licenses/libjuice.txt"
+  cp "$dc/deps/libsrtp/LICENSE" "$stage/licenses/libsrtp.txt"
+  cp "$dc/deps/plog/LICENSE" "$stage/licenses/plog.txt"
+  cp "$dc/deps/usrsctp/LICENSE.md" "$stage/licenses/usrsctp.txt"
+  cp "$coop/thirdparty/mbedtls/LICENSE" "$stage/licenses/mbedtls.txt"
+  cp "$coop/thirdparty/opus/COPYING" "$stage/licenses/opus.txt"
+  cp "$coop/thirdparty/sdl3/LICENSE.txt" "$stage/licenses/sdl3.txt"
+  juice="$coop_build/patient_ice/agent.c"
+  if [ ! -f "$juice" ] || [ "$juice" -nt "$coop_bin" ]; then
+    echo "$juice is missing or newer than the add-on: build the co-op add-on first (its tools/build_linux.sh)" >&2
+    exit 1
+  fi
+  cp "$juice" "$stage/licenses/libjuice-agent.c"
+  sources="$stage/licenses/coop-sources.txt"
+  echo "The online co-op program (coop/skylanders_coop) uses these two libraries. Their source code is below. One file of libjuice, src/agent.c, is changed to leave more time for the reply code; the changed file is libjuice-agent.c next to this text, under the Mozilla Public License 2.0 like the original." > "$sources"
+  commits="${COREOFLIGHT_COOP_COMMITS:-}"
+  if [ -z "$commits" ]; then
+    for folder in "$dc" "$dc/deps/libjuice"; do
+      if [ -n "$(git -C "$folder" status --porcelain)" ]; then
+        echo "$folder has local changes: MPL asks to publish them" >&2
+        exit 1
+      fi
+      commits="$commits $(git -C "$folder" rev-parse HEAD)"
+    done
+  fi
+  read -r commit_dc commit_juice <<< "$commits"
+  if [[ ! "$commit_dc" =~ ^[0-9a-f]{40}$ || ! "$commit_juice" =~ ^[0-9a-f]{40}$ ]]; then
+    echo "no commits for libdatachannel and libjuice: \"$commits\"" >&2
+    exit 1
+  fi
+  echo "https://github.com/paullouisageneau/libdatachannel/tree/$commit_dc" >> "$sources"
+  echo "https://github.com/paullouisageneau/libjuice/tree/$commit_juice" >> "$sources"
+fi
+
 rules="$repo/thirdparty/skylanders-portal/installer/70-portal-of-power.rules"
 if [ -f "$rules" ]; then
   cp "$rules" "$stage/70-portal-of-power.rules"
