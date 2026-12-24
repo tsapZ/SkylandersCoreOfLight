@@ -219,15 +219,15 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     handheld.cvar = "handheld";
     handheld.en = "Handheld mode";
     handheld.de = "Handheld-Modus";
-    handheld.help_en = "For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens "
-                       "are drawn bigger, and a game set up here starts with resolution scale 1x, easier on the "
-                       "battery. Automatic: on when the screen is small or the chip is a handheld's. A game's "
-                       "settings you've made stay as they are.";
-    handheld.help_de = "F\xC3\xBCr Handheld-PCs (ROG Ally, Legion Go, Steam Deck mit Windows): Die Bildschirme "
-                       "von Core of Light werden gr\xC3\xB6\xC3\x9F" "er gezeichnet, und ein hier eingerichtetes Spiel "
-                       "startet mit Aufl\xC3\xB6sungsskala 1x, das schont den Akku. Automatisch: an, wenn der "
-                       "Bildschirm klein ist oder der Chip einer f\xC3\xBCr Handhelds ist. Deine Einstellungen "
-                       "eines Spiels bleiben, wie sie sind.";
+    handheld.help_en = "For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are "
+                       "drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. "
+                       "Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've "
+                       "made stay as they are.";
+    handheld.help_de = "F\xC3\xBCr Handheld-PCs (ROG Ally, Legion Go, Steam Deck mit Windows): Die Bildschirme von "
+                       "Core of Light werden gr\xC3\xB6\xC3\x9F" "er gezeichnet, und ein hier eingerichtetes Spiel "
+                       "startet mit der Aufl\xC3\xB6sung 1x, das schont den Akku. Automatisch: an, wenn der "
+                       "Bildschirm klein ist oder der Chip einer f\xC3\xBCr Handhelds ist. Deine Einstellungen eines "
+                       "Spiels bleiben, wie sie sind.";
     handheld.type = "string";
     handheld.category = kCategory;
     handheld.value = settings.handheld;
@@ -238,9 +238,9 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                                  "The launcher fills the screen and starts that way, for the TV or a handheld. F11 or "
                                  "Alt+Enter switch it too; --fullscreen on its command line (Steam's launch options) "
                                  "starts it in fullscreen whatever this says.",
-                                 "Core of Light f\xC3\xBCllt den Bildschirm und startet auch so, f\xC3\xBCr den Fernseher "
-                                 "oder einen Handheld. F11 oder Alt+Enter schalten auch um; --fullscreen in seiner "
-                                 "Befehlszeile (Steams Startoptionen) startet ihn immer im Vollbild.",
+                                 "Core of Light f\xC3\xBCllt den Bildschirm und startet auch so, f\xC3\xBCr den "
+                                 "Fernseher oder einen Handheld. F11 oder Alt+Enter schalten auch um; --fullscreen "
+                                 "in der Befehlszeile (Steams Startoptionen) startet es immer im Vollbild.",
                                  settings.fullscreen));
   data_page.settings.push_back(Switch(
       "auto_backup", "Back up saves", "Spielst\xC3\xA4nde sichern",

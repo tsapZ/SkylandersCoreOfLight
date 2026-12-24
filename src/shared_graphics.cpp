@@ -31,38 +31,73 @@ GameSetting Make(const char* cvar, const char* category, const char* type, const
 // The names, values and categories are the games' own (each game's settings_pages.cpp and the SDK's settings).
 const std::vector<Row>& Rows() {
   static const std::vector<Row> rows = {
-      {Make("resolution_scale", "Graphics", "int", "Internal resolution", "Interne Aufl\xC3\xB6sung",
-            "How finely the games draw their 3D picture.\n2x: right for a 1440p screen.\n3x: right for a 4K screen.\n\n"
-            "Higher is sharper, but each step roughly halves the frame rate.",
-            "Wie fein die Spiele ihr 3D-Bild zeichnen.\n2x: passt zu einem 1440p-Bildschirm.\n3x: passt zu einem "
-            "4K-Bildschirm.\n\nH\xC3\xB6her ist sch\xC3\xA4rfer, aber jede Stufe halbiert ungef\xC3\xA4hr die Bildrate.",
+      {Make("resolution_scale", "Graphics", "int", "Resolution", "Aufl\xC3\xB6sung",
+            "How finely the games draw their picture. 1x is close to the console.\n"
+            "2x: sharp on screens up to 1440p.\n"
+            "3x: for 4K screens.\n"
+            "\n"
+            "Higher is sharper but slower: each step roughly halves the frame rate.",
+            "Wie fein die Spiele ihr Bild zeichnen. 1x ist fast wie auf der Konsole.\n"
+            "2x: scharf auf Bildschirmen bis 1440p.\n"
+            "3x: f\xC3\xBCr 4K-Bildschirme.\n"
+            "\n"
+            "H\xC3\xB6her ist sch\xC3\xA4rfer, aber langsamer: Jede Stufe halbiert ungef\xC3\xA4hr die Bildrate.",
             {{"1", "1x (720p)", "1x (720p)"},
              {"2", "2x (1440p)", "2x (1440p)"},
              {"3", "3x (4K)", "3x (4K)"},
              {"4", "4x", "4x"}}),
        "1"},
-      {Make("present_effect", "UI/Presenter", "string", "Sharpening", "Sch\xC3\xA4rfe",
-            "How the finished picture is fitted to your screen.\nSoft: no sharpening.\nSharpened: best when the internal "
-            "resolution fits your screen.\nAutomatic: sharpened as well, and enlarged with FSR when the screen is bigger.",
-            "Wie das fertige Bild auf deinen Bildschirm kommt.\nWeich: ohne Sch\xC3\xA4rfen.\nGesch\xC3\xA4rft: am besten, wenn die "
-            "interne Aufl\xC3\xB6sung zum Bildschirm passt.\nAutomatisch: auch gesch\xC3\xA4rft, und mit FSR vergr\xC3\xB6\xC3\x9F" "ert, wenn der "
-            "Bildschirm gr\xC3\xB6\xC3\x9F" "er ist.",
-            {{"bilinear", "Soft", "Weich"},
-             {"cas", "Sharpened (CAS)", "Gesch\xC3\xA4rft (CAS)"},
-             {"fsr", "Automatic (FSR 1 when enlarging)", "Automatisch (FSR 1 beim Vergr\xC3\xB6\xC3\x9F" "ern)"}}),
+      {Make("present_effect", "UI/Presenter", "string", "Sharpening", "Nachsch\xC3\xA4rfen",
+            "Makes the finished picture crisper.\n"
+            "Off: a softer picture.\n"
+            "On: sharper.\n"
+            "Automatic (recommended): sharper too, and better than On when your screen is larger than the picture.\n"
+            "\n"
+            "Costs almost nothing. The methods behind it are called CAS and FSR.",
+            "Macht das fertige Bild knackiger.\n"
+            "Aus: ein weicheres Bild.\n"
+            "An: sch\xC3\xA4rfer.\n"
+            "Automatisch (empfohlen): auch sch\xC3\xA4rfer, und besser als An, wenn dein Bildschirm "
+            "gr\xC3\xB6\xC3\x9F" "er ist als das Bild.\n"
+            "\n"
+            "Kostet fast nichts. Die Verfahren dahinter hei\xC3\x9F" "en CAS und FSR.",
+            {{"bilinear", "Off", "Aus"},
+             {"cas", "On", "An"},
+             {"fsr", "Automatic", "Automatisch"}}),
        "fsr"},
-      {Make("present_cas_additional_sharpness", "UI/Presenter", "float", "Sharpening strength", "Sch\xC3\xA4rfe-St\xC3\xA4rke",
-            "How strongly \"Sharpened (CAS)\" sharpens. Maximum can look grainy.",
-            "Wie stark \xE2\x80\x9EGesch\xC3\xA4rft (CAS)\xE2\x80\x9C sch\xC3\xA4rft. Maximal kann k\xC3\xB6rnig wirken.",
-            {{"0", "Normal", "Normal"}, {"0.5", "More", "Mehr"}, {"1", "Maximum", "Maximal"}}),
+      {Make("present_cas_additional_sharpness", "UI/Presenter", "float", "Sharpening strength", "Sch\xC3\xA4rfegrad",
+            "How strongly \"Sharpening\" works.\n"
+            "Normal: gentle.\n"
+            "High: shows more fine detail.\n"
+            "Maximum: can look grainy.\n"
+            "\n"
+            "Changes nothing while \"Sharpening\" is off, or while its Automatic enlarges the picture.",
+            "Wie stark \xE2\x80\x9ENachsch\xC3\xA4rfen\xE2\x80\x9C wirkt.\n"
+            "Normal: sanft.\n"
+            "Hoch: zeigt mehr feine Details.\n"
+            "Maximal: kann k\xC3\xB6rnig wirken.\n"
+            "\n"
+            "\xC3\x84ndert nichts, solange \xE2\x80\x9ENachsch\xC3\xA4rfen\xE2\x80\x9C aus ist oder dort Automatisch "
+            "das Bild vergr\xC3\xB6\xC3\x9F" "ert.",
+            {{"0", "Normal", "Normal"}, {"0.5", "High", "Hoch"}, {"1", "Maximum", "Maximal"}}),
        "0"},
-      {Make("anisotropic_override", "GPU", "int", "Texture filtering", "Texturfilter",
-            "Keeps floors and walls sharp into the distance. 16x is recommended and costs almost nothing.",
-            "H\xC3\xA4lt B\xC3\xB6" "den und W\xC3\xA4nde bis in die Ferne scharf. 16x ist empfohlen und kostet fast nichts.",
+      {Make("anisotropic_override", "GPU", "int", "Distance sharpness", "Sch\xC3\xA4rfe in der Ferne",
+            "Keeps floors and walls sharp, also far away from you.\n"
+            "Off: they blur in the distance.\n"
+            "16x (recommended): sharp all the way.\n"
+            "\n"
+            "Costs about 1 % of the frame rate. Many games call this texture filtering.",
+            "H\xC3\xA4lt B\xC3\xB6" "den und W\xC3\xA4nde auch weit weg von dir scharf.\n"
+            "Aus: Sie verschwimmen in der Ferne.\n"
+            "16x (empfohlen): scharf bis ganz hinten.\n"
+            "\n"
+            "Kostet etwa 1 % der Bildrate. In vielen Spielen hei\xC3\x9Ft das Texturfilter.",
             {{"0", "Off", "Aus"}, {"3", "4x", "4x"}, {"4", "8x", "8x"}, {"5", "16x", "16x"}}),
        "5"},
       {Make("fullscreen", "UI/Window", "bool", "Fullscreen", "Vollbild",
-            "Starts the games in fullscreen or in a window.", "Startet die Spiele im Vollbild oder im Fenster."),
+            "The games fill the whole screen.\nOff: they run in a window.",
+            "Die Spiele f\xC3\xBCllen den ganzen Bildschirm.\n"
+            "Aus: Sie laufen in einem Fenster."),
        "true"},
       {Make("resolution", "Graphics", "string", "Window size", "Fenstergr\xC3\xB6\xC3\x9F" "e",
             "The window's size outside fullscreen, and the picture size the game works with.\n"
@@ -80,12 +115,17 @@ const std::vector<Row>& Rows() {
              {"5120x1440", "5120x1440 (32:9)", "5120x1440 (32:9)"}}),
        ""},
       {Make("frame_rate_limit", "Graphics", "int", "Frame rate limit", "Bildraten-Limit",
-            "How many frames a second the games draw at most. They were made for 30 and keep their normal speed above it. "
-            "Best: your screen's refresh rate.\n\nGiants goes up to 165. Above that it keeps its own value.",
-            "Wie viele Bilder pro Sekunde die Spiele h\xC3\xB6" "chstens zeichnen. Sie sind f\xC3\xBCr 30 gemacht und laufen auch dar\xC3\xBC" "ber "
-            "normal schnell. Am besten: die Bildwiederholrate deines Bildschirms.\n\nGiants geht bis 165. Dar\xC3\xBC" "ber beh\xC3\xA4lt "
-            "es seinen eigenen Wert.",
-            {{"30", "30 (as on the console)", "30 (wie auf der Konsole)"},
+            "How many pictures a second the games show at most: more looks smoother. They were made for 30 and keep "
+            "their normal speed above that.\n"
+            "Best: as many as your screen can show (60, 144 ...).\n"
+            "\n"
+            "Giants goes up to 165. Above that it keeps its own value.",
+            "Wie viele Bilder pro Sekunde die Spiele h\xC3\xB6" "chstens zeigen: Mehr wirkt fl\xC3\xBCssiger. Sie "
+            "sind f\xC3\xBCr 30 gemacht und laufen auch dar\xC3\xBC" "ber normal schnell.\n"
+            "Am besten: so viele, wie dein Bildschirm zeigen kann (60, 144 ...).\n"
+            "\n"
+            "Giants geht bis 165. Dar\xC3\xBC" "ber beh\xC3\xA4lt es seinen eigenen Wert.",
+            {{"30", "30 (original)", "30 (original)"},
              {"60", "60", "60"},
              {"120", "120", "120"},
              {"144", "144", "144"},
@@ -94,10 +134,13 @@ const std::vector<Row>& Rows() {
              {"240", "240", "240"}}),
        "60"},
       {Make("vsync", "GPU", "bool", "VSync", "VSync",
-            "Waits for the screen before showing a picture.\nOn: the picture never tears.\nOff: reacts a tiny bit faster, "
-            "but may tear. For FreeSync and G-Sync screens.",
-            "Wartet vor jedem Bild auf den Bildschirm.\nAn: Das Bild rei\xC3\x9Ft nie.\nAus: reagiert etwas schneller, kann aber "
-            "rei\xC3\x9F" "en. F\xC3\xBCr Bildschirme mit FreeSync oder G-Sync."),
+            "Keeps the picture from tearing.\n"
+            "On: the picture never splits in two when the camera moves.\n"
+            "Off: reacts a tiny bit faster, but the picture can tear. Good with a FreeSync or G-Sync screen.",
+            "Verhindert, dass das Bild zerrei\xC3\x9Ft.\n"
+            "An: Das Bild teilt sich nie, wenn sich die Kamera bewegt.\n"
+            "Aus: reagiert minimal schneller, aber das Bild kann zerrei\xC3\x9F" "en. Gut mit einem FreeSync- oder "
+            "G-Sync-Bildschirm."),
        "true"},
   };
   return rows;

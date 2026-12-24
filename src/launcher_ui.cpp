@@ -3895,7 +3895,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       saved = true;
     }
     if (saved && settings_game_ < loaders_.size()) loaders_[settings_game_] = SettingsLoader();
-    // "Shader-Cache leeren" (game_settings.cpp): the game's shaders in the data folder, and in its old
+    // "Grafik-Cache leeren" (game_settings.cpp): the game's shaders in the data folder, and in its old
     // folder in Documents for a game from before the move; it builds them again on its next start.
     const std::string game_action = settings_.TakeAction();
     // The launcher's rows about this game (hub_settings.h OneGameRows).
@@ -3953,9 +3953,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
         if (!ec && n != static_cast<uintmax_t>(-1)) removed += n;
       }
       HubLog("shader cache: " + UserDataName(exe) + ", " + std::to_string(removed) + " entries deleted");
-      settings_.ShowMessage(removed ? (german_ ? "Shader-Cache geleert: der n\xC3\xA4" "chste Start baut ihn neu"
-                                               : "Shader cache emptied: the next start builds it again")
-                                    : (german_ ? "Der Shader-Cache ist schon leer" : "The shader cache is empty already"));
+      settings_.ShowMessage(removed ? (german_ ? "Grafik-Cache geleert: der n\xC3\xA4" "chste Start baut ihn neu"
+                                               : "Graphics cache cleared: the next start builds it again")
+                                    : (german_ ? "Der Grafik-Cache ist schon leer" : "The graphics cache is empty already"));
     }
     return true;
   }
