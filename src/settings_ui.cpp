@@ -886,7 +886,7 @@ void SettingsScreen::Draw(float width, float height) {
   }
   if (!message_.empty() && ImGui::GetTime() < message_until_) {
     // Higher than on the other pages: two lines still end above the tabs instead of cutting through their names.
-    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 6 * u}, true, std::min(560 * u, width - 80 * u), u,
+    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 3 * u}, true, std::min(560 * u, width - 80 * u), u,
                message_kind_, message_);
   }
   // The file these rows are saved in; the page for all games writes the games' own files, so there it would mislead.
