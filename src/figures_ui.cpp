@@ -268,11 +268,9 @@ void FiguresScreen::Configure(bool only_mine, bool marks, bool progress) {
 
 void FiguresScreen::LoadGems() {
   gems_.clear();
-  gem_games_.clear();
   for (size_t i = 0; i < AllGames().size() && i < std::size(kGames); ++i) {
     const SoulGemList list =
         LoadSoulGems(AllGames()[i], ActiveProfile(), games_ && i < games_->size() ? (*games_)[i].exe : fs::path());
-    if (list.known) gem_games_.insert(std::string(kGames[i]));
     for (size_t g = 0; g < list.all.size(); ++g) {
       const sp::SkylanderInfo* info =
           list.all[g].has_toy ? sp::FindSkylander(list.all[g].toy, list.all[g].variant) : nullptr;
@@ -1718,12 +1716,6 @@ void FiguresScreen::Draw(float width, float height) {
            Fit(bold_, 18 * u, line, w - 40 * u));
       Text(dl, regular_, 15 * u, {x + 40 * u, y + 20 * u}, kDim, Fit(regular_, 15 * u, where, w - 40 * u));
       y += 52 * u;
-    } else if (!f.character.empty() && gem_games_.count(f.game)) {
-      // Its game hides none for it (Bash, Zap, Drobot and Boomer in Spyro's Adventure, the sidekicks): say so, or it
-      // looks like a missing one.
-      Text(dl, regular_, 17 * u, {x, y}, kDim,
-           Fit(regular_, 17 * u, german_ ? "Kein Seelenstein zu finden" : "No Soul Gem to find", w));
-      y += 32 * u;
     }
     // A trap: the villain caught in it (skylanders-portal trap_villain.h), as Trap Team shows it.
     if (f.trap) {
