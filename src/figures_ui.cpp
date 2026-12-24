@@ -340,6 +340,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   // of (Light and Dark come only from Trap Team on, Kaos only from Imaginators).
   element_pictures_.clear();
   kind_pictures_.clear();
+  class_pictures_.clear();
   for (const std::string_view game : kGames) {
     for (size_t root = pictures_dirs_.size(); root-- > 0;) {
       const fs::path dir = pictures_dirs_[root] / fs::path(std::u8string(game.begin(), game.end()));
@@ -352,6 +353,10 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
       for (const char* kind : {"swapper", "sensei"}) {
         const fs::path picture = dir / (std::string("kind-") + kind + ".png");
         if (Listed(dir, picture.filename())) kind_pictures_[kind] = picture;
+      }
+      for (const sp::BattleClass& c : sp::kBattleClasses) {
+        const fs::path picture = dir / (std::string("class-") + c.picture + ".png");
+        if (Listed(dir, picture.filename())) class_pictures_[c.number] = picture;
       }
     }
   }
@@ -1169,6 +1174,11 @@ std::vector<const FiguresScreen::Figure*> FiguresScreen::Shown(bool cards) const
   return one;
 }
 
+const sp::BattleClass* FiguresScreen::ClassOf(const Figure& f) {
+  if (f.category != "Creation Crystals") return sp::SenseiBattleClass(f.id);
+  return f.stats && f.stats->battle_class ? sp::FindBattleClass(*f.stats->battle_class) : nullptr;
+}
+
 int FiguresScreen::KindOf(const Figure& f) {
   // By the toy's number, not the category: the never released ones are all under "Unreleased", the chase vehicles
   // under "Chase Variants".
@@ -1509,7 +1519,15 @@ void FiguresScreen::Draw(float width, float height) {
       // bottom right.
       if (IsFavourite(f)) DrawFavouriteStar(dl, {at.x - r * 0.72f, at.y - r * 0.72f}, r * 0.27f, 1.5f * u);
       // What is special about the toy (a Giant, a Swapper ...), at the bottom left, as in the games' portal menu.
-      if (const sp::SkylanderInfo* info = sp::FindSkylander(f.id, f.variant); info && !f.character.empty()) {
+      // Imaginators' own figures show their battle class there instead, once the game has left its symbols; they come
+      // cut out round, so the Senseis' ring fits them.
+      const sp::BattleClass* battle_class = ClassOf(f);
+      const auto class_art = battle_class ? class_pictures_.find(battle_class->number) : class_pictures_.end();
+      const ImTextureID class_symbol = class_art == class_pictures_.end() ? ImTextureID{} : LoadTexture(class_art->second);
+      if (class_symbol) {
+        skylanders::menu_draw::DrawToyKindMark(dl, {at.x - r * 0.72f, at.y + r * 0.72f}, r * 0.31f, sp::ToyKind::kSensei,
+                                               f.owned ? 255 : 170, class_symbol);
+      } else if (const sp::SkylanderInfo* info = sp::FindSkylander(f.id, f.variant); info && !f.character.empty()) {
         const sp::ToyKind kind = sp::ToyKindOf(*info);
         const auto art = kind_pictures_.find(skylanders::menu_draw::ToyKindKey(kind));
         skylanders::menu_draw::DrawToyKindMark(dl, {at.x - r * 0.72f, at.y + r * 0.72f}, r * 0.31f, kind, f.owned ? 255 : 170,
@@ -1744,22 +1762,11 @@ void FiguresScreen::Draw(float width, float height) {
       if (const int path = sp::UpgradePath(s)) {
         row(german_ ? "Pfad" : "Path", path == 1 ? (german_ ? "erster" : "first") : (german_ ? "zweiter" : "second"));
       }
-      if (!s.nickname.empty()) {
-        row(f.category == "Creation Crystals" ? (german_ ? "Imaginator" : "Imaginator")
-                                              : (german_ ? "Spitzname" : "Nickname"),
-            s.nickname);
+      // The name given in the game, unless the title says it already (an Imaginator's card is named after it).
+      if (!s.nickname.empty() && s.nickname != f.name && sp::DisplayName(s.nickname) != f.name) {
+        row(f.category == "Creation Crystals" ? "Imaginator" : german_ ? "Spitzname" : "Nickname", s.nickname);
       }
-      // A creation crystal's battle class, chosen when its Imaginator was made (the game's number,
-      // skylanders-portal FigureStats::creation_class; the names as Imaginators' German text).
-      if (f.category == "Creation Crystals" && s.creation_class) {
-        static constexpr const char* kClassNames[12][2] = {
-            {"Ritter", "Knight"},       {"S\xC3\xA4" "belrassler", "Swashbuckler"}, {"Boxer", "Brawler"},
-            {"W\xC3\xA4" "chter", "Sentinel"}, {nullptr, nullptr}, {"Schnellsch\xC3\xBC" "tze", "Quickshot"},
-            {"Bogenk\xC3\xA4" "mpfer", "Bowslinger"}, {"Panzerbrecher", "Bazooker"}, {"Zauberer", "Sorcerer"},
-            {nullptr, nullptr},         {"Schmetterer", "Smasher"},                 {"Ninja", "Ninja"}};
-        const uint8_t c = *s.creation_class;
-        if (c < 12 && kClassNames[c][0]) row(german_ ? "Klasse" : "Class", kClassNames[c][german_ ? 0 : 1]);
-      }
+      if (const sp::BattleClass* c = ClassOf(f)) row(german_ ? "Klasse" : "Class", german_ ? c->german : c->english);
       if (s.hat) {
         // The hat, as the games name it, with its picture and bonuses.
         auto hat = hats_.find(s.hat);
