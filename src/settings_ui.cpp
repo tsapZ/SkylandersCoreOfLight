@@ -116,10 +116,9 @@ void SettingsScreen::Init(ImFont* regular, ImFont* bold, bool german) {
 }
 
 void SettingsScreen::Open(const std::string& title, SettingsLoader* loader, std::filesystem::path background,
-                          int page, bool full_title) {
+                          int page) {
   open_ = true;
   title_ = title;
-  full_title_ = full_title;
   background_ = std::move(background);
   loader_ = loader;
   edit_.reset();
@@ -491,7 +490,7 @@ void SettingsScreen::Draw(float width, float height) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, background_);
-  DrawPageTitle(dl, bold_, regular_, u, title_, full_title_ ? "" : german_ ? "Einstellungen" : "Settings");
+  DrawPageTitle(dl, bold_, regular_, u, title_);
 
   // While the "save the changes?" question is up (confirm_discard_), only it takes input; while a key row
   // waits for its key (#156), only the key does (Q, Esc or the arrows are keys a player may want).
