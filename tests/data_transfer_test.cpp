@@ -133,6 +133,7 @@ int main() {
   Photo("IMAGINATORS_1_ALBM_07", 'd');
   Photo("IMAGINATORS_0_ALBM_13", 'e');
   Save("IMAGINATORS_OPTIONS", "P");
+  Save("Skylanders - Global Data", "Q");  // Spyro's Adventure's options
   DataTransfer in;
   std::string error;
   CHECK(in.PlanImport(file, {found}, false, error));
@@ -144,6 +145,7 @@ int main() {
   CHECK(Is("IMAGINATORS_0") == 'A' && Is("IMAGINATORS_0_ALBM_00") == 'a' && Is("IMAGINATORS_0_ALBM_13") == 'b');
   CHECK(Is("IMAGINATORS_1") == '-' && Is("IMAGINATORS_1_ALBM_00") == '-' && Is("IMAGINATORS_1_ALBM_07") == '-');
   CHECK(Is("IMAGINATORS_OPTIONS") == 'P');
+  CHECK(Is("Skylanders - Global Data") == 'Q');
   CHECK(!fs::exists(g_profile.root / "Imaginators" / "import-old", ec));
 
   // The save that was replaced comes back from its copy with its photos; the imported one's stay.

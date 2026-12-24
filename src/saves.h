@@ -31,7 +31,7 @@ struct SaveSlot {
   std::filesystem::path folder;  // the save folder
   std::filesystem::path header;  // its content header
   uint64_t written = 0;          // its newest file, as a Windows file time
-  bool options = false;          // the game's options (..._OPTIONS), not a game
+  bool options = false;          // the game's options (IsOptionsFolder), not a game
   int number = 0;                // the slot as the game's screen counts it (SaveFolderNumber), 0 if none
 };
 
@@ -49,6 +49,9 @@ struct SaveCopy {
 // Swap Force SWAPFORCE_1 and _2, Trap Team Save_Slot_1; SuperChargers' code formats the name with '%d' from the
 // save object's index unchanged (0x8299B0xx). `name` may carry more in front ("..._IMAGINATORS_0"). 0 for a photo.
 int SaveFolderNumber(const std::string& name);
+// Whether a save folder holds the game's options, no game: "..._OPTIONS", in Spyro's Adventure "Skylanders - Global Data"
+// (its GLOBAL.DAT is four volumes and a few switches, compared in several players' folders 2026-12-24).
+bool IsOptionsFolder(const std::string& name);
 // Whether a save folder is a photo of an Imaginators slot's album ("IMAGINATORS_0_ALBM_13"), no save.
 bool IsPhotoFolder(const std::string& name);
 // The photos of the slot that are there now, by name.

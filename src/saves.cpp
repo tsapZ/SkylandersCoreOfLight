@@ -120,7 +120,7 @@ SaveSlot SlotOf(const fs::path& folder) {
   s.folder = folder;
   s.name = PathUtf8(folder.filename());
   s.header = folder.parent_path().parent_path() / "Headers" / "00000001" / WithPathSuffix(folder.filename(), ".header");
-  s.options = s.name.size() >= 7 && s.name.compare(s.name.size() - 7, 7, "OPTIONS") == 0;
+  s.options = IsOptionsFolder(s.name);
   s.number = SaveFolderNumber(s.name);
   return s;
 }
@@ -272,6 +272,8 @@ fs::path BackupsDir(const Profile& p, const Game& game, bool update) {
   return SkylandersDir() / "Backups" / (std::string(game.key) + (update ? " update" : "")) /
          (p.id.empty() ? fs::path("main") : Utf8Path(p.id));
 }
+
+bool IsOptionsFolder(const std::string& name) { return name.ends_with("OPTIONS") || name.ends_with("Global Data"); }
 
 bool IsPhotoFolder(const std::string& name) {
   std::string slot, number;

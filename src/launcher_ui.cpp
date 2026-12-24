@@ -2285,11 +2285,12 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
   char text[400];
   std::snprintf(text, sizeof(text),
-                german_ ? "In der Datei: %zu Spielst\xC3\xA4nde. Sie ersetzen deine %zu; deine kommen vorher in die "
-                          "Kopien (RT auf der Karte holt einen zur\xC3\xBC" "ck). Bevor eine deiner Figuren ersetzt "
-                          "wird, fragt der Launcher."
-                        : "In the file: %zu saves. They replace your %zu; yours go into the backups first (RT on the "
-                          "card puts one back). You're asked before any of your figures is replaced.",
+                german_ ? "Spielst\xC3\xA4nde in der Datei: %zu, deine hier: %zu. Deine kommen zuerst in die Kopien (RT auf der "
+                          "Karte holt einen zur\xC3\xBC" "ck), dann ersetzen die aus der Datei sie. Bevor eine deiner "
+                          "Figuren ersetzt wird, fragt der Launcher."
+                        : "Saves in the file: %zu, yours here: %zu. Yours go into the backups first (RT on the card puts "
+                          "one back), then the file's take their place. You're asked before any of your figures is "
+                          "replaced.",
                 data_transfer_.one_game_saves(), data_transfer_.one_game_saves_here());
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text, nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();

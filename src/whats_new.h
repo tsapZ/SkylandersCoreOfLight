@@ -12,21 +12,14 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"New game mode: Nuzlocke. A Skylander that falls is out of the run for good. Update the games for it.",
-     "Neuer Spielmodus: Nuzlocke. Ein Skylander, der fällt, ist für den Durchlauf raus. Dafür die Spiele aktualisieren."},
-    {"Settings with symbols, headings and an example beside each one, under names other games use too.",
-     "Einstellungen mit Symbolen, Überschriften und einem Beispiel daneben, mit Namen, die man aus anderen Spielen kennt."},
-    {"Launcher settings: resolution, frame rate and VSync for all games on one page.",
-     "Launcher-Einstellungen: Auflösung, Bildrate und VSync für alle Spiele auf einer Seite."},
-    {"Play together: a guest with a PlayStation controller opens the portal menu with the touchpad.",
-     "Zusammen spielen: Gäste mit PlayStation-Controller öffnen das Portal-Menü mit dem Touchpad."},
-#ifdef _WIN32
-    {"Figures: mark a whole group \"I own it\" in one go. Messages have the new look.",
-     "Figuren: eine ganze Gruppe auf einmal als „Hab ich“ markieren. Meldungen im neuen Look."},
-#else  // beta.6 and older took no typed name on Linux
-    {"Figures: mark a whole group \"I own it\" in one go. Profile names can be typed on the keyboard.",
-     "Figuren: eine ganze Gruppe auf einmal als „Hab ich“ markieren. Profilnamen lassen sich mit der Tastatur tippen."},
-#endif
+    {"Play together connects more often, and says why when two PCs don't find each other. Both players should update.",
+     "Zusammen spielen klappt öfter und sagt, woran es liegt, wenn sich zwei PCs nicht finden. Beide sollten aktualisieren."},
+    {"Each game's pages use the font from that game. You can choose another one on the page Core of Light.",
+     "Die Seiten jedes Spiels haben die Schrift aus dem Spiel. Auf der Seite Core of Light kannst du eine andere wählen."},
+    {"Your own Imaginators show their battle class with its symbol, and their real level and hat.",
+     "Eigene Imaginators zeigen ihre Kampfklasse mit Symbol, dazu ihr echtes Level und den richtigen Hut."},
+    {"Names in Japanese, Chinese, Korean or Thai are readable. Many messages are in clearer English.",
+     "Namen auf Japanisch, Chinesisch, Koreanisch oder Thai sind lesbar."},
 };
 
 }  // namespace coreoflight

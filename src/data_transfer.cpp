@@ -496,7 +496,9 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
       item.target = settings_target(Utf8(relative), item.game);
     } else if (name.starts_with("Save/") && SafeRelative(name.substr(5), relative) &&
                Utf8(*relative.begin()) == kSaveRoot) {
-      // A one-game file's save file: its place below the game's user data, set once the game is known.
+      // A one-game file's save file: its place below the game's user data, set once the game is known. The game's
+      // options stay the ones of this PC: launchers up to 0.8.0-beta.7 put Spyro's Adventure's into the file.
+      if (IsOptionsFolder(Utf8(relative.parent_path().filename())) || IsOptionsFolder(Utf8(relative.stem()))) continue;
       item.save = true;
       item.target = relative;
     } else if (name.starts_with("Figures/") && SafeRelative(name.substr(8), relative)) {
