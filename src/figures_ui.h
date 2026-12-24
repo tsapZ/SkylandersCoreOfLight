@@ -95,6 +95,7 @@ class FiguresScreen {
     GemState state = GemState::kMissing;
   };
   std::map<std::string, std::vector<Gem>> gems_;
+  std::set<std::string> gem_games_;  // the games whose list of Soul Gems is known
   void LoadGems();
   const std::vector<Found>* games_ = nullptr;  // from Open, kept for the library's own reopening
   bool GemFound(const Figure& f) const;
