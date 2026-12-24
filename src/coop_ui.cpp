@@ -874,10 +874,14 @@ void CoopScreen::Draw(float width, float height) {
   DrawBottomBar(dl, {bar_l, bar_t}, {bar_r, bar_b}, u);
   static HintRowFit hint_row;
   const float hs = hint_row.Size(22 * u);
-  const float hy = bar_t + (bar_b - bar_t - hs * 1.05f) * 0.5f, hx0 = bar_l + 28 * u;
+  // In the middle, as on the start screen, by the row's width in the last frame.
+  static float hint_width = 0;
+  const float hy = bar_t + (bar_b - bar_t - hs * 1.05f) * 0.5f;
+  const float hx0 = std::max(bar_l + 28 * u, (bar_l + bar_r - hint_width) * 0.5f);
   float hx = hx0;
   for (const BarHint& hint : hints) hx = Hint(dl, bold_, hs, {hx, hy}, hint.button, hint.color, hint.label.c_str(), hint.key);
-  hint_row.End(hx0, hx, bar_r - 28 * u);
+  hint_row.End(hx0, hx, hx0 + bar_r - bar_l - 56 * u);
+  hint_width = hx - hx0 - hs;  // without the gap behind the last one
   // A short note (a missing add-on) at the top right, as on every page; on a card being invited it stands on the card.
   if (!message_.empty() && ImGui::GetTime() < message_until_ && !message_on_card_) {
     DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
