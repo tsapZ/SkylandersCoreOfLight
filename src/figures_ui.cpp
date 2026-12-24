@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "game_font.h"
 #include "games.h"
 #include "profiles.h"
 #include "imgui.h"
@@ -1800,7 +1801,7 @@ void FiguresScreen::Draw(float width, float height) {
       if (need() > room) hat_h = 0;
       while (!rows.empty() && need() > room) rows.pop_back();
       for (const Row& r : rows) {
-        Text(dl, regular_, 18 * u, {x, y}, kDim, r.label);
+        Text(dl, RowFont(regular_), 18 * u, {x, y}, kDim, r.label);
         Text(dl, bold_, 18 * u, {x + w - TextWidth(bold_, 18 * u, r.value), y}, kWhite, r.value);
         y += step;
         if (!r.hat || hat_h == 0) continue;
