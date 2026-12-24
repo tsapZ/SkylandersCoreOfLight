@@ -7,7 +7,7 @@
 #include <cstdio>
 
 #include "hints.h"
-#include "imgui_internal.h"  // ImTextCharToUtf8
+#include "imgui_internal.h"  // ImTextCharToUtf8, PlatformImeData
 #include "profile_rules.h"
 
 namespace coreoflight {
@@ -144,6 +144,13 @@ NameEntry::Result NameEntry::Draw(ImDrawList* dl, ImFont* regular, ImFont* bold,
   dl->AddRectFilled(f0, f1, Rgba(8, 14, 40, 235), 12 * u);
   dl->AddRect(f0, f1, Rgba(120, 140, 200), 12 * u, 0, 2 * u);
   Text(dl, bold, 30 * u, {f0.x + 16 * u, f0.y + 10 * u}, kWhite, name_);
+  // SDL sends what is typed only while a text field asks for it, as ImGui's own fields do (this one is drawn by
+  // hand); asked for anew every frame, so it ends with the page. The place is for an input method's window.
+  ImGuiPlatformImeData& ime = ImGui::GetCurrentContext()->PlatformImeData;
+  ime.WantVisible = ime.WantTextInput = true;
+  ime.InputPos = {f0.x + 18 * u + TextWidth(bold, 30 * u, name_.c_str()), f0.y + 10 * u};
+  ime.InputLineHeight = 30 * u;
+  ime.ViewportId = ImGui::GetMainViewport()->ID;
   if (std::fmod(ImGui::GetTime(), 1.0) < 0.6) {  // the caret
     const float cx = f0.x + 18 * u + TextWidth(bold, 30 * u, name_.c_str());
     dl->AddRectFilled({cx, f0.y + 12 * u}, {cx + 3 * u, f1.y - 12 * u}, kGold);

@@ -1185,6 +1185,8 @@ int main(int argc, char* argv[]) {
   if (opts.test_crash) TriggerTestCrash();
 
   SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "0");
+  // The name page has its own keys for a pad: no second keyboard from Steam or Windows over them.
+  SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
   if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
     coreoflight::HubError(std::string("launcher: SDL_Init failed: ") + SDL_GetError());
     return 1;
