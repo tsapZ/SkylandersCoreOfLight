@@ -26,6 +26,7 @@ class AchievementsScreen {
   // Opens on a game (its index in AllGames), read again from the files. `found`: where the games are, kept.
   void Open(size_t game, const std::vector<Found>* found);
   bool is_open() const { return open_; }
+  size_t game() const { return game_; }
   void Draw(float width, float height);
 
  private:

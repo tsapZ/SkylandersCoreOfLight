@@ -1,4 +1,5 @@
 #include "setup_ui.h"
+#include "game_font.h"
 #include "launcher_style.h"
 #include "hints.h"
 
@@ -43,12 +44,12 @@ constexpr uint64_t kInstallBytes = 150ull << 20;
 constexpr uint64_t kSpareBytes = 256ull << 20;
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text,
           float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 // `text` cut with "..." in front so it fits `width` (a long path keeps its end).

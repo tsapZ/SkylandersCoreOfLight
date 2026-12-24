@@ -1,4 +1,5 @@
 #include "achievements_ui.h"
+#include "game_font.h"
 #include "launcher_style.h"
 #include "hints.h"
 
@@ -27,12 +28,12 @@ const ImU32 kGreen = Rgba(120, 200, 90);
 constexpr float kPi = 3.14159265f;
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text,
           float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 // Shortens `text` with "..." to fit `width`.
@@ -162,7 +163,7 @@ void AchievementsScreen::Draw(float width, float height) {
 
   // The games as tabs.
   std::vector<PageTab> tabs;
-  for (const Game& game : AllGames()) tabs.push_back({german_ ? game.name_de : game.name_en, {}});
+  for (const Game& game : AllGames()) tabs.push_back({german_ ? game.name_de : game.name_en, {}, int(tabs.size())});
   if (const int clicked = DrawPageTabs(dl, bold_, {48 * u, 74 * u}, width - 96 * u, 21 * u, tabs, int(game_), "LB", "RB");
       clicked >= 0 && size_t(clicked) != game_ && !info_) {
     game_ = size_t(clicked);
@@ -310,7 +311,7 @@ void AchievementsScreen::DrawInfo(float width, float height, float u) {
   char score[16];
   std::snprintf(score, sizeof(score), "%uG", a.gamerscore);
   const float name_w = tw - TextWidth(bold_, 24 * u, score) - 16 * u;
-  const float name_h = std::max(52 * u, bold_->CalcTextSizeA(32 * u, FLT_MAX, name_w, a.name.c_str()).y + 12 * u);
+  const float name_h = std::max(52 * u, FontFor(bold_, a.name)->CalcTextSizeA(32 * u, FLT_MAX, name_w, a.name.c_str()).y + 12 * u);
   const float about_h = regular_->CalcTextSizeA(21 * u, FLT_MAX, tw, a.description.c_str()).y + 14 * u;
   std::string locked;
   if (!a.locked_description.empty() && a.locked_description != a.description) {
@@ -333,7 +334,7 @@ void AchievementsScreen::DrawInfo(float width, float height, float u) {
   const float tx = p0.x + 72 * u + icon;
   float ty = p0.y + 40 * u;
   Text(dl, bold_, 24 * u, {p1.x - 32 * u - TextWidth(bold_, 24 * u, score), ty}, got ? kGold : kDim, score);
-  dl->AddText(bold_, 32 * u, {tx, ty}, kWhite, a.name.c_str(), nullptr, name_w);
+  dl->AddText(FontFor(bold_, a.name), 32 * u, {tx, ty}, kWhite, a.name.c_str(), nullptr, name_w);
   ty += name_h;
   dl->AddText(regular_, 21 * u, {tx, ty}, kDim, a.description.c_str(), nullptr, tw);
   ty += about_h;

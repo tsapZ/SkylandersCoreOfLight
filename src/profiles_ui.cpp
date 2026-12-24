@@ -1,4 +1,5 @@
 #include "profiles_ui.h"
+#include "game_font.h"
 #include "launcher_style.h"
 #include "hints.h"
 
@@ -39,12 +40,12 @@ const ImU32 kColors[] = {Rgba(80, 170, 70), Rgba(230, 130, 40), Rgba(150, 90, 22
                          Rgba(40, 150, 220), Rgba(220, 60, 60), Rgba(240, 180, 40)};
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text,
           float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 void Centered(ImDrawList* dl, ImFont* font, float size, float x, float w, float y, ImU32 col,

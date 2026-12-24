@@ -34,11 +34,11 @@ const ImU32 kDim = Rgba(180, 190, 215);
 const ImU32 kRed = Rgba(240, 110, 110);
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text, float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 bool Over(ImVec2 a, ImVec2 b) {
@@ -431,8 +431,8 @@ void GameModesScreen::Draw(float width, float height) {
     const float vw = TextWidth(bold_, 21 * u, value);
     // A long label gets smaller next to its value.
     float size = 21 * u;
-    if (const float w = TextWidth(RowFont(regular_), size, rows[size_t(i)].label), room = col_w - vw - 60 * u; w > room) size *= room / w;
-    Text(dl, RowFont(regular_), size, {a.x + 20 * u, ty + (21 * u - size) * 0.5f}, kWhite, rows[size_t(i)].label);
+    if (const float w = TextWidth(RowFont(regular_, rows[size_t(i)].label), size, rows[size_t(i)].label), room = col_w - vw - 60 * u; w > room) size *= room / w;
+    Text(dl, RowFont(regular_, rows[size_t(i)].label), size, {a.x + 20 * u, ty + (21 * u - size) * 0.5f}, kWhite, rows[size_t(i)].label);
     Text(dl, bold_, 21 * u, {b.x - 20 * u - vw, ty}, kGold, value);
   }
   y += 12 * u;

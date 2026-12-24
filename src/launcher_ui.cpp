@@ -57,11 +57,11 @@ const ImU32 kDim = Rgba(180, 190, 215);
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const char* text,
           float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text, nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text, nullptr, wrap);
 }
 
 float TextWidth(ImFont* font, float size, const char* text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x;
 }
 
 // A hint: the controller button or the keyboard key (hints.h), and what it does.
@@ -237,8 +237,6 @@ void LauncherUi::Init(const std::filesystem::path& launcher_dir, ImFont* regular
   work_ = std::make_shared<UpdateWork>();
   if (!Offline()) releases_ = LoadKnownReleases();  // --offline: no release, nothing to download
   Refresh();
-  // Names and buttons in an installed game's own font (game_font.h): the screens take it.
-  if (hub_.game_font && UseGameFont(found_, regular_, bold_)) ApplyHubSettings();
   if (!Offline() && UpdateCheckDue()) StartUpdateCheck(false, "the last check is over six hours old");
   else AutoUpdateGames();  // updates the last check found and that weren't installed yet
   // The first-run setup: on a first start with no game there (a friend's PC, not a developer's).
@@ -293,6 +291,15 @@ void LauncherUi::Refresh() {
     installed_versions_.push_back(i < found_.size() && !found_[i].exe.empty()
                                       ? InstalledVersion(AllGames()[i], found_[i].exe)
                                       : std::string());
+  }
+  // Names and buttons in the games' own fonts (game_font.h), read once a page wants one.
+  if (bold_ != regular_) {
+    std::vector<FontDisc> discs;
+    for (size_t i = 0; i < AllGames().size(); ++i) {
+      const bool there = i < found_.size() && !found_[i].exe.empty();
+      discs.push_back({AllGames()[i].key, there ? found_[i].rom : std::filesystem::path()});
+    }
+    SetGameFonts(std::move(discs), regular_, bold_, HubLog);
   }
   update_put_off_.resize(AllGames().size(), false);
   ApplyReleases();
@@ -881,6 +888,7 @@ void LauncherUi::DrawStartBackdrop(ImDrawList* dl, float width, float height) {
 
 void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool selected) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
+  const GameFontScope font{int(index)};  // its card in its own font
   const Game& game = AllGames()[index];
   const Found& f = found_[index];
   const bool installed = !f.exe.empty();
@@ -1805,6 +1813,16 @@ bool LauncherUi::Draw(float width, float height) {
   if (window != shown_window_) {
     shown_window_ = window;
     shown_since_ = now;
+  }
+  {
+    // The last played game, by the active profile's saves as the first card is chosen. The setting shows while it is stepped
+    // through, before it is saved.
+    int last = -1;
+    for (size_t i = 0; i < last_saved_.size(); ++i) {
+      if (last_saved_[i] && (last < 0 || last_saved_[i] > last_saved_[size_t(last)])) last = int(i);
+    }
+    const std::string stepped = hub_screen_.is_open() ? hub_screen_.EditedValue("font") : std::string();
+    ChooseGameFont(stepped.empty() ? hub_.font : stepped, last);
   }
   const bool keep = DrawScreens(width, height);
   // What the figure import brought in (#34), over whatever screen is open.
@@ -3717,6 +3735,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     return true;
   }
   if (saves_screen_.is_open()) {
+    const GameFontScope font{int(saves_screen_.game())};
     saves_screen_.set_running_game(running_key_.empty() ? -1 : int(running_game_));
     saves_screen_.Draw(width, height);
     return true;
@@ -3766,6 +3785,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     return true;
   }
   if (achievements_screen_.is_open()) {
+    const GameFontScope font{int(achievements_screen_.game())};
     achievements_screen_.Draw(width, height);
     return true;
   }
@@ -3784,6 +3804,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     return true;
   }
   if (first_screen_.is_open()) {
+    const GameFontScope font{int(first_screen_.game())};
     first_screen_.Draw(width, height);
     if (size_t game = 0; first_screen_.TakePlay(game)) Start(game);
     return true;
@@ -3887,6 +3908,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     return true;
   }
   if (settings_.is_open()) {
+    const GameFontScope font{int(settings_game_)};
     settings_.Draw(width, height);
     if (language_label_pending_) language_label_pending_ = !LanguageLabel();
     // What was saved shows on the card at once.

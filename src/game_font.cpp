@@ -7,14 +7,13 @@
 #include <cstdio>
 #include <map>
 #include <memory>
-#include <string_view>
+#include <mutex>
+#include <thread>
 #include <unordered_map>
-#include <vector>
+#include <utility>
 
 #include "game_font_files.h"
-#include "hub_log.h"
 #include "imgui_internal.h"
-#include "name_font.h"
 
 namespace coreoflight {
 namespace {
@@ -24,10 +23,6 @@ using skylanders::GameFontGlyph;
 using skylanders::GameFontPage;
 
 constexpr float kReferenceSize = 32.0f;  // as main.cpp loads the usual fonts
-
-// Trap Team's letters are the sharpest (capitals of 60 pixels in both fonts), Giants' have 47 and 27, Spyro's Adventure's
-// 31 and 26.
-constexpr const char* kBestFirst[] = {"trapteam", "giants", "ssa"};
 
 // The usual fonts' measures as shares of the size: where the baseline is and how high a capital is (their OS/2 and hhea
 // tables), and how wide kSample is. A game's font stands on the same line and is as wide, so no text runs out of its place.
@@ -47,8 +42,6 @@ struct Source {
 };
 std::map<std::string, Source> g_sources;  // by ImFontConfig::Name: AddFont wants FontLoaderData empty
 std::map<ImFont*, std::filesystem::path> g_files;
-std::map<ImFont*, ImFont*> g_usual;  // a game's font -> the one it stands for
-ImFont* g_row = nullptr;
 
 const Source& SourceOf(const ImFontConfig* src) { return *static_cast<const Source*>(src->FontLoaderData); }
 
@@ -57,6 +50,9 @@ const Source& SourceOf(const ImFontConfig* src) { return *static_cast<const Sour
 void DrawCell(const GameFontPage& page, const GameFontGlyph& g, float scale, float left, float top, int out_w, int out_h,
               uint8_t* out) {
   const float step = 1.0f / scale, reach = std::max(step, 1.0f) * 0.5f;
+  // Enlarged (the later games' letters are small), the blend alone leaves an edge as wide as a page pixel: steeper by as
+  // much as the letter grew.
+  const float steep = std::clamp(scale, 1.0f, 3.0f);
   // The shares of the cell's columns or rows in one output pixel.
   struct Share {
     int first = 0;
@@ -86,6 +82,7 @@ void DrawCell(const GameFontPage& page, const GameFontGlyph& g, float scale, flo
         for (size_t c = 0; c < column.of.size(); ++c) along += float(page.alpha[line + c]) * column.of[c];
         sum += along * row.of[r];
       }
+      sum = (sum - 127.5f) * steep + 127.5f;
       out[size_t(y) * size_t(out_w) + size_t(x)] = uint8_t(std::clamp(sum + 0.5f, 0.0f, 255.0f));
     }
   }
@@ -156,8 +153,8 @@ const ImFontLoader* Loader() {
   return &loader;
 }
 
-// `game` as a font, `usual`'s file behind it for the characters it lacks.
-ImFont* AddGameFont(const std::shared_ptr<const GameFont>& game, const char* name, ImFont* usual, bool bold) {
+// `game` as a font on the line of `usual` and about as wide.
+ImFont* AddGameFont(const std::shared_ptr<const GameFont>& game, const std::string& name, ImFont* usual, bool bold) {
   const std::filesystem::path file = g_files.contains(usual) ? g_files[usual] : std::filesystem::path();
   const Measures& like = file.filename().u8string().starts_with(u8"segoe") ? kSegoe : kNoto;
   Source& source = g_sources[name];
@@ -171,59 +168,168 @@ ImFont* AddGameFont(const std::shared_ptr<const GameFont>& game, const char* nam
   const float cap = like.cap / std::max(CapHeight(*game), 1.0f);
   source.scale = std::clamp((bold ? like.wide_bold : like.wide_regular) / std::max(wide, 1.0f), cap * kLowest, cap * kHighest);
 
-  ImFontAtlas* atlas = ImGui::GetIO().Fonts;
   ImFontConfig config;
-  std::snprintf(config.Name, sizeof(config.Name), "%s", name);
+  std::snprintf(config.Name, sizeof(config.Name), "%s", name.c_str());
   config.FontLoader = Loader();
   config.SizePixels = kReferenceSize;
-  ImFont* font = atlas->AddFont(&config);
-  if (font && !file.empty()) {
-    ImFontConfig merge;
-    merge.MergeMode = true;
-    merge.DstFont = font;
-    merge.Flags |= ImFontFlags_NoLoadError;
-    const std::u8string u8 = file.u8string();
-    atlas->AddFontFromFileTTF(reinterpret_cast<const char*>(u8.c_str()), kReferenceSize, &merge);
+  return ImGui::GetIO().Fonts->AddFont(&config);
+}
+
+// A game's font in Dear ImGui and its characters.
+struct Face {
+  ImFont* font = nullptr;
+  const Source* source = nullptr;
+};
+
+// What the background thread hands over; it may still be reading when the launcher has gone on without it.
+struct Reading {
+  std::mutex mutex;
+  bool done = false;
+  skylanders::GameFonts fonts;
+  long long ms = 0;
+};
+
+struct Slot {
+  enum class State { kWaiting, kWanted, kReading, kThere, kNone };
+  State state = State::kWaiting;
+  bool said = false;  // that there is none
+  Face bold, row;
+  std::shared_ptr<Reading> reading;
+};
+
+std::vector<FontDisc> g_discs;
+std::vector<Slot> g_slots;  // one for each of them
+ImFont *g_regular = nullptr, *g_bold = nullptr;
+FontLog g_log;
+FontReader g_read;
+std::string g_setting = kAutomaticFont;
+int g_last = -1;    // the last played game
+int g_shared = -1;  // the game whose font the pages of all games have
+int g_page = -1;    // the one drawn with now
+int g_added = 0;    // so every font has its own name
+
+void Want(int game) {
+  if (game >= 0 && g_slots[size_t(game)].state == Slot::State::kWaiting) g_slots[size_t(game)].state = Slot::State::kWanted;
+}
+
+// One at a time, they are on the same drive; the one of the pages of all games first.
+void ReadNext() {
+  int next = -1;
+  for (int i = 0; i < int(g_slots.size()); ++i) {
+    if (g_slots[size_t(i)].state == Slot::State::kReading) return;
+    if (g_slots[size_t(i)].state == Slot::State::kWanted && (next < 0 || i == g_shared)) next = i;
   }
-  AddNameFallback(font, bold, SystemFontFolders(), HubLog);
-  return font;
+  if (next < 0) return;
+  Slot& slot = g_slots[size_t(next)];
+  slot.state = Slot::State::kReading;
+  slot.reading = std::make_shared<Reading>();
+  std::thread([reading = slot.reading, disc = g_discs[size_t(next)], read = g_read] {
+    const auto start = std::chrono::steady_clock::now();
+    skylanders::GameFonts fonts = read ? read(disc.key, disc.rom) : ReadGameFonts(disc.key, disc.rom);
+    const std::lock_guard lock(reading->mutex);
+    reading->fonts = std::move(fonts);
+    reading->ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+    reading->done = true;
+  }).detach();
+}
+
+void TakeRead(Slot& slot, const std::string& key) {
+  if (slot.state != Slot::State::kReading) return;
+  const std::shared_ptr<Reading> reading = slot.reading;
+  const std::lock_guard lock(reading->mutex);
+  if (!reading->done) return;
+  const auto face = [](const std::shared_ptr<const GameFont>& font, ImFont* usual, bool bold) {
+    const std::string name = "game font " + std::to_string(++g_added);
+    ImFont* added = AddGameFont(font, name, usual, bold);
+    return Face{added, &g_sources[name]};
+  };
+  if (reading->fonts.title && reading->fonts.body) {
+    slot.bold = face(reading->fonts.title, g_bold, true);
+    slot.row = face(reading->fonts.body, g_regular, false);
+  }
+  slot.reading.reset();
+  const bool there = slot.bold.font && slot.row.font;
+  slot.state = there ? Slot::State::kThere : Slot::State::kNone;
+  if (g_log && there) g_log("fonts: " + key + " read in " + std::to_string(reading->ms) + " ms");
+  if (g_log && !there && !slot.said) g_log("fonts: none usable in " + key + ", the usual one stays");
+  slot.said = !there;
+}
+
+// The page's face for `text`; `usual` without one, or where it lacks a character.
+ImFont* Choose(Face Slot::*which, ImFont* usual, std::string_view text) {
+  if (g_page < 0 || size_t(g_page) >= g_slots.size()) return usual;
+  const Slot& slot = g_slots[size_t(g_page)];
+  if (slot.state != Slot::State::kThere) return usual;
+  const Face& face = slot.*which;
+  for (const char *at = text.data(), *end = at + text.size(); at < end;) {
+    unsigned int c = 0;
+    at += ImTextCharFromUtf8(&c, at, end);
+    if (c == 0) break;
+    if (c != '\n' && c != '\r' && !face.source->glyphs.contains(c)) return usual;
+  }
+  return face.font;
 }
 
 }  // namespace
 
 void RememberFontFile(ImFont* font, const std::filesystem::path& file) { g_files[font] = file; }
 
-ImFont* RowFont(ImFont* regular) { return g_row ? g_row : regular; }
-
-ImFont* UsualFont(ImFont* font) {
-  const auto it = g_usual.find(font);
-  return it == g_usual.end() ? font : it->second;
-}
-
-bool UseGameFont(const std::vector<Found>& games, ImFont* regular, ImFont*& bold) {
-  if (g_row) return false;
-  const auto start = std::chrono::steady_clock::now();
-  for (const std::string_view key : kBestFirst) {
-    for (size_t i = 0; i < games.size() && i < AllGames().size(); ++i) {
-      if (key != AllGames()[i].key || games[i].exe.empty() || games[i].rom.empty()) continue;
-      const skylanders::GameFonts fonts = ReadGameFonts(key, games[i].rom);
-      if (!fonts.title || !fonts.body) {
-        HubLog("fonts: none usable in " + std::string(key));
-        continue;
-      }
-      ImFont* title = AddGameFont(fonts.title, "game font, bold", bold, true);
-      ImFont* body = AddGameFont(fonts.body, "game font", regular, false);
-      if (!title || !body) return false;
-      g_usual[title] = bold;
-      g_usual[body] = regular;
-      bold = title;
-      g_row = body;
-      const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
-      HubLog("fonts: " + std::string(key) + "'s for names and buttons, in " + std::to_string(took.count()) + " ms");
-      return true;
-    }
+void SetGameFonts(std::vector<FontDisc> discs, ImFont* regular, ImFont* bold, FontLog log, FontReader read) {
+  const bool same = regular == g_regular && bold == g_bold && discs.size() == g_slots.size();
+  g_regular = regular;
+  g_bold = bold;
+  g_log = std::move(log);
+  g_read = std::move(read);
+  std::vector<Slot> old = std::exchange(g_slots, std::vector<Slot>(discs.size()));
+  for (size_t i = 0; i < discs.size(); ++i) {
+    if (!same || g_discs[i].key != discs[i].key || g_discs[i].rom != discs[i].rom) continue;
+    g_slots[i] = std::move(old[i]);
+    // Its disc may have come in meanwhile.
+    if (g_slots[i].state == Slot::State::kNone) g_slots[i].state = Slot::State::kWaiting;
   }
-  return false;
+  g_discs = std::move(discs);
+  if (!same) g_page = g_shared = -1;
 }
+
+int FontGame(int page, std::string_view setting, int last, const std::vector<FontDisc>& discs) {
+  const auto there = [&](int game) { return game >= 0 && size_t(game) < discs.size() && !discs[size_t(game)].rom.empty(); };
+  if (setting == kPlainFont) return -1;
+  if (page >= 0) return there(page) ? page : -1;
+  int first = -1;
+  for (int i = int(discs.size()) - 1; i >= 0; --i) {
+    if (!there(i)) continue;
+    if (discs[size_t(i)].key == setting) return i;
+    first = i;
+  }
+  return there(last) ? last : first;
+}
+
+void ChooseGameFont(std::string_view setting, int last) {
+  g_setting = setting;
+  g_last = last;
+  g_page = g_shared = FontGame(kEveryGame, g_setting, g_last, g_discs);
+  Want(g_shared);
+  for (size_t i = 0; i < g_slots.size(); ++i) TakeRead(g_slots[i], g_discs[i].key);
+  ReadNext();
+}
+
+bool GameFontsLoading() {
+  return std::any_of(g_slots.begin(), g_slots.end(),
+                     [](const Slot& s) { return s.state == Slot::State::kWanted || s.state == Slot::State::kReading; });
+}
+
+GameFontScope::GameFontScope(int game) : before_(g_page) {
+  if (game == kSamePage) return;
+  g_page = game < 0 ? g_shared : FontGame(game, g_setting, g_last, g_discs);
+  Want(g_page);
+}
+
+GameFontScope::~GameFontScope() { g_page = before_; }
+
+ImFont* FontFor(ImFont* font, std::string_view text) {
+  return font && font == g_bold ? Choose(&Slot::bold, font, text) : font;
+}
+
+ImFont* RowFont(ImFont* regular, std::string_view text) { return Choose(&Slot::row, regular, text); }
 
 }  // namespace coreoflight

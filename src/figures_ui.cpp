@@ -129,12 +129,12 @@ const char* ElementDe(sp::Element e) {
 }
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text,
           float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 // Shortens `text` with "..." to fit `width`.
@@ -1231,8 +1231,9 @@ void FiguresScreen::Draw(float width, float height) {
     tab_ = kTabEvery;
     selected_ = 0;
   }
-  // A game's tab over that game's dashboard background (kGames is AllGames' order); every game's
+  // A game's tab over that game's dashboard background and in its font (kGames is AllGames' order); every game's
   // over the plain blue.
+  const GameFontScope font{tab_ >= 0 ? tab_ : kEveryGame};
   DrawBackdrop(dl, width, height, tab_ >= 0 ? GameBackground(size_t(tab_)) : fs::path(), true);
   if (tree_) {
     DrawTree(width, height, u);
@@ -1308,7 +1309,8 @@ void FiguresScreen::Draw(float width, float height) {
     PageTab word{kind == kTabEvery        ? (german_ ? "Alle Spiele" : "Every game")
                  : kind == kTabFavourites ? (german_ ? "Favoriten" : "Favourites")
                                           : std::string(kGames[kind]),
-                 {}};
+                 {},
+                 kind >= 0 ? kind : kEveryGame};
     // The collection progress (#43, a launcher setting): how many of the tab's figures are owned.
     if (progress_) {
       int have = 0, total = 0;
@@ -1808,7 +1810,7 @@ void FiguresScreen::Draw(float width, float height) {
       if (need() > room) hat_h = 0;
       while (!rows.empty() && need() > room) rows.pop_back();
       for (const Row& r : rows) {
-        Text(dl, RowFont(regular_), 18 * u, {x, y}, kDim, r.label);
+        Text(dl, RowFont(regular_, r.label), 18 * u, {x, y}, kDim, r.label);
         Text(dl, bold_, 18 * u, {x + w - TextWidth(bold_, 18 * u, r.value), y}, kWhite, r.value);
         y += step;
         if (!r.hat || hat_h == 0) continue;

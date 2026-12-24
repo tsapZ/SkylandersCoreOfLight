@@ -1,4 +1,5 @@
 #include "saves_ui.h"
+#include "game_font.h"
 #include "launcher_style.h"
 #include "hints.h"
 
@@ -25,12 +26,12 @@ const ImU32 kPanel = Rgba(24, 30, 70, 235);
 const ImU32 kChosen = Rgba(60, 70, 140, 240);
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text,
           float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 // A hint: the controller button or the keyboard key (hints.h), and what it does.

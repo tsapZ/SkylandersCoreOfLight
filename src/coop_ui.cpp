@@ -13,6 +13,7 @@
 #include <thread>
 #include <vector>
 
+#include "game_font.h"
 #include "games.h"
 #include "hints.h"
 #include "hub_log.h"
@@ -39,11 +40,11 @@ const ImU32 kDim = Rgba(180, 190, 215);
 const ImU32 kRed = Rgba(240, 110, 110);
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text, float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* button, ImU32 col, const char* label,
