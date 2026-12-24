@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "coop_reason.h"
 #include "imgui.h"
 
 namespace coreoflight {
@@ -134,6 +135,8 @@ class CoopScreen {
     std::string code, ended, error;
     bool waiting = false, connected = false, given = false, check_slow = false, no_pad = false, copied = false;
     bool own_ready = false;  // the host, own copies: the friend's side is ready for the games' packets
+    CoopNet net;             // what the add-on said about the two networks
+    double tried_s = 0;      // since the friend's code went in
     int check_rtt = -1;
     std::string name;  // the other player's, "" without one
     uint16_t picture_id = kNoPicture, picture_variant = kNoPicture;
@@ -224,6 +227,7 @@ class CoopScreen {
   std::unique_ptr<Addon> addons_[kFriendSlots];
   std::string message_;
   double message_until_ = 0;
+  bool trying_ = false;  // the shown seat's PCs look for each other, and B calls that off (the bar's word for B)
   bool message_on_card_ = false;  // the card being invited shows it, the bar doesn't
   double leave_until_ = 0;  // host: B was pressed once with friends in the lobby; a second press until then ends it
   bool animations_ = true;

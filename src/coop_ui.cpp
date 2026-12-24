@@ -1,5 +1,6 @@
 #include "coop_ui.h"
 
+#include "coop_reason.h"
 #include "coop_report.h"
 #include "coop_seats.h"
 
@@ -160,6 +161,8 @@ struct CoopScreen::Addon {
   bool no_pad = false;      // the guest's add-on finds no controller here ("CONTROLLER none")
   std::string error;
   bool given = false;     // the other side's code went in
+  std::chrono::steady_clock::time_point given_at{};
+  CoopNet net;            // what it said about the two networks
   std::chrono::steady_clock::time_point connected_at{};
   bool own_game = false;  // the guest: the host said both play their own copy ("OWNGAME SuperChargers")
   bool own_ready = false; // the host: the friend's side answered that ("OWNGAME ready"), the games may start
@@ -182,6 +185,8 @@ struct CoopScreen::Addon {
     std::lock_guard lock(mutex);
     if (line.rfind("JOIN ", 0) == 0 || line.rfind("REPLY ", 0) == 0) {
       code = line.substr(line.find(' ') + 1);
+    } else if (line.rfind("NET ", 0) == 0) {
+      ReadCoopNetLine(net, line);
     } else if (line.rfind("WAITING", 0) == 0) {
       waiting = true;
     } else if (line.rfind("CONNECTED", 0) == 0) {
@@ -863,6 +868,7 @@ void CoopScreen::Draw(float width, float height) {
   }
   if (leave_until_ > 0 && ImGui::GetTime() >= leave_until_) leave_until_ = 0;
   message_on_card_ = false;
+  trying_ = false;
 
   std::vector<BarHint> hints;
   // The cards come in anew when the screen opens, or opens again over the game.
@@ -900,6 +906,7 @@ void CoopScreen::Draw(float width, float height) {
   hints.push_back({"B", nullptr, Rgba(200, 60, 60),
                    leave_until_ > 0 ? (german_ ? "Noch mal: alle trennen" : "Again: disconnect everyone")
                    : front_         ? (german_ ? "Zur\xC3\xBC" "ck zum Spiel" : "Back to the game")
+                   : trying_        ? (german_ ? "Abbrechen" : "Cancel")
                                     : (german_ ? "Zur\xC3\xBC" "ck" : "Back")});
 
   DrawBottomBar(dl, {bar_l, bar_t}, {bar_r, bar_b}, u);
@@ -1049,6 +1056,8 @@ CoopScreen::SlotState CoopScreen::ReadSlot(int slot) const {
   s.check_slow = a->check_slow;
   s.no_pad = a->no_pad;
   s.own_ready = a->own_ready;
+  s.net = a->net;
+  if (s.given) s.tried_s = std::chrono::duration<double>(std::chrono::steady_clock::now() - a->given_at).count();
   s.name = a->peer_name;
   s.picture_id = a->peer_picture_id;
   s.picture_variant = a->peer_picture_variant;
@@ -1063,7 +1072,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                            std::vector<BarHint>& hints) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const bool host = mode_ == Mode::kHost;
-  const ImU32 kA = Rgba(70, 170, 70), kX = Rgba(50, 120, 220), kY = Rgba(220, 180, 40);
+  const ImU32 kA = Rgba(70, 170, 70), kX = Rgba(50, 120, 220), kY = Rgba(220, 180, 40), kB = Rgba(200, 60, 60);
   if (lobby()) {
     const int before = slot_;
     if (Pressed(ImGuiKey_GamepadL1, ImGuiKey_LeftArrow) || Pressed(ImGuiKey_GamepadDpadLeft, ImGuiKey_PageUp)) {
@@ -1095,6 +1104,19 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   const bool free = !s.there;
   const bool sure = host && kick_slot_ == slot_ && ImGui::GetTime() < kick_until_;
 
+  // Both codes are out and the two PCs look for each other.
+  auto trying = [&](const SlotState& f) {
+    return f.running() && f.given && !f.connected && !f.waiting && !f.code.empty() && (host || f.copied);
+  };
+  auto reason_of = [&](const SlotState& f) {
+    // The guest's side begins before the host has pasted the reply: what kind of routers it is can be said there at once,
+    // that it takes long only after the friend's minute.
+    const bool slow = trying(f) && (!host || f.tried_s >= 8);
+    const CoopReason why = WhyNotConnected(f.net, f.error, slow, f.there && !f.ended.empty() && !f.connected);
+    return why == CoopReason::kSlow && !host && f.tried_s < 60 ? CoopReason::kNone : why;
+  };
+  trying_ = trying(s) && !front_;  // over the running game B goes back to it, and the invitation stays
+
   // What each card shows.
   auto text = [&](const char* de, const char* en) { return std::string(german_ ? de : en); };
   auto player = [&](int number) { return text("Spieler ", "Player ") + std::to_string(number); };
@@ -1116,6 +1138,11 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                   "Your friend wants to play SuperChargers with each of you on your own copy. For that you need the game here "
                   "in the latest version, or your friend chooses \"Share my game\".");
     }
+    if (error.rfind("that is not a ", 0) == 0) {
+      return host ? text("Das ist nicht die Antwort deines Freundes.", "That isn't your friend's reply.")
+                  : text("Das ist nicht der Code deines Freundes.", "That isn't your friend's code.");
+    }
+    if (error.rfind("that code is from a newer", 0) == 0) return text("Verschiedene Versionen", "Different versions");
     return error;
   };
   auto button = [&](const char* glyph, const char* key, ImU32 color, std::string label, SeatLook::Button::State state) {
@@ -1212,6 +1239,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     if (!f.ended.empty()) {
       look.todo = text("Das hat nicht geklappt", "That didn't work");
       look.problem = f.ended.rfind("no own copy", 0) == 0 ? problem("both play their own copy of")
+                     : reason_of(f) != CoopReason::kNone  ? std::string()  // the sentence under the title says it
                      : f.error.empty()                    ? f.ended
                                                           : problem(f.error);
       if (chosen) look.buttons = {button("A", nullptr, kA, text("Noch mal", "Try again"), ButtonState::kNow)};
@@ -1227,6 +1255,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       } else if (f.given) {
         look.todo = f.waiting ? text("Warte auf das Spielfenster ...", "Waiting for the game's window ...")
                               : text("Verbinde ...", "Connecting ...");
+        if (chosen && trying_) look.buttons = {button("B", nullptr, kB, text("Abbrechen", "Cancel"), ButtonState::kLater)};
       } else {
         look.step += step(f.copied ? 2 : 1);
         look.todo = f.copied ? text("F\xC3\xBCg die Antwort deines Freundes ein", "Paste your friend's reply")
@@ -1249,6 +1278,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                            : text("Schick deinem Freund diese Antwort", "Send this reply to your friend");
       look.buttons = {button("A", nullptr, kA, f.copied ? text("Kopiert", "Copied") : text("Kopieren", "Copy reply"),
                              f.copied ? ButtonState::kDone : ButtonState::kNow)};
+      if (trying_) look.buttons.push_back(button("B", nullptr, kB, text("Abbrechen", "Cancel"), ButtonState::kLater));
     }
     if (chosen && note) {
       look.problem = message_;
@@ -1267,7 +1297,11 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   std::string status;
   ImU32 status_col = Rgba(224, 234, 250);
   const int gap = host && lobby() && !game_started_ ? LobbyGap() : -1;
-  if (s.dropped()) {
+  const CoopReason reason = s.connected ? CoopReason::kNone : reason_of(s);
+  if (reason != CoopReason::kNone) {
+    status = CoopReasonText(reason, failed, german_);
+    status_col = kGold;
+  } else if (s.dropped()) {
     status = host ? text("Dein Freund ist nicht mehr verbunden. Das Spiel l\xC3\xA4uft weiter: lad ihn mit einem neuen "
                          "Code wieder ein.",
                          "Your friend isn't connected any more. The game goes on: invite them again with a new code.")
@@ -1322,7 +1356,11 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   } else if (!host && !s.code.empty()) {
     status = text("Dein Freund hat eine Minute, um sie einzuf\xC3\xBCgen.", "Your friend has a minute to paste it.");
   }
-  if (!status.empty()) CenteredText(dl, regular_, 18 * u, width * 0.5f, line, width - 120 * u, status_col, status, 1.2f);
+  if (!status.empty()) {
+    // The place above the cards holds two lines: a longer sentence moves them down.
+    const float under = CenteredText(dl, regular_, 18 * u, width * 0.5f, line, width - 120 * u, status_col, status, 1.2f);
+    top = std::max(top, under + 4 * u);
+  }
 
   const SeatRow::Click click = seats_->Draw(dl, regular_, bold_, width, top, bottom, u, looks, host ? slot_ + 1 : 0, animations_);
   bool a_pressed = Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter);
@@ -1335,7 +1373,8 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       return;
     }
     if (click.button >= 0 && size_t(click.button) < looks[click.seat].buttons.size()) {
-      (looks[click.seat].buttons[click.button].glyph[0] == 'X' ? x_pressed : a_pressed) = true;
+      const char glyph = looks[click.seat].buttons[click.button].glyph[0];
+      (glyph == 'X' ? x_pressed : glyph == 'B' ? back : a_pressed) = true;
     }
   }
 
@@ -1410,6 +1449,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       {
         std::lock_guard lock(shown->mutex);
         shown->given = true;
+        shown->given_at = std::chrono::steady_clock::now();
         shown->error.clear();
       }
       message_until_ = 0;
