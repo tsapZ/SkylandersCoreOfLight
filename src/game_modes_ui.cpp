@@ -63,7 +63,8 @@ std::optional<std::string> ReadAll(const std::filesystem::path& path) {
 // The games' own defaults (portal_rex/run_rules.cpp).
 std::map<std::string, std::string> Defaults() {
   return {{"run_soul_gems", "false"}, {"run_nuzlocke", "false"}, {"run_level_random", "true"}, {"run_level_pick", "false"},
-          {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"}};
+          {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},
+          {"run_gem_random", "false"}};
 }
 
 // The profile's mode: its file, else what a game with a run on says in its own settings file, else the defaults.
@@ -296,6 +297,12 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
   const auto on_off = [&](const char* name) {
     return std::string(values_.at(name) == "true" ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off"));
   };
+  // The gems of a Soul Gem run only: a Nuzlocke run's bring nobody. First, as in the games' menu.
+  if (kind_ == RunKind::kSoulGems && (kRandomGemsOffered || values_.at("run_gem_random") == "true")) {
+    rows.push_back({"run_gem_random",
+                    german_ ? "Zuf\xC3\xA4lliger Skylander im Seelenstein" : "Random Skylander in a Soul Gem",
+                    on_off("run_gem_random")});
+  }
   if (kind_ != RunKind::kNormal) {
     rows.push_back({"run_level_random", german_ ? "Nach einem Level: zuf\xC3\xA4lliger Skylander" : "After a level: a random Skylander",
                     on_off("run_level_random")});

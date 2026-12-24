@@ -22,6 +22,9 @@ enum class RunKind { kNormal, kSoulGems, kNuzlocke };
 // Whether the page offers Nuzlocke, as the games' portal menu does since their versions of 2026-12-24 (skylanders-portal,
 // run_nuzlocke_offered).
 inline constexpr bool kNuzlockeOffered = true;
+// Whether the page offers random Skylanders in the Soul Gems (run_gem_random, off by default): only once all six games
+// can do it, as the mode counts for all of them. Who has it on already keeps seeing it.
+inline constexpr bool kRandomGemsOffered = false;
 // The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
 RunKind ActiveRunKind(const std::vector<Found>& found);
 const char* RunKindName(RunKind kind, bool german);
