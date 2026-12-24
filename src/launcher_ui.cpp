@@ -1,4 +1,5 @@
 #include "launcher_ui.h"
+#include "game_font.h"
 #include "hints.h"
 
 #include <utility>
@@ -236,6 +237,8 @@ void LauncherUi::Init(const std::filesystem::path& launcher_dir, ImFont* regular
   work_ = std::make_shared<UpdateWork>();
   if (!Offline()) releases_ = LoadKnownReleases();  // --offline: no release, nothing to download
   Refresh();
+  // Names and buttons in an installed game's own font (game_font.h): the screens take it.
+  if (hub_.game_font && UseGameFont(found_, regular_, bold_)) ApplyHubSettings();
   if (!Offline() && UpdateCheckDue()) StartUpdateCheck(false, "the last check is over six hours old");
   else AutoUpdateGames();  // updates the last check found and that weren't installed yet
   // The first-run setup: on a first start with no game there (a friend's PC, not a developer's).

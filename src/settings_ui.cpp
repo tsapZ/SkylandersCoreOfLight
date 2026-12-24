@@ -1,4 +1,5 @@
 #include "settings_ui.h"
+#include "game_font.h"
 #include "launcher_style.h"
 #include "hints.h"
 
@@ -651,7 +652,7 @@ void SettingsScreen::Draw(float width, float height) {
       DrawSettingSymbol(dl, LookOf(s).symbol, {a.x + 30 * u, (a.y + b.y) * 0.5f}, 21 * u,
                         !enabled ? greyed : chosen ? kWhite : Rgba(176, 200, 240));
     }
-    Text(dl, chosen ? bold_ : regular_, 21 * u, {a.x + 52 * u, line_y}, !enabled ? greyed : changed ? kGold : kWhite, label);
+    Text(dl, chosen ? bold_ : RowFont(regular_), 21 * u, {a.x + 52 * u, line_y}, !enabled ? greyed : changed ? kGold : kWhite, label);
     float vs = 21 * u;
     if (slider) {
       const float f = float(std::atoi(s.value.c_str()) - s.slider_min) / float(s.slider_max - s.slider_min);

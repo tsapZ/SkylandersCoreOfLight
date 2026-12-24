@@ -32,6 +32,7 @@ struct HubSettings {
   std::string games_dir;          // where the games are and new ones go (the setup or "Spiele-Ordner"); empty: %LOCALAPPDATA%\Programs
   bool old_data_kept = false;     // the old per-game folders were kept when asked (data_move.h): not asked again
   std::string ds3_folder;         // where the 3DS screen looks for the cartridge dumps (ds3_ui.h); empty: Downloads
+  bool game_font = true;          // names and buttons in an installed game's own font (game_font.h); no row for it
   int coop_mbit = 0;              // online co-op, host: the picture's most Mbit/s for each friend, 0 automatic
   bool coop_show_me = true;       // online co-op: friends see the profile's name and picture (coop_ui.h, its Y)
   // How strongly player 1's and 2's controllers vibrate, 0-100 % (#35): the games' pad_rumble_p1/2

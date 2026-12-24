@@ -104,6 +104,8 @@ set(COREOFLIGHT_SOURCES
   src/setup_ui.cpp
   src/launcher_ui.cpp
   src/heading.cpp
+  src/game_font.cpp
+  src/game_font_files.cpp
   src/launcher_style.cpp
   src/hints.cpp
   src/hub_log.cpp
@@ -305,6 +307,14 @@ if(BUILD_TESTING)
   target_link_libraries(coreoflight_mark_groups_test PRIVATE skylanders_portal_figures)
   target_compile_features(coreoflight_mark_groups_test PRIVATE cxx_std_20)
   add_test(NAME mark_groups COMMAND coreoflight_mark_groups_test)
+
+  # Which of a game's fonts the launcher takes (game_font_files.h): a made-up font; a game key and a disc folder can be
+  # given as arguments.
+  add_executable(coreoflight_game_font_test tests/game_font_test.cpp src/game_font_files.cpp)
+  target_include_directories(coreoflight_game_font_test PRIVATE src)
+  target_link_libraries(coreoflight_game_font_test PRIVATE skylanders_alchemy)
+  target_compile_features(coreoflight_game_font_test PRIVATE cxx_std_20)
+  add_test(NAME game_font COMMAND coreoflight_game_font_test)
 
   # The system's fonts behind the launcher's (name_font.h): Dear ImGui without a window; damaged and missing fonts.
   add_executable(coreoflight_name_font_test tests/name_font_test.cpp src/name_font.cpp ${IMGUI_DIR}/imgui.cpp

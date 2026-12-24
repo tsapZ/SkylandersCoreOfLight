@@ -9,6 +9,7 @@
 #include <optional>
 #include <system_error>
 
+#include "game_font.h"
 #include "game_settings.h"
 #include "hints.h"
 #include "hub_log.h"
@@ -430,8 +431,8 @@ void GameModesScreen::Draw(float width, float height) {
     const float vw = TextWidth(bold_, 21 * u, value);
     // A long label gets smaller next to its value.
     float size = 21 * u;
-    if (const float w = TextWidth(regular_, size, rows[size_t(i)].label), room = col_w - vw - 60 * u; w > room) size *= room / w;
-    Text(dl, regular_, size, {a.x + 20 * u, ty + (21 * u - size) * 0.5f}, kWhite, rows[size_t(i)].label);
+    if (const float w = TextWidth(RowFont(regular_), size, rows[size_t(i)].label), room = col_w - vw - 60 * u; w > room) size *= room / w;
+    Text(dl, RowFont(regular_), size, {a.x + 20 * u, ty + (21 * u - size) * 0.5f}, kWhite, rows[size_t(i)].label);
     Text(dl, bold_, 21 * u, {b.x - 20 * u - vw, ty}, kGold, value);
   }
   y += 12 * u;
