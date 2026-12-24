@@ -64,10 +64,17 @@ std::optional<std::string> ReadAll(const std::filesystem::path& path) {
 // The games' own defaults (portal_rex/run_rules.cpp).
 std::map<std::string, std::string> Defaults() {
   return {{"run_soul_gems", "false"}, {"run_nuzlocke", "false"}, {"run_level_random", "true"}, {"run_level_pick", "false"},
-          {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"}};
+          {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"}};
 }
 
-// The profile's mode: its file, else what a game with a run on says in its own settings file, else the defaults.
+logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
+
+RunKind KindOf(const std::map<std::string, std::string>& values) { return logic::ModeOf(ToMode(values)); }
+
+bool IsRun(RunKind kind) { return kind == RunKind::kSoulGems || kind == RunKind::kNuzlocke; }
+
+// The profile's mode: its file, else what a game with another mode than normal says in its own settings file, else the
+// defaults.
 std::map<std::string, std::string> ReadMode(const std::filesystem::path& figures, const std::vector<Found>& found) {
   std::map<std::string, std::string> values = Defaults();
   if (const auto text = ReadAll(figures / "game_mode.txt")) {
@@ -75,8 +82,7 @@ std::map<std::string, std::string> ReadMode(const std::filesystem::path& figures
     return values;
   }
   for (const Found& f : found) {
-    const auto run = f.settings.find("run_soul_gems");
-    if (run == f.settings.end() || run->second != "true") continue;
+    if (logic::ModeOf({f.settings.begin(), f.settings.end()}) == RunKind::kNormal) continue;
     for (auto& [name, value] : values) {
       if (const auto it = f.settings.find(name); it != f.settings.end()) value = it->second;
     }
@@ -85,18 +91,17 @@ std::map<std::string, std::string> ReadMode(const std::filesystem::path& figures
   return values;
 }
 
-RunKind KindOf(const std::map<std::string, std::string>& values) {
-  if (values.at("run_nuzlocke") == "true") return RunKind::kNuzlocke;
-  return values.at("run_soul_gems") == "true" ? RunKind::kSoulGems : RunKind::kNormal;
-}
+constexpr RunKind kKinds[] = {RunKind::kNormal, RunKind::kChallenge, RunKind::kSoulGems, RunKind::kNuzlocke};
 
-constexpr RunKind kKinds[] = {RunKind::kNormal, RunKind::kSoulGems, RunKind::kNuzlocke};
+int KindRow(RunKind kind) { return int(std::find(std::begin(kKinds), std::end(kKinds), kind) - std::begin(kKinds)); }
 
 // How many of them the page shows, Nuzlocke being the last.
-int KindsShown(RunKind now) { return kNuzlockeOffered || now == RunKind::kNuzlocke ? 3 : 2; }
+int KindsShown(RunKind now) { return kNuzlockeOffered || now == RunKind::kNuzlocke ? 4 : 3; }
 
 const char* KindText(RunKind kind, bool german) {
   switch (kind) {
+    case RunKind::kChallenge:
+      return german ? "Alle Figuren, aber mit eigenen Regeln." : "Every figure, but with your own rules.";
     case RunKind::kSoulGems:
       return german ? "Erst die Starter. Seelensteine und geschaffte Level bringen neue Skylanders."
                     : "Starters first. Soul Gems and finished levels bring new Skylanders.";
@@ -110,11 +115,12 @@ const char* KindText(RunKind kind, bool german) {
   }
 }
 
-// A mode's sign: a portal, a gem, a broken heart; without the built-in symbols drawn from lines.
+// A mode's sign: a portal, a flag, a gem, a broken heart; without the built-in symbols drawn from lines.
 void DrawKindSign(ImDrawList* dl, RunKind kind, ImVec2 c, float r, ImU32 col) {
-  const int symbol = kind == RunKind::kSoulGems   ? kUiSymbolGem
-                     : kind == RunKind::kNuzlocke ? kUiSymbolNuzlocke
-                                                  : kUiSymbolPortal;
+  const int symbol = kind == RunKind::kSoulGems    ? kUiSymbolGem
+                     : kind == RunKind::kNuzlocke  ? kUiSymbolNuzlocke
+                     : kind == RunKind::kChallenge ? kUiSymbolChallenge
+                                                   : kUiSymbolPortal;
   // The normal game: the portal with the Skylander played last, as the start screen's Figures place.
   if (kind == RunKind::kNormal) {
     static std::filesystem::path last;
@@ -138,7 +144,10 @@ void DrawKindSign(ImDrawList* dl, RunKind kind, ImVec2 c, float r, ImU32 col) {
     return;
   }
   const float line = r * 0.13f;
-  if (kind == RunKind::kSoulGems) {
+  if (kind == RunKind::kChallenge) {
+    dl->AddLine({c.x - r * 0.42f, c.y - r * 0.8f}, {c.x - r * 0.42f, c.y + r * 0.85f}, col, line * 1.4f);
+    dl->AddTriangleFilled({c.x - r * 0.42f, c.y - r * 0.8f}, {c.x + r * 0.62f, c.y - r * 0.35f}, {c.x - r * 0.42f, c.y + r * 0.1f}, col);
+  } else if (kind == RunKind::kSoulGems) {
     const ImVec2 gem[] = {{c.x, c.y - r}, {c.x + r * 0.62f, c.y - r * 0.35f}, {c.x + r * 0.62f, c.y + r * 0.35f},
                           {c.x, c.y + r}, {c.x - r * 0.62f, c.y + r * 0.35f}, {c.x - r * 0.62f, c.y - r * 0.35f}};
     dl->AddConvexPolyFilled(gem, 6, Rgba(168, 74, 228));
@@ -162,6 +171,7 @@ void DrawKindSign(ImDrawList* dl, RunKind kind, ImVec2 c, float r, ImU32 col) {
 
 const char* RunKindName(RunKind kind, bool german) {
   switch (kind) {
+    case RunKind::kChallenge: return german ? "Herausforderung" : "Challenge";
     case RunKind::kSoulGems: return german ? "Seelenstein-Durchlauf" : "Soul Gem run";
     case RunKind::kNuzlocke: return "Nuzlocke";
     default: return german ? "Normales Spiel" : "Normal game";
@@ -208,7 +218,8 @@ void GameModesScreen::Open(const std::vector<Found>& found, bool game_running) {
   profile_ = IsMainProfile(ActiveProfile()) ? std::string() : ActiveProfile().name;
   values_ = ReadMode(figures_, found);
   kind_ = KindOf(values_);
-  kind_row_ = int(kind_);
+  kind_row_ = KindRow(kind_);
+  no_healing_row_ = kNoHealingOffered || values_.at("run_no_healing") == "true";
   ReadRun();
 }
 
@@ -238,16 +249,18 @@ void GameModesScreen::Set(const std::string& name, const std::string& value) {
 }
 
 void GameModesScreen::ChooseKind(RunKind kind) {
-  values_["run_soul_gems"] = kind == RunKind::kSoulGems ? "true" : "false";
-  Set("run_nuzlocke", kind == RunKind::kNuzlocke ? "true" : "false");
-  kind_ = kind;
+  // The same rule as in the games' portal menu: normal has no rules of its own, a new Challenge starts with a limit.
+  for (const auto& [name, value] : logic::ChangeMode(ToMode(values_), kind)) values_[name] = value;
+  Set("run_nuzlocke", std::string(values_.at("run_nuzlocke")));
+  kind_ = KindOf(values_);
+  no_healing_row_ = kNoHealingOffered || values_.at("run_no_healing") == "true";
   ReadRun();
 }
 
 // How the chosen mode's run stands, from its file (portal_rex/run_rules.cpp keeps it there).
 void GameModesScreen::ReadRun() {
   standing_.clear();
-  if (kind_ == RunKind::kNormal) return;
+  if (!IsRun(kind_)) return;
   const auto text = ReadRunText(figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt"));
   const logic::RunState run = logic::ParseRunState(text.value_or(std::string()));
   const size_t open = logic::SplitList(run.open).size(), levels = logic::SplitList(run.done).size();
@@ -282,7 +295,7 @@ void GameModesScreen::ReadRun() {
 }
 
 void GameModesScreen::NewRun() {
-  if (game_running_ || kind_ == RunKind::kNormal) return;
+  if (game_running_ || !IsRun(kind_)) return;
   const std::filesystem::path path = figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt");
   if (!ReplaceRunText(path, logic::FormatRunState({}))) {
     error_ = german_ ? "Der Durchlauf konnte nicht neu begonnen werden." : "The run couldn't be started again.";
@@ -294,33 +307,54 @@ void GameModesScreen::NewRun() {
 
 std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
   std::vector<Row> rows;
+  if (kind_ == RunKind::kNormal) return rows;  // no rules at all (the owner, 2026-12-24); with one it is a Challenge
   const auto on_off = [&](const char* name) {
     return std::string(values_.at(name) == "true" ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off"));
   };
-  if (kind_ != RunKind::kNormal) {
+  if (IsRun(kind_)) {
     rows.push_back({"run_level_random", german_ ? "Nach einem Level: zuf\xC3\xA4lliger Skylander" : "After a level: a random Skylander",
-                    on_off("run_level_random")});
+                    on_off("run_level_random"),
+                    german_ ? "Neu geschaffte Level bringen zuf\xC3\xA4llige neue Skylander."
+                            : "Newly finished levels bring new Skylanders at random."});
     rows.push_back({"run_level_pick", german_ ? "Nach einem Level: einen aus drei w\xC3\xA4hlen" : "After a level: pick one of three",
-                    on_off("run_level_pick")});
-    rows.push_back({"run_shop", german_ ? "M\xC3\xBCnzen und ein Shop" : "Coins and a shop", on_off("run_shop")});
+                    on_off("run_level_pick"),
+                    german_ ? "Nach einem neu geschafften Level w\xC3\xA4hlst du einen von drei Skylandern oder M\xC3\xBCnzen."
+                            : "After a newly finished level you choose one of three Skylanders, or coins."});
+    rows.push_back({"run_shop", german_ ? "M\xC3\xBCnzen und ein Shop" : "Coins and a shop", on_off("run_shop"),
+                    german_ ? "Neu geschaffte Level bringen M\xC3\xBCnzen. Damit kaufst du Skylander im Portalmen\xC3\xBC."
+                            : "Newly finished levels bring coins. Buy Skylanders with them in the portal menu."});
   }
   if (kind_ == RunKind::kNuzlocke) {
     const std::string times = values_.at("run_redraw");
     rows.push_back({"run_redraw", german_ ? "Die drei Elemente neu ziehen" : "Draw the three elements again",
-                    times == "0" ? (german_ ? "Nie" : "Never") : times + "x"});
+                    times == "0" ? (german_ ? "Nie" : "Never") : times + "x",
+                    german_ ? "So oft darfst du am Anfang drei andere Elemente ziehen."
+                            : "How often you may draw three other elements at the start."});
   }
   const std::string team = values_.at("run_team_size");
-  rows.push_back({"run_team_size", german_ ? "Teamgr\xC3\xB6\xC3\x9F" "e pro Level" : "Team size per level",
-                  team == "0" ? (german_ ? "Kein Limit" : "No limit") : team});
+  rows.push_back({"run_team_size", german_ ? "Verschiedene Skylander pro Level" : "Different Skylanders per level",
+                  team == "0" ? (german_ ? "Kein Limit" : "No limit") : (german_ ? "h\xC3\xB6" "chstens " : "at most ") + team,
+                  german_ ? "So viele verschiedene Skylander darf jeder Spieler in einem Level einsetzen."
+                          : "How many different Skylanders each player may use in one level."});
+  if (no_healing_row_) {
+    rows.push_back({"run_no_healing", german_ ? "Keine Heilung" : "No healing", on_off("run_no_healing"),
+                    german_ ? "Schaden bleibt von Level zu Level, Essen heilt niemanden."
+                            : "Damage stays from level to level, food heals nobody."});
+  }
   return rows;
 }
 
 void GameModesScreen::ChangeRow(const Row& row, int step) {
   const std::string name = row.setting;
   const std::string now = values_.at(name);
-  if (name == "run_redraw" || name == "run_team_size") {
-    const int count = name == "run_redraw" ? 4 : 7;  // the games' ranges: 0..3 and 0..6
-    Set(name, std::to_string(((std::atoi(now.c_str()) + step) % count + count) % count));
+  if (name == "run_redraw") {
+    Set(name, std::to_string(((std::atoi(now.c_str()) + step) % 4 + 4) % 4));  // the games' range: 0..3
+  } else if (name == "run_team_size") {
+    Set(name, std::to_string(logic::NextTeamSize(ToMode(values_), step)));
+  } else if (name == "run_no_healing") {
+    // Off in a Challenge without a limit: it gets one.
+    for (const auto& [setting, value] : logic::SetNoHealing(ToMode(values_), now != "true")) values_[setting] = value;
+    Set(name, std::string(values_.at(name)));
   } else {
     Set(name, now == "true" ? "false" : "true");
   }
@@ -358,7 +392,7 @@ void GameModesScreen::Draw(float width, float height) {
       pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight);
   const bool accept = once(ImGuiKey_Enter) || once(ImGuiKey_Space) || once(ImGuiKey_GamepadFaceDown);
   const bool back = once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight);
-  const bool can_restart = kind_ != RunKind::kNormal && !game_running_;
+  const bool can_restart = IsRun(kind_) && !game_running_;
   const int kinds = KindsShown(kind_);
   kind_row_ = std::min(kind_row_, kinds - 1);
   if (ask_new_) {
@@ -391,8 +425,19 @@ void GameModesScreen::Draw(float width, float height) {
 
   // The modes on the left, the one that is on with a gold frame and "On".
   const float top = 122 * u, bottom = PageBottom(height, u);
-  const float col_w = (width - 2 * left - 40 * u) * 0.5f, gap = 16 * u;
-  const float mode_h = std::min(136 * u, (bottom - top - 2 * gap) / 3);
+  const float col_w = (width - 2 * left - 40 * u) * 0.5f, gap = 12 * u;
+  const float mode_h = std::min(136 * u, (bottom - top - float(kinds - 1) * gap) / float(kinds));
+  // The name with its text below, in the middle of the card; the text of all of them a little smaller when the longest
+  // doesn't fit.
+  const float text_x = 122 * u, text_w = col_w - text_x - 20 * u, name_h = 36 * u;
+  const auto text_h = [&](int i, float size) {
+    const char* text = KindText(kKinds[i], german_);
+    return FontFor(regular_, text)->CalcTextSizeA(size, FLT_MAX, text_w, text).y;
+  };
+  float text_size = 18 * u;
+  for (int i = 0; i < kinds; ++i) {
+    while (text_size > 13 * u && name_h + text_h(i, text_size) > mode_h - 12 * u) text_size -= 0.5f * u;
+  }
   for (int i = 0; i < kinds; ++i) {
     const ImVec2 a{left, top + float(i) * (mode_h + gap)}, b{a.x + col_w, a.y + mode_h};
     if (!ask_new_ && Over(a, b)) {
@@ -406,10 +451,10 @@ void GameModesScreen::Draw(float width, float height) {
     const bool chosen = option_ < 0 && kind_row_ == i;
     dl->AddRectFilled(a, b, chosen ? Rgba(48, 80, 156) : Rgba(20, 34, 78), 18 * u);
     dl->AddRect(a, b, on ? kGold : Rgba(95, 146, 216, chosen ? 220 : 110), 18 * u, 0, (on ? 3 : 2) * u);
-    DrawKindSign(dl, kKinds[i], {a.x + 62 * u, a.y + mode_h * 0.5f}, 34 * u, kWhite);
-    const float x = a.x + 122 * u;
-    Text(dl, bold_, 25 * u, {x, a.y + mode_h * 0.5f - 44 * u}, on ? kGold : kWhite, RunKindName(kKinds[i], german_));
-    Text(dl, regular_, 18 * u, {x, a.y + mode_h * 0.5f - 8 * u}, kDim, KindText(kKinds[i], german_), b.x - x - 20 * u);
+    DrawKindSign(dl, kKinds[i], {a.x + 62 * u, a.y + mode_h * 0.5f}, std::min(34 * u, mode_h * 0.33f), kWhite);
+    const float x = a.x + text_x, y = a.y + (mode_h - name_h - text_h(i, text_size)) * 0.5f;
+    Text(dl, bold_, 25 * u, {x, y}, on ? kGold : kWhite, RunKindName(kKinds[i], german_));
+    Text(dl, regular_, text_size, {x, y + name_h}, kDim, KindText(kKinds[i], german_), text_w);
     if (on) {
       const std::string text = german_ ? "An" : "On";
       Text(dl, bold_, 19 * u, {b.x - 20 * u - TextWidth(bold_, 19 * u, text), a.y + 14 * u}, kGold, text);
@@ -436,11 +481,20 @@ void GameModesScreen::Draw(float width, float height) {
     Text(dl, bold_, 21 * u, {b.x - 20 * u - vw, ty}, kGold, value);
   }
   y += 12 * u;
+  // What the chosen row does; with room for the longest of them, so the run's text below stays put from row to row.
+  if (option_ >= 0) {
+    float room = 0;
+    for (const Row& row : rows) {
+      room = std::max(room, FontFor(regular_, row.help)->CalcTextSizeA(18 * u, FLT_MAX, col_w - 40 * u, row.help).y);
+    }
+    Text(dl, regular_, 18 * u, {rx + 20 * u, y}, kDim, rows[size_t(option_)].help, col_w - 40 * u);
+    y += room + 10 * u;
+  }
   if (!standing_.empty()) {
     Text(dl, regular_, 19 * u, {rx + 20 * u, y}, kWhite, standing_, col_w - 40 * u);
     y += regular_->CalcTextSizeA(19 * u, FLT_MAX, col_w - 40 * u, standing_.c_str()).y + 10 * u;
   }
-  if (kind_ != RunKind::kNormal && game_running_) {
+  if (IsRun(kind_) && game_running_) {
     Text(dl, regular_, 17 * u, {rx + 20 * u, y}, kDim,
          german_ ? "Ein neuer Durchlauf geht hier, wenn kein Spiel l\xC3\xA4uft." : "A new run can be started here once no game is running.",
          col_w - 40 * u);

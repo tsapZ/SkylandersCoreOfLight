@@ -1,7 +1,8 @@
 #pragma once
 
-// The game modes (game_modes_ui.cpp; "Game modes" on the start screen): the normal game, the Soul Gem run (#71) or a
-// Nuzlocke run (#263), with the rules of the chosen one beside it. The mode belongs to the profile and counts for all six
+// The game modes (game_modes_ui.cpp; "Game modes" on the start screen): the normal game, a Challenge (every figure, rules
+// of the player's own; the owner, 2026-12-24), the Soul Gem run (#71) or a Nuzlocke run (#263), with the rules of the
+// chosen one beside it. The mode belongs to the profile and counts for all six
 // games (the owner, 2026-12-22): game_mode.txt next to the profile's figures, which the games' portal menu reads and
 // writes too (portal/run_logic.h ParseModeFile). Another profile keeps its own mode.
 
@@ -13,15 +14,20 @@
 
 #include "games.h"
 #include "launcher_style.h"
+#include "portal/run_logic.h"
 
 struct ImFont;
 
 namespace coreoflight {
 
-enum class RunKind { kNormal, kSoulGems, kNuzlocke };
+// Which one it is and what choosing one changes: ModeOf and ChangeMode there, the same rules as in the games' portal menu.
+using RunKind = skylanders::portal::run::Mode;
 // Whether the page offers Nuzlocke, as the games' portal menu does since their versions of 2026-12-24 (skylanders-portal,
 // run_nuzlocke_offered).
 inline constexpr bool kNuzlockeOffered = true;
+// The row "No healing" (run_no_healing): off until all six games have it. A mode file that has it on shows it anyway, so
+// nobody is stuck with something the page doesn't say.
+inline constexpr bool kNoHealingOffered = false;
 // The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
 RunKind ActiveRunKind(const std::vector<Found>& found);
 const char* RunKindName(RunKind kind, bool german);
@@ -51,6 +57,7 @@ class GameModesScreen {
     const char* setting;  // of kModeSettings (portal/run_logic.h); "" for "new run"
     std::string label;
     std::string value;
+    const char* help;  // what it does, below the list while the row is chosen
   };
   std::vector<Row> Rows() const;
   void Set(const std::string& name, const std::string& value);
@@ -71,6 +78,7 @@ class GameModesScreen {
   std::map<std::string, std::string> values_;
   RunKind kind_ = RunKind::kNormal;
   int kind_row_ = 0;
+  bool no_healing_row_ = false;  // kNoHealingOffered, or it was on when the page opened or the mode was chosen
   int option_ = -1;  // the row on the right, -1: the modes on the left
   std::string standing_;  // how the chosen mode's run stands
   bool ask_new_ = false;

@@ -20,6 +20,7 @@
 116 RCDATA "..\\assets\\ui\\symbols\\gear.png"
 117 RCDATA "..\\assets\\ui\\symbols\\portal.png"
 118 RCDATA "..\\assets\\ui\\symbols\\nuzlocke.png"
+119 RCDATA "..\\assets\\ui\\symbols\\challenge.png"
 // Our own lettering (assets/ui/heading/README.md), and morpheus284's stone edge as a ring.
 120 RCDATA "..\\assets\\ui\\heading\\subtitle.png"
 121 RCDATA "..\\assets\\ui\\heading\\plain.png"
