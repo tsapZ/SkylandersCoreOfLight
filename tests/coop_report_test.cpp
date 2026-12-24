@@ -34,6 +34,9 @@ int main() {
   Is("ENCODER Microsoft H.264 encoder (software); hardware: no hardware H.264 encoder",
      "ENCODER Microsoft (card encoder: none)");
   Is("ERROR --capture needs the hardware encoder", "ERROR --capture needs the hardware encoder");
+  Is("DECODER FFmpeg H.264 VA-API (hardware)", "DECODER FFmpeg hardware");
+  Is("DECODER FFmpeg H.264 (software) (the card refused: VA-API: Input/output error)", "DECODER FFmpeg");
+  Is("ERROR no H.264 decoder: ffmpeg", "ERROR no H.264 decoder");
   Is("CODEC H.265", "CODEC H.265");
   Is("ENDED the host ended the session", "ENDED the host ended the session");
   Is("ENDED connection failed", "ENDED connection failed");

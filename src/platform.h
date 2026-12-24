@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <ctime>
 #include <filesystem>
@@ -77,6 +78,20 @@ void SetProcessVariable(const char* name, const std::string& value);
 // (HANDLE on Windows, heap PosixProcess* on POSIX).
 void* SpawnProcess(const std::filesystem::path& exe, const std::vector<std::string>& args,
                    const std::filesystem::path& cwd = {}, bool no_window = false);
+#ifdef _WIN32
+// The command line of `exe` with `args`, each quoted where it needs it.
+std::wstring ProcessCommandLine(const std::filesystem::path& exe, const std::vector<std::string>& args);
+#else
+// The same with its input and its output (its errors too) in the caller's hands: `in` to write to with WriteToProcess,
+// `out` to read from until 0; both closed with ClosePipe.
+void* SpawnProcessPiped(const std::filesystem::path& exe, const std::vector<std::string>& args,
+                        const std::filesystem::path& cwd, int& in, int& out);
+bool WriteToProcess(int in, std::string_view data);  // false once it has ended
+int64_t ReadFromProcess(int out, char* buf, size_t size);
+void ClosePipe(int& end);
+// A second handle of the same process, closed on its own.
+void* ShareProcessHandle(void* handle);
+#endif
 bool IsProcessRunning(void* handle, uint32_t wait_ms = 0, int64_t* exit_code = nullptr);
 void TerminateAndCloseProcess(void*& handle);
 void CloseProcessHandle(void*& handle);
