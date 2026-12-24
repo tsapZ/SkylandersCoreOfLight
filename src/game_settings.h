@@ -75,6 +75,19 @@ struct GameSetting {
   std::map<std::string, std::vector<Assignment>> presets;
 };
 
+// A value in none of the row's options (1920x1200, which the setup wrote from the screen's size) becomes one more, so the
+// player can step back to it. Nothing for a preset, a button, "Different per game" (settings_ui.cpp has that) or no value.
+inline void KeepValueAsChoice(GameSetting& s) {
+  if (s.cvar.empty() || s.options.empty() || s.type == "action" || s.type == "bool" || s.value.empty() ||
+      s.value == kDiffersPerGame) {
+    return;
+  }
+  for (const SettingChoice& o : s.options) {
+    if (SameSettingValue(o.value, s.value)) return;
+  }
+  s.options.push_back({s.value, s.value, s.value});
+}
+
 struct GameSettingsPage {
   std::string en, de;
   std::vector<GameSetting> settings;

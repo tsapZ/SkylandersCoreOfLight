@@ -117,12 +117,19 @@ bool InItsList(const std::string& key, const std::string& cvar, const std::strin
 }
 
 bool Offers(const SharedGame& game, const GameSetting& row, const std::string& value) {
+// Whether `value` is one of the row's own. Else it is the extra choice of KeepValueAsChoice (game_settings.h): all games
+// had it when the page opened, whatever their lists say.
+bool InRow(const GameSetting& row, const std::string& value) {
+  return row.options.empty() || std::any_of(row.options.begin(), row.options.end(),
+                                            [&](const SettingChoice& o) { return SameSettingValue(o.value, value); });
+}
+
   // Pages without a settings file are only the launcher's own rows (game_settings.cpp OwnRowsOnly): the game said nothing.
   if (!game.known || game.known->config_file.empty()) return InItsList(game.key, row.cvar, value);
   for (const GameSettingsPage& page : game.known->pages) {
     for (const GameSetting& s : page.settings) {
       if (s.cvar != row.cvar) continue;
-      return s.options.empty() || std::any_of(s.options.begin(), s.options.end(), [&](const SettingChoice& o) {
+      return !InRow(row, value) || s.options.empty() || std::any_of(s.options.begin(), s.options.end(), [&](const SettingChoice& o) {
                return SameSettingValue(o.value, value);
              });
     }

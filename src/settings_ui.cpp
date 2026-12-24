@@ -473,6 +473,7 @@ void SettingsScreen::Draw(float width, float height) {
   // Show cheats (or another setting that shows rows) changed last frame: the rows as the game's own menu shows them now.
   if (edit_ && all_ && show_again_) {
     show_again_ = false;
+          for (GameSetting& s : page.settings) KeepValueAsChoice(s);
     ShowAgain();
   }
   const ImGuiIO& io = ImGui::GetIO();
