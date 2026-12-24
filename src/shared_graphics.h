@@ -58,7 +58,8 @@ struct NotSaved {
 };
 
 // What the player is told after saving: how many games took it, which keep their own value, and what wasn't saved.
-// `changes` empty: something else went into the games (the vibration, the keys).
+// `changes` empty: something else went into the games (the vibration, the keys). Never more than two lines on the
+// settings screen: many names become a number, what matters less is left out.
 std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, const std::vector<SharedGame>& games,
                                   const NotSaved& not_saved, bool german);
 

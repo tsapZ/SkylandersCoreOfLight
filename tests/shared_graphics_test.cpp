@@ -1,6 +1,7 @@
 // shared_graphics.h: the graphics settings of all games at once. Which value a row shows, that only changed rows are
 // written, and which games take a value. No files and no window: the games' settings are maps made here.
 
+#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <memory>
@@ -110,8 +111,7 @@ int main() {
     CHECK(SharedGraphicsMessage(changes, three, {}, false) ==
           "Saved in 2 of 3 games. Frame rate limit 240: Giants doesn't have this value and keeps its own.");
     CHECK(SharedGraphicsMessage(changes, three, NotSaved{.failed = {2}}, false) ==
-          "Saved in 1 of 3 games. Frame rate limit 240: Giants doesn't have this value and keeps its own. Not written "
-          "(settings file locked?): Trap Team.");
+          "Saved in 1 of 3 games. Not in: Trap Team (file locked?). Some keep their own value.");
     changes = SharedGraphicsChanges({{kForAllGames + std::string("frame_rate_limit"), "165"}}, three);
     CHECK(changes.size() == 1 && changes[0].keep.empty());
 
@@ -139,16 +139,56 @@ int main() {
   {
     const auto changes = SharedGraphicsChanges({{kForAllGames + std::string("vsync"), "false"}}, three);
     CHECK(SharedGraphicsMessage(changes, three, NotSaved{.updating = {1}}, false) ==
-          "Saved in 2 of 3 games. Not written, update running right now: Giants. Set it again afterwards.");
+          "Saved in 2 of 3 games. Not in: Giants (updating). Set it again afterwards.");
     CHECK(SharedGraphicsMessage(changes, three, NotSaved{.failed = {0}, .updating = {1}}, false) ==
-          "Saved in 1 of 3 games. Not written (settings file locked?): Spyro's Adventure. Not written, update running right "
-          "now: Giants. Set it again afterwards.");
+          "Saved in 1 of 3 games. Not in: Spyro's Adventure (file locked?), Giants (updating). Set it again afterwards.");
+    CHECK(SharedGraphicsMessage(changes, three, NotSaved{.failed = {0}, .updating = {1}}, true) ==
+          "In 1 von 3 Spielen gespeichert. Nicht in: Spyro's Adventure (Datei gesperrt?), Giants (Update l\xC3\xA4uft).");
     CHECK(SharedGraphicsMessage(changes, three, NotSaved{.own = true}, false) ==
-          "The launcher's own settings could not be saved (file locked?). Saved in all 3 games.");
+          "Saved in all 3 games. Not in: Core of Light (file locked?).");
     // The vibration or the keys alone.
     CHECK(SharedGraphicsMessage({}, three, NotSaved{.failed = {2}}, false) ==
-          "Saved, but not in every game. Not written (settings file locked?): Trap Team.");
+          "Saved, but not in: Trap Team (file locked?).");
     CHECK(!NotSaved{.own = true}.empty() && NotSaved{}.empty());
+  }
+
+  // Whatever goes wrong, the message stays at two lines (118 letters) and still names the reason.
+  {
+    std::vector<SharedGame> six;
+    for (const char* name : {"Spyro's Adventure", "Giants", "Swap Force", "Trap Team", "SuperChargers", "Imaginators"}) {
+      six.push_back({name, name, name, nullptr, nullptr});
+    }
+    const std::map<std::string, std::string> vsync{{kForAllGames + std::string("vsync"), "false"}};
+    const std::map<std::string, std::string> two_rows{{kForAllGames + std::string("vsync"), "false"},
+                                                      {kForAllGames + std::string("frame_rate_limit"), "240"}};
+    size_t longest = 0;
+    for (const auto& rows : {vsync, two_rows, std::map<std::string, std::string>{}}) {
+      auto changes = SharedGraphicsChanges(rows, six);
+      for (int kept = 0; kept < 2; ++kept) {
+        if (kept && !changes.empty()) changes.back().keep = {0, 1, 2, 3, 4};
+        for (int locked = 0; locked < 64; ++locked) {
+          for (int updating = -1; updating < 6; ++updating) {
+            for (const bool own : {false, true}) {
+              NotSaved n{.own = own};
+              for (size_t i = 0; i < 6; ++i) {
+                if (int(i) == updating) n.updating.push_back(i);
+                else if (locked >> i & 1) n.failed.push_back(i);
+              }
+              if (changes.empty() && n.empty()) continue;
+              for (const bool german : {false, true}) {
+                const std::string text = SharedGraphicsMessage(changes, six, n, german);
+                size_t letters = 0;
+                for (const char c : text) letters += (static_cast<unsigned char>(c) & 0xC0) != 0x80;
+                longest = std::max(longest, letters);
+                if (!n.failed.empty() || own) CHECK(text.find(german ? "(Datei gesperrt?)" : "(file locked?)") != std::string::npos);
+                if (updating >= 0) CHECK(text.find(german ? "(Update l" : "(updating)") != std::string::npos);
+              }
+            }
+          }
+        }
+      }
+    }
+    CHECK(longest <= 118);
   }
 
   // A value in none of the options stays one the player can go back to, and every game that had it takes it again.
