@@ -29,6 +29,9 @@ class SettingsScreen {
   void Draw(float width, float height);
   // Settings saved since the last call (cvar -> value), for the card's summary.
   std::map<std::string, std::string> TakeSaved();
+  // Whether the last save couldn't write the screen's own file (since the last call). The screen says so itself, unless
+  // the launcher has more to tell about that save (ShowMessage).
+  bool TakeSaveFailed();
   // The button row (type "action") A was pressed on since the last call: its cvar, or empty.
   std::string TakeAction();
   // A line next to the hints for a few seconds (what an action did).
@@ -56,7 +59,8 @@ class SettingsScreen {
   // A setting's new value goes into the changes, or out of them when it is the original again.
   void NoteChange(const std::string& cvar, const std::string& category, const std::string& type,
                   const std::string& value);
-  void Save();
+  // False when its file couldn't be written; those changes stay unsaved ones.
+  bool Save();
   // A key row waiting for its key (#156, as the games' F4 > Keyboard): the first key pressed becomes
   // its value, Esc (or a controller's B) keeps the old one, Delete puts the default back.
   void ListenForKey();
@@ -100,6 +104,7 @@ class SettingsScreen {
   // (German -> English -> German asked to save before, the owner 2026-11-06).
   std::map<std::string, std::string> original_;
   std::map<std::string, std::string> saved_;
+  bool save_failed_ = false;
   std::string action_;
   bool confirm_discard_ = false;
   std::string message_;

@@ -117,7 +117,6 @@ bool InItsList(const std::string& key, const std::string& cvar, const std::strin
   return !(key == "giants" && cvar == "frame_rate_limit" && (value == "200" || value == "240"));
 }
 
-bool Offers(const SharedGame& game, const GameSetting& row, const std::string& value) {
 // Whether `value` is one of the row's own. Else it is the extra choice of KeepValueAsChoice (game_settings.h): all games
 // had it when the page opened, whatever their lists say.
 bool InRow(const GameSetting& row, const std::string& value) {
@@ -125,6 +124,7 @@ bool InRow(const GameSetting& row, const std::string& value) {
                                             [&](const SettingChoice& o) { return SameSettingValue(o.value, value); });
 }
 
+bool Offers(const SharedGame& game, const GameSetting& row, const std::string& value) {
   // Pages without a settings file are only the launcher's own rows (game_settings.cpp OwnRowsOnly): the game said nothing.
   if (!game.known || game.known->config_file.empty()) return InItsList(game.key, row.cvar, value);
   for (const GameSettingsPage& page : game.known->pages) {
@@ -212,12 +212,22 @@ std::vector<SharedChange> SharedGraphicsChanges(const std::map<std::string, std:
 }
 
 std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, const std::vector<SharedGame>& games,
-                                  const std::vector<size_t>& failed, bool german) {
-  if (games.empty()) {
-    return german ? "Noch ist kein Spiel eingerichtet: Es gibt nichts zu \xC3\xA4ndern." : "No game is set up yet: there is nothing to change.";
+                                  const NotSaved& not_saved, bool german) {
+  std::string text;
+  const auto add = [&](const std::string& sentence) { text += (text.empty() ? "" : " ") + sentence; };
+  if (not_saved.own) {
+    add(german ? "Die Einstellungen von Core of Light konnten nicht gespeichert werden (Datei gesperrt?)."
+               : "The launcher's own settings could not be saved (file locked?).");
+  }
+  if (!changes.empty() && games.empty()) {
+    add(german ? "Noch ist kein Spiel eingerichtet: Es gibt nichts zu \xC3\xA4ndern." : "No game is set up yet: there is nothing to change.");
+    return text;
   }
   const auto number = [](size_t n) { return std::to_string(n); };
-  const auto written = [&](size_t i) { return std::find(failed.begin(), failed.end(), i) == failed.end(); };
+  const auto written = [&](size_t i) {
+    return std::find(not_saved.failed.begin(), not_saved.failed.end(), i) == not_saved.failed.end() &&
+           std::find(not_saved.updating.begin(), not_saved.updating.end(), i) == not_saved.updating.end();
+  };
   const std::string all = number(games.size());
   // The games that took at least one of the rows, then each row some games keep their own value of.
   size_t took = 0;
@@ -226,26 +236,33 @@ std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, cons
       return std::find(c.take.begin(), c.take.end(), i) != c.take.end();
     });
   }
-  std::string text;
-  if (took == games.size()) {
-    text = games.size() == 1 ? (german ? "In 1 Spiel gespeichert." : "Saved in 1 game.")
-                             : (german ? "In allen " + all + " Spielen gespeichert." : "Saved in all " + all + " games.");
+  if (changes.empty()) {
+    // The vibration or the keys, which the launcher keeps itself too.
+    if (!not_saved.own) add(german ? "Gespeichert, aber nicht in jedem Spiel." : "Saved, but not in every game.");
+  } else if (took == games.size()) {
+    add(games.size() == 1 ? (german ? "In 1 Spiel gespeichert." : "Saved in 1 game.")
+                          : (german ? "In allen " + all + " Spielen gespeichert." : "Saved in all " + all + " games."));
   } else {
-    text = german ? "In " + number(took) + " von " + all + (games.size() == 1 ? " Spiel" : " Spielen") + " gespeichert."
-                  : "Saved in " + number(took) + " of " + all + (games.size() == 1 ? " game." : " games.");
+    add(german ? "In " + number(took) + " von " + all + (games.size() == 1 ? " Spiel" : " Spielen") + " gespeichert."
+               : "Saved in " + number(took) + " of " + all + (games.size() == 1 ? " game." : " games."));
   }
   for (const SharedChange& c : changes) {
     if (c.keep.empty()) continue;
     const std::string names = Names(c.keep, games, german);
     const bool one = c.keep.size() == 1;
-    text += german ? " " + Label(c, true) + ": " + names + (one ? " kennt" : " kennen") + " den Wert nicht und " +
-                         (one ? "beh\xC3\xA4lt seinen eigenen." : "behalten ihre eigenen.")
-                   : " " + Label(c, false) + ": " + names + (one ? " doesn't" : " don't") + " have this value and " +
-                         (one ? "keeps its own." : "keep their own.");
+    add(german ? Label(c, true) + ": " + names + (one ? " kennt" : " kennen") + " den Wert nicht und " +
+                     (one ? "beh\xC3\xA4lt seinen eigenen." : "behalten ihre eigenen.")
+               : Label(c, false) + ": " + names + (one ? " doesn't" : " don't") + " have this value and " +
+                     (one ? "keeps its own." : "keep their own."));
   }
-  if (!failed.empty()) {
-    text += (german ? " Nicht geschrieben (Einstellungsdatei gesperrt?): " : " Not written (settings file locked?): ") +
-            Names(failed, games, german) + ".";
+  if (!not_saved.failed.empty()) {
+    add((german ? "Nicht geschrieben (Einstellungsdatei gesperrt?): " : "Not written (settings file locked?): ") +
+        Names(not_saved.failed, games, german) + ".");
+  }
+  if (!not_saved.updating.empty()) {
+    add((german ? "Nicht geschrieben, Update l\xC3\xA4uft gerade: " : "Not written, update running right now: ") +
+        Names(not_saved.updating, games, german) +
+        (german ? ". Stell es danach noch einmal ein." : ". Set it again afterwards."));
   }
   return text;
 }

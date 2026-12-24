@@ -1120,31 +1120,42 @@ std::vector<SharedGame> LauncherUi::SharedGames(std::vector<size_t>* which) cons
 }
 
 bool LauncherUi::WriteIntoGame(size_t game, const std::string& category, const std::string& cvar, const std::string& type,
-                               const std::string& value) {
+                               const std::string& value, NotSaved& not_saved) {
   Found& f = found_[game];
+  const std::string name = AllGames()[game].name_en;
+  const auto missed = [&](std::vector<size_t>& games) {
+    if (std::find(games.begin(), games.end(), game) == games.end()) games.push_back(game);
+    return false;
+  };
+  // Its update keeps the settings file from before and puts it back at the end (game_install.h): what is written now
+  // would be gone. Only while the setup runs: one still waiting or downloading takes the file as it is then.
+  if (install_process_ && install_game_ == game) {
+    HubWarn("settings for all games: " + cvar + " not written into " + name + ", its update is running");
+    return missed(not_saved.updating);
+  }
+  // The value from before, so a change by mistake can be undone (the file's own, a game may have written it meanwhile).
+  const auto before = ReadIni(GameSettingsFile(f));
+  const auto old = before.find(cvar);
+  HubLog("settings for all games: " + name + ", " + cvar + " was " +
+         (old == before.end() ? std::string("not set") : "\"" + old->second + "\"") + ", becomes \"" + value + "\"");
   if (!WriteGameSetting(GameSettingsFile(f), category, cvar, type, value)) {
     HubWarn("settings for all games: could not write " + cvar + " into " + PathUtf8(GameSettingsFile(f)));
-    return false;
+    return missed(not_saved.failed);
   }
   f.settings[cvar] = value;  // as ReadIni gives it: without the quotes
   if (game < loaders_.size()) loaders_[game] = SettingsLoader();
   return true;
 }
 
-void LauncherUi::SaveSharedGraphics(const std::map<std::string, std::string>& saved) {
+void LauncherUi::SaveSharedGraphics(const std::map<std::string, std::string>& saved, NotSaved not_saved) {
   std::vector<size_t> which;
   const std::vector<SharedGame> games = SharedGames(&which);
   const std::vector<SharedChange> changes = SharedGraphicsChanges(saved, games);
-  if (changes.empty()) return;
-  std::vector<size_t> failed;
+  if (changes.empty() && not_saved.empty()) return;
   for (const SharedChange& c : changes) {
     size_t written = 0;
     for (const size_t i : c.take) {
-      if (WriteIntoGame(which[i], c.row.category, c.row.cvar, c.row.type, c.value)) {
-        ++written;
-      } else if (std::find(failed.begin(), failed.end(), i) == failed.end()) {
-        failed.push_back(i);
-      }
+      written += WriteIntoGame(which[i], c.row.category, c.row.cvar, c.row.type, c.value, not_saved);
     }
     HubLog("graphics for all games: " + c.row.cvar + " = " + c.value + " in " + std::to_string(written) + " of " +
            std::to_string(games.size()) + " games");
@@ -1152,9 +1163,14 @@ void LauncherUi::SaveSharedGraphics(const std::map<std::string, std::string>& sa
     const std::string cvar = kForAllGames + c.row.cvar;
     hub_screen_.Adopt(cvar, SharedGraphicsValue(cvar, games), false);
   }
-  const std::string message = SharedGraphicsMessage(changes, games, failed, german_);
+  // The message counts the games as SharedGames has them.
+  for (std::vector<size_t>* list : {&not_saved.failed, &not_saved.updating}) {
+    for (size_t& game : *list) game = size_t(std::find(which.begin(), which.end(), game) - which.begin());
+    std::sort(list->begin(), list->end());
+  }
+  const std::string message = SharedGraphicsMessage(changes, games, not_saved, german_);
   if (hub_screen_.is_open()) {
-    hub_screen_.ShowMessage(message, failed.empty() ? NoticeKind::kGood : NoticeKind::kBad);
+    hub_screen_.ShowMessage(message, not_saved.empty() ? NoticeKind::kGood : NoticeKind::kBad);
   } else {
     ShowToast(message, 8.0);  // saved while leaving
   }
@@ -3787,6 +3803,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
       rumble_seen_[p] = v;
     }
     // Saved settings apply at once (the language with the next frame).
+    NotSaved not_saved;
+    not_saved.own = hub_screen_.TakeSaveFailed();
     if (const auto saved = hub_screen_.TakeSaved(); !saved.empty()) {
       hub_ = LoadHubSettings();
       ApplyHubSettings();
@@ -3797,7 +3815,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
         auto it = saved.find(cvar);
         if (it == saved.end()) continue;
         for (size_t i = 0; i < found_.size(); ++i) {
-          if (!found_[i].exe.empty()) WriteIntoGame(i, "Input", cvar, "int", it->second);
+          if (!found_[i].exe.empty()) WriteIntoGame(i, "Input", cvar, "int", it->second, not_saved);
         }
       }
       // The keyboard page's keys (#156) go into every set-up game's settings file the same way, where
@@ -3806,11 +3824,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
         auto it = saved.find(k.cvar);
         if (it == saved.end() || it->second.empty()) continue;
         for (size_t i = 0; i < found_.size(); ++i) {
-          if (!found_[i].exe.empty()) WriteIntoGame(i, kKeyBindingCategory, k.cvar, "string", it->second);
+          if (!found_[i].exe.empty()) WriteIntoGame(i, kKeyBindingCategory, k.cvar, "string", it->second, not_saved);
         }
         HubLog("keyboard page: " + std::string(k.cvar) + " = " + it->second + " for every game");
       }
-      SaveSharedGraphics(saved);
+      SaveSharedGraphics(saved, not_saved);
     }
     // "Problem melden": the report on the desktop, shown in Explorer.
     const std::string action = hub_screen_.TakeAction();

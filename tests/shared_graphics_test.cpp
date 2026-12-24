@@ -109,7 +109,7 @@ int main() {
     CHECK(changes.size() == 1 && changes[0].keep == std::vector<size_t>({1}));
     CHECK(SharedGraphicsMessage(changes, three, {}, false) ==
           "Saved in 2 of 3 games. Frame rate limit 240: Giants doesn't have this value and keeps its own.");
-    CHECK(SharedGraphicsMessage(changes, three, {2}, false) ==
+    CHECK(SharedGraphicsMessage(changes, three, NotSaved{.failed = {2}}, false) ==
           "Saved in 1 of 3 games. Frame rate limit 240: Giants doesn't have this value and keeps its own. Not written "
           "(settings file locked?): Trap Team.");
     changes = SharedGraphicsChanges({{kForAllGames + std::string("frame_rate_limit"), "165"}}, three);
@@ -133,6 +133,51 @@ int main() {
     const Settings now60{{"frame_rate_limit", "60"}}, now240{{"frame_rate_limit", "240"}};
     CHECK(SharedGraphicsValue(kForAllGames + std::string("frame_rate_limit"),
                               {{"ssa", "", "", &now240, nullptr}, {"giants", "", "", &now60, nullptr}}) == kDiffersPerGame);
+  }
+
+  // What a save didn't reach: a game whose update is running, a locked file, the launcher's own file.
+  {
+    const auto changes = SharedGraphicsChanges({{kForAllGames + std::string("vsync"), "false"}}, three);
+    CHECK(SharedGraphicsMessage(changes, three, NotSaved{.updating = {1}}, false) ==
+          "Saved in 2 of 3 games. Not written, update running right now: Giants. Set it again afterwards.");
+    CHECK(SharedGraphicsMessage(changes, three, NotSaved{.failed = {0}, .updating = {1}}, false) ==
+          "Saved in 1 of 3 games. Not written (settings file locked?): Spyro's Adventure. Not written, update running right "
+          "now: Giants. Set it again afterwards.");
+    CHECK(SharedGraphicsMessage(changes, three, NotSaved{.own = true}, false) ==
+          "The launcher's own settings could not be saved (file locked?). Saved in all 3 games.");
+    // The vibration or the keys alone.
+    CHECK(SharedGraphicsMessage({}, three, NotSaved{.failed = {2}}, false) ==
+          "Saved, but not in every game. Not written (settings file locked?): Trap Team.");
+    CHECK(!NotSaved{.own = true}.empty() && NotSaved{}.empty());
+  }
+
+  // A value in none of the options stays one the player can go back to, and every game that had it takes it again.
+  {
+    GameSetting row;
+    row.cvar = "resolution";
+    row.type = "string";
+    row.options = {{"", "Automatic", "Automatisch"}, {"1280x720", "1280x720", "1280x720"}};
+    for (const char* known : {"", "1280x720", kDiffersPerGame}) {
+      row.value = known;
+      KeepValueAsChoice(row);
+      CHECK(row.options.size() == 2);
+    }
+    row.value = "1920x1200";
+    KeepValueAsChoice(row);
+    KeepValueAsChoice(row);
+    CHECK(row.options.size() == 3 && row.options.back().value == "1920x1200" && row.options.back().de == "1920x1200");
+    // The same number written differently is no new value.
+    row.type = "float";
+    row.options = {{"0.5", "More", "Mehr"}};
+    row.value = "0.500000";
+    KeepValueAsChoice(row);
+    CHECK(row.options.size() == 1);
+
+    std::vector<SharedGame> told = three;
+    told[0].known = Pages("resolution", {{"1280x720", "", ""}});
+    told[1].known = Pages("vsync", {});  // a build without the setting still keeps out of it
+    const auto changes = SharedGraphicsChanges({{kForAllGames + std::string("resolution"), "1920x1200"}}, told);
+    CHECK(changes.size() == 1 && changes[0].take == std::vector<size_t>({0, 2}));
   }
 
   if (g_failures) {

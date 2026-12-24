@@ -189,10 +189,12 @@ exe and gets out of the way while the game runs; no game needs it.
   nach Spiel"). Saving writes only the rows that were changed, into every set-up game's settings file;
   a row that says "Different per game" stays as it is until a value is chosen, and can be put back to it
   before saving. A game that doesn't offer a value keeps its own (Giants' frame rate limit ends at 165),
-  and the message says how many games took it. As with the vibration and the keyboard, a running game is
-  not asked: it reads its file at its next start. Left out: what differs per game (the preset, the
-  Native 3D picture, glow, motion blur, HD textures, the HUD on ultrawide, the monitor), the extra edge
-  smoothing and what is for trouble with one graphics card.
+  and the message says how many games took it. A game whose update is running isn't written (the update
+  puts its settings file back), and the message names it. Each game's value from before goes into the
+  launcher's log. As with the vibration and the keyboard, a running game is not asked: it reads its file
+  at its next start. Left out: what differs per game (the preset, the Native 3D picture, glow, motion
+  blur, HD textures, the HUD on ultrawide, the monitor), the extra edge smoothing and what is for trouble
+  with one graphics card.
 - **Imaginators-Figuren importieren** (a row of Imaginators' own settings, Y > *Language and figures*, `OneGameRows`; `src/figure_import.cpp`, #34):
   Imaginators' own toys are signed by their maker, so nothing can make them; the launcher imports
   files of real ones instead (no download, no links). A folder is picked in the folder browser

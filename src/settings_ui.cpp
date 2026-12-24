@@ -128,6 +128,7 @@ void SettingsScreen::Open(const std::string& title, SettingsLoader* loader, std:
   wheel_ = 0.0f;
   changes_.clear();
   original_.clear();
+  save_failed_ = false;
   confirm_discard_ = false;
   listen_cvar_.clear();  // no key row still waiting from the last time
   message_.clear();
@@ -168,6 +169,8 @@ void SettingsScreen::Adopt(const std::string& cvar, const std::string& value, bo
 }
 
 std::map<std::string, std::string> SettingsScreen::TakeSaved() { return std::exchange(saved_, {}); }
+
+bool SettingsScreen::TakeSaveFailed() { return std::exchange(save_failed_, false); }
 
 std::string SettingsScreen::TakeAction() { return std::exchange(action_, {}); }
 
@@ -422,17 +425,22 @@ void SettingsScreen::ListenForKey() {
   }
 }
 
-void SettingsScreen::Save() {
-  if (!edit_) return;
-  bool ok = true;
+bool SettingsScreen::Save() {
+  if (!edit_) return true;
+  std::map<std::string, Pending> failed;  // these stay changes: Save again, or Discard
   for (const auto& [cvar, c] : changes_) {
     // A row for all games goes into theirs, not into the launcher's (LauncherUi, from TakeSaved).
-    if (!IsForAllGames(cvar)) ok = WriteGameSetting(edit_->config_file, c.category, cvar, c.type, c.value) && ok;
+    if (!IsForAllGames(cvar) && !WriteGameSetting(edit_->config_file, c.category, cvar, c.type, c.value)) {
+      failed.emplace(cvar, c);
+      continue;
+    }
     saved_[cvar] = c.value;
     original_[cvar] = c.value;
   }
+  const bool ok = failed.empty();
+  save_failed_ = !ok;
   const size_t n = changes_.size();
-  changes_.clear();
+  changes_ = std::move(failed);
   confirm_discard_ = false;
   char text[160];
   if (!ok) {
@@ -449,7 +457,8 @@ void SettingsScreen::Save() {
   }
   message_ = text;
   message_kind_ = !ok ? NoticeKind::kBad : n ? NoticeKind::kGood : NoticeKind::kInfo;
-  message_until_ = ImGui::GetTime() + 3.0;
+  message_until_ = ImGui::GetTime() + (ok ? 3.0 : 6.0);
+  return ok;
 }
 
 void SettingsScreen::Draw(float width, float height) {
@@ -464,6 +473,7 @@ void SettingsScreen::Draw(float width, float height) {
       }
       for (const auto& list : {edit_, all_}) {
         for (GameSettingsPage& page : list->pages) {
+          for (GameSetting& s : page.settings) KeepValueAsChoice(s);
           if (list->headings) look::Arrange(page.settings, [](const GameSetting& s) { return LookOf(s).heading; });
         }
       }
@@ -473,7 +483,6 @@ void SettingsScreen::Draw(float width, float height) {
   // Show cheats (or another setting that shows rows) changed last frame: the rows as the game's own menu shows them now.
   if (edit_ && all_ && show_again_) {
     show_again_ = false;
-          for (GameSetting& s : page.settings) KeepValueAsChoice(s);
     ShowAgain();
   }
   const ImGuiIO& io = ImGui::GetIO();
@@ -865,8 +874,7 @@ void SettingsScreen::Draw(float width, float height) {
     bx = Hint(dl, bold_, 22 * u, {bx, by}, "X", Rgba(50, 120, 220), german_ ? "Verwerfen" : "Discard");
     bx = Hint(dl, bold_, 22 * u, {bx, by}, "B", Rgba(200, 60, 60), german_ ? "Weiter bearbeiten" : "Keep editing");
     if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
-      Save();
-      open_ = false;
+      open_ = !Save();  // not written: the screen stays, with the message and the changes
     } else if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false)) {
       changes_.clear();
       confirm_discard_ = false;

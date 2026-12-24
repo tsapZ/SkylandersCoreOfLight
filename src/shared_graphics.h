@@ -49,9 +49,17 @@ struct SharedChange {
 std::vector<SharedChange> SharedGraphicsChanges(const std::map<std::string, std::string>& saved,
                                                 const std::vector<SharedGame>& games);
 
-// What the player is told after saving: how many games took it, and which keep their own value. `failed`: games whose
-// settings file couldn't be written.
+// What a save didn't reach.
+struct NotSaved {
+  std::vector<size_t> failed;    // indices into `games`: their settings file couldn't be written
+  std::vector<size_t> updating;  // those whose update is running: it puts the settings file back as it was
+  bool own = false;              // the launcher's own settings file couldn't be written
+  bool empty() const { return failed.empty() && updating.empty() && !own; }
+};
+
+// What the player is told after saving: how many games took it, which keep their own value, and what wasn't saved.
+// `changes` empty: something else went into the games (the vibration, the keys).
 std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, const std::vector<SharedGame>& games,
-                                  const std::vector<size_t>& failed, bool german);
+                                  const NotSaved& not_saved, bool german);
 
 }  // namespace coreoflight
