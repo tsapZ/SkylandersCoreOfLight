@@ -1112,7 +1112,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     // The guest's side begins before the host has pasted the reply: what kind of routers it is can be said there at once,
     // that it takes long only after the friend's minute.
     const bool slow = trying(f) && (!host || f.tried_s >= 8);
-    const CoopReason why = WhyNotConnected(f.net, f.error, slow, f.there && !f.ended.empty() && !f.connected);
+    const CoopReason why = WhyNotConnected(f.net, f.error, slow, f.tried_s >= 60, f.there && !f.ended.empty() && !f.connected);
     return why == CoopReason::kSlow && !host && f.tried_s < 60 ? CoopReason::kNone : why;
   };
   trying_ = trying(s) && !front_;  // over the running game B goes back to it, and the invitation stays
