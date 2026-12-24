@@ -248,7 +248,7 @@ def release_assets(repo, version, platforms=None, root=None):
             expected = [(tarballs[arch], False)]
             if repo == HUB:
                 expected.append((out_dir / f"CoreOfLight-{version}-{APPIMAGE_ARCH[arch]}.AppImage", True))
-            present = []
+            present, outdated = [], []
             for path, versioned in expected:
                 if not path.is_file():
                     continue
@@ -259,7 +259,13 @@ def release_assets(repo, version, platforms=None, root=None):
                 if problem is None:
                     present.append(path)
                 else:
-                    stale.append(f"{path.name} ({problem})")
+                    outdated.append(f"{path.name} ({problem})")
+            stale += outdated
+            if present and outdated:
+                # The AppImage alone: launchers on Linux look for the tarball and never see the new version
+                # (0.8.0-beta.7, 2026-12-24).
+                raise SystemExit(f"{repo}: {version} has only a part of its Linux files, left out: "
+                                 + "; ".join(outdated) + "; build them again or repair the .provenance file")
             if present:
                 files += present
                 arches.add(arch)
