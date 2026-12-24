@@ -401,14 +401,20 @@ elif [ -f "$stage/$toml" ]; then
   sed -i -E "s|^portal_mode[[:space:]]*=.*|portal_mode = \"hybrid\"|" "$stage/$toml"
   sed -i -E "s|^resolution[[:space:]]*=.*|resolution = \"$res\"|" "$stage/$toml"
   sed -i -E "s|^resolution_scale[[:space:]]*=.*|resolution_scale = $scale|" "$stage/$toml"
+  # A whole preset as the menu sets it, whatever the package's file has: older packages come at 2x
+  # with the sharpening commented out, others at 1x with a scene_size line. Without that line the
+  # games ask for 1280x720, which is "Quality" at 2x. At 1x "Performance" has the 3D scene as large
+  # as on the console, "Fastest" a smaller one and plain scaling.
+  sed -i -E "/^scene_size[[:space:]]*=/d" "$stage/$toml"
+  effect=fsr
   if [ "$scale" = "1" ]; then
-    # The preset "Performance" as the menu sets it: the 3D scene as large as on the console (without
-    # the line the games ask for 1280x720), or "Fastest": a smaller scene and plain scaling.
-    sed -i -E "/^scene_size[[:space:]]*=/d" "$stage/$toml"
     sed -i -E "s|^resolution_scale[[:space:]]*=|scene_size = \"$fastest_scene\"\n&|" "$stage/$toml"
-    if [ -n "$fastest_scene" ]; then
-      sed -i -E "s|^#?[[:space:]]*present_effect[[:space:]]*=.*|present_effect = \"bilinear\"|" "$stage/$toml"
-    fi
+    if [ -n "$fastest_scene" ]; then effect=bilinear; fi
+  fi
+  if grep -qE "^present_effect[[:space:]]*=" "$stage/$toml"; then
+    sed -i -E "s|^present_effect[[:space:]]*=.*|present_effect = \"$effect\"|" "$stage/$toml"
+  else
+    sed -i -E "s|^#[[:space:]]*present_effect[[:space:]]*=.*|present_effect = \"$effect\"|" "$stage/$toml"
   fi
   if grep -qE "^#?[[:space:]]*language[[:space:]]*=" "$stage/$toml"; then
     sed -i -E "s|^#?[[:space:]]*language[[:space:]]*=.*|language = \"$lang\"|" "$stage/$toml"
