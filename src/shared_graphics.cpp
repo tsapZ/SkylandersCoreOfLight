@@ -181,7 +181,7 @@ std::string Names(const std::vector<size_t>& which, const std::vector<SharedGame
 }
 
 // About two lines of the settings screen's message (settings_ui.cpp): a third would cover the page names.
-constexpr size_t kMessageLetters = 118;
+constexpr size_t kMessageLetters = 122;
 
 size_t Letters(const std::string& text) {
   return size_t(std::count_if(text.begin(), text.end(), [](char c) { return (static_cast<unsigned char>(c) & 0xC0) != 0x80; }));

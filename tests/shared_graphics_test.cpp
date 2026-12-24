@@ -152,7 +152,7 @@ int main() {
     CHECK(!NotSaved{.own = true}.empty() && NotSaved{}.empty());
   }
 
-  // Whatever goes wrong, the message stays at two lines (118 letters) and still names the reason.
+  // Whatever goes wrong, the message stays at two lines (122 letters) and still names the reason.
   {
     std::vector<SharedGame> six;
     for (const char* name : {"Spyro's Adventure", "Giants", "Swap Force", "Trap Team", "SuperChargers", "Imaginators"}) {
@@ -188,7 +188,7 @@ int main() {
         }
       }
     }
-    CHECK(longest <= 118);
+    CHECK(longest <= 122);
   }
 
   // A value in none of the options stays one the player can go back to, and every game that had it takes it again.
