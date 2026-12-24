@@ -28,10 +28,10 @@ ImU32 Rgba(int r, int g, int b, int a = 255) { return IM_COL32(r, g, b, a); }
 const ImU32 kGold = Rgba(255, 204, 64);
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const char* text) {
-  dl->AddText(font, size, pos, col, text);
+  dl->AddText(FontFor(font, text), size, pos, col, text);
 }
 
-float TextWidth(ImFont* font, float size, const char* text) { return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x; }
+float TextWidth(ImFont* font, float size, const char* text) { return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x; }
 
 }  // namespace
 
@@ -477,6 +477,7 @@ int DrawPageTabs(ImDrawList* dl, ImFont* bold, ImVec2 pos, float room, float siz
   const auto measure = [&](float s) {
     float w = 0;
     for (const PageTab& tab : tabs) {
+      const GameFontScope font{tab.game};
       w += TextWidth(bold, s, tab.name.c_str()) + s * 1.2f;
       if (!tab.count.empty()) w += TextWidth(bold, s * 0.72f, tab.count.c_str()) + s * 0.35f;
     }
@@ -499,6 +500,7 @@ int DrawPageTabs(ImDrawList* dl, ImFont* bold, ImVec2 pos, float room, float siz
   if (*previous) x += button(previous) + size * 0.9f;
   for (int i = 0; i < int(tabs.size()); ++i) {
     const PageTab& tab = tabs[size_t(i)];
+    const GameFontScope font{tab.game};
     const float w = TextWidth(bold, size, tab.name.c_str());
     const float cw = tab.count.empty() ? 0.0f : TextWidth(bold, size * 0.72f, tab.count.c_str()) + size * 0.35f;
     const bool over = mouse.x >= x - size * 0.5f && mouse.x < x + w + cw + size * 0.5f && mouse.y >= pos.y - size * 0.4f &&
@@ -555,7 +557,6 @@ void DrawQuietRow(ImDrawList* dl, ImVec2 a, ImVec2 b) {
 }
 
 void DrawPageTitle(ImDrawList* dl, ImFont* bold, ImFont* regular, float u, const std::string& title, const std::string& sub) {
-  bold = UsualFont(bold);  // for a title with characters the heading letters lack
   const float size = 32 * u, x = 48 * u, y = 22 * u;
   float high = 30 * u, wide = HeadingWidth(high, title);
   if (const float room = ImGui::GetIO().DisplaySize.x * 0.6f; wide > room) {  // a long file or level name
@@ -566,10 +567,11 @@ void DrawPageTitle(ImDrawList* dl, ImFont* bold, ImFont* regular, float u, const
     if (!sub.empty()) Text(dl, regular, 18 * u, {x + wide + 20 * u, y + 12 * u}, Rgba(180, 190, 215), sub.c_str());
     return;
   }
-  Text(dl, bold, size, {x + 1.5f * u, y + 2 * u}, Rgba(4, 8, 24, 210), title.c_str());
-  Text(dl, bold, size, {x, y}, kGold, title.c_str());
+  // A title with characters the heading letters lack: the usual font.
+  dl->AddText(bold, size, {x + 1.5f * u, y + 2 * u}, Rgba(4, 8, 24, 210), title.c_str());
+  dl->AddText(bold, size, {x, y}, kGold, title.c_str());
   if (!sub.empty()) {
-    Text(dl, regular, 18 * u, {x + TextWidth(bold, size, title.c_str()) + 18 * u, y + 12 * u}, Rgba(180, 190, 215), sub.c_str());
+    Text(dl, regular, 18 * u, {x + bold->CalcTextSizeA(size, FLT_MAX, 0.0f, title.c_str()).x + 18 * u, y + 12 * u}, Rgba(180, 190, 215), sub.c_str());
   }
 }
 

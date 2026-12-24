@@ -1,4 +1,5 @@
 #include "ds3_ui.h"
+#include "game_font.h"
 #include "launcher_style.h"
 
 #include <algorithm>
@@ -35,11 +36,11 @@ const ImU32 kRed = Rgba(240, 90, 90);
 const ImU32 kLine = Rgba(226, 234, 248);
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text, float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 bool Continuation(char c) { return (static_cast<unsigned char>(c) & 0xC0) == 0x80; }

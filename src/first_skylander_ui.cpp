@@ -9,6 +9,7 @@
 #include <system_error>
 #include <unordered_set>
 
+#include "game_font.h"
 #include "game_modes_ui.h"
 #include "heading.h"
 #include "hints.h"
@@ -42,19 +43,19 @@ const ImU32 kDim = Rgba(205, 216, 240);
 const ImU32 kRed = Rgba(240, 110, 110);
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Centred(ImDrawList* dl, ImFont* font, float size, ImVec2 top, ImU32 col, const std::string& text) {
   const ImVec2 at{top.x - TextWidth(font, size, text) * 0.5f, top.y};
-  dl->AddText(font, size, {at.x + 2, at.y + 2}, WithAlpha(Rgba(5, 12, 34), float(col >> 24) / 255.0f * 0.6f), text.c_str());
-  dl->AddText(font, size, at, col, text.c_str());
+  dl->AddText(FontFor(font, text), size, {at.x + 2, at.y + 2}, WithAlpha(Rgba(5, 12, 34), float(col >> 24) / 255.0f * 0.6f), text.c_str());
+  dl->AddText(FontFor(font, text), size, at, col, text.c_str());
 }
 
 float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* button, ImU32 col, const std::string& label,
            const char* key = nullptr) {
   const float w = HintGlyph(dl, font, size, pos, button, col, key);
-  dl->AddText(font, size, {pos.x + w + size * 0.45f, pos.y}, kWhite, label.c_str());
+  dl->AddText(FontFor(font, label), size, {pos.x + w + size * 0.45f, pos.y}, kWhite, label.c_str());
   const float end = pos.x + w + size * 0.45f + TextWidth(font, size, label);
   HintClickArea(pos, {end, pos.y + size * 1.2f}, button);
   return end + size * 1.3f;

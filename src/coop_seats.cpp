@@ -4,6 +4,7 @@
 #include <cfloat>
 #include <cmath>
 
+#include "game_font.h"
 #include "hints.h"
 #include "imgui_internal.h"
 #include "launcher_style.h"
@@ -23,7 +24,7 @@ constexpr double kCome = 0.35;  // a card coming in as the screen opens
 constexpr double kRun = 0.8;    // the light from the first seat to the one who just came in
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 // The size at which `text` fits `width`, at most `size`.
@@ -70,7 +71,7 @@ void DrawButton(ImDrawList* dl, ImFont* bold, ImVec2 a, ImVec2 b, const SeatLook
   if (const float w = width(size); w > b.x - a.x - 2 * pad) size *= (b.x - a.x - 2 * pad) / w;
   const float x = (a.x + b.x - width(size)) * 0.5f, y = a.y + (h - size) * 0.5f;
   const float glyph = HintGlyph(dl, bold, size, {x, y}, button.glyph, button.color, button.key);
-  dl->AddText(bold, size, {x + glyph + size * 0.45f, y}, color, button.label.c_str());
+  dl->AddText(FontFor(bold, button.label), size, {x + glyph + size * 0.45f, y}, color, button.label.c_str());
 }
 
 // One card; `hover` the button under the mouse. Returns the buttons' places.
@@ -168,6 +169,7 @@ std::vector<std::pair<ImVec2, ImVec2>> DrawSeat(ImDrawList* dl, ImFont* regular,
 
 float CenteredText(ImDrawList* dl, ImFont* font, float size, float cx, float y, float wrap, ImU32 color,
                    const std::string& text, float line_height) {
+  font = FontFor(font, text);
   const char* at = text.c_str();
   const char* const end = at + text.size();
   while (at < end) {

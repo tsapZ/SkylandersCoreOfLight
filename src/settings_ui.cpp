@@ -31,12 +31,12 @@ const ImU32 kPanel = Rgba(24, 30, 70, 235);
 const ImU32 kEdge = Rgba(90, 100, 150);
 
 float TextWidth(ImFont* font, float size, const char* text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text,
           float wrap = 0.0f) {
-  dl->AddText(font, size, pos, col, text.c_str(), nullptr, wrap);
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str(), nullptr, wrap);
 }
 
 // `text` cut at its start ("...") to fit `width`: a long folder keeps its end, where its name is.
@@ -652,7 +652,7 @@ void SettingsScreen::Draw(float width, float height) {
       DrawSettingSymbol(dl, LookOf(s).symbol, {a.x + 30 * u, (a.y + b.y) * 0.5f}, 21 * u,
                         !enabled ? greyed : chosen ? kWhite : Rgba(176, 200, 240));
     }
-    Text(dl, chosen ? bold_ : RowFont(regular_), 21 * u, {a.x + 52 * u, line_y}, !enabled ? greyed : changed ? kGold : kWhite, label);
+    Text(dl, chosen ? bold_ : RowFont(regular_, label), 21 * u, {a.x + 52 * u, line_y}, !enabled ? greyed : changed ? kGold : kWhite, label);
     float vs = 21 * u;
     if (slider) {
       const float f = float(std::atoi(s.value.c_str()) - s.slider_min) / float(s.slider_max - s.slider_min);

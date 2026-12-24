@@ -171,7 +171,12 @@ exe and gets out of the way while the game runs; no game needs it.
   saved in `Documents\Skylanders\coreoflight.toml`: the menus' language (Automatisch / Deutsch /
   English), whether the figure library opens on the owner's figures or on all, the "Hab ich" marks,
   the title music and its volume (a slider 0-100 %, 60 at first: dragged with the mouse, left /
-  right faster the longer held, heard while it changes before it is saved), the animations,
+  right faster the longer held, heard while it changes before it is saved), the animations, the font
+  (*Schrift*, `src/game_font.cpp`): names, buttons, tabs and row names in the games' own lettering, read
+  from their discs in the background. A game's card and pages have its own; the start screen and the
+  pages of all games keep one whichever card is chosen, the last played game's (Automatic) or the one
+  picked here; Plain turns it off everywhere. A text with a character a font lacks is drawn in the
+  usual font as a whole. Also
   fullscreen (also at the start, from the first frame; `--fullscreen` on the command line, e.g.
   Steam's launch options on Bazzite or SteamOS, starts it in fullscreen whatever the setting says),
   the games folder, the data folder; the page "Controller" (#35) has the vibration strength

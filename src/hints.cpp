@@ -7,7 +7,6 @@
 #include <utility>
 #include <vector>
 
-#include "game_font.h"
 
 namespace coreoflight {
 namespace {
@@ -195,7 +194,6 @@ void HintClickArea(ImVec2 a, ImVec2 b, const char* button) {
 
 float HintGlyph(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* button, ImU32 col,
                 const char* key) {
-  font = UsualFont(font);
   if (!key) key = DefaultKey(button);
   const float t = *key ? g_shown : 0.0f;
   const float pad_w = PadWidth(font, size, button), key_w = *key ? KeyWidth(font, size, key) : pad_w;
@@ -228,7 +226,6 @@ float HintGlyph(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char
 }
 
 float HintGlyphWidth(ImFont* font, float size, const char* button, const char* key) {
-  font = UsualFont(font);
   if (!key) key = DefaultKey(button);
   const float t = *key ? g_shown : 0.0f;
   const float pad_w = PadWidth(font, size, button), key_w = *key ? KeyWidth(font, size, key) : pad_w;

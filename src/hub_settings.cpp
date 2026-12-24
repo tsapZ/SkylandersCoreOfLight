@@ -89,7 +89,7 @@ HubSettings LoadHubSettings() {
   s.games_dir = Unescaped(get("games_dir"));
   s.old_data_kept = IsOn(get("old_data_kept"), s.old_data_kept);
   s.ds3_folder = Unescaped(get("ds3_folder"));
-  s.game_font = IsOn(get("game_font"), s.game_font);
+  if (const std::string font = get("font"); !font.empty()) s.font = font;
   s.coop_show_me = IsOn(get("coop_show_me"), s.coop_show_me);
   if (const std::string v = get("coop_mbit"); !v.empty() && std::all_of(v.begin(), v.end(), ::isdigit) && v.size() < 4) {
     s.coop_mbit = std::clamp(std::stoi(v), 0, 40);
@@ -214,6 +214,29 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                                  "Bildschirme gleiten und blenden ein; Lichtfunken laufen um die gew\xC3\xA4hlte "
                                  "Spielkarte und das Profilbild.",
                                  settings.animations));
+  {
+    GameSetting font;
+    font.cvar = "font";
+    font.en = "Font";
+    font.de = "Schrift";
+    font.help_en = "Names and buttons in the lettering of your games, read from their discs. Automatic takes the game you "
+                   "played last, for the start screen and the pages of all games. A game's own pages always have its own "
+                   "lettering, except with Plain.";
+    font.help_de = "Namen und Kn\xC3\xB6" "pfe in der Schrift deiner Spiele, von ihrer Disc gelesen. Automatisch nimmt das "
+                   "zuletzt gespielte Spiel, f\xC3\xBCr die Startseite und die Seiten f\xC3\xBCr alle Spiele. Die Seiten "
+                   "eines Spiels haben immer seine eigene Schrift, au\xC3\x9F" "er bei Schlicht.";
+    font.type = "string";
+    font.category = kCategory;
+    font.value = "auto";
+    font.options = {{"auto", "Automatic (last played game)", "Automatisch (zuletzt gespielt)"}};
+    for (const SharedGame& game : games) {
+      font.options.push_back({game.key, game.name_en, game.name_de});
+      if (game.key == settings.font) font.value = game.key;  // a game that is gone: automatic
+    }
+    font.options.push_back({"plain", "Plain", "Schlicht"});
+    if (settings.font == "plain") font.value = "plain";
+    page.settings.push_back(std::move(font));
+  }
   {
     // Handheld mode (#39): bigger screens, games set up at 1x.
     GameSetting handheld;

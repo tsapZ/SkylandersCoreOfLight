@@ -27,6 +27,7 @@ class FirstSkylanderScreen {
   // game can start. `animations`: the launcher's setting; without them the Skylander is there at once.
   bool Open(const std::vector<Found>& found, size_t game, bool animations);
   bool is_open() const { return open_; }
+  size_t game() const { return game_; }
   void Draw(float width, float height);
   // The player chose a Skylander and wants to play: true once, the game to start in `game`.
   bool TakePlay(size_t& game);

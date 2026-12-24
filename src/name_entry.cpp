@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "game_font.h"
 #include "hints.h"
 #include "imgui_internal.h"  // ImTextCharToUtf8, PlatformImeData
 #include "profile_rules.h"
@@ -20,11 +21,11 @@ const ImU32 kWhite = Rgba(255, 255, 255);
 const ImU32 kDim = Rgba(180, 190, 215);
 
 float TextWidth(ImFont* font, float size, const std::string& text) {
-  return font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
+  return FontFor(font, text)->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x;
 }
 
 void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const std::string& text) {
-  dl->AddText(font, size, pos, col, text.c_str());
+  dl->AddText(FontFor(font, text), size, pos, col, text.c_str());
 }
 
 }  // namespace

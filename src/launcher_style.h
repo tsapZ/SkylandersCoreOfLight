@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "game_font.h"
 #include "imgui.h"
 
 namespace coreoflight {
@@ -116,6 +117,7 @@ float PageBottom(float height, float u);
 // `end` gets where they end.
 struct PageTab {
   std::string name, count;
+  int game = kSamePage;  // whose name it is, in that game's font (game_font.h)
 };
 int DrawPageTabs(ImDrawList* dl, ImFont* bold, ImVec2 pos, float room, float size, const std::vector<PageTab>& tabs,
                  int chosen, const char* previous, const char* next, float* end = nullptr);

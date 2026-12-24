@@ -16,6 +16,7 @@
 #include "alchemy/iga8_archive.h"
 #include "alchemy/igz6_file.h"
 #include "alchemy/igz8_file.h"
+#include "game_font_reader.h"
 
 // The layouts were worked out in the games' own src/game/game_fonts.cpp, which say how; these are the same readers.
 
@@ -23,22 +24,6 @@ namespace coreoflight {
 namespace {
 
 namespace fs = std::filesystem;
-namespace alchemy = skylanders::alchemy;
-using skylanders::GameFont;
-using skylanders::GameFontGlyph;
-using skylanders::GameFontPage;
-using FontPtr = std::shared_ptr<const GameFont>;
-
-// Xbox 360 2D tiling (XGAddress2DTiledOffset): the byte offset of texel (x, y) of a surface `pitch` texels wide with
-// 2^log2_bytes bytes per texel.
-uint32_t TiledOffset2D(uint32_t x, uint32_t y, uint32_t pitch, uint32_t log2_bytes) {
-  pitch = (pitch + 31) & ~31u;
-  const uint32_t macro = ((x >> 5) + (y >> 5) * (pitch >> 5)) << (log2_bytes + 7);
-  const uint32_t micro = ((x & 7) + ((y & 0xE) << 2)) << log2_bytes;
-  const uint32_t off = macro + ((micro & ~0xFu) << 1) + (micro & 0xF) + ((y & 1) << 4);
-  return ((off & ~0x1FFu) << 3) + ((y & 16) << 7) + ((off & 0x1C0) << 2) + (((((y & 8) >> 2) + (x >> 3)) & 3) << 6) +
-         (off & 0x3F);
-}
 
 // The capital H and the first and last row of its cell with ink; null without one.
 const GameFontGlyph* InkOfH(const GameFont& font, int* first, int* last) {
@@ -57,44 +42,12 @@ const GameFontGlyph* InkOfH(const GameFont& font, int* first, int* last) {
   return nullptr;
 }
 
-// The finished font, null when it isn't usable. From a line's top to its baseline: the bottom of the H.
-FontPtr Finished(std::shared_ptr<GameFont> font) {
-  if (!IsUsableFont(*font)) return nullptr;
-  int first = 0, last = 0;
-  const GameFontGlyph* h = InkOfH(*font, &first, &last);
-  if (!h) return nullptr;
-  font->ascent = h->y_offset + float(last) + 1;
-  return font;
+std::string Lower(std::string s) {
+  for (char& c : s) c = c >= 'A' && c <= 'Z' ? char(c + 32) : c;
+  return s;
 }
 
 // --- Giants (IGZ 6) and Trap Team (IGZ 8): an igBitmapFont in the scene of a permanent archive -----------------------
-
-template <typename Igz>
-float F32(const Igz& igz, uint64_t object, uint32_t field) {
-  const uint32_t bits = igz.Field(object, field);
-  float value;
-  std::memcpy(&value, &bits, 4);
-  return value;
-}
-
-// An igCharMetrics: the code point, the advance, the cell's offset, its size, its top left in the page (0 to 1).
-template <typename Igz>
-GameFontGlyph ReadGlyph(const Igz& igz, uint64_t g, const GameFontPage& page) {
-  const auto pixels = [&](uint32_t field, int times) {
-    const float v = F32(igz, g, field) * float(times);
-    return v > -1.0f && v < 65536.0f ? int(std::lround(v)) : -1;  // -1 for a NaN too: IsUsableFont refuses the font
-  };
-  GameFontGlyph glyph;
-  glyph.codepoint = igz.Field(g, 0x08) >> 16;
-  glyph.advance = F32(igz, g, 0x0C);
-  glyph.x_offset = F32(igz, g, 0x10);
-  glyph.y_offset = F32(igz, g, 0x14);
-  glyph.x = pixels(0x20, page.width);
-  glyph.y = pixels(0x24, page.height);
-  glyph.width = std::min(pixels(0x18, 1), page.width - glyph.x);
-  glyph.height = std::min(pixels(0x1C, 1), page.height - glyph.y);
-  return glyph;
-}
 
 // `read_page` puts the picture `page_name` into a page as coverage, `read_glyphs` the glyphs into the font.
 template <typename Archive, typename Igz, typename ReadPage, typename ReadGlyphs>
@@ -200,15 +153,11 @@ FontPtr ReadTrapTeamFont(const fs::path& file, std::string_view page_name) {
 
 // `name` in `folder` as it is written there: an unpacked disc has Textures or textures, which matters on Linux.
 fs::path Child(const fs::path& folder, const std::string& name) {
-  const auto lower = [](std::string s) {
-    for (char& c : s) c = c >= 'A' && c <= 'Z' ? char(c + 32) : c;
-    return s;
-  };
   std::error_code ec;
   if (fs::exists(folder / name, ec)) return folder / name;
   for (fs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
     const std::u8string there = it->path().filename().u8string();
-    if (lower(std::string(there.begin(), there.end())) == lower(name)) return it->path();
+    if (Lower(std::string(there.begin(), there.end())) == Lower(name)) return it->path();
   }
   return folder / name;
 }
@@ -288,6 +237,15 @@ bool HasRussianFont(const fs::path& rom) {
 
 }  // namespace
 
+FontPtr Finished(std::shared_ptr<GameFont> font) {
+  if (!IsUsableFont(*font)) return nullptr;
+  int first = 0, last = 0;
+  const GameFontGlyph* h = InkOfH(*font, &first, &last);
+  if (!h) return nullptr;
+  font->ascent = h->y_offset + float(last) + 1;
+  return font;
+}
+
 bool IsUsableFont(const GameFont& font) {
   if (!(font.size >= 8 && font.size <= 512)) return false;
   std::unordered_set<uint32_t> there;
@@ -329,6 +287,8 @@ skylanders::GameFonts ReadGameFonts(std::string_view key, const fs::path& rom) {
   } else if (key == "ssa" && !HasRussianFont(rom)) {
     out.title = ReadSpyroFont(Child(rom, "textures"), "ltnob");
     out.body = ReadSpyroFont(Child(rom, "textures"), "bleeker");
+  } else if (key == "swapforce" || key == "superchargers" || key == "imaginators") {
+    out.title = out.body = ReadLaterFont(Child(Child(rom, "archives"), "essentialui.pak"));
   }
   return out;
 }
