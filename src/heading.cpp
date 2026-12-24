@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cfloat>
 #include <cmath>
+#include <iterator>
+#include <utility>
 #include <vector>
 
 #include "game_font.h"
@@ -62,6 +65,52 @@ ImU32 Faded(ImU32 col, float alpha) {
   return (col & 0x00FFFFFF) | (ImU32(float(col >> 24) * std::clamp(alpha, 0.0f, 1.0f) + 0.5f) << 24);
 }
 
+// In a game's font (game_font.h): as large as looks the same next to block letters, the capitals in the middle of `size`.
+constexpr float kGameSize = 1.36f;
+
+void DrawGameHeading(ImDrawList* dl, ImFont* font, ImVec2 top, float size, std::string_view text, const HeadingInk& ink, float alpha,
+                     float arch) {
+  const float high = size * kGameSize, cap = (kGameCapBottom - kGameCapTop) * high, half = std::max(HeadingWidth(size, text) * 0.5f, 1.0f);
+  const float y = top.y + (size - cap) * 0.5f - kGameCapTop * high, cap_top = y + kGameCapTop * high;
+  const auto arched = [&](ImVec2 p) {  // the ends stand lower
+    const float off = (p.x - top.x) / half;
+    return ImVec2{p.x, p.y + arch * size * off * off};
+  };
+  // A dark rim with a shadow under it, then the letters.
+  std::vector<ImDrawVert> letters;
+  for (int k = 0; k < 10; ++k) {
+    const float angle = float(k) * 0.7853982f, rim = k < 8 ? high * 0.045f : 0.0f;
+    const ImVec2 at{top.x - half + std::cos(angle) * rim, y + std::sin(angle) * rim + (k == 8 ? high * 0.1f : 0.0f)};
+    const int first = dl->VtxBuffer.Size;
+    dl->AddText(font, high, at, Faded(IM_COL32(11, 13, 28, 255), alpha), text.data(), text.data() + text.size());
+    if (k == 9) letters.assign(dl->VtxBuffer.begin() + first, dl->VtxBuffer.end());
+    for (int v = first; v < dl->VtxBuffer.Size; ++v) {
+      dl->VtxBuffer[v].pos = arched(dl->VtxBuffer[v].pos);
+      if (k == 9) dl->VtxBuffer[v].col = 0;  // drawn again below, in its colours
+    }
+  }
+  // Each letter in bands from colour to colour, 0 the capitals' top and 1 their bottom.
+  const std::pair<float, ImU32> stops[] = {{-1.0f, ink.top},   {0.0f, ink.top},   {0.3f, ink.upper}, {0.55f, ink.middle},
+                                           {0.8f, ink.lower},  {1.0f, ink.bottom}, {2.0f, ink.bottom}};
+  for (size_t l = 0; l + 4 <= letters.size(); l += 4) {
+    const ImDrawVert &from = letters[l], &to = letters[l + 2];  // top left, bottom right
+    for (size_t i = 0; i + 1 < std::size(stops); ++i) {
+      const float upper = cap_top + stops[i].first * cap, lower = cap_top + stops[i + 1].first * cap;
+      const float y0 = std::max(upper, from.pos.y), y1 = std::min(lower, to.pos.y);
+      if (y0 >= y1) continue;
+      dl->PrimReserve(6, 4);
+      const unsigned base = dl->_VtxCurrentIdx;
+      for (const float at : {y0, y1}) {
+        const float v = from.uv.y + (to.uv.y - from.uv.y) * (at - from.pos.y) / (to.pos.y - from.pos.y);
+        const ImU32 col = Faded(Mix(stops[i].second, stops[i + 1].second, (at - upper) / (lower - upper)), alpha);
+        dl->PrimWriteVtx(arched({from.pos.x, at}), {from.uv.x, v}, col);
+        dl->PrimWriteVtx(arched({to.pos.x, at}), {to.uv.x, v}, col);
+      }
+      for (const unsigned c : {0u, 1u, 3u, 0u, 3u, 2u}) dl->PrimWriteIdx(ImDrawIdx(base + c));
+    }
+  }
+}
+
 }  // namespace
 
 const HeadingInk kHeadingLight = {IM_COL32(255, 253, 240, 255), IM_COL32(255, 242, 180, 255), IM_COL32(255, 206, 62, 255),
@@ -73,11 +122,18 @@ HeadingInk HeadingInkOf(ImU32 bright, ImU32 dark) {
 }
 
 float HeadingWidth(float size, std::string_view text) {
-  if (GameFontUsed() || !LoadUiTexture(kUiHeading)) return 0;  // a game's own letters instead (game_font.h)
+  if (ImFont* font = GameHeadingFont()) {
+    return font->CalcTextSizeA(size * kGameSize, FLT_MAX, 0.0f, text.data(), text.data() + text.size()).x;
+  }
+  if (!LoadUiTexture(kUiHeading)) return 0;
   return WidthOf(LettersOf(text)) * size / 100.0f;
 }
 
 bool DrawHeading(ImDrawList* dl, ImVec2 top, float size, std::string_view text, const HeadingInk& ink, float alpha, float arch) {
+  if (ImFont* font = GameHeadingFont()) {
+    if (alpha > 0) DrawGameHeading(dl, font, top, size, text, ink, alpha, arch);
+    return true;
+  }
   const ImTextureID picture = LoadUiTexture(kUiHeading);
   const std::vector<int> letters = LettersOf(text);
   if (!picture || letters.empty()) return false;

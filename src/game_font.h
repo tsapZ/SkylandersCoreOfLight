@@ -31,7 +31,14 @@ void RememberFontFile(ImFont* font, const std::filesystem::path& file);
 // stay as they are. Before the first frame. True when it changed them.
 bool UseGameFont(GameFontUse use, const std::vector<Found>& games, ImFont*& regular, ImFont*& bold);
 
-// Whether UseGameFont took one: the launcher's own heading letters (heading.h) step back for it.
-bool GameFontUsed();
+// The game's bold font once UseGameFont took one, else null: headings are drawn with it instead of the launcher's own
+// letters (heading.h).
+ImFont* GameHeadingFont();
+// Where a line's capitals are in it, as shares of the size from the line's top.
+constexpr float kGameCapTop = 0.255f, kGameCapBottom = 0.811f;
+
+// The usual font behind a game's one, any other as it is: for the names of keys and buttons (a small Q reads as an O in the
+// games' letters).
+ImFont* UsualFont(ImFont* font);
 
 }  // namespace coreoflight

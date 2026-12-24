@@ -46,7 +46,8 @@ struct Source {
 };
 std::map<std::string, Source> g_sources;  // by ImFontConfig::Name: AddFont wants FontLoaderData empty
 std::map<ImFont*, std::filesystem::path> g_files;
-bool g_used = false;
+std::map<ImFont*, ImFont*> g_usual;  // a game's font -> the one it stands for
+ImFont* g_heading = nullptr;
 
 const Source& SourceOf(const ImFontConfig* src) { return *static_cast<const Source*>(src->FontLoaderData); }
 
@@ -194,10 +195,15 @@ GameFontUse GameFontUseOf(const std::string& setting) {
 
 void RememberFontFile(ImFont* font, const std::filesystem::path& file) { g_files[font] = file; }
 
-bool GameFontUsed() { return g_used; }
+ImFont* GameHeadingFont() { return g_heading; }
+
+ImFont* UsualFont(ImFont* font) {
+  const auto it = g_usual.find(font);
+  return it == g_usual.end() ? font : it->second;
+}
 
 bool UseGameFont(GameFontUse use, const std::vector<Found>& games, ImFont*& regular, ImFont*& bold) {
-  if (use == GameFontUse::kOff || g_used) return false;
+  if (use == GameFontUse::kOff || g_heading) return false;
   const auto start = std::chrono::steady_clock::now();
   for (const std::string_view key : kBestFirst) {
     for (size_t i = 0; i < games.size() && i < AllGames().size(); ++i) {
@@ -210,10 +216,11 @@ bool UseGameFont(GameFontUse use, const std::vector<Found>& games, ImFont*& regu
       ImFont* title = AddGameFont(fonts.title, "game font, bold", bold, true);
       ImFont* body = use == GameFontUse::kAll ? AddGameFont(fonts.body, "game font", regular, false) : regular;
       if (!title || !body) return false;
-      bold = title;
+      g_usual[title] = bold;
+      if (body != regular) g_usual[body] = regular;
+      g_heading = bold = title;
       regular = body;
       ImGui::GetIO().FontDefault = regular;
-      g_used = true;
       const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
       HubLog("fonts: " + std::string(key) + "'s for " + (use == GameFontUse::kAll ? "all text, in " : "the bold text, in ") +
              std::to_string(took.count()) + " ms");
