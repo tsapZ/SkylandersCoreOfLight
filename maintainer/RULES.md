@@ -52,6 +52,8 @@ special to one repository stays in its own CLAUDE.md.
 - An idea for one game goes into all six unless it is truly game-specific; build it in
   `skylanders-portal` and wire it into every game. Only the game's own data (addresses, which file
   holds a picture) differs per game.
+- A new feature first uses what the game already has: its own functions, objects, menus, pictures and
+  leftovers. It then looks like part of the game. Own code only where the game has nothing.
 - No game depends on the launcher: each stays complete with its own exe and settings file.
 - Every `config/default.toml` entry and every kernel stub gets a comment: what is at the address,
   how it was found, why the fix is safe.
