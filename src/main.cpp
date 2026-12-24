@@ -55,6 +55,7 @@
 #include "launcher_ui.h"
 #include "pad_state.h"
 #include "platform.h"
+#include "name_font.h"
 #include "portable.h"
 #include "portal/data_folder.h"
 #include "textures.h"
@@ -73,6 +74,12 @@ std::string g_fonts;      // the fonts LoadFont took, for the start line
 bool g_game_running = false;
 #endif
 coreoflight::LauncherUi* g_ui = nullptr;  // for a file dropped on the window
+
+// The system's own fonts for the characters neither has (name_font.h), as in a Japanese profile name.
+void AddNameFonts(ImFont* regular, ImFont* bold) {
+  coreoflight::AddNameFallback(regular, false, coreoflight::SystemFontFolders(), coreoflight::HubLog);
+  if (bold != regular) coreoflight::AddNameFallback(bold, true, coreoflight::SystemFontFolders(), coreoflight::HubLog);
+}
 
 std::filesystem::path LauncherDir() { return coreoflight::SelfExePath().parent_path(); }
 
@@ -848,6 +855,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
   ImFont* bold = LoadFont(io, L"segoeuib.ttf", L"NotoSans-Bold.ttf");
   if (!regular) regular = io.Fonts->AddFontDefault();
   if (!bold) bold = regular;
+  AddNameFonts(regular, bold);
 
   coreoflight::SetTextureDevice(g_device);
   {
@@ -1316,6 +1324,7 @@ int main(int argc, char* argv[]) {
   ImFont* bold = LoadLinuxFont(io, "NotoSans-Bold.ttf", true);
   if (!regular) regular = io.Fonts->AddFontDefault();
   if (!bold) bold = regular;
+  AddNameFonts(regular, bold);
 
   coreoflight::SetTextureDevice(gl_context);
   {

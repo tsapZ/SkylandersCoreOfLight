@@ -113,6 +113,7 @@ set(COREOFLIGHT_SOURCES
   src/profiles.cpp
   src/profiles_ui.cpp
   src/name_entry.cpp
+  src/name_font.cpp
   src/achievements.cpp
   src/achievements_ui.cpp
   src/soul_gems.cpp
@@ -304,6 +305,13 @@ if(BUILD_TESTING)
   target_link_libraries(coreoflight_mark_groups_test PRIVATE skylanders_portal_figures)
   target_compile_features(coreoflight_mark_groups_test PRIVATE cxx_std_20)
   add_test(NAME mark_groups COMMAND coreoflight_mark_groups_test)
+
+  # The system's fonts behind the launcher's (name_font.h): Dear ImGui without a window; damaged and missing fonts.
+  add_executable(coreoflight_name_font_test tests/name_font_test.cpp src/name_font.cpp ${IMGUI_DIR}/imgui.cpp
+                 ${IMGUI_DIR}/imgui_draw.cpp ${IMGUI_DIR}/imgui_tables.cpp ${IMGUI_DIR}/imgui_widgets.cpp)
+  target_include_directories(coreoflight_name_font_test PRIVATE src ${IMGUI_DIR})
+  target_compile_features(coreoflight_name_font_test PRIVATE cxx_std_20)
+  add_test(NAME name_font COMMAND coreoflight_name_font_test ${CMAKE_CURRENT_SOURCE_DIR}/fonts)
 
   add_executable(coreoflight_package_list_test tests/package_list_test.cpp src/package_list.cpp)
   target_include_directories(coreoflight_package_list_test PRIVATE src)
