@@ -16,6 +16,7 @@
 #include <fcntl.h>
 #include <openssl/evp.h>
 #include <signal.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/utsname.h>
 #include <sys/wait.h>
@@ -31,6 +32,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <memory>
 #include <mutex>
 #include <system_error>
 #include <thread>
@@ -68,10 +70,14 @@ fs::path KnownWinFolder(REFKNOWNFOLDERID id) {
   return out;
 }
 #else
+// Two handles of one process (ShareProcessHandle) share what is known of it: its end is told only once.
 struct PosixProcess {
-  pid_t pid = -1;
-  bool exited = false;
-  int exit_code = -1;
+  struct State {
+    pid_t pid = -1;
+    bool exited = false;
+    int exit_code = -1;
+  };
+  std::shared_ptr<State> state = std::make_shared<State>();
 };
 
 std::mutex g_orphan_mutex;
@@ -962,9 +968,8 @@ void SetProcessVariable(const char* name, const std::string& value) {
 #endif
 }
 
-void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, const fs::path& cwd,
-                   bool no_window) {
 #ifdef _WIN32
+std::wstring ProcessCommandLine(const fs::path& exe, const std::vector<std::string>& args) {
   auto quote = [](std::wstring_view a) -> std::wstring {
     if (!a.empty() && a.find_first_of(L" \t\"") == std::wstring_view::npos) return std::wstring(a);
     std::wstring out = L"\"";
@@ -991,6 +996,65 @@ void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, co
     command.push_back(L' ');
     command += quote(Utf8ToWide(a));
   }
+  return command;
+}
+#endif
+
+#ifndef _WIN32
+namespace {
+// `in` and `out` (-1: none) become its input, and its output with its errors.
+void* StartPosix(const fs::path& exe, const std::vector<std::string>& args, const fs::path& cwd, int in, int out) {
+  SweepOrphanPids();
+  std::error_code ec;
+  if (!fs::is_regular_file(exe, ec)) return nullptr;
+
+  std::string exe_utf8 = PathUtf8(exe);
+  std::vector<std::string> owned;
+  owned.reserve(1 + args.size());
+  owned.push_back(exe_utf8);
+  for (const std::string& a : args) owned.push_back(a);
+  std::vector<char*> argv;
+  argv.reserve(owned.size() + 1);
+  for (std::string& s : owned) argv.push_back(s.data());
+  argv.push_back(nullptr);
+
+  const std::string cwd_utf8 = cwd.empty() ? std::string() : PathUtf8(cwd);
+  const pid_t pid = fork();
+  if (pid < 0) return nullptr;
+  if (pid == 0) {
+    if (!cwd_utf8.empty()) {
+      if (chdir(cwd_utf8.c_str()) != 0) _exit(127);
+    }
+    // Above the three first: should the launcher itself have been started without one of them, they are among these.
+    if (in >= 0) in = fcntl(in, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+    if (out >= 0) out = fcntl(out, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+    if (out >= 0) {
+      dup2(out, STDOUT_FILENO);
+      dup2(out, STDERR_FILENO);
+    }
+    if (in >= 0) {
+      dup2(in, STDIN_FILENO);
+    } else {
+      const int devnull = open("/dev/null", O_RDONLY);
+      if (devnull >= 0) {
+        dup2(devnull, STDIN_FILENO);
+        if (devnull > STDERR_FILENO) close(devnull);
+      }
+    }
+    execv(exe_utf8.c_str(), argv.data());
+    _exit(127);
+  }
+  auto* proc = new PosixProcess();
+  proc->state->pid = pid;
+  return proc;
+}
+}  // namespace
+#endif
+
+void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, const fs::path& cwd,
+                   bool no_window) {
+#ifdef _WIN32
+  std::wstring command = ProcessCommandLine(exe, args);
   STARTUPINFOW startup = {sizeof(startup)};
   if (no_window) {
     startup.dwFlags = STARTF_USESHOWWINDOW;
@@ -1019,40 +1083,60 @@ void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, co
   return info.hProcess;
 #else
   (void)no_window;
-  SweepOrphanPids();
-  std::error_code ec;
-  if (!fs::is_regular_file(exe, ec)) return nullptr;
-
-  std::string exe_utf8 = PathUtf8(exe);
-  std::vector<std::string> owned;
-  owned.reserve(1 + args.size());
-  owned.push_back(exe_utf8);
-  for (const std::string& a : args) owned.push_back(a);
-  std::vector<char*> argv;
-  argv.reserve(owned.size() + 1);
-  for (std::string& s : owned) argv.push_back(s.data());
-  argv.push_back(nullptr);
-
-  const std::string cwd_utf8 = cwd.empty() ? std::string() : PathUtf8(cwd);
-  const pid_t pid = fork();
-  if (pid < 0) return nullptr;
-  if (pid == 0) {
-    if (!cwd_utf8.empty()) {
-      if (chdir(cwd_utf8.c_str()) != 0) _exit(127);
-    }
-    const int devnull = open("/dev/null", O_RDONLY);
-    if (devnull >= 0) {
-      dup2(devnull, STDIN_FILENO);
-      if (devnull > STDERR_FILENO) close(devnull);
-    }
-    execv(exe_utf8.c_str(), argv.data());
-    _exit(127);
-  }
-  auto* proc = new PosixProcess();
-  proc->pid = pid;
-  return proc;
+  return StartPosix(exe, args, cwd, -1, -1);
 #endif
 }
+
+#ifndef _WIN32
+void* SpawnProcessPiped(const fs::path& exe, const std::vector<std::string>& args, const fs::path& cwd, int& in, int& out) {
+  // Its input is a socket, not a pipe: writing to a pipe whose reader has ended raises SIGPIPE, which would end the
+  // launcher (send has MSG_NOSIGNAL).
+  int sockets[2] = {-1, -1}, pipes[2] = {-1, -1};
+  if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sockets) != 0) return nullptr;
+  if (pipe2(pipes, O_CLOEXEC) != 0) {
+    close(sockets[0]);
+    close(sockets[1]);
+    return nullptr;
+  }
+  void* const process = StartPosix(exe, args, cwd, sockets[1], pipes[1]);
+  close(sockets[1]);
+  close(pipes[1]);
+  if (!process) {
+    close(sockets[0]);
+    close(pipes[0]);
+    return nullptr;
+  }
+  in = sockets[0];
+  out = pipes[0];
+  return process;
+}
+
+bool WriteToProcess(int in, std::string_view data) {
+  while (!data.empty()) {
+    const ssize_t put = send(in, data.data(), data.size(), MSG_NOSIGNAL);
+    if (put < 0 && errno == EINTR) continue;
+    if (put <= 0) return false;
+    data.remove_prefix(size_t(put));
+  }
+  return true;
+}
+
+int64_t ReadFromProcess(int out, char* buf, size_t size) {
+  for (;;) {
+    const ssize_t got = read(out, buf, size);
+    if (got >= 0 || errno != EINTR) return got;
+  }
+}
+
+void ClosePipe(int& end) {
+  if (end >= 0) close(end);
+  end = -1;
+}
+
+void* ShareProcessHandle(void* handle) {
+  return handle ? new PosixProcess(*static_cast<PosixProcess*>(handle)) : nullptr;
+}
+#endif
 
 bool IsProcessRunning(void* handle, uint32_t wait_ms, int64_t* exit_code) {
   if (!handle) return false;
@@ -1067,8 +1151,8 @@ bool IsProcessRunning(void* handle, uint32_t wait_ms, int64_t* exit_code) {
 #else
   SweepOrphanPids();
   auto* proc = static_cast<PosixProcess*>(handle);
-  if (proc->exited) {
-    if (exit_code) *exit_code = proc->exit_code;
+  if (proc->state->exited) {
+    if (exit_code) *exit_code = proc->state->exit_code;
     return false;
   }
   const auto deadline = wait_ms == 0xFFFFFFFFu
@@ -1077,17 +1161,17 @@ bool IsProcessRunning(void* handle, uint32_t wait_ms, int64_t* exit_code) {
   for (;;) {
     int status = 0;
     const int flags = wait_ms == 0xFFFFFFFFu ? 0 : WNOHANG;
-    const pid_t r = waitpid(proc->pid, &status, flags);
-    if (r == proc->pid) {
-      proc->exited = true;
-      proc->exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : (WIFSIGNALED(status) ? 128 + WTERMSIG(status) : 1);
-      if (exit_code) *exit_code = proc->exit_code;
+    const pid_t r = waitpid(proc->state->pid, &status, flags);
+    if (r == proc->state->pid) {
+      proc->state->exited = true;
+      proc->state->exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : (WIFSIGNALED(status) ? 128 + WTERMSIG(status) : 1);
+      if (exit_code) *exit_code = proc->state->exit_code;
       return false;
     }
     if (r < 0) {
       if (errno == EINTR) continue;
-      proc->exited = true;
-      proc->exit_code = -1;
+      proc->state->exited = true;
+      proc->state->exit_code = -1;
       if (exit_code) *exit_code = -1;
       return false;
     }
@@ -1110,10 +1194,10 @@ void TerminateAndCloseProcess(void*& handle) {
   handle = nullptr;
 #else
   auto* proc = static_cast<PosixProcess*>(handle);
-  if (!proc->exited && proc->pid > 0) {
-    kill(proc->pid, SIGTERM);
+  if (!proc->state->exited && proc->state->pid > 0) {
+    kill(proc->state->pid, SIGTERM);
     if (IsProcessRunning(handle, 200)) {
-      kill(proc->pid, SIGKILL);
+      kill(proc->state->pid, SIGKILL);
       CloseProcessHandle(handle);
       return;
     }
@@ -1130,15 +1214,15 @@ void CloseProcessHandle(void*& handle) {
   handle = nullptr;
 #else
   auto* proc = static_cast<PosixProcess*>(handle);
-  if (!proc->exited && proc->pid > 0) {
+  if (!proc->state->exited && proc->state->pid > 0 && proc->state.use_count() == 1) {  // a shared one is still waited for
     int status = 0;
     pid_t r;
     do {
-      r = waitpid(proc->pid, &status, WNOHANG);
+      r = waitpid(proc->state->pid, &status, WNOHANG);
     } while (r < 0 && errno == EINTR);
     if (r == 0) {
       std::lock_guard lock(g_orphan_mutex);
-      g_orphan_pids.push_back(proc->pid);
+      g_orphan_pids.push_back(proc->state->pid);
     }
   }
   delete proc;
@@ -1151,7 +1235,7 @@ uint64_t ProcessHandleId(void* handle) {
 #ifdef _WIN32
   return GetProcessId(static_cast<HANDLE>(handle));
 #else
-  return uint64_t(static_cast<PosixProcess*>(handle)->pid);
+  return uint64_t(static_cast<PosixProcess*>(handle)->state->pid);
 #endif
 }
 

@@ -3,6 +3,7 @@
 #include "coop_reason.h"
 #include "coop_report.h"
 #include "coop_seats.h"
+#include "exit_code_text.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -30,6 +31,10 @@
 
 namespace coreoflight {
 namespace {
+
+// Sharing a game needs what only Windows has so far: the add-on's capture of the game's window and sound, its encoders,
+// and the blocks through which a friend's controller and figures reach the game.
+constexpr bool kCanHost = !kLinuxBuild;
 
 ImU32 Rgba(int r, int g, int b, int a = 255) { return IM_COL32(r, g, b, a); }
 
@@ -87,7 +92,7 @@ bool LooksLikeCode(const std::string& text) {
 
 // The add-on's --me=: "<figure id>,<variant>,<name in hex>", the active profile's given name (never the Windows name; cut
 // to 32 bytes at a character's start) and its picture.
-std::wstring MeOption() {
+std::string MeOption() {
   const Profile& p = ActiveProfile();
   std::string name = GivenName(p);
   if (name.size() > 32) {
@@ -95,11 +100,11 @@ std::wstring MeOption() {
     while (end > 0 && (static_cast<unsigned char>(name[end]) & 0xC0) == 0x80) --end;
     name.resize(end);
   }
-  std::wstring out = L" --me=" + std::to_wstring(p.has_picture ? p.picture_id : kNoPicture) + L"," +
-                     std::to_wstring(p.has_picture ? p.picture_variant : kNoPicture) + L",";
+  std::string out = "--me=" + std::to_string(p.has_picture ? p.picture_id : kNoPicture) + "," +
+                    std::to_string(p.has_picture ? p.picture_variant : kNoPicture) + ",";
   for (const char c : name) {
-    out.push_back(L"0123456789abcdef"[static_cast<unsigned char>(c) >> 4]);
-    out.push_back(L"0123456789abcdef"[static_cast<unsigned char>(c) & 15]);
+    out.push_back("0123456789abcdef"[static_cast<unsigned char>(c) >> 4]);
+    out.push_back("0123456789abcdef"[static_cast<unsigned char>(c) & 15]);
   }
   return out;
 }
@@ -132,17 +137,16 @@ void SetCoopAddonPath(const std::filesystem::path& exe) { g_addon_override = exe
 void SetCoopLoopbackNet(int net) { g_loopback_net = std::clamp(net, 0, 254); }
 
 std::filesystem::path CoopAddonPath() {
-#ifdef _WIN32
+  constexpr const char* kProgram = kLinuxBuild ? "skylanders_coop" : "skylanders_coop.exe";
   std::error_code ec;
   if (!g_addon_override.empty()) {
     return std::filesystem::is_regular_file(g_addon_override, ec) ? g_addon_override : std::filesystem::path{};
   }
-  // Next to the launcher (setup and portable ZIP bring it), then the folder of a build of one's own.
+  // Next to the launcher (the packages bring it), then the folder of a build of one's own.
   for (const std::filesystem::path& dir : {SelfExePath().parent_path(), LocalAppDataDir() / "CoreOfLight"}) {
-    const std::filesystem::path exe = dir / "coop" / "skylanders_coop.exe";
+    const std::filesystem::path exe = dir / "coop" / kProgram;
     if (std::filesystem::is_regular_file(exe, ec)) return exe;
   }
-#endif
   return {};
 }
 
@@ -173,6 +177,10 @@ struct CoopScreen::Addon {
   HANDLE process = nullptr;
   HANDLE in = nullptr;    // its stdin, ours to write
   HANDLE out = nullptr;   // its stdout, ours to read
+#else
+  void* process = nullptr;  // platform.h's
+  int in = -1, out = -1;    // the same two
+#endif
   std::thread reader;
 
   void OnLine(const std::string& line) {
@@ -230,8 +238,7 @@ struct CoopScreen::Addon {
   void Read() {
     std::string pending;
     char buf[4096];
-    DWORD got = 0;
-    while (ReadFile(out, buf, sizeof buf, &got, nullptr) && got > 0) {
+    for (size_t got = 0; (got = ReadSome(buf, sizeof buf)) > 0;) {
       pending.append(buf, got);
       size_t nl;
       while ((nl = pending.find('\n')) != std::string::npos) {
@@ -245,7 +252,13 @@ struct CoopScreen::Addon {
     if (ended.empty()) ended = "the add-on stopped";
   }
 
-  bool Start(const std::filesystem::path& exe, const std::wstring& args) {
+#ifdef _WIN32
+  size_t ReadSome(char* buf, size_t size) {
+    DWORD got = 0;
+    return ReadFile(out, buf, DWORD(size), &got, nullptr) ? got : 0;
+  }
+
+  bool Start(const std::filesystem::path& exe, const std::vector<std::string>& args) {
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
     HANDLE child_in = nullptr, child_out = nullptr;
     if (!CreatePipe(&child_in, &in, &sa, 0)) return false;
@@ -261,7 +274,7 @@ struct CoopScreen::Addon {
     si.hStdOutput = child_out;
     si.hStdError = child_out;
     PROCESS_INFORMATION pi{};
-    std::wstring command = L"\"" + exe.wstring() + L"\" " + args;
+    std::wstring command = ProcessCommandLine(exe, args);
     const std::wstring dir = exe.parent_path().wstring();
     const bool ok = CreateProcessW(nullptr, command.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr,
                                    dir.c_str(), &si, &pi) != 0;
@@ -312,11 +325,44 @@ struct CoopScreen::Addon {
     if (process) CloseHandle(process);
   }
 #else
-  bool Start(const std::filesystem::path&, const std::wstring&) { return false; }
-  void Write(const std::string&) {}
-  void AskToEnd() {}
-  bool Running() const { return false; }
-  void WaitEnd(int) const {}
+  size_t ReadSome(char* buf, size_t size) { return size_t(std::max<int64_t>(ReadFromProcess(out, buf, size), 0)); }
+
+  bool Start(const std::filesystem::path& exe, const std::vector<std::string>& args) {
+    // A launcher from before the Linux add-on doesn't know, updating itself to this one, that this file is a program too.
+    MakeExecutable(exe);
+    process = SpawnProcessPiped(exe, args, exe.parent_path(), in, out);
+    if (!process) return false;
+    reader = std::thread([this] { Read(); });
+    return true;
+  }
+
+  void Write(const std::string& line) {
+    if (in >= 0) WriteToProcess(in, line + "\n");
+  }
+
+  // As on Windows: the add-on tells the friend and closes the router's port by itself.
+  std::chrono::steady_clock::time_point asked_to_end{};
+  void AskToEnd() {
+    if (in < 0) return;
+    asked_to_end = std::chrono::steady_clock::now();
+    Write("END");
+    ClosePipe(in);
+  }
+
+  bool Running() const { return IsProcessRunning(process); }
+  void WaitEnd(int ms) const { IsProcessRunning(process, uint32_t(ms)); }
+
+  ~Addon() {
+    if (Running()) {
+      AskToEnd();
+      const auto until = asked_to_end + std::chrono::milliseconds(800), now = std::chrono::steady_clock::now();
+      if (now < until) WaitEnd(int(std::chrono::duration_cast<std::chrono::milliseconds>(until - now).count()));
+    }
+    TerminateAndCloseProcess(process);
+    ClosePipe(in);
+    if (reader.joinable()) reader.join();  // its output closes with the process
+    ClosePipe(out);
+  }
 #endif
 };
 
@@ -553,14 +599,19 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   copied_[slot].clear();
   addons_[slot] = std::make_unique<Addon>();
   addons_[slot]->slot = slot;
-  std::wstring args = host ? L"host --game=" + exe_.filename().wstring() : L"join";
+  std::vector<std::string> args;
+  if (host) {
+    args = {"host", "--game=" + PathUtf8(exe_.filename())};
+  } else {
+    args = {"join"};
+  }
   // Its own log file names both PCs' addresses; what a problem report needs of a session is in the launcher's log
   // (coop_report.h).
-  args += L" --no-log";
-  if (show_me_) args += MeOption();
-  if (host && mbit_ > 0) args += L" --kbps=" + std::to_wstring(mbit_ * 1000);
+  args.push_back("--no-log");
+  if (show_me_) args.push_back(MeOption());
+  if (host && mbit_ > 0) args.push_back("--kbps=" + std::to_string(mbit_ * 1000));
   // Friend 2 and 3: their own pad block, players 3 and 4 (SkylandersCoop --slot). Slot 0 without it, as before.
-  if (host && slot > 0) args += L" --slot=" + std::to_wstring(slot);
+  if (host && slot > 0) args.push_back("--slot=" + std::to_string(slot));
   // Own copies: the add-on is the line between the two games. A guest that can do it says so; the host decides.
   if (!host) own_copies_ = guest_game_ = false;
   if (host ? own_copies_ : guest_can_own_) {
@@ -574,20 +625,18 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
     }
     std::filesystem::create_directories(PartyFolder(), ec);
     const std::string own = host ? kHostGame : kGuestGame, other = host ? kGuestGame : kHostGame;
-    args += L" \"--game-link=" + std::wstring(own.begin(), own.end()) + L"," + std::wstring(other.begin(), other.end()) + L"," +
-            PartyFolder().wstring() + L"," + std::to_wstring(g_loopback_net) + L"\"";
-    if (host) args += L" --own-game=SuperChargers";
+    args.push_back("--game-link=" + own + "," + other + "," + PathUtf8(PartyFolder()) + "," + std::to_string(g_loopback_net));
+    if (host) args.push_back("--own-game=SuperChargers");
   }
   // The lobby starts the game by hand once everyone is in: a connected friend's add-on waits for its window meanwhile
   // (half an hour; on its own the add-on waits 2 minutes).
-  if (host && friend_slots_ > 1 && !game_running) args += L" --window-wait=1800";
-  // Join: the profile's figure folder, for the list in the host's portal menu (decision #64). The whole argument
-  // quoted (a path with spaces); no backslash before the closing quote (it would escape it).
+  if (host && friend_slots_ > 1 && !game_running) args.push_back("--window-wait=1800");
+  // Join: the profile's figure folder, for the list in the host's portal menu (decision #64).
   if (!host) {
-    std::wstring dir = FiguresDir().wstring();
-    while (!dir.empty() && (dir.back() == L'\\' || dir.back() == L'/')) dir.pop_back();
-    if (!dir.empty()) args += L" \"--figures-dir=" + dir + L"\"";
-    if (figure_no_save_) args += L" --no-figure-save";
+    std::string dir = PathUtf8(FiguresDir());
+    while (!dir.empty() && (dir.back() == '\\' || dir.back() == '/')) dir.pop_back();
+    if (!dir.empty()) args.push_back("--figures-dir=" + dir);
+    if (figure_no_save_) args.push_back("--no-figure-save");
   }
   if (!addons_[slot]->Start(addon, args)) {
     addons_[slot].reset();
@@ -738,7 +787,6 @@ void CoopScreen::StartLobbyGame() {
 }
 
 void CoopScreen::GuestEnded() {
-#ifdef _WIN32
   Addon* const guest = addons_[0].get();
   if (!guest || mode_ != Mode::kJoin || !handed_over_) return;
   // The reader thread takes the add-on's last line after its process ended: a moment for it (at most 0.5 s).
@@ -747,7 +795,7 @@ void CoopScreen::GuestEnded() {
       std::lock_guard lock(guest->mutex);
       if (!guest->ended.empty()) break;
     }
-    Sleep(25);
+    std::this_thread::sleep_for(std::chrono::milliseconds(25));
   }
   bool host_quit = false;  // the host ended on purpose (SkylandersCoop 9c2d592: its quit message)
   {
@@ -761,7 +809,6 @@ void CoopScreen::GuestEnded() {
     open_ = true;  // a word on it, not a silent return to the start screen
     HubLog("coop: the host ended the session");
   }
-#endif
 }
 
 void CoopScreen::HostGameEnded() {
@@ -802,7 +849,6 @@ void CoopScreen::HostGameEnded() {
 }
 
 void* CoopScreen::TakeStartedProcess() {
-#ifdef _WIN32
   Addon* const guest = addons_[0].get();
   if (!guest || handed_over_ || mode_ != Mode::kJoin) return nullptr;
   {
@@ -815,17 +861,18 @@ void* CoopScreen::TakeStartedProcess() {
     if (!guest->picture && std::chrono::steady_clock::now() - guest->connected_at < std::chrono::seconds(4)) return nullptr;
   }
   // A handle of the launcher's own: main.cpp closes the one it waits on, the Addon keeps its own.
+#ifdef _WIN32
   HANDLE copy = nullptr;
   if (!DuplicateHandle(GetCurrentProcess(), guest->process, GetCurrentProcess(), &copy,
                        SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, 0)) {
     return nullptr;
   }
+#else
+  void* const copy = ShareProcessHandle(guest->process);
+#endif
   handed_over_ = true;
   HubLog("coop: connected as the guest, the launcher waits hidden for the guest window");
   return copy;
-#else
-  return nullptr;
-#endif
 }
 
 void CoopScreen::Draw(float width, float height) {
@@ -967,12 +1014,14 @@ void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool 
       Pressed(ImGuiKey_GamepadDpadDown, ImGuiKey_DownArrow)) {
     choice_ = 1;
   }
+  if (!kCanHost) choice_ = 1;
   bool go = Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter);
   for (int i = 0; i < 2; ++i) {
     const ImVec2 a = side ? ImVec2{x0 + float(i) * (card_w + gap), y0} : ImVec2{x0, y0 + float(i) * (card_h + gap * 0.5f)};
     const ImVec2 b{a.x + card_w, a.y + card_h};
-    if (Inside(io, a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) choice_ = i;
-    if (Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+    const bool can = i == 1 || kCanHost;
+    if (can && Inside(io, a, b) && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) choice_ = i;
+    if (can && Inside(io, a, b) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
       choice_ = i;
       go = true;
     }
@@ -1015,9 +1064,12 @@ void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool 
     const float pad = 28 * u, tw = card_w - 2 * pad, ty = pb.y + 8 * u;
     const char* name = german_ ? kChoices[i].title_de : kChoices[i].title_en;
     const float ns = std::min(28 * u, 28 * u * tw / std::max(1.0f, TextWidth(bold_, 28 * u, name)));
-    Text(dl, bold_, ns, {a.x + pad, ty}, kWhite, name);
-    Text(dl, regular_, 18 * u, {a.x + pad, ty + 42 * u}, Rgba(200, 210, 232),
-         german_ ? kChoices[i].text_de : kChoices[i].text_en, tw);
+    Text(dl, bold_, ns, {a.x + pad, ty}, can ? kWhite : kDim, name);
+    const char* const about = can       ? (german_ ? kChoices[i].text_de : kChoices[i].text_en)
+                              : german_ ? "Dein eigenes Spiel teilen geht im Moment nur unter Windows."
+                                        : "Sharing your own game needs Windows for now.";
+    Text(dl, regular_, 18 * u, {a.x + pad, ty + 42 * u}, Rgba(200, 210, 232), about, tw);
+    if (!can) dl->AddRectFilled(pa, {pb.x, pb.y}, Rgba(8, 14, 32, 150), round, ImDrawFlags_RoundCornersTop);
   }
   // Host: the game first, with the start screen's cards (the launcher asks TakeHostPick); one picked already (the
   // add-on didn't start for it) starts again.
@@ -1143,6 +1195,14 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                   : text("Das ist nicht der Code deines Freundes.", "That isn't your friend's code.");
     }
     if (error.rfind("that code is from a newer", 0) == 0) return text("Verschiedene Versionen", "Different versions");
+    // Linux: the picture needs the system's libavcodec, and it is missing or built without H.264; behind the colon the
+    // add-on says which package brings it.
+    if (const std::string start = "no H.264 decoder: "; error.rfind(start, 0) == 0) {
+      const std::string package = error.substr(start.size());
+      return german_ ? "Diesem PC fehlt der H.264-Decoder f\xC3\xBCr das Bild. Installiere das Paket " + package +
+                           " und tritt dann noch mal bei."
+                     : "This PC has no H.264 decoder for the picture. Install the package " + package + ", then join again.";
+    }
     return error;
   };
   auto button = [&](const char* glyph, const char* key, ImU32 color, std::string label, SeatLook::Button::State state) {

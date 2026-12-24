@@ -5,7 +5,7 @@
 // which shows a code to send to a friend and takes the friend's reply code; the friend then sees and hears the game
 // and plays as player 2 with their own controller. Join: the add-on takes the host's code and gives a reply code,
 // then shows the host's game in its own window. Copy and Paste buttons carry the codes (a chat, a message: any way
-// works). Only there when the add-on is installed (CoopAddonPath); Windows only for now.
+// works). Only there when the add-on is installed (CoopAddonPath). On Linux only Join for now.
 
 #include <cstddef>
 #include <filesystem>
@@ -19,9 +19,8 @@
 
 namespace coreoflight {
 
-// Where the add-on lives (coop\skylanders_coop.exe next to the launcher, then in %LOCALAPPDATA%\CoreOfLight, or
-// --coop_addon=); empty when it
-// isn't there.
+// Where the add-on lives (coop\skylanders_coop.exe next to the launcher, then in %LOCALAPPDATA%\CoreOfLight; on Linux
+// coop/skylanders_coop, then in LocalAppDataDir's CoreOfLight; or --coop_addon=); empty when it isn't there.
 std::filesystem::path CoopAddonPath();
 void SetCoopAddonPath(const std::filesystem::path& exe);
 // --coop_loopback_net= (a test with both players on one PC): the third number of the addresses this side's game really
@@ -76,10 +75,10 @@ class CoopScreen {
   void GuestGameStarted(bool started, const std::string& why);
   bool is_open() const { return open_; }
   void Draw(float width, float height);
-  // The guest's add-on once it is connected, as a process handle of its own (once per session; nullptr otherwise):
+  // The guest's add-on once it is connected, as a process handle (platform.h) of its own (once per session, else nullptr):
   // the launcher waits for it as for a game, hidden, so the friend's controller drives the guest window only (the
   // owner's first two-machine test, 2026-12-08: the launcher stayed in front, read the same presses, and one of them
-  // ended the session). Windows only.
+  // ended the session).
   void* TakeStartedProcess();
   // Decision #65, "Invite friend again". While the hosted game runs (the launcher hidden, LauncherUi::GameRunning):
   // the friend's connection dropped, so the code screen opens and asks to be shown over the game (wants_front).

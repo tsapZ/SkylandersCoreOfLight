@@ -423,7 +423,9 @@ bool ApplyPortableUpdate(const fs::path& archive, const fs::path& launcher_dir, 
       error = cant_write;
       return false;
     }
-    if (e.path == exe_name || EndsWithNoCase(PathUtf8(e.path), ".sh")) MakeExecutable(target);
+    if (e.path == exe_name || e.path == fs::path("coop") / "skylanders_coop" || EndsWithNoCase(PathUtf8(e.path), ".sh")) {
+      MakeExecutable(target);
+    }
   }
 #ifndef _WIN32
   // Linux lets a running program's file go at once, so the old ones don't wait for the next start as on Windows. A file
