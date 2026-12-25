@@ -97,6 +97,8 @@ set(COREOFLIGHT_SOURCES
   src/music.cpp
   src/figure_import.cpp
   src/figures_ui.cpp
+  src/figure_edit_ui.cpp
+  src/figure_edit_file.cpp
   src/textures.cpp
   src/xiso.cpp
   src/settings_ui.cpp
@@ -308,6 +310,20 @@ if(BUILD_TESTING)
   target_link_libraries(coreoflight_mark_groups_test PRIVATE skylanders_portal_figures)
   target_compile_features(coreoflight_mark_groups_test PRIVATE cxx_std_20)
   add_test(NAME mark_groups COMMAND coreoflight_mark_groups_test)
+
+  # A figure file changed on the library's Edit page (figure_edit_file.h): its backup, the way back, what is refused.
+  # Made-up figures in a folder of the test's own.
+  add_executable(coreoflight_figure_edit_test tests/figure_edit_file_test.cpp src/figure_edit_file.cpp
+                 ${COREOFLIGHT_PLATFORM_SOURCES})
+  target_include_directories(coreoflight_figure_edit_test PRIVATE src)
+  target_compile_features(coreoflight_figure_edit_test PRIVATE cxx_std_20)
+  if(WIN32)
+    target_link_libraries(coreoflight_figure_edit_test PRIVATE skylanders_portal_figures bcrypt)
+  else()
+    target_link_libraries(coreoflight_figure_edit_test PRIVATE skylanders_portal_figures LibArchive::LibArchive OpenSSL::Crypto
+                          Threads::Threads)
+  endif()
+  add_test(NAME figure_edit COMMAND coreoflight_figure_edit_test)
 
   # Which game's font a page of the launcher has (game_font.h): Dear ImGui without a window and made-up fonts; pairs of a
   # game key and a disc folder can be given as more arguments.

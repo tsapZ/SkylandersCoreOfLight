@@ -75,6 +75,7 @@ HubSettings LoadHubSettings() {
   s.figures_only_mine = IsOn(get("figures_only_mine"), s.figures_only_mine);
   s.figures_marks = IsOn(get("figures_marks"), s.figures_marks);
   s.figures_progress = IsOn(get("figures_progress"), s.figures_progress);
+  s.figures_edit = IsOn(get("figures_edit"), s.figures_edit);
   s.title_music = IsOn(get("title_music"), s.title_music);
   if (const std::string v = get("music_volume"); !v.empty() && std::all_of(v.begin(), v.end(), ::isdigit) && v.size() < 4) {
     s.music_volume = std::clamp(std::stoi(v), 0, 100);
@@ -183,6 +184,14 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
       "F\xC3\xBCr Sammler: Jeder Reiter der Figuren-Bibliothek zeigt, wie viele seiner Figuren du hast, "
       "z. B. 84/120, und die Bibliothek zeigt alle Figuren, die fehlenden ausgegraut.",
       settings.figures_progress));
+  page.settings.push_back(Switch(
+      "figures_edit", "Edit figures", "Figuren bearbeiten",
+      "On: the figure library can change a Skylander's level, gold, path, upgrades, hat and nickname (A on the figure, then "
+      "X). A backup is made first. Not during a Soul Gem or Nuzlocke run.",
+      "An: In der Figuren-Bibliothek lassen sich Stufe, Gold, Pfad, Verbesserungen, Hut und Spitzname eines "
+      "Skylanders \xC3\xA4ndern (A auf der Figur, dann X). Vorher wird sie gesichert. Nicht w\xC3\xA4hrend eines "
+      "Seelenstein- oder Nuzlocke-Laufs.",
+      settings.figures_edit));
   page.settings.push_back(Switch(
       "title_music", "Title music", "Titelmusik",
       "A game's title music while its card is chosen, straight from the game's disc.",
