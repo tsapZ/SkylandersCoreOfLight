@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "game_font.h"
+#include "game_modes_ui.h"
 #include "games.h"
 #include "profiles.h"
 #include "imgui.h"
@@ -262,13 +263,15 @@ void FiguresScreen::Init(ImFont* regular, ImFont* bold, bool german) {
   regular_ = regular;
   bold_ = bold;
   german_ = german;
+  edit_page_.Init(regular, bold, german);
 }
 
-void FiguresScreen::Configure(bool only_mine, bool marks, bool progress) {
+void FiguresScreen::Configure(bool only_mine, bool marks, bool progress, bool edit) {
   // The progress counts every figure of a game, so the library opens on all of them then.
   all_ = !only_mine || progress;
   marks_enabled_ = marks;
   progress_ = progress;
+  edit_enabled_ = edit;
 }
 
 void FiguresScreen::LoadGems() {
@@ -304,6 +307,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   copying_ = false;
   managing_ = false;
   grouping_ = false;
+  editing_ = false;
   figures_dir_ = figures_dir;
   selected_ = 0;
   versions_of_.clear();
@@ -937,6 +941,114 @@ bool FiguresScreen::Owned(const Figure& f, const UpgradePath& path, const Upgrad
   return bit >= 0 && ((f.stats->upgrades >> bit) & 1);
 }
 
+bool FiguresScreen::CanEdit(const Figure& f) const {
+  return edit_enabled_ && !f.file.empty() && KindOf(f) == 0 && f.category != "Items";
+}
+
+void FiguresScreen::DrawMessage(float width, float u) {
+  if (message_.empty() || ImGui::GetTime() >= message_until_) return;
+  DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
+             message_kind_, message_);
+}
+
+void FiguresScreen::OpenEdit(const Figure& f) {
+  const auto say = [&](const std::string& why) {
+    message_ = why;
+    message_until_ = ImGui::GetTime() + 5.0;
+    message_kind_ = NoticeKind::kInfo;
+  };
+  // A run is only one while its figures come up by playing.
+  if (const RunKind run = games_ ? ActiveRunKind(*games_) : RunKind::kNormal; run == RunKind::kSoulGems || run == RunKind::kNuzlocke) {
+    say(run == RunKind::kNuzlocke
+            ? (german_ ? "Nicht w\xC3\xA4hrend eines Nuzlocke-Laufs: Da z\xC3\xA4hlt, was du erspielst."
+                       : "Not during a Nuzlocke run: what counts there is what you earn by playing.")
+            : (german_ ? "Nicht w\xC3\xA4hrend eines Seelenstein-Laufs: Da z\xC3\xA4hlt, was du erspielst."
+                       : "Not during a Soul Gem run: what counts there is what you earn by playing."));
+    return;
+  }
+  FigureEditPage::Subject subject;
+  subject.name = f.name;
+  subject.id = f.id;
+  subject.file = f.file;
+  subject.figures_dir = figures_dir_;
+  if (const UpgradeTree* tree = TreeOf(f)) {
+    // Which of its row an upgrade is, from its bit on the figure (skylanders-portal figure_edit.h).
+    const sp::UpgradeLayout layout = sp::UpgradeLayoutOf(f.id);
+    for (const UpgradePath& path : tree->paths) {
+      if (path.kind == 2 && (path.number < 0 || path.number > 1)) continue;
+      if (path.kind == 2) {
+        subject.path_names[path.number] = path.name;
+        subject.path_descriptions[path.number] = path.description;
+      }
+      for (const Upgrade& up : path.upgrades) {
+        FigureEditPage::Tile tile{sp::UpgradeRow::kBasic, 0, up.name, up.description, up.cost, up.picture};
+        int count = 1;
+        switch (path.kind) {
+          case 1: tile.n = up.bit - 2; count = layout.basic; break;
+          case 2:
+            tile.row = path.number ? sp::UpgradeRow::kPath2 : sp::UpgradeRow::kPath1;
+            tile.n = up.bit - 2 - layout.basic;
+            count = layout.path;
+            break;
+          case 3: tile.row = sp::UpgradeRow::kSoulGem; break;
+          case 4: tile.row = sp::UpgradeRow::kWowPow; break;
+          default: count = 0; break;  // the attacks it always has
+        }
+        if (tile.n < 0 || tile.n >= count) continue;
+        // A Wow Pow of several parts is one on the figure.
+        if (std::any_of(subject.tiles.begin(), subject.tiles.end(),
+                        [&](const FigureEditPage::Tile& t) { return t.row == tile.row && t.n == tile.n; })) {
+          continue;
+        }
+        subject.tiles.push_back(std::move(tile));
+      }
+    }
+  }
+  for (const auto& [number, hat] : hats_) {
+    if (sp::HatExists(number)) subject.hats.push_back({number, hat.name, hat.bonuses, hat.picture});
+  }
+  subject.portrait = [this, f](ImDrawList* dl, ImVec2 c, float r) {
+    dl->AddCircleFilled(c, r + 5, Rgba(14, 20, 48), 64);
+    DrawFace(dl, c, r, f, 255, 255);
+  };
+  // Also a game that wasn't started from here (GameRuns: who holds its data folder).
+  subject.locked = [this] {
+    return game_running_ || (games_ && std::any_of(games_->begin(), games_->end(), [](const Found& g) { return !g.exe.empty() && GameRuns(g); }));
+  };
+  if (const std::string why = edit_page_.Open(std::move(subject)); !why.empty()) {
+    say(why);
+    return;
+  }
+  message_.clear();
+  edit_figure_ = f;
+  editing_ = true;
+}
+
+// Back where it was opened, the lists read again when the file was written.
+void FiguresScreen::CloseEdit() {
+  editing_ = false;
+  if (!edit_page_.wrote()) return;
+  const int tab = tab_, kind = kind_, selected = selected_, scroll = grid_scroll_, tree_index = tree_index_;
+  const bool all = all_, tree = tree_;
+  const std::string versions = versions_of_;
+  const fs::path file = edit_figure_.file;
+  Open(figures_dir_);
+  tab_ = tab;
+  kind_ = kind;
+  all_ = all;
+  versions_of_ = versions;
+  selected_ = selected;
+  grid_scroll_ = scroll;
+  Select([&](const Figure& other) { return other.file == file; });
+  if (!tree) return;
+  for (const Figure& other : owned_) {
+    if (other.file != file) continue;
+    tree_ = true;
+    tree_figure_ = other;
+    tree_index_ = tree_index;
+  }
+}
+
 void FiguresScreen::DrawTree(float width, float height, float u) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const ImGuiIO& io = ImGui::GetIO();
@@ -1078,6 +1190,11 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
+  if (CanEdit(tree_figure_)) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Bearbeiten" : "Edit");
+    if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false)) OpenEdit(tree_figure_);
+  }
+  DrawMessage(width, u);
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
   hint_bar_.End(hx);
 }
@@ -1240,6 +1357,11 @@ void FiguresScreen::Draw(float width, float height) {
   // over the plain blue.
   const GameFontScope font{tab_ >= 0 ? tab_ : kEveryGame};
   DrawBackdrop(dl, width, height, tab_ >= 0 ? GameBackground(size_t(tab_)) : fs::path(), true);
+  if (editing_) {
+    if (!edit_page_.Draw(width, height, u)) CloseEdit();
+    ImGui::End();
+    return;
+  }
   if (tree_) {
     DrawTree(width, height, u);
     ImGui::End();
@@ -1644,6 +1766,13 @@ void FiguresScreen::Draw(float width, float height) {
       ImGui::End();
       return;
     }
+  } else if (n && CanEdit(*shown[selected_]) && !(shown[selected_]->stats && TreeOf(*shown[selected_])) &&
+             (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+              ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))) {
+    // Never played, or no game has left its upgrades yet: straight to the Edit page.
+    OpenEdit(*shown[selected_]);
+    ImGui::End();
+    return;
   } else if (n && shown[selected_]->stats &&
       (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
        (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)))) {
@@ -1870,15 +1999,14 @@ void FiguresScreen::Draw(float width, float height) {
   }
   const std::string counted = (german_ ? "Profil " : "Profile ") + ActiveProfile().name + ": " + count;
   Text(dl, regular_, 17 * u, {left, count_y}, kDim, counted);
-  if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
-               message_kind_, message_);
-  }
+  DrawMessage(width, u);
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   if (n && versions_of_.empty() && VersionsOf(*shown[selected_], every) > 1) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Versionen" : "Versions");
+  } else if (n && CanEdit(*shown[selected_]) && !(shown[selected_]->stats && TreeOf(*shown[selected_]))) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Bearbeiten" : "Edit");
   } else if (n && shown[selected_]->stats && KindOf(*shown[selected_]) != kKindTraps && shown[selected_]->category != "Items") {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Verbesserungen" : "Upgrades");
   }

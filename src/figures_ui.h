@@ -16,6 +16,7 @@
 #include <thread>
 #include <vector>
 
+#include "figure_edit_ui.h"
 #include "games.h"
 #include "hints.h"
 #include "launcher_style.h"
@@ -31,9 +32,9 @@ class FiguresScreen {
  public:
   void Init(ImFont* regular, ImFont* bold, bool german);
   // The launcher's settings (hub_settings.h): open on the owner's figures or on all, whether Y
-  // marks a figure without a file as owned, and whether the tabs count the figures owned. Before
-  // Open.
-  void Configure(bool only_mine, bool marks, bool progress);
+  // marks a figure without a file as owned, whether the tabs count the figures owned, and whether
+  // figures can be edited. Before Open.
+  void Configure(bool only_mine, bool marks, bool progress, bool edit);
   // Reads the figure folder again and opens the screen. games: where each game's exe is (AllGames' order), for
   // the Soul Gems its saves hold (soul_gems.h).
   void Open(const std::filesystem::path& figures_dir, const std::vector<Found>* games = nullptr);
@@ -194,6 +195,17 @@ class FiguresScreen {
   bool tree_ = false;  // the tree of tree_figure_ is open
   Figure tree_figure_;
   int tree_index_ = 0;  // the chosen upgrade, counted over all paths
+
+  // X on the upgrade tree, or A on a figure that has none yet: its level, gold, upgrades and so on changed
+  // (figure_edit_ui.h). Only with the setting on, never during a Soul Gem or Nuzlocke run or while a game runs.
+  void OpenEdit(const Figure& f);
+  void CloseEdit();
+  bool CanEdit(const Figure& f) const;
+  bool edit_enabled_ = false;
+  bool editing_ = false;
+  Figure edit_figure_;
+  FigureEditPage edit_page_;
+  void DrawMessage(float width, float u);
 
   // Y on one of the owner's figures: its file copied, as it is, into another profile's figure
   // folder (profiles.h), the same sub-folder, a new name if one is there already.
