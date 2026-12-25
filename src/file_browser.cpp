@@ -21,6 +21,7 @@
 #include "nxe_art.h"
 #include "platform.h"
 #include "portal/data_folder.h"
+#include "title_update_import.h"
 
 namespace coreoflight {
 namespace {
@@ -87,6 +88,14 @@ bool LessNoCase(std::string_view a, std::string_view b) {
   return a.size() < b.size();
 }
 
+// The title a file is the packed update of, 0 for any other file. Looked at in every folder that is opened, so small
+// files (an update has several MB) are left alone.
+uint32_t UpdateTitleOf(const fs::directory_entry& file) {
+  std::error_code ec;
+  if (!file.is_regular_file(ec) || file.file_size(ec) < (1u << 20) || ec) return 0;
+  return PackedUpdateTitle(file.path());
+}
+
 }  // namespace
 
 void FileBrowser::StartSearch() {
@@ -148,7 +157,7 @@ void FileBrowser::List(const fs::path& folder) {
   folder_ = folder;
   if (folder.empty()) {
     // The disc search first, then the usual places, then every drive.
-    if (!folders_only_ && !for_backup_) {
+    if (!folders_only_ && !for_backup_ && !for_update_) {
       entries_.push_back({Entry::Kind::kSearch,
                           german_ ? "Discs suchen (Downloads, Desktop, Dokumente und die Laufwerke)"
                                   : "Find my discs (Downloads, Desktop, Documents and the drives)",
@@ -239,7 +248,7 @@ void FileBrowser::List(const fs::path& folder) {
                         folder});
   }
   // A folder with an unpacked disc can be taken as it is.
-  if (!folders_only_ && !for_backup_ && IsFile(folder / "default.xex")) {
+  if (!folders_only_ && !for_backup_ && !for_update_ && IsFile(folder / "default.xex")) {
     // A PC drive with the disc in it has a default.xex too (xiso.h IsVideoPart): said here already; taking it says why.
     entries_.push_back({Entry::Kind::kThisFolder,
                         IsVideoPart(folder) ? (german_ ? "Hier ist kein Spiel, nur der Videoteil der Disc"
@@ -267,7 +276,18 @@ void FileBrowser::List(const fs::path& folder) {
       const std::string ext = LowerAscii(PathUtf8(p.extension()));
       // An export of "Meine Daten exportieren" (data_transfer.h) instead of a disc in that mode; for the Wii U figures
       // Cemu's compressed Wii U games (.wua, wua_unpack.h, #166) next to the folders.
-      if (for_wiiu_ ? ext == ".wua" : ext == (for_backup_ ? ".zip" : ".iso") && !folders_only_) {
+      // A packed update, also among the discs: chosen there it goes where it belongs (LauncherUi::TakeUpdatePackage).
+      const uint32_t update = !folders_only_ && !for_backup_ && !for_language_ && (for_update_ || ext.empty())
+                                  ? UpdateTitleOf(*it) : 0;
+      if (update) {
+        const int game = GameForTitleId(update);
+        isos.emplace_back(game < 0 ? name
+                                   : std::string(german_ ? AllGames()[size_t(game)].name_de : AllGames()[size_t(game)].name_en) +
+                                         (german_ ? ": gepacktes Update (" : ": packed update (") + name + ")",
+                          p);
+      } else if (for_update_) {
+        continue;  // only updates and folders
+      } else if (for_wiiu_ ? ext == ".wua" : ext == (for_backup_ ? ".zip" : ".iso") && !folders_only_) {
         isos.emplace_back(name, p);
       } else if (ext.empty() && !for_wiiu_ && !for_backup_ && !folders_only_ && IsPackedGame(p)) {
         // A game installed on an Xbox 360: its package is named by 40 digits, so the title in it stands for it.
@@ -342,6 +362,8 @@ void FileBrowser::Draw(float width, float height) {
   } else {
     DrawPageTitle(dl, bold_, regular_, u,
          for_backup_     ? (german_ ? "W\xC3\xA4hle die Datei deines Exports" : "Choose the file you exported")
+         : for_update_ == 1 ? (german_ ? "W\xC3\xA4hle das gepackte Update von SuperChargers" : "Choose the packed update of SuperChargers")
+         : for_update_ ? (german_ ? "W\xC3\xA4hle das gepackte Update von Imaginators" : "Choose the packed update of Imaginators")
          : for_sc_language_ ? (german_ ? "W\xC3\xA4hle eine Xbox-360-Disc von SuperChargers mit der Sprache"
                                        : "Choose an Xbox 360 disc of SuperChargers that has the language")
          : for_language_ ? (german_ ? "W\xC3\xA4hle deine PS3-Disc von Imaginators" : "Choose your PS3 disc of Imaginators")
@@ -445,11 +467,12 @@ void FileBrowser::Draw(float width, float height) {
   } else if (n <= (folders_only_ ? 2 : 1) && !folder_.empty()) {
     Text(dl, regular_, 19 * u, {left, list_top + row_h * (folders_only_ ? 2.2f : 1.2f)}, kDim,
          folders_only_ ? (german_ ? "Hier sind keine Ordner." : "No folders here.")
+         : for_update_ ? (german_ ? "Hier sind kein Update und keine Ordner." : "No update and no folders here.")
                        : (german_ ? "Hier sind keine ISO-Dateien und keine Ordner." : "No ISO files and no folders here."));
   }
   if (n && (clicked >= 0 || once(ImGuiKey_Enter) || once(ImGuiKey_GamepadFaceDown))) {
     Choose(entries_[clicked >= 0 ? clicked : selected_]);
-  } else if (!folders_only_ && !for_backup_ && (once(ImGuiKey_GamepadFaceUp) || once(ImGuiKey_Y))) {
+  } else if (!folders_only_ && !for_backup_ && !for_update_ && (once(ImGuiKey_GamepadFaceUp) || once(ImGuiKey_Y))) {
     StartSearch();  // Y: look for the discs from anywhere
   } else if (searching_view_ && (once(ImGuiKey_Backspace) || once(ImGuiKey_GamepadFaceRight))) {
     // B in the results: back to the drives and places.
@@ -489,13 +512,15 @@ void FileBrowser::Draw(float width, float height) {
                    : "Games in this folder and its subfolders are found, with their disc; new ones go here.");
   } else {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x96" "ffnen / einlesen" : "Open / add");
-    if (!for_backup_) hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Discs suchen" : "Find my discs");
+    if (!for_backup_ && !for_update_) hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Discs suchen" : "Find my discs");
     hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
     hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
     Text(dl, regular_, 17 * u, {left, note_y}, kDim,
          for_backup_ ? (german_ ? "Die .zip aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C oder \xE2\x80\x9E"
                                   "Spielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C."
                                 : "The .zip from \"Export my data\" or \"Share one game's saves\".")
+         : for_update_ ? (german_ ? "Eine gro\xC3\x9F" "e Datei ohne Endung von deiner eigenen Konsole, etwa tu00000006_00000000."
+                                  : "One big file without an ending from your own console, such as tu00000006_00000000.")
          : for_sc_language_ ? (german_ ? "Ihre .iso oder ihr entpackter Ordner, auch ein anderer Build; sie selbst bleibt, wie sie ist."
                                       : "Its .iso or unpacked folder, another build is fine too; the disc itself stays as it is.")
          : for_language_ ? (german_ ? "Eine entschl\xC3\xBCsselte .iso oder ihr entpackter Ordner; sie selbst bleibt, wie sie ist."

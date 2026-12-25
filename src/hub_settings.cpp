@@ -571,6 +571,30 @@ GameSettingsPage OneGameRows(const std::string& key) {
     wiiu.options = {{"", "Add", "Hinzuf\xC3\xBCgen"}};
     page.settings.push_back(std::move(wiiu));
   }
+  // The packed Xbox 360 update from the player's own console (title_update_import.h); the value says whether one is in
+  // (LauncherUi::UpdateLabel), pressing again takes it out.
+  GameSetting update;
+  update.cvar = superchargers ? "sc_update" : "im_update";
+  update.en = "Title update";
+  update.de = "Titel-Update";
+  update.help_en = std::string(superchargers ? "The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks. "
+                                             : "The Xbox 360 update of Imaginators brings two levels, Cursed Tiki Temple "
+                                               "and Lost Imaginite Mines. ") +
+                   "It only works with the USA disc. Pick the packed update from your own console, one big file without "
+                   "an ending such as tu00000006_00000000, and it is checked and unpacked. With the update the game "
+                   "keeps saves of its own; your saves are copied over at the first start. Pressing here again takes the "
+                   "update out.";
+  update.help_de = std::string(superchargers ? "Das Xbox-360-Update von SuperChargers bringt die Strecken des Racing Action "
+                                               "Packs. "
+                                             : "Das Xbox-360-Update von Imaginators bringt zwei Level, Cursed Tiki Temple "
+                                               "und Lost Imaginite Mines. ") +
+                   "Es l\xC3\xA4uft nur mit der USA-Disc. W\xC3\xA4hle das gepackte Update von deiner eigenen Konsole, eine "
+                   "gro\xC3\x9F" "e Datei ohne Endung, etwa tu00000006_00000000: Sie wird gepr\xC3\xBC" "ft und entpackt. Mit "
+                   "dem Update hat das Spiel eigene Spielst\xC3\xA4nde; deine werden beim ersten Start kopiert. Noch einmal "
+                   "dr\xC3\xBC" "cken nimmt das Update heraus.";
+  update.type = "action";
+  update.options = {{"", "Choose file", "Datei w\xC3\xA4hlen"}};
+  page.settings.push_back(std::move(update));
   return page;
 }
 

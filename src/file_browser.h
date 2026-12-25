@@ -60,6 +60,10 @@ class FileBrowser {
   // instead of a disc: .zip files listed, no disc search. Set before Open.
   void SetForBackup(bool backup) { for_backup_ = backup; }
   bool for_backup() const { return for_backup_; }
+  // In disc mode: the packed Xbox 360 update of a game (title_update_import.h) instead of a disc: 1 SuperChargers,
+  // 2 Imaginators, 0 a disc. Set before Open.
+  void SetForUpdate(int game) { for_update_ = game; }
+  int for_update() const { return for_update_; }
   bool is_open() const { return open_; }
   void Draw(float width, float height);
   // The disc (an ISO or an unpacked folder) chosen since the last call, or empty.
@@ -89,6 +93,7 @@ class FileBrowser {
   bool for_language_ = false;  // the disc is Imaginators' PS3 disc (SetForLanguage)
   bool for_sc_language_ = false;  // ... or another Xbox 360 disc of SuperChargers with the language (#77)
   bool for_backup_ = false;    // the file is a data export to import (SetForBackup)
+  int for_update_ = 0;         // the file is a packed title update (SetForUpdate)
   bool open_ = false;
   std::filesystem::path folder_, last_folder_, chosen_;
   std::vector<Entry> entries_;

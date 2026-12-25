@@ -25,6 +25,7 @@
 #include "games.h"
 #include "hub_settings.h"
 #include "language_import.h"
+#include "title_update_import.h"
 #include "wiiu_figures.h"
 #include "music.h"
 #include "portable.h"
@@ -358,7 +359,20 @@ class LauncherUi {
   void AskWiiu(bool superchargers);
   bool WiiuBlocksLanguage(bool superchargers);
   bool WiiuLabel();
-  bool DrawWiiuRemove(float width, float height);
+  // The packed Xbox 360 update of the two (title_update_import.h): the settings' "Title update" looks at the disc, then
+  // opens the disc browser for the package (update_for_: 1 SuperChargers, 2 Imaginators), or, when one is in, asks
+  // whether to take it out (update_remove_, the same numbers).
+  TitleUpdateImport title_update_;
+  int update_for_ = 0;
+  int update_remove_ = 0;
+  TitleUpdateGame UpdateGame(int which) const;
+  void AskUpdate(int which);
+  // 1 or 2 when the file is one of the two's packed update, else 0.
+  static int UpdateFileFor(const std::filesystem::path& file);
+  // `which`: the game it was chosen for, 0 when it turned up among the discs.
+  void TakeUpdatePackage(const std::filesystem::path& chosen, int which);
+  bool UpdateLabel();
+  bool DrawTakeOut(float width, float height);  // the question of wiiu_remove_ and update_remove_
   DataFolderMove data_move_;
   std::vector<OldData> old_data_;
   bool ask_old_data_ = false;

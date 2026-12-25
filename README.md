@@ -278,6 +278,8 @@ codes and the PCs connect directly, no account and no server of mine. How it wor
 - **Wii U figures:** the Nintendo figures of the Wii U SuperChargers and Imaginators, from your own
   Wii U game (extracted, or Cemu's compressed .wua as it is), with SkyP4tcher's converters (Y on
   the game's card > *Language and figures*). Your game's own files are kept, and the same button puts them back.
+- **The Xbox 360 updates of SuperChargers and Imaginators** (USA discs only) from the packed file of your own console,
+  on the same page: checked, unpacked and put beside the game.
 - **The 3DS games:** the five 3DS Skylanders on their own screen, 3 or R3 on the start screen (see
   [The 3DS games](#the-3ds-games)).
 - **Controller, keyboard or mouse:** the button hints at the bottom follow what you use, and can be
