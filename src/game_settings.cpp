@@ -198,6 +198,7 @@ std::shared_ptr<GameSettings> FromJson(const Json& root) {
   auto out = std::make_shared<GameSettings>();
   out->config_file = Utf8Path(root.Str("config_file"));
   out->headings = true;
+  out->plain_picture = root.Bool("plain_picture");
   const Json* pages = root.Get("pages");
   if (!pages || out->config_file.empty()) return nullptr;
   for (const Json& p : pages->items) {
@@ -300,7 +301,29 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   reset.options = {{"", "Clear", "Leeren"}};
   auto page = std::find_if(out->pages.begin(), out->pages.end(),
                            [](const GameSettingsPage& p) { return p.en == "Graphics"; });
-  (page != out->pages.end() ? *page : out->pages.back()).settings.push_back(std::move(reset));
+  GameSettingsPage& graphics = page != out->pages.end() ? *page : out->pages.back();
+  graphics.settings.push_back(std::move(reset));
+  // One start with the console's picture, to find out where a wrong picture comes from (the owner, 2026-12-25). The game's
+  // own row for it (F4 > Game) is only there without the launcher.
+  if (out->plain_picture) {
+    GameSetting plain;
+    plain.cvar = "plain_picture";
+    plain.en = "Try the plain picture";
+    plain.de = "Schlichtes Bild testen";
+    plain.help_en = "For a picture that looks wrong. Starts the game once without everything that makes it look better than "
+                    "on the Xbox 360. Go back to the place and look: is it right now?\n"
+                    "\n"
+                    "Write that into your report, it tells me where to look. Your settings stay as they are, and the next "
+                    "start is as always.";
+    plain.help_de = "F\xC3\xBCr ein Bild, das falsch aussieht. Startet das Spiel einmal ohne alles, was es sch\xC3\xB6ner macht "
+                    "als auf der Xbox 360. Geh zur selben Stelle und schau: Stimmt das Bild jetzt?\n"
+                    "\n"
+                    "Schreib das in deinen Bericht, dann wei\xC3\x9F ich, wo ich suchen muss. Deine Einstellungen bleiben, wie "
+                    "sie sind, und der n\xC3\xA4" "chste Start ist wie immer.";
+    plain.type = "action";
+    plain.options = {{"", "Start", "Starten"}};
+    graphics.settings.push_back(std::move(plain));
+  }
   // And at the end of the first page: whether the game's disc is all there (game_files.h, #41).
   GameSetting check;
   check.cvar = "check_game_files";

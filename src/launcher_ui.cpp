@@ -823,7 +823,7 @@ void LauncherUi::Start(size_t index) {
   }
   if (!DiscReady(index)) return;
   // A Nuzlocke run nobody is in yet: its first Skylander comes before the game (not while a friend waits).
-  if (!coop_starting_ && first_screen_.Open(found_, index, hub_.animations)) return;
+  if (!coop_starting_ && once_args_.empty() && first_screen_.Open(found_, index, hub_.animations)) return;
   music_.Stop();
   // The title update's package list in step with the Wii U figures (ImaginatorsRecomp #19): an update set up after
   // them, or the figures put in by an older launcher. Two short reads; a write only when they differ.
@@ -832,7 +832,9 @@ void LauncherUi::Start(size_t index) {
   std::string error;
   // The saves as they are before the game touches them (unchanged ones aren't copied again).
   if (hub_.auto_backup) AutoBackup(ActiveProfile(), AllGames()[index], found_[index].exe);
-  if (StartGame(found_[index], error, &process, coop_game_args_)) {
+  std::vector<std::string> more = coop_game_args_;
+  more.insert(more.end(), once_args_.begin(), once_args_.end());
+  if (StartGame(found_[index], error, &process, more)) {
     track(process);
   } else {
     error_ = (german_ ? "Konnte nicht starten: " : "Could not start: ") + error;
@@ -4114,6 +4116,21 @@ bool LauncherUi::DrawScreens(float width, float height) {
                         "%zu Dateien sind nicht vollst\xC3\xA4ndig", "%zu file isn't complete", "%zu files aren't complete");
         }
         ask_reimport_ = what + ": " + names;
+      }
+    }
+    // "Try the plain picture" (game_settings.cpp): the usual start, once with the console's picture.
+    if (game_action == "plain_picture" && settings_game_ < found_.size()) {
+      if (GameRuns(found_[settings_game_])) {
+        settings_.ShowMessage(german_ ? "Das Spiel l\xC3\xA4uft schon: Beende es zuerst"
+                                      : "The game is already running: close it first");
+      } else {
+        // An update can wait: the wrong picture is in this version.
+        if (settings_game_ < update_put_off_.size()) update_put_off_[settings_game_] = true;
+        error_.clear();
+        once_args_ = {"--plain_picture=true"};
+        Start(settings_game_);
+        once_args_.clear();
+        if (!started_ && !error_.empty()) settings_.ShowMessage(error_, NoticeKind::kBad);
       }
     }
     if (game_action == "reset_shader_cache" && settings_game_ < found_.size()) {

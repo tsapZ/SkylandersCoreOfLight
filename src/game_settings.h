@@ -113,6 +113,7 @@ struct GameSettings {
   std::filesystem::path config_file;
   std::vector<GameSettingsPage> pages;
   bool headings = false;  // a game's own pages: their rows stand under headings (portal/setting_look.h)
+  bool plain_picture = false;  // the game knows --plain_picture (skylanders-portal settings_schema.h)
 };
 
 // Loads a game's settings pages on a background thread (about 2-3 s: the game starts far enough
