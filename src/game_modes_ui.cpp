@@ -320,11 +320,21 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
     return std::string(values_.at(name) == "true" ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off"));
   };
   if (kind_ == RunKind::kNuzlocke) {
-    // The words of the games' portal menu.
+    // The names of the games' portal menu; whole sentences here, where the line is wide enough.
     namespace way = skylanders::run_way_text;
     const bool gems = values_.at("run_nuzlocke_gems") == "true";
-    rows.push_back({"run_nuzlocke_gems", way::kTitle.In(german_), (gems ? way::kGems : way::kLevels).In(german_),
-                    (run_begun_ && run_gems_ != gems ? way::kNextRun : gems ? way::kGemsInfo : way::kLevelsInfo).In(german_)});
+    const char* info;
+    if (run_begun_ && run_gems_ != gems) {
+      info = german_ ? "Gilt ab dem n\xC3\xA4" "chsten Durchlauf, dieser bleibt, wie er ist."
+                     : "Counts from your next run on, this one stays as it is.";
+    } else if (gems) {
+      info = german_ ? "Seelensteine bringen ihre Skylander. Wer keinen hat, kommt mit neu geschafften Leveln."
+                     : "Soul Gems bring their Skylanders. Those without one come with newly finished levels.";
+    } else {
+      info = german_ ? "Neu geschaffte Level bringen neue Skylander, Seelensteine nicht."
+                     : "Newly finished levels bring new Skylanders, Soul Gems don't.";
+    }
+    rows.push_back({"run_nuzlocke_gems", way::kTitle.In(german_), (gems ? way::kGems : way::kLevels).In(german_), info});
   }
   if (IsRun(kind_)) {
     rows.push_back({"run_level_random", german_ ? "Nach einem Level: zuf\xC3\xA4lliger Skylander" : "After a level: a random Skylander",
