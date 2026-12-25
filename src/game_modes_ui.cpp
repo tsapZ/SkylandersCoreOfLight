@@ -66,7 +66,8 @@ std::optional<std::string> ReadAll(const std::filesystem::path& path) {
 std::map<std::string, std::string> Defaults() {
   return {{"run_soul_gems", "false"}, {"run_nuzlocke", "false"}, {"run_level_random", "true"}, {"run_level_pick", "false"},
           {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"},
-          {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"}};
+          {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
+          {"run_versions_apart", "false"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -365,6 +366,11 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
                     german_ ? "Wer als Erster f\xC3\xA4" "llt, bleibt im Durchlauf. Das geht einmal pro Durchlauf, in allen sechs "
                               "Spielen zusammen."
                             : "The first one to fall stays in the run. Once per run, all six games together."});
+    rows.push_back({"run_versions_apart", way::kVersionsApart.In(german_), on_off("run_versions_apart"),
+                    german_ ? "Serie 2, LightCore, Legend\xC3\xA4" "r und so weiter fallen einzeln. Aus: Mit einem sind alle Versionen "
+                              "dieses Skylanders weg."
+                            : "Series 2, LightCore, Legendary and so on fall on their own. Off: with one of them, every version of "
+                              "that Skylander is gone."});
   }
   const std::string team = values_.at("run_team_size");
   rows.push_back({"run_team_size", german_ ? "Verschiedene Skylander pro Level" : "Different Skylanders per level",
