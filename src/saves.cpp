@@ -62,6 +62,13 @@ bool CopyTree(const fs::path& from, const fs::path& to) {
       fs::create_directories(target, ec);
     } else {
       fs::copy_file(it->path(), target, fs::copy_options::overwrite_existing, ec);
+#ifndef _WIN32
+      // Windows keeps a copied file's time, Linux gives it the time of copying: the lists show when a copy was saved,
+      // and RestorePhotos tells by it which picture belongs to the save.
+      std::error_code time_ec;
+      const auto time = fs::last_write_time(it->path(), time_ec);
+      if (!ec && !time_ec) fs::last_write_time(target, time, time_ec);
+#endif
     }
     if (ec) return Failed(ec, it->path());
   }
