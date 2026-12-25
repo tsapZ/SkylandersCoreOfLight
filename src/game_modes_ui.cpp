@@ -17,6 +17,7 @@
 #include "launcher_style.h"
 #include "nxe_art.h"
 #include "portal/run_logic.h"
+#include "portal/run_way_text.h"
 #include "profiles.h"
 #include "settings_file.h"
 #include "textures.h"
@@ -64,7 +65,8 @@ std::optional<std::string> ReadAll(const std::filesystem::path& path) {
 // The games' own defaults (portal_rex/run_rules.cpp).
 std::map<std::string, std::string> Defaults() {
   return {{"run_soul_gems", "false"}, {"run_nuzlocke", "false"}, {"run_level_random", "true"}, {"run_level_pick", "false"},
-          {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"}};
+          {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"},
+          {"run_nuzlocke_gems", "false"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -103,7 +105,7 @@ const char* KindText(RunKind kind, bool german) {
     case RunKind::kChallenge:
       return german ? "Alle Figuren, aber mit eigenen Regeln." : "Every figure, but with your own rules.";
     case RunKind::kSoulGems:
-      return german ? "Erst die Starter. Seelensteine und geschaffte Level bringen neue Skylanders."
+      return german ? "Erst die Starter. Seelensteine und geschaffte Level bringen neue Skylander."
                     : "Starters first. Soul Gems and finished levels bring new Skylanders.";
     case RunKind::kNuzlocke:
       return german ? "Am Anfang w\xC3\xA4hlst du eins von drei Elementen. Wer f\xC3\xA4llt, ist f\xC3\xBCr den ganzen Durchlauf weg. "
@@ -263,9 +265,12 @@ void GameModesScreen::ChooseKind(RunKind kind) {
 // How the chosen mode's run stands, from its file (portal_rex/run_rules.cpp keeps it there).
 void GameModesScreen::ReadRun() {
   standing_.clear();
+  run_begun_ = run_gems_ = false;
   if (!IsRun(kind_)) return;
   const auto text = ReadRunText(figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt"));
   const logic::RunState run = logic::ParseRunState(text.value_or(std::string()));
+  run_begun_ = logic::RunBegun(run);
+  run_gems_ = run.gems;
   const size_t open = logic::SplitList(run.open).size(), levels = logic::SplitList(run.done).size();
   const std::vector<std::string> fallen = logic::SplitList(run.fallen);
   if (open == 0 && levels == 0 && fallen.empty()) {
@@ -314,6 +319,13 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
   const auto on_off = [&](const char* name) {
     return std::string(values_.at(name) == "true" ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off"));
   };
+  if (kind_ == RunKind::kNuzlocke) {
+    // The words of the games' portal menu.
+    namespace way = skylanders::run_way_text;
+    const bool gems = values_.at("run_nuzlocke_gems") == "true";
+    rows.push_back({"run_nuzlocke_gems", way::kTitle.In(german_), (gems ? way::kGems : way::kLevels).In(german_),
+                    (run_begun_ && run_gems_ != gems ? way::kNextRun : gems ? way::kGemsInfo : way::kLevelsInfo).In(german_)});
+  }
   if (IsRun(kind_)) {
     rows.push_back({"run_level_random", german_ ? "Nach einem Level: zuf\xC3\xA4lliger Skylander" : "After a level: a random Skylander",
                     on_off("run_level_random"),

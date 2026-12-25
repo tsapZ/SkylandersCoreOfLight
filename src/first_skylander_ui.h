@@ -53,6 +53,7 @@ class FirstSkylanderScreen {
   size_t game_ = 0;
   std::filesystem::path run_file_;
   skylanders::portal::run::RunState run_;
+  bool gems_ = false;     // this run's other Skylanders come by Soul Gems (run_nuzlocke_gems)
   unsigned redraws_ = 0;  // how often the three may be drawn again in a run
   std::vector<Choice> choices_;
   int row_ = 1;

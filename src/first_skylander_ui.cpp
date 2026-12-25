@@ -188,6 +188,8 @@ bool FirstSkylanderScreen::Open(const std::vector<Found>& found, size_t game, bo
   const auto mode = ProfileMode(found);
   const auto times = mode.find("run_redraw");
   redraws_ = times == mode.end() ? 0u : unsigned(std::max(std::atoi(times->second.c_str()), 0));
+  const auto way = mode.find("run_nuzlocke_gems");
+  gems_ = way != mode.end() && way->second == "true";
   error_.clear();
   chosen_ = -1;
   row_ = 1;
@@ -227,6 +229,7 @@ void FirstSkylanderScreen::ReadChoices() {
 void FirstSkylanderScreen::Choose(int index) {
   if (index < 0 || index >= int(choices_.size())) return;
   logic::RunState before = run_;
+  logic::ChooseWay(run_, gems_);  // the run begins with this one, as in the games
   const std::string name = logic::OpenPack(run_, 0, size_t(index));
   if (name.empty() || !Save()) {
     run_ = std::move(before);

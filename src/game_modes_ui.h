@@ -78,6 +78,7 @@ class GameModesScreen {
   std::map<std::string, std::string> values_;
   RunKind kind_ = RunKind::kNormal;
   int kind_row_ = 0;
+  bool run_begun_ = false, run_gems_ = false;  // the Nuzlocke run under way, and whether its Skylanders come by Soul Gems
   bool no_healing_row_ = false;  // kNoHealingOffered, or it was on when the page opened or the mode was chosen
   int option_ = -1;  // the row on the right, -1: the modes on the left
   std::string standing_;  // how the chosen mode's run stands
