@@ -75,6 +75,7 @@ class DataTransfer {
     bool settings = false;
     std::string game;  // a settings file's game (its name), for the question
     bool save = false;  // a one-game file's save file (replaces what is there, after the backups)
+    bool options = false;  // such a save file of the game's options, only taken when the marker says so
     std::filesystem::path figures_dir;  // a figure file: the figures folder it goes into (for its backups)
   };
 

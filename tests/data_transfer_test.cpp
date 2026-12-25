@@ -168,6 +168,44 @@ int main() {
   }
   CHECK(kept);
 
+  // A file with the options in it: left alone, and taken when the marker says so (our saves with everything done). The
+  // launcher never writes one itself, so an export is changed afterwards: the name, then the marker's date.
+  pc("three");
+  Save("IMAGINATORS_0", "F");
+  Save("IMAGINATORS_OPTIONX", "G");
+  DataTransfer with;
+  with.StartExportGame(0, found, false, false);
+  Wait(with);
+  const fs::path full = with.TakeExported();
+  std::string bytes = Read(full);
+  size_t named = 0;
+  for (size_t at = 0; (at = bytes.find("OPTIONX", at)) != std::string::npos; ++named) bytes[at + 6] = 'S';
+  CHECK(named > 0);
+  for (const bool marked : {false, true}) {
+    if (marked) {
+      const std::string first = "Skylanders: Core of Light export\n", line = "options: replace";
+      const size_t at = bytes.find(first);
+      CHECK(at != std::string::npos && bytes[at + first.size() + line.size()] == '\n');
+      bytes.replace(at + first.size(), line.size(), line);
+    }
+    std::ofstream(full, std::ios::binary | std::ios::trunc) << bytes;
+    pc(marked ? "five" : "four");
+    Save("IMAGINATORS_0", "H");
+    Save("IMAGINATORS_OPTIONS", "I");
+    Save("Skylanders - Global Data", "J");
+    DataTransfer all;
+    CHECK(all.PlanImport(full, {found}, false, error));
+    CHECK(all.one_game_saves() == 1 && all.one_game_saves_here() == 1);
+    all.StartImport(false, false);
+    Wait(all);
+    CHECK(Is("IMAGINATORS_0") == 'F' && Is("IMAGINATORS_OPTIONS") == (marked ? 'G' : 'I') && Is("Skylanders - Global Data") == 'J');
+    bool options_kept = false;
+    for (fs::recursive_directory_iterator it(SkylandersDir() / "Backups", ec), end; !ec && it != end; it.increment(ec)) {
+      options_kept = options_kept || (it->path().filename() == "IMAGINATORS_OPTIONS.xsg" && Read(it->path())[0] == 'I');
+    }
+    CHECK(options_kept == marked);
+  }
+
   fs::remove_all(base, ec);
   if (g_failures == 0) std::printf("data_transfer: all tests passed\n");
   return g_failures == 0 ? 0 : 1;
