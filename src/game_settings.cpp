@@ -307,7 +307,7 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   check.en = "Check game files";
   check.de = "Spieldateien pr\xC3\xBC" "fen";
   check.help_en = "Checks that all of the game's files from your disc are there and whole. If something is missing, "
-                  "you see what, and you can take the disc again.";
+                  "you see what, and you can set up the disc again.";
   check.help_de = "Pr\xC3\xBC" "ft, ob alle Dateien des Spiels von deiner Disc da und vollst\xC3\xA4ndig sind. Fehlt "
                   "etwas, siehst du, was, und kannst die Disc noch einmal einlesen.";
   check.type = "action";

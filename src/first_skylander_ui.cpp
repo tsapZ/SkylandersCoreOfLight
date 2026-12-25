@@ -86,7 +86,7 @@ ElementLook LookOf(sp::Element element) {
     case sp::Element::kLife: return {"Leben", "Life", Rgba(128, 226, 92), Rgba(30, 104, 34)};
     case sp::Element::kAir: return {"Luft", "Air", Rgba(140, 222, 255), Rgba(28, 104, 160)};
     case sp::Element::kLight: return {"Licht", "Light", Rgba(255, 240, 170), Rgba(140, 116, 36)};
-    case sp::Element::kDark: return {"Dunkelheit", "Dark", Rgba(172, 140, 224), Rgba(48, 30, 76)};
+    case sp::Element::kDark: return {"Schatten", "Dark", Rgba(172, 140, 224), Rgba(48, 30, 76)};
     default: return {"Skylander", "Skylander", Rgba(168, 210, 255), Rgba(28, 62, 128)};
   }
 }

@@ -151,7 +151,7 @@ std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string
     GameSetting language = m.Choice("language", "Language", "Sprache",
                                     "The language the game speaks from its next start on, if your cartridge has it.",
                                     "Die Sprache des Spiels ab dem n\xC3\xA4" "chsten Start, wenn dein Modul sie hat.", "0",
-                                    {{"0", "Same as the launcher", "Wie der Launcher"}, {"1", "English", "English"}, {"3", "Deutsch", "Deutsch"},
+                                    {{"0", "Same as the launcher", "Wie Core of Light"}, {"1", "English", "English"}, {"3", "Deutsch", "Deutsch"},
                                      {"2", "Fran\xC3\xA7" "ais", "Fran\xC3\xA7" "ais"}, {"4", "Italiano", "Italiano"},
                                      {"5", "Espa\xC3\xB1ol", "Espa\xC3\xB1ol"}, {"8", "Nederlands", "Nederlands"}});
     language.value = LanguageChoice(Ds3TitleFolder(game));
@@ -175,8 +175,8 @@ std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string
   const std::string at_en = "Installed games are in " + Shown(packages) + ".", at_de = "Installierte Spiele liegen in " + Shown(packages) + ".";
   own.settings.push_back(Button(kDs3Folder, "Folder with your dumps", "Ordner mit deinen Dumps",
                                 "Where the launcher looks for your cartridges' dumps (.cci or .3ds), two folders deep. " + at_en,
-                                "Wo der Launcher die Dumps deiner Module sucht (.cci oder .3ds), zwei Ordner tief. " + at_de, Shown(dumps),
-                                Shown(dumps)));
+                                "Wo Core of Light die Dumps deiner Module sucht (.cci oder .3ds), zwei Ordner tief. " + at_de,
+                                Shown(dumps), Shown(dumps)));
   out->pages = {std::move(picture), std::move(screens), std::move(sound), std::move(own)};
   return out;
 }

@@ -798,7 +798,7 @@ void LauncherUi::Start(size_t index) {
   // would stay over it. So that one is the started game: in front, the launcher hidden until it ends; no update
   // question and no backup of saves it is writing.
   if (!coop_game_args_.empty() && GameRuns(found_[index])) {  // it was started without what the friend's copy needs
-    say("SuperChargers l\xC3\xA4uft schon: beende es, dann noch mal verbinden",
+    say("SuperChargers l\xC3\xA4uft schon: Beende es, dann noch mal verbinden",
         "SuperChargers is already running: close it, then connect again");
     return;
   }
@@ -2136,7 +2136,8 @@ bool LauncherUi::DrawImportFiguresQuestion(float width, float height) {
   if (names.size() > 3) some += ", ...";
   const std::string text =
       (german_ ? "In der Datei anders als hier: " : "Different in the file: ") + std::to_string(names.size()) + " (" + some + "). " +
-      (german_ ? "Durch die aus der Datei ersetzen, mit deren Stufe, Gold und Upgrades? Deine werden vorher gesichert, "
+      (german_ ? "Durch die aus der Datei ersetzen, mit deren Stufe, Gold und Verbesserungen? Deine werden vorher "
+                 "gesichert, "
                  "das Portal-Men\xC3\xBC im Spiel kann sie zur\xC3\xBC" "ckholen."
                : "Replace them with the ones from the file, with their level, gold and upgrades? Yours are backed up "
                  "first, and the portal menu in the game can put them back.");
@@ -2289,7 +2290,7 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
                 german_ ? "Spielst\xC3\xA4nde in der Datei: %zu, deine hier: %zu. Deine werden zuerst gesichert (RT "
                           "auf der Karte holt einen zur\xC3\xBC" "ck), dann durch die aus der Datei ersetzt. Bevor "
                           "eine deiner "
-                          "Figuren ersetzt wird, fragt der Launcher."
+                          "Figuren ersetzt wird, fragt Core of Light."
                         : "Saves in the file: %zu, yours here: %zu. Yours go into the backups first (RT on the card puts "
                           "one back), then the file's take their place. You're asked before any of your figures is "
                           "replaced.",
@@ -2601,7 +2602,7 @@ void LauncherUi::UpdateReleases() {
     } else if (games) {
       ask_updates_found_ = true;
     } else {
-      ShowToast(german_ ? "Kein neues Update: alles ist auf dem neuesten Stand (Core of Light " COREOFLIGHT_VERSION ")"
+      ShowToast(german_ ? "Kein neues Update: Alles ist auf dem neuesten Stand (Core of Light " COREOFLIGHT_VERSION ")"
                         : "No new update: everything is up to date (Core of Light " COREOFLIGHT_VERSION ")");
     }
   }
@@ -3488,7 +3489,7 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
 #endif
   const char* keeps =
       appimage_
-          ? (german_ ? "Dieses AppImage aktualisiert sich nicht selbst: lade die neue Datei von der Release-Seite."
+          ? (german_ ? "Dieses AppImage aktualisiert sich nicht selbst: Lade die neue Datei von der Release-Seite."
                      : "This AppImage doesn't update itself: download the new file from the release page.")
           : archive_update
           ? (german_ ? "Core of Light l\xC3\xA4" "dt sie, tauscht seine Dateien aus und startet neu. Spiele und Spielst\xC3\xA4nde bleiben."
@@ -3982,7 +3983,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
         if (!ec && n != static_cast<uintmax_t>(-1)) removed += n;
       }
       HubLog("shader cache: " + UserDataName(exe) + ", " + std::to_string(removed) + " entries deleted");
-      settings_.ShowMessage(removed ? (german_ ? "Grafik-Cache geleert: der n\xC3\xA4" "chste Start baut ihn neu"
+      settings_.ShowMessage(removed ? (german_ ? "Grafik-Cache geleert: Der n\xC3\xA4" "chste Start baut ihn neu"
                                                : "Graphics cache cleared: the next start builds it again")
                                     : (german_ ? "Der Grafik-Cache ist schon leer" : "The graphics cache is empty already"));
     }

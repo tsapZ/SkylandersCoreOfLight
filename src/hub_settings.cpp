@@ -515,7 +515,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
                         "stay. The disc's own languages come back here too.";
   im_language.help_de = "Die europ\xC3\xA4ischen Xbox-360-Discs von Imaginators sprechen je zwei Sprachen: Spanisch "
                         "und Italienisch oder Franz\xC3\xB6sisch und Niederl\xC3\xA4ndisch. Deine PS3-Disc des Spiels "
-                        "hat mehr: w\xC3\xA4hle Englisch, Deutsch oder Franz\xC3\xB6sisch, "
+                        "hat mehr: W\xC3\xA4hle Englisch, Deutsch oder Franz\xC3\xB6sisch, "
                         "dann die PS3-Disc (eine entschl\xC3\xBCsselte .iso oder ihren entpackten Ordner), und Core of Light "
                         "bringt Texte, Stimmen und Filme dieser Sprache in dein Imaginators. Etwa eine Minute; "
                         "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";
@@ -536,7 +536,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
                         "too.";
   sc_language.help_de = "Jede europ\xC3\xA4ische Disc von SuperChargers spricht zwei seiner sechs Sprachen. Eine andere "
                         "Xbox-360-Disc des Spiels hat andere, auch eine, die hier selbst nicht l\xC3\xA4uft (ein anderer "
-                        "Build): w\xC3\xA4hle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und "
+                        "Build): W\xC3\xA4hle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und "
                         "Core of Light bringt Texte, Stimmen und Filme in dein SuperChargers, anstelle einer seiner zwei "
                         "Sprachen. Ein paar Minuten und etwa 2,5 GB f\xC3\xBCr eine Kopie der Filme deiner Disc; "
                         "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";

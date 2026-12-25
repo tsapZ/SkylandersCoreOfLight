@@ -396,7 +396,7 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
       CloseProcessHandle(p);
       s->setting_up = false;
       if (code != 0 || !Ds3SetUp(game)) {
-        return fail(german ? (dump->encrypted ? "Die Einrichtung hat nicht geklappt: der Dump ist verschl\xC3\xBCsselt, lege boot9.bin "
+        return fail(german ? (dump->encrypted ? "Die Einrichtung hat nicht geklappt: Der Dump ist verschl\xC3\xBCsselt, lege boot9.bin "
                                                 "deiner Konsole daneben."
                                               : "Die Einrichtung hat nicht geklappt.")
                            : (dump->encrypted ? "The setup didn't work: the dump is encrypted, put your console's boot9.bin next to it."

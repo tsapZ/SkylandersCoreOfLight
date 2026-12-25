@@ -225,7 +225,7 @@ void ProfilesScreen::StartPictureChoice() {
     if (!tab.pictures.empty()) picture_tabs_.push_back(std::move(tab));
   }
   if (picture_tabs_.empty()) {
-    Message(german_ ? "Noch keine Bilder: jedes Spiel legt die Bilder seiner Figuren ab, sobald es "
+    Message(german_ ? "Noch keine Bilder: Jedes Spiel legt die Bilder seiner Figuren ab, sobald es "
                       "ein paar Minuten lief."
                     : "No pictures yet: each game saves its figures' pictures once it has run for a few minutes.", NoticeKind::kInfo);
     return;

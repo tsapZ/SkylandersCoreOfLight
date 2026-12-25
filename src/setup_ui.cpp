@@ -340,7 +340,8 @@ void SetupScreen::DrawWelcome(float width, float height) {
                  "they need and installs the games for them.",
        left + wrap);
   Text(dl, regular_, 20 * u, {left, 214 * u}, kDim,
-       german_ ? "Die Dateien der Discs sind nicht dabei: du brauchst deine eigenen Discs als ISO, entpackten Ordner oder von der Xbox 360 installiert."
+       german_ ? "Die Dateien der Discs sind nicht dabei: Du brauchst deine eigenen Discs als ISO, entpackten Ordner "
+                 "oder von der Xbox 360 installiert."
                : "No game data comes with it: you need your own discs as ISOs, unpacked folders or games installed by an Xbox 360.",
        left + wrap);
   // The language, left / right.

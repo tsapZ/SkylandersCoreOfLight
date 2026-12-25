@@ -198,7 +198,7 @@ bool EnsurePackage(WiiuFigures::Shared& s, bool german, std::string& error) {
     if (!local.empty()) {
       fs::copy_file(PathFromUtf8(local), zip, fs::copy_options::overwrite_existing, ec);
     } else if (Offline()) {
-      error = german ? "Offline: der Wii-U-Konverter wird nicht geladen." : "Offline: the Wii U converter isn't downloaded.";
+      error = german ? "Offline: Der Wii-U-Konverter wird nicht geladen." : "Offline: the Wii U converter isn't downloaded.";
       return false;
     } else {
       std::atomic<float> got{0.0f};

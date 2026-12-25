@@ -122,7 +122,7 @@ const char* ElementDe(sp::Element e) {
     case sp::Element::kLife: return "Leben";
     case sp::Element::kAir: return "Luft";
     case sp::Element::kLight: return "Licht";
-    case sp::Element::kDark: return "Dunkelheit";
+    case sp::Element::kDark: return "Schatten";
     case sp::Element::kKaos: return "Kaos";
     default: return "";
   }
@@ -176,11 +176,14 @@ std::string Category(std::string_view c, bool german) {
   // simply be "Skylander").
   if (c == "Cores") return german ? "Skylander" : "Skylanders";
   if (!german) return std::string(c);
+  // The German words are the discs' own, the newest game's where they differ: "Riesen", "Mini-Skylander", "Kreations-
+  // kristalle", "Eons Elite" (Imaginators), "Trap Master", "Swap Force", "LightCore" (Trap Team). No game names a chase
+  // variant. The portal menu's BadgeLabel says the same.
   static const std::pair<std::string_view, std::string_view> kDe[] = {
       {"Variants", "Varianten"},     {"Chase Variants", "Seltene Varianten"},
-      {"Items", "Magische Objekte"},   {"Sidekicks", "Sidekicks"},    {"LightCores", "LightCore"},
-      {"Giants", "Giants"},            {"Swappers", "Swapper"},       {"Trap Masters", "Fallen-Meister"},
-      {"Traps", "Fallen"},             {"Minis", "Minis"},            {"Eon's Elite", "Eons Elite"},
+      {"Items", "Magische Objekte"},   {"Sidekicks", "Mini-Skylander"}, {"LightCores", "LightCore"},
+      {"Giants", "Riesen"},            {"Swappers", "Swap Force"},    {"Trap Masters", "Trap Masters"},
+      {"Traps", "Fallen"},             {"Minis", "Mini-Skylander"},   {"Eon's Elite", "Eons Elite"},
       {"Vehicles", "Fahrzeuge"},       {"Vehicle Variants", "Fahrzeug-Varianten"},
       {"SuperChargers", "SuperChargers"}, {"Senseis", "Sensei"},      {"Sensei Variants", "Sensei-Varianten"},
       {"Villain Senseis", "Schurken-Sensei"}, {"Villain Variants", "Schurken-Varianten"},
@@ -211,7 +214,9 @@ std::string Badge(const std::string& badge, bool german) {
   if (badge.starts_with("Series ")) return "Serie " + badge.substr(7);
   static const std::pair<std::string_view, std::string_view> kDe[] = {
       {"Variant", "Variante"}, {"Chase", "Seltene Variante"}, {"Vehicle", "Fahrzeug"}, {"Trap", "Falle"},
-      {"Trap Master", "Fallen-Meister"},
+      {"Giant", "Riese"}, {"Swapper", "Swap Force"}, {"Sidekick", "Mini-Skylander"}, {"Eon's Elite", "Eons Elite"},
+      {"Vehicle Variant", "Fahrzeug-Variante"}, {"Sensei Variant", "Sensei-Variante"},
+      {"Villain Variant", "Schurken-Variante"},
       {"Mini", "Mini-Skylander"}, {"Creation Crystal", "Kreationskristall"}, {"Villain Sensei", "Schurken-Sensei"},
   };
   for (const auto& [en, de] : kDe) {
@@ -955,7 +960,7 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
     float x, y;
   };
   std::vector<Cell> cells;
-  DrawPageTitle(dl, bold_, regular_, u, tree_figure_.name, "Upgrades");
+  DrawPageTitle(dl, bold_, regular_, u, tree_figure_.name, german_ ? "Verbesserungen" : "Upgrades");
   const float left = 48 * u, top = 86 * u, bottom = PageBottom(height, u);
   const float panel_w = std::min(380 * u, width * 0.3f);
   const float area_w = width - 2 * left - panel_w - 24 * u;
@@ -976,7 +981,7 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
     if (label.empty()) {
       switch (path.kind) {
         case 0: label = german_ ? "Angriffe" : "Attacks"; break;
-        case 1: label = german_ ? "Grund-Upgrades" : "Basic upgrades"; break;
+        case 1: label = german_ ? "Einfache Verbesserungen" : "Basic upgrades"; break;
         case 3: label = german_ ? "Seelenstein" : "Soul Gem"; break;
         case 4: label = "Wow Pow"; break;
         default: label = german_ ? "Pfad" : "Path"; break;
@@ -1648,7 +1653,7 @@ void FiguresScreen::Draw(float width, float height) {
       tree_index_ = 0;
     } else {
       // Say why nothing opens: the games leave a figure's tree once they have shown it.
-      message_ = german_ ? "Noch kein Upgrade-Baum: Das Spiel legt ihn ab, wenn die Figur einmal darin war."
+      message_ = german_ ? "Noch keine Verbesserungen da: Das Spiel legt sie ab, wenn die Figur einmal darin war."
                          : "No upgrade tree yet: it appears once the figure has been in the game.";
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
@@ -1691,7 +1696,7 @@ void FiguresScreen::Draw(float width, float height) {
     Text(dl, bold_, name_size, {name_x + 1.5f * u, y + (30 * u - name_size) * 0.5f + 2 * u}, Rgba(4, 8, 24, 200), name);
     Text(dl, bold_, name_size, {name_x, y + (30 * u - name_size) * 0.5f}, kWhite, name);
     y += 35 * u;
-    // The badge only when it says more than the group ("Fallen-Meister, Fallen-Meister" said it twice).
+    // The badge only when it says more than the group ("Trap Masters, Trap Master" said it twice).
     std::string group = Category(f.category, german_);
     if (const std::string badge = f.badge.empty() ? std::string() : Badge(f.badge, german_);
         !item && !badge.empty() && !group.starts_with(badge)) {
@@ -1762,7 +1767,7 @@ void FiguresScreen::Draw(float width, float height) {
       row("Gold", std::to_string(s.gold));
       row(german_ ? "Spielzeit" : "Play time", PlayTime(s.play_seconds, german_));
       std::snprintf(text, sizeof(text), "%d", sp::UpgradeCount(s));
-      row(german_ ? "Upgrades" : "Upgrades", text);
+      row(german_ ? "Verbesserungen" : "Upgrades", text);
       if (const int path = sp::UpgradePath(s)) {
         row(german_ ? "Pfad" : "Path", path == 1 ? (german_ ? "erster" : "first") : (german_ ? "zweiter" : "second"));
       }
@@ -1831,7 +1836,7 @@ void FiguresScreen::Draw(float width, float height) {
                                  "Y nimmt die Markierung zur\xC3\xBC" "ck."
                                : "Marked \"I own it\"; there is no file of it in the figure folder. Y removes the "
                                  "mark.")
-           : f.owned ? (german_ ? "Noch nicht gespielt: die Figur hat noch keinen Spielstand."
+           : f.owned ? (german_ ? "Noch nicht gespielt: Die Figur hat noch keinen Spielstand."
                                 : "Not played yet: the figure has no progress saved.")
                      : !marks_enabled_ || f.twin ? (german_ ? "Nicht in deinem Figurenordner."
                                                  : "Not in your figure folder.")
@@ -1875,7 +1880,7 @@ void FiguresScreen::Draw(float width, float height) {
   if (n && versions_of_.empty() && VersionsOf(*shown[selected_], every) > 1) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Versionen" : "Versions");
   } else if (n && shown[selected_]->stats && KindOf(*shown[selected_]) != kKindTraps && shown[selected_]->category != "Items") {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), "Upgrades");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Verbesserungen" : "Upgrades");
   }
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
             all_        ? (german_ ? "Nur meine" : "Only mine")
@@ -1928,7 +1933,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
   };
   static constexpr List kLists[] = {
       {"Spielzeit", "Play time"},         {"Gold", "Gold"},
-      {"Level", "Level"},                 {"Upgrades", "Upgrades"},
+      {"Stufe", "Level"},                 {"Verbesserungen", "Upgrades"},
       {"Heldenpunkte", "Hero points"},    {"Zuletzt gespielt", "Last played"},
       {"Bester pro Element", "Best of each element"}, {"Titel", "Titles"},
   };
@@ -2040,7 +2045,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
                         unsigned(s.level), unsigned(s.xp));
           break;
         case 2: std::snprintf(text, sizeof(text), "%u Gold", unsigned(s.gold)); break;
-        case 3: std::snprintf(text, sizeof(text), "%d Upgrades", sp::UpgradeCount(s)); break;
+        case 3: std::snprintf(text, sizeof(text), german_ ? "%d Verbesserungen" : "%d Upgrades", sp::UpgradeCount(s)); break;
         case 4: std::snprintf(text, sizeof(text), german_ ? "%u Heldenpunkte" : "%u hero points", unsigned(s.hero_points)); break;
         default:
           std::snprintf(text, sizeof(text), german_ ? "auf %d Konsolen" : "on %d consoles", int(best_score));
@@ -2194,7 +2199,7 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
       "The file goes to the recycle bin (it can be restored from there)."};
   static constexpr const char* kWhatDe[] = {
       "Es \xC3\xA4ndert sich nichts.",
-      "Zur\xC3\xBC" "ck wie ein neues Spielzeug: Stufe 1, kein Gold, keine Upgrades, kein Hut, kein Spitzname. Die "
+      "Zur\xC3\xBC" "ck wie ein neues Spielzeug: Stufe 1, kein Gold, keine Verbesserungen, kein Hut, kein Spitzname. Die "
       "Datei, wie sie jetzt ist, bleibt in Backups\\Figures, und das Portal-Men\xC3\xBC im Spiel kann sie "
       "zur\xC3\xBC" "ckholen (Sicherungen).",
       "Die Datei kommt in den Papierkorb (von dort l\xC3\xA4sst sie sich wiederherstellen)."};
@@ -2204,7 +2209,7 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
       "file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).";
   static constexpr const char* kChaseResetDe =
       "Zur\xC3\xBC" "ck wie ein neues Spielzeug: Diese seltene Variante beginnt auf Stufe 5 mit 2100 Gold, keine "
-      "Upgrades, kein Hut, kein Spitzname. Die Datei, wie sie jetzt ist, bleibt in Backups\\Figures, und das "
+      "Verbesserungen, kein Hut, kein Spitzname. Die Datei, wie sie jetzt ist, bleibt in Backups\\Figures, und das "
       "Portal-Men\xC3\xBC im Spiel kann sie zur\xC3\xBC" "ckholen (Sicherungen).";
   const bool chase_reset = manage_choice_ == 1 && sp::IsMadeChaseTwin(f.twin);
   Text(dl, regular_, 20 * u, {x, a.y + 72 * u}, kWhite,
@@ -2290,7 +2295,7 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
   Text(dl, bold_, 26 * u, {x, a.y + 20 * u}, kGold,
        Fit(bold_, 26 * u, (german_ ? "Hab ich: ganze Gruppen, " : "I own it: whole groups, ") + where, w));
   Text(dl, regular_, 17 * u, {x, a.y + 56 * u}, kDim,
-       german_ ? "F\xC3\xBCr deine Sammlung im Launcher. Figurendateien entstehen dabei nicht."
+       german_ ? "F\xC3\xBCr deine Sammlung in Core of Light. Figurendateien entstehen dabei nicht."
                : "For your collection in the launcher. It makes no figure files.",
        w);
   const float cw = (w - (cols > 1 ? 20 * u : 0)) / float(cols), top = a.y + 96 * u;
@@ -2317,7 +2322,9 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
     const std::string count = std::to_string(g.total - g.missing) + "/" + std::to_string(g.total);
     const float tw = TextWidth(regular_, 17 * u, count);
     Text(dl, regular_, 17 * u, {q.x - tw - 12 * u, p.y + 7 * u}, kDim, count);
-    const std::string name = g.name.starts_with("Series ") ? Badge(g.name, german_) : Category(g.name, german_);
+    const std::string name = g.name.starts_with("Series ") ? Badge(g.name, german_)
+                             : german_ && g.name == "Sidekicks" ? "Erste Mini-Skylander"  // the Minis are a row of their own
+                                                                : Category(g.name, german_);
     Text(dl, bold_, 19 * u, {bx + s + 12 * u, p.y + 5 * u}, g.chosen ? kWhite : kDim,
          Fit(bold_, 19 * u, name, cw - tw - s - 48 * u));
   }

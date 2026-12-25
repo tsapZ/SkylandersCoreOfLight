@@ -342,7 +342,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     shared->game = game;
     const std::string name = german ? games[game].name_de : games[game].name_en;
     if (!targets[game].installed) {
-      say(name + (german ? ": das Spiel ist noch nicht installiert (erst das Spiel, dann die Disc)."
+      say(name + (german ? ": Das Spiel ist noch nicht installiert (erst das Spiel, dann die Disc)."
                          : ": the game isn't installed yet (the game first, then its disc)."),
           Phase::kFailed);
       return;
@@ -352,7 +352,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     // the folders inside the disc's folders (CoL #64: Spyro's Adventure froze on its title screen).
     if (folder) {
       if (const std::string missing = MissingDiscFile(iso, games[game].rom_required); !missing.empty()) {
-        say(name + (german ? ": der Ordner ist keine vollst\xC3\xA4ndige Kopie der Disc, es fehlt " + missing +
+        say(name + (german ? ": Der Ordner ist keine vollst\xC3\xA4ndige Kopie der Disc, es fehlt " + missing +
                                " (* ist ein Sprachordner wie eng). Manche Entpack-Programme lassen Unterordner weg; "
                                "nimm stattdessen die ISO."
                            : ": the folder isn't a complete copy of the disc, " + missing +
@@ -369,7 +369,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       const std::vector<char> have((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
       if (!repair && !have.empty() && Sha256Hex(have.data(), have.size()) == hash &&
           MissingDiscFile(rom, games[game].rom_required).empty()) {
-        say(name + (german ? ": die Disc ist schon eingerichtet." : ": the disc is already set up."), Phase::kDone);
+        say(name + (german ? ": Die Disc ist schon eingerichtet." : ": the disc is already set up."), Phase::kDone);
         return;
       }
     }
@@ -420,7 +420,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     bool ok = false;
     uint64_t written = 0;
     if (folder) {
-      say(name + (german ? ": die Disc wird in den rom-Ordner des Spiels kopiert ..."
+      say(name + (german ? ": Die Disc wird in den rom-Ordner des Spiels kopiert ..."
                          : ": copying the disc into the game's rom folder ..."),
           Phase::kUnpacking);
       ok = true;
@@ -440,7 +440,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
         shared->done = written;
       }
     } else {
-      say(name + (german ? ": die Disc wird in den rom-Ordner des Spiels entpackt ..."
+      say(name + (german ? ": Die Disc wird in den rom-Ordner des Spiels entpackt ..."
                          : ": unpacking the disc into the game's rom folder ..."),
           Phase::kUnpacking);
       ok = image->Extract(rom, [&](uint64_t done, uint64_t) {
