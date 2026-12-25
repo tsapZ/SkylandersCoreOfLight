@@ -114,6 +114,18 @@ inline std::string CoopReportLine(std::string_view line) {
     return out == "NET" ? std::string() : out;
   }
 
+  // How often the guest's own figure files were written, how often not, and why (the add-on's figures/guest_writes.h): two
+  // numbers and a known word. For "my figure's progress is gone" after an evening at a friend's.
+  if (tag == "WRITES") {
+    const size_t refused = rest.find(" refused="), last = rest.find(" last=");
+    if (!rest.starts_with("saved=") || refused == std::string_view::npos || last == std::string_view::npos || last < refused) return {};
+    if (!CoopReportNumber(rest.substr(6, refused - 6)) || !CoopReportNumber(rest.substr(refused + 9, last - refused - 9))) return {};
+    for (const std::string_view why : {"none", "other_figure", "backup_failed", "write_failed"}) {
+      if (rest.substr(last + 6) == why) return std::string(line);
+    }
+    return {};
+  }
+
   if (tag == "PICTURE") {  // "PICTURE 1920x1080 in 1920x1088"
     const std::string_view size = rest.substr(0, rest.find(' '));
     return CoopReportNumber(size) ? "PICTURE " + std::string(size) : std::string();
