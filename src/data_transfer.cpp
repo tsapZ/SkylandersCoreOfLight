@@ -860,10 +860,14 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
       summary += line;
     }
     if (!kept.empty()) {
-      summary += german ? " Behalten (bei dir anders): " : " Kept (yours differ): ";
-      for (size_t i = 0; i < kept.size() && i < 3; ++i) summary += (i ? ", " : "") + kept[i];
-      if (kept.size() > 3) summary += ", ...";
-      summary += ".";
+      // How many, not which: their file names told a player nothing and made the message three lines long.
+      if (kept.size() == 1) {
+        summary += german ? " 1 Datei ist bei dir anders, deine bleibt." : " 1 file differs here, yours stays.";
+      } else {
+        std::snprintf(line, sizeof(line), german ? " %zu Dateien sind bei dir anders, deine bleiben." : " %zu files differ here, yours stay.",
+                      kept.size());
+        summary += line;
+      }
     }
     if (waiting) {
       summary += german ? " Ein paar Spiele sind noch nicht eingerichtet: danach f\xC3\xBCr ihre Einstellungen noch einmal importieren."

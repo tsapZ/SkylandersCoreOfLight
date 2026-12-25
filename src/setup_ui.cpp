@@ -472,15 +472,17 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     const bool done = search_ && search_->done;
     int games = 0;
     for (const Row& r : rows_) games += r.state != State::kNoDisc ? 1 : 0;
-    char text[200];
+    char text[240];
+    const std::string a = ButtonText("A", german_);
     if (!search_) {
-      std::snprintf(text, sizeof(text), "%s",
-                    german_ ? "A auf einem Spiel: seine Disc w\xC3\xA4hlen (ISO oder entpackter Ordner). Die anderen sucht Core of Light dann im selben Ordner."
-                            : "A on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder.");
+      std::snprintf(text, sizeof(text),
+                    german_ ? "%s auf einem Spiel: seine Disc w\xC3\xA4hlen (ISO oder entpackter Ordner). Die anderen sucht Core of Light dann im selben Ordner."
+                            : "%s on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder.",
+                    a.c_str());
     } else if (done && nearby_) {
-      std::snprintf(text, sizeof(text), german_ ? "Im selben Ordner gesucht: %d von 6 Spielen zugeordnet. Stimmt eines nicht, w\xC3\xA4hlt A darauf eine andere Disc."
-                                                : "Searched the same folder: %d of 6 games filled in. If one is wrong, A on it picks another disc.",
-                    games);
+      std::snprintf(text, sizeof(text), german_ ? "Im selben Ordner gesucht: %d von 6 Spielen zugeordnet. Stimmt eines nicht, w\xC3\xA4hlt %s darauf eine andere Disc."
+                                                : "Searched the same folder: %d of 6 games filled in. If one is wrong, %s on it picks another disc.",
+                    games, a.c_str());
     } else if (done) {
       std::snprintf(text, sizeof(text), german_ ? "Suche fertig: %d ISOs, %d entpackte Discs, %d von 6 Spielen gefunden"
                                                 : "Search done: %d ISOs, %d unpacked discs, %d of 6 games found",
@@ -510,8 +512,8 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     }
     char year[8];
     std::snprintf(year, sizeof(year), "%d", g.year);
-    Text(dl, bold_, 18 * u, {left + 60 * u, y + 8 * u}, kDim, year);
-    Text(dl, bold_, 24 * u, {left + 60 * u, y + 26 * u}, kWhite, german_ ? g.name_de : g.name_en);
+    Text(dl, bold_, 18 * u, {left + 60 * u, y + 4 * u}, kDim, year);
+    Text(dl, bold_, 24 * u, {left + 60 * u, y + 20 * u}, kWhite, german_ ? g.name_de : g.name_en);
     const float sx = left + 360 * u;
     std::string state;
     ImU32 col = kDim;
@@ -535,9 +537,12 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
         break;
       }
       default:
-        state = !search_ ? (german_ ? "Noch keine Disc  \xC2\xB7  A: Disc w\xC3\xA4hlen" : "No disc yet  \xC2\xB7  A: choose its disc")
-                : search_->done ? (german_ ? "Keine Disc gefunden  \xC2\xB7  A: Disc w\xC3\xA4hlen" : "No disc found  \xC2\xB7  A: choose its disc")
+        state = !search_ ? (german_ ? "Noch keine Disc" : "No disc yet")
+                : search_->done ? (german_ ? "Keine Disc gefunden" : "No disc found")
                                 : (german_ ? "Wird gesucht ..." : "Looking ...");
+        if (!search_ || search_->done) {
+          state += "  \xC2\xB7  " + ButtonText("A", german_) + (german_ ? ": Disc w\xC3\xA4hlen" : ": choose its disc");
+        }
         break;
     }
     if (!state.empty()) {
@@ -775,15 +780,17 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   if (done) {
-    char text[160];
+    const std::string a = ButtonText("A", german_);
+    char text[240];
     const char* ready = german_ ? (ok == 1 ? "1 Spiel ist bereit" : ok ? "%d Spiele sind bereit" : "Kein Spiel ist bereit")
                                 : (ok == 1 ? "1 game is ready" : ok ? "%d games are ready" : "No game is ready");
     char first[64];
     std::snprintf(first, sizeof(first), ready, ok);
-    std::snprintf(text, sizeof(text), german_ ? "%s%s. A: zu den Spielen" : "%s%s. A: to the games", first,
-                  failed ? (german_ ? "; bei den roten hat es nicht geklappt, A auf ihrer Karte versucht es noch einmal"
-                                    : "; the red ones failed, A on their card tries again")
-                         : "");
+    std::snprintf(text, sizeof(text), german_ ? "%s%s. %s: zu den Spielen" : "%s%s. %s: to the games", first,
+                  failed ? (german_ ? "; bei den roten hat es nicht geklappt, versuch es auf ihrer Karte noch einmal"
+                                    : "; the red ones failed, try again on their card")
+                         : "",
+                  a.c_str());
     Text(dl, bold_, 22 * u, {left, y + 16 * u}, ok ? kGreen : kDim, text, right);
     if (Accept() || Back()) {
       finished_ = true;
