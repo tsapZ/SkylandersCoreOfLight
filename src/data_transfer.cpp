@@ -42,6 +42,9 @@ constexpr char kImportedSettings[] = "Imported settings";
 // A one-game file's marker line naming its game (Game::key), and the folder every save of a game is in
 // (saves.h: <user data>\B13EBABEBABEBABE\<title id>\...): a "Save/" name must start there.
 constexpr std::string_view kGameLine = "game: ";
+// A marker's line in our own saves with everything done: the game's options come along and replace the ones here. Swap
+// Force, SuperChargers and Imaginators keep the toy collection in there. The launcher's own exports never have it.
+constexpr std::string_view kOptionsLine = "\noptions: replace\n";
 constexpr char kSaveRoot[] = "B13EBABEBABEBABE";
 
 std::string Utf8(const fs::path& p) {
@@ -447,7 +450,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     if (data_at + size > zip.size()) return std::string();
     return std::string(zip.data() + data_at, size);
   };
-  bool marker = false;
+  bool marker = false, with_options = false;
   std::string game_key;  // a one-game file's game (its marker's "game: " line)
   size_t at = dir_at;
   for (uint32_t i = 0; i < count; ++i) {
@@ -472,6 +475,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
         const size_t from = line + 1 + kGameLine.size();
         game_key = text.substr(from, text.find('\n', from) - from);
       }
+      with_options = text.find(kOptionsLine) != std::string::npos;
       continue;
     }
     if (name.empty() || name.back() == '/') continue;  // a folder entry (a ZIP packed again elsewhere)
@@ -497,8 +501,9 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     } else if (name.starts_with("Save/") && SafeRelative(name.substr(5), relative) &&
                Utf8(*relative.begin()) == kSaveRoot) {
       // A one-game file's save file: its place below the game's user data, set once the game is known. The game's
-      // options stay the ones of this PC: launchers up to 0.8.0-beta.7 put Spyro's Adventure's into the file.
-      if (IsOptionsFolder(Utf8(relative.parent_path().filename())) || IsOptionsFolder(Utf8(relative.stem()))) continue;
+      // options stay the ones of this PC (launchers up to 0.8.0-beta.7 put Spyro's Adventure's into the file), unless
+      // the marker says otherwise: they are taken out below, once the marker is read.
+      item.options = IsOptionsFolder(Utf8(relative.parent_path().filename())) || IsOptionsFolder(Utf8(relative.stem()));
       item.save = true;
       item.target = relative;
     } else if (name.starts_with("Figures/") && SafeRelative(name.substr(8), relative)) {
@@ -514,6 +519,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     items_.clear();
     return false;
   }
+  if (!with_options) std::erase_if(items_, [](const Item& item) { return item.options; });
   // A one-game file: its game must be set up here (its saves go into that game's user data).
   if (!game_key.empty()) {
     for (size_t i = 0; i < AllGames().size() && i < games.size(); ++i) {
@@ -542,7 +548,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
       for (const fs::path& part : item.target) parts.push_back(Utf8(part));
       if (parts.size() >= 4 && parts[2] == "00000001" && !IsPhotoFolder(parts[3])) {
         const std::string key = parts[1] + "/" + parts[3];
-        if (std::find(in_file.begin(), in_file.end(), key) == in_file.end()) in_file.push_back(key);
+        if (!item.options && std::find(in_file.begin(), in_file.end(), key) == in_file.end()) in_file.push_back(key);
       }
       item.target = user_data / item.target;
     }
@@ -641,9 +647,15 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
         no_backup();
         return;
       }
-      const std::vector<SaveSlot> slots = ListSaves(profile, one_game_exe);
+      std::vector<SaveSlot> slots = ListSaves(profile, one_game_exe);
+      // The options here stay, unless the file brings that very save: then they go the way of the saves, backup first.
+      std::erase_if(slots, [&](const SaveSlot& slot) {
+        return slot.options && std::none_of(items.begin(), items.end(), [&](const Item& item) {
+          const fs::path inside = item.options ? item.target.lexically_relative(slot.folder) : fs::path();
+          return !inside.empty() && *inside.begin() != "..";
+        });
+      });
       for (const SaveSlot& slot : slots) {
-        if (slot.options) continue;
         if (!BackupSave(profile, game, slot, "before-import")) {
           no_backup();
           return;
@@ -702,7 +714,7 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
       };
       bool swapped = true;
       auto move_out = [&](const SaveSlot& save) {
-        if (!swapped || save.options) return;
+        if (!swapped) return;
         swapped = move(save.folder, holding / save.folder.lexically_relative(user_data));
         if (swapped && fs::exists(Long(save.header), ec)) {
           swapped = move(save.header, holding / save.header.lexically_relative(user_data));
