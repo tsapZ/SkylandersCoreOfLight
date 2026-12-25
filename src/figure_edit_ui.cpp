@@ -6,6 +6,7 @@
 #include <bit>
 #include <cfloat>
 #include <cmath>
+#include <tuple>
 #include <utility>
 
 #include "game_font.h"
@@ -174,9 +175,9 @@ std::string FigureEditPage::Value(Row row) const {
     }
     case Row::kNickname: return edit_.nickname.empty() ? (german_ ? "Keiner" : "None") : edit_.nickname;
     case Row::kHeroic: {
-      const int done = std::popcount(edit_.heroic);
-      if (done == 32) return german_ ? "Alle 32 geschafft" : "All 32 done";
-      return std::to_string(done) + (german_ ? " von 32 geschafft" : " of 32 done");
+      const int done = std::popcount(edit_.heroic) + std::popcount(edit_.giants_heroic);
+      if (done == 56) return german_ ? "Alle 56 geschafft" : "All 56 done";
+      return std::to_string(done) + (german_ ? " von 56 geschafft" : " of 56 done");
     }
   }
   return {};
@@ -207,11 +208,13 @@ void FigureEditPage::Step(Row row, int by, bool big) {
     case Row::kNickname: break;
     // All, none, and what the figure has when that is something between.
     case Row::kHeroic: {
-      const uint32_t had = file_.now().heroic, all = sp::kAllHeroicChallenges;
-      const uint32_t states[3] = {0, had, all};
-      const int count = had && had != all ? 3 : 2, at = edit_.heroic == 0 ? 0 : edit_.heroic == all ? count - 1 : 1;
+      using Both = std::pair<uint32_t, uint32_t>;  // Spyro's Adventure's and Giants' own
+      const Both none{0, 0}, had{file_.now().heroic, file_.now().giants_heroic};
+      const Both all{sp::kAllHeroicChallenges, sp::kAllGiantsHeroicChallenges}, is{edit_.heroic, edit_.giants_heroic};
+      const Both states[3] = {none, had, all};
+      const int count = had != none && had != all ? 3 : 2, at = is == none ? 0 : is == all ? count - 1 : 1;
       const int next = (at + (by > 0 ? 1 : count - 1)) % count;
-      edit_.heroic = count == 3 ? states[next] : next ? all : 0;
+      std::tie(edit_.heroic, edit_.giants_heroic) = count == 3 ? states[next] : next ? all : none;
       break;
     }
   }
@@ -446,7 +449,7 @@ bool FigureEditPage::Draw(float width, float height, float u) {
       case Row::kPath: return edit_.path != was.path;
       case Row::kHat: return edit_.hat != was.hat;
       case Row::kNickname: return edit_.nickname != was.nickname;
-      case Row::kHeroic: return edit_.heroic != was.heroic;
+      case Row::kHeroic: return edit_.heroic != was.heroic || edit_.giants_heroic != was.giants_heroic;
     }
     return false;
   };
@@ -605,8 +608,8 @@ void FigureEditPage::DrawDetails(ImDrawList* dl, ImVec2 a, ImVec2 b, float u, co
       case Row::kHeroic:
         title = german_ ? "Heroische Herausforderungen" : "Heroic Challenges";
         status = Value(Row::kHeroic);
-        text = german_ ? "Die 32 aus Spyro's Adventure, mit ihren Boni. Stufe, Gold und Hut bleiben."
-                       : "The 32 of Spyro's Adventure, with their bonuses. Level, gold and hat stay.";
+        text = german_ ? "Die 32 aus Spyro's Adventure und die 24 aus Giants, mit ihren Boni. Stufe, Gold und Hut bleiben."
+                       : "The 32 of Spyro's Adventure and the 24 of Giants, with their bonuses. Level, gold and hat stay.";
         break;
     }
   }
