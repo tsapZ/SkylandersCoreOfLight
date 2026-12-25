@@ -55,7 +55,7 @@ std::optional<KnownTitleUpdate> ParseEntry(std::string_view text, const fs::path
 bool OnlineOnly(const fs::path& p) {
 #ifdef _WIN32
   const DWORD attributes = GetFileAttributesW(p.c_str());
-  return attributes == INVALID_FILE_ATTRIBUTES ||
+  return attributes != INVALID_FILE_ATTRIBUTES &&
          (attributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_OPEN | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) != 0;
 #else
   (void)p;
@@ -63,8 +63,9 @@ bool OnlineOnly(const fs::path& p) {
 #endif
 }
 
-// Where an update is unpacked to before it is whole.
-fs::path PartFolder(const fs::path& rom) { return TitleUpdateFolder(rom) += ".part"; }
+// Where an update is unpacked to before it is whole. A name of the launcher's own (it clears what is left of it): other
+// tools use update.part.
+fs::path PartFolder(const fs::path& rom) { return TitleUpdateFolder(rom) += ".unpacking"; }
 
 // The names of the files in the update's folder are the package's own, checked by stfs.cpp.
 fs::path Below(const fs::path& folder, const std::vector<std::string>& parts) {
@@ -92,7 +93,11 @@ std::shared_ptr<TitleUpdateScan> StartTitleUpdateScan(std::vector<fs::path> file
   std::thread([scan, files = std::move(files)] {
     for (const fs::path& file : files) {
       if (scan->stop) break;
-      if (OnlineOnly(file)) continue;
+      if (OnlineOnly(file)) {
+        std::lock_guard lock(scan->mutex);
+        if (!file.has_extension()) scan->online.push_back(file);
+        continue;
+      }
       const uint32_t title = PackedUpdateTitle(file);
       if (!title) continue;
       std::lock_guard lock(scan->mutex);

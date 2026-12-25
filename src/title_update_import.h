@@ -6,7 +6,7 @@
 //
 // Nothing is written before everything is known to fit: the package is this game's, the installed game has a program
 // for exactly this update (its exe names it: "update=<exe>@<disc's SHA-256>@<update's SHA-256>") and the disc is the one
-// that program is made for. The files go into update.part, every block checked, and get their name at the end.
+// that program is made for. The files go into update.unpacking, every block checked, and get their name at the end.
 
 #include <atomic>
 #include <cstdint>
@@ -25,11 +25,13 @@ namespace coreoflight {
 uint32_t PackedUpdateTitle(const std::filesystem::path& file);
 
 // Looks for packed updates among `files` on a thread of its own: a slow drive must not hold the launcher's window up.
-// Files that are only online (OneDrive) are left alone, reading one would download it.
+// Files that are only online (OneDrive) are left alone, reading one would download it; the ones without an ending, as an
+// update has none, are named so the player can be told.
 struct TitleUpdateScan {
   std::atomic<bool> stop{false}, done{false};
   std::mutex mutex;
   std::vector<std::pair<std::filesystem::path, uint32_t>> found;  // the file and its title
+  std::vector<std::filesystem::path> online;
 };
 std::shared_ptr<TitleUpdateScan> StartTitleUpdateScan(std::vector<std::filesystem::path> files);
 

@@ -793,7 +793,16 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
     if (Back() && !stopping_) {
       // Stops after the step running now: the disc being unpacked stops at once (it isn't set up then).
       stopping_ = true;
-      if (current_ >= 0 && rows_[size_t(current_)].state == State::kImporting) job_ = {Job::Kind::kCancel, 0, {}};
+      if (job_.kind == Job::Kind::kImport) {
+        // Not begun yet (the launcher unpacks an update first): the row ends here, or it took the result of an older disc.
+        Row& r = rows_[size_t(current_)];
+        r.state = State::kFailed;
+        r.note = german_ ? "Abgebrochen" : "Stopped";
+        current_ = -1;
+        job_ = {};
+      } else if (current_ >= 0 && rows_[size_t(current_)].state == State::kImporting) {
+        job_ = {Job::Kind::kCancel, 0, {}};
+      }
     }
     hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
          stopping_ ? (german_ ? "Wird angehalten ..." : "Stopping ...") : (german_ ? "Abbrechen" : "Stop"));

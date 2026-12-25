@@ -128,10 +128,20 @@ void FileBrowser::ListUpdates() {
       ++at;
     }
     entries_.insert(entries_.begin() + std::ptrdiff_t(at), {Entry::Kind::kIso, label, path});
-    // The first one is chosen, as List does with a disc; a choice the player made stays on its row.
-    if (untouched_) selected_ = 1;
+    // Chosen when nothing but the way up is, as List does with a disc; else the choice stays on its row.
+    if (untouched_ && selected_ == 0) selected_ = int(at);
     else if (selected_ >= int(at)) ++selected_;
   }
+}
+
+std::string FileBrowser::OnlineUpdate() const {
+  if (!scan_) return {};
+  std::lock_guard lock(scan_->mutex);
+  for (const fs::path& file : scan_->online) {
+    const std::string name = Utf8(file.filename());
+    if (for_update_ || LowerAscii(name).starts_with("tu0")) return name;  // a console's own name for one
+  }
+  return {};
 }
 
 void FileBrowser::ListSearch() {
@@ -545,8 +555,13 @@ void FileBrowser::Draw(float width, float height) {
     if (!for_backup_ && !for_update_) hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Discs suchen" : "Find my discs");
     hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
     hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
-    Text(dl, regular_, 17 * u, {left, note_y}, kDim,
-         for_backup_ ? (german_ ? "Die .zip aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C oder \xE2\x80\x9E"
+    const std::string online = OnlineUpdate();
+    Text(dl, regular_, 17 * u, {left, note_y}, online.empty() ? kDim : kGold,
+         !online.empty() ? FitStart(regular_, 17 * u,
+                                    online + (german_ ? " liegt nur online. Lade die Datei erst herunter und \xC3\xB6" "ffne diesen Ordner dann neu."
+                                                      : " is only online. Download it first, then open this folder again."),
+                                    width - 2 * left)
+         : for_backup_ ? (german_ ? "Die .zip aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C oder \xE2\x80\x9E"
                                   "Spielst\xC3\xA4nde eines Spiels teilen\xE2\x80\x9C."
                                 : "The .zip from \"Export my data\" or \"Share one game's saves\".")
          : for_update_ ? (german_ ? "Eine gro\xC3\x9F" "e Datei ohne Endung von deiner eigenen Konsole, etwa tu00000006_00000000."

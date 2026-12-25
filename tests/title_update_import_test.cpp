@@ -178,7 +178,7 @@ int main(int argc, char** argv) {
   const fs::path dir = fs::temp_directory_path() /
                        ("coreoflight_title_update_test_" +
                         std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
-  const fs::path game_dir = dir / "Game", update = game_dir / "update", part = game_dir / "update.part";
+  const fs::path game_dir = dir / "Game", update = game_dir / "update", part = game_dir / "update.unpacking";
   const fs::path package = dir / "tu00000006_00000000";
   const std::string disc = "the disc's program", patch = std::string(9000, 'p') + "the patch";
   std::string big(200 * kStfsBlock + 77, '\0');  // over the first hash table's 170 blocks
@@ -390,18 +390,20 @@ int main(int argc, char** argv) {
   CHECK(!fs::exists(part) && !fs::exists(update));
 
   // The updates among a folder's files; one that is only online isn't opened.
+  size_t online = 0;
   auto look = [&](const std::vector<fs::path>& files) {
     const auto scan = StartTitleUpdateScan(files);
     for (int i = 0; i < 1000 && !scan->done; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
     CHECK(scan->done);
+    online = scan->online.size();
     return scan->found;
   };
   const auto found = look({game.exe, dir / "missing", dir, package});
   CHECK(found.size() == 1 && found[0].first == package && found[0].second == 0x4156091F);
-  CHECK(look({}).empty());
+  CHECK(look({}).empty() && online == 0);
 #ifdef _WIN32
   SetFileAttributesW(package.c_str(), FILE_ATTRIBUTE_OFFLINE);
-  CHECK(look({package}).empty());
+  CHECK(look({package}).empty() && online == 1);
   SetFileAttributesW(package.c_str(), FILE_ATTRIBUTE_NORMAL);
 #endif
 

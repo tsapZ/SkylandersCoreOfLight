@@ -82,6 +82,7 @@ class FileBrowser {
   void StartSearch();
   void ListSearch();  // the search's results as the entries
   void ListUpdates();  // the packed updates found in this folder since the last call, among the discs
+  std::string OnlineUpdate() const;  // a file here that may be an update but is only online
   void StopSearch();  // both looks
 
   ImFont* regular_ = nullptr;
