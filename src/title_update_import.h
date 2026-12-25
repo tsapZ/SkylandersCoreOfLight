@@ -16,12 +16,22 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace coreoflight {
 
 // The title a file is the packed update of (0x4156091F ...), 0 when it is no such package.
 uint32_t PackedUpdateTitle(const std::filesystem::path& file);
+
+// Looks for packed updates among `files` on a thread of its own: a slow drive must not hold the launcher's window up.
+// Files that are only online (OneDrive) are left alone, reading one would download it.
+struct TitleUpdateScan {
+  std::atomic<bool> stop{false}, done{false};
+  std::mutex mutex;
+  std::vector<std::pair<std::filesystem::path, uint32_t>> found;  // the file and its title
+};
+std::shared_ptr<TitleUpdateScan> StartTitleUpdateScan(std::vector<std::filesystem::path> files);
 
 // The game an update is for: its name for the messages, its title, its disc folder and its program.
 struct TitleUpdateGame {
@@ -72,6 +82,8 @@ std::filesystem::path TitleUpdateFolder(const std::filesystem::path& rom);
 bool TitleUpdateIn(const std::filesystem::path& rom);
 // Takes it out: the folder gets another name beside it, nothing is deleted. The new name, empty when it didn't work.
 std::string TakeTitleUpdateOut(const std::filesystem::path& rom);
+// Removes what a launcher that ended while it unpacked left beside `rom`. Not while one unpacks.
+void ClearTitleUpdateRest(const std::filesystem::path& rom);
 
 // The two on a thread of their own, for the launcher.
 class TitleUpdateImport {

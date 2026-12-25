@@ -689,13 +689,13 @@ void LauncherUi::GameRunning() {
 }
 
 void LauncherUi::AddDisc(const std::filesystem::path& disc) {
-  if (UpdateFileFor(disc)) return TakeUpdatePackage(disc, 0);
+  if (PackedUpdateTitle(disc)) return TakeUpdatePackage(disc, 0);
   // During the first-run setup a dropped disc is filled in there (its game's row) instead.
   if (setup_.is_open()) {
     setup_.AddDisc(disc);
     return;
   }
-  if (!import_.running()) import_.Start(disc, found_, german_);
+  if (!import_.running() && !UnpackingUpdate()) import_.Start(disc, found_, german_);
 }
 
 void* LauncherUi::TakeStartedProcess() {
@@ -1367,7 +1367,7 @@ void LauncherUi::AskWiiu(bool superchargers) {
   // before the Wii U figures go in, as they keep what it made; LanguageAllowed keeps it from running after), a disc
   // being set up, an update.
   const size_t index = superchargers ? SuperChargersIndex() : ImaginatorsIndex();
-  if (language_import_.running() || import_.running() || BeingUpdated(index)) {
+  if (language_import_.running() || title_update_.running() || import_.running() || BeingUpdated(index)) {
     ShowToast(german_ ? "Warte, bis das Einspielen oder Aktualisieren fertig ist." : "Wait until the import or update is done.",
               8.0);
     return;
@@ -1406,6 +1406,7 @@ bool LauncherUi::UpdateLabel() {
     const char* game = which == 1 ? "SuperChargers" : "Imaginators";
     const bool ready = which == 1 ? SuperChargersReady() : ImaginatorsReady();
     std::string en = std::string(game) + " isn't set up", de = std::string(game) + " ist nicht eingerichtet";
+    if (ready && !title_update_.running()) ClearTitleUpdateRest(UpdateGame(which).rom);
     if (ready && TitleUpdateIn(UpdateGame(which).rom)) {
       en = "Added (press to take it out)";
       de = "Drin (dr\xC3\xBC" "cken zum Herausnehmen)";
@@ -1418,6 +1419,26 @@ bool LauncherUi::UpdateLabel() {
   return done;
 }
 
+bool LauncherUi::FilesBusy(size_t index) {
+  if (!language_import_.running() && !wiiu_figures_.running() && !import_.running() && !BeingUpdated(index)) return false;
+  ShowToast(german_ ? "Warte, bis das Einspielen oder Aktualisieren fertig ist." : "Wait until the import or update is done.", 8.0);
+  return true;
+}
+
+bool LauncherUi::StillRuns(size_t index) {
+  const std::vector<Profile> profiles = LoadProfiles(german_);
+  if (std::none_of(profiles.begin(), profiles.end(), [&](const Profile& p) { return GameRuns(found_[index], p); })) return false;
+  const std::string name = german_ ? AllGames()[index].name_de : AllGames()[index].name_en;
+  ShowToast(german_ ? "Beende erst " + name + "." : "Close " + name + " first.", 8.0);
+  return true;
+}
+
+bool LauncherUi::UnpackingUpdate() {
+  if (!title_update_.running()) return false;
+  ShowToast(german_ ? "Warte, bis das Update entpackt ist." : "Wait until the update is unpacked.", 8.0);
+  return true;
+}
+
 void LauncherUi::AskUpdate(int which) {
   if (title_update_.running()) return;  // its note shows how far it is
   const size_t index = which == 1 ? SuperChargersIndex() : ImaginatorsIndex();
@@ -1426,16 +1447,9 @@ void LauncherUi::AskUpdate(int which) {
     ShowToast(german_ ? game.name + " braucht zuerst seine Xbox-360-Disc." : game.name + " needs its Xbox 360 disc first.", 10.0);
     return;
   }
-  if (language_import_.running() || wiiu_figures_.running() || import_.running() || BeingUpdated(index)) {
-    ShowToast(german_ ? "Warte, bis das Einspielen oder Aktualisieren fertig ist." : "Wait until the import or update is done.", 8.0);
-    return;
-  }
+  if (FilesBusy(index)) return;
   if (TitleUpdateIn(game.rom)) {
-    if (GameRuns(found_[index])) {
-      ShowToast(german_ ? "Beende erst " + game.name + "." : "Close " + game.name + " first.", 8.0);
-      return;
-    }
-    update_remove_ = which;
+    if (!StillRuns(index)) update_remove_ = which;
     return;
   }
   // The disc first: most discs in Europe can't take the update, and saying so after the choice would be late.
@@ -1445,7 +1459,13 @@ void LauncherUi::AskUpdate(int which) {
 
 void LauncherUi::TakeUpdatePackage(const std::filesystem::path& chosen, int which) {
   if (!which) which = UpdateFileFor(chosen);
-  if (!which || title_update_.running()) return;
+  if (!which) {  // another game's
+    ShowToast(german_ ? "Das ist ein Xbox-360-Update f\xC3\xBCr ein anderes Spiel. Nur SuperChargers und Imaginators nehmen hier eins."
+                      : "That's an Xbox 360 update for another game. Only SuperChargers and Imaginators take one here.",
+              12.0);
+    return;
+  }
+  if (UnpackingUpdate()) return;
   const size_t index = which == 1 ? SuperChargersIndex() : ImaginatorsIndex();
   const TitleUpdateGame game = UpdateGame(which);
   if (!(which == 1 ? SuperChargersReady() : ImaginatorsReady())) {
@@ -1455,10 +1475,7 @@ void LauncherUi::TakeUpdatePackage(const std::filesystem::path& chosen, int whic
               12.0);
     return;
   }
-  if (language_import_.running() || wiiu_figures_.running() || import_.running() || BeingUpdated(index)) {
-    ShowToast(german_ ? "Warte, bis das Einspielen oder Aktualisieren fertig ist." : "Wait until the import or update is done.", 8.0);
-    return;
-  }
+  if (FilesBusy(index)) return;
   update_for_ = which;
   title_update_.Start(chosen, game, german_);
 }
@@ -1502,7 +1519,9 @@ bool LauncherUi::DrawTakeOut(float width, float height) {
   const bool no = button(b.x - 320 * u, "B", Rgba(200, 60, 60), german_ ? "Behalten" : "Keep");
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
-    if (update) {
+    if (update && (FilesBusy(index) || StillRuns(index))) {
+      // Started or begun while the question was open: the note says so, the update stays.
+    } else if (update) {
       const std::string kept = TakeTitleUpdateOut(found_[index].rom);
       ShowToast(kept.empty() ? (german_ ? "Das Update lie\xC3\x9F sich nicht herausnehmen. L\xC3\xA4uft das Spiel noch?"
                                         : "The update couldn't be taken out. Is the game still running?")
@@ -1511,7 +1530,7 @@ bool LauncherUi::DrawTakeOut(float width, float height) {
                 12.0);
       language_label_pending_ = true;
       CountAchievements();  // the saves of the game without it
-    } else if (!wiiu_figures_.running() && !language_import_.running()) {
+    } else if (!wiiu_figures_.running() && !language_import_.running() && !UnpackingUpdate()) {
       wiiu_figures_.StartRestore(sc ? WiiuFigures::Game::kSuperChargers : WiiuFigures::Game::kImaginators,
                                  found_[index].rom, found_[index].exe.parent_path(), german_);
     }
@@ -1571,7 +1590,7 @@ void LauncherUi::AskLanguage(const std::filesystem::path& source, bool superchar
 void LauncherUi::TakeLanguageDisc(const std::filesystem::path& chosen) {
   const bool for_language = std::exchange(browse_for_language_, false);
   browser_.SetForLanguage(false);
-  if (WiiuBlocksLanguage(for_language && language_for_sc_)) return;
+  if (WiiuBlocksLanguage(for_language && language_for_sc_) || UnpackingUpdate()) return;
   if (for_language && language_for_sc_) {
     std::vector<std::string> has;
     if (!IsSuperChargersDisc(chosen, &has)) {
@@ -1709,6 +1728,7 @@ bool LauncherUi::DrawLanguage(float width, float height) {
   ask_language_ = false;
   const char* game = language_for_sc_ ? "SuperChargers" : "Imaginators";
   if (!(language_for_sc_ ? SuperChargersReady() : ImaginatorsReady()) || language_import_.running()) return true;
+  if (UnpackingUpdate()) return true;
   const std::filesystem::path rom = found_[im].rom;
   if (language_row_ == int(count)) {
     import_was_sc_ = language_for_sc_;
@@ -3722,7 +3742,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
                             : "That isn't an extracted Wii U game (no archives folder) or a .wua.",
                     10.0);
         } else if ((sc ? SuperChargersReady() : ImaginatorsReady()) && !wiiu_figures_.running() &&
-                   !language_import_.running()) {
+                   !language_import_.running() && !UnpackingUpdate()) {
           const Found& f = found_[sc ? SuperChargersIndex() : ImaginatorsIndex()];
           wiiu_figures_.Start(sc ? WiiuFigures::Game::kSuperChargers : WiiuFigures::Game::kImaginators, chosen, f.rom,
                               f.exe.parent_path(), german_);
@@ -3752,7 +3772,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
         // Imaginators' PS3 disc: its languages (TakeLanguageDisc), not a disc to unpack.
         if (browse_for_language_ || IsImaginatorsPs3Disc(chosen)) {
           TakeLanguageDisc(chosen);
-        } else if (UpdateFileFor(chosen)) {
+        } else if (PackedUpdateTitle(chosen)) {
           TakeUpdatePackage(chosen, 0);
         } else {
           setup_.AddDisc(chosen);
@@ -3762,7 +3782,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
     }
     setup_.Draw(width, height, {&found_, &setups_, InstallPending(), &import_});
     // It says what comes next; the launcher's own install and disc import do it.
-    const SetupScreen::Job job = setup_.TakeJob();
+    // Its disc waits while a packed update is unpacked: the job stays there until it is taken.
+    const SetupScreen::Job job = title_update_.running() ? SetupScreen::Job{} : setup_.TakeJob();
     if (job.kind == SetupScreen::Job::Kind::kInstall && !install_process_ && job.game < setups_.size()) {
       BeginInstall(job.game, false);
     } else if (job.kind == SetupScreen::Job::Kind::kImport && !import_.running()) {
@@ -3829,11 +3850,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
         } else {
           StartDataImport(false);
         }
-      } else if (browser_.for_update() || UpdateFileFor(chosen)) {
+      } else if (browser_.for_update() || PackedUpdateTitle(chosen)) {
         TakeUpdatePackage(chosen, browser_.for_update());
       } else if (browse_for_language_ || IsImaginatorsPs3Disc(chosen)) {
         TakeLanguageDisc(chosen);
-      } else if (!import_.running()) {
+      } else if (!import_.running() && !UnpackingUpdate()) {
         import_.Start(chosen, found_, german_, repair_disc_);
       }
     }
@@ -4310,7 +4331,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     browser_.Open();  // ISO files and unpacked discs alike, with the pad (file_browser.h)
   }
   // O: the Windows dialog for a folder with an unpacked disc (dropping one on the window works too).
-  if (!import_.running() && ImGui::IsKeyPressed(ImGuiKey_O, false)) {
+  if (!import_.running() && ImGui::IsKeyPressed(ImGuiKey_O, false) && !UnpackingUpdate()) {
     std::filesystem::path folder;
     if (DiscImport::PickFolder(folder, german_)) import_.Start(folder, found_, german_);
   }

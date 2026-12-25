@@ -1,5 +1,9 @@
 #include "title_update_import.h"
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -47,6 +51,21 @@ std::optional<KnownTitleUpdate> ParseEntry(std::string_view text, const fs::path
   return KnownTitleUpdate{folder / PathFromUtf8(exe), std::string(disc), std::string(update)};
 }
 
+// A file whose contents are not on this PC.
+bool OnlineOnly(const fs::path& p) {
+#ifdef _WIN32
+  const DWORD attributes = GetFileAttributesW(p.c_str());
+  return attributes == INVALID_FILE_ATTRIBUTES ||
+         (attributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_OPEN | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) != 0;
+#else
+  (void)p;
+  return false;
+#endif
+}
+
+// Where an update is unpacked to before it is whole.
+fs::path PartFolder(const fs::path& rom) { return TitleUpdateFolder(rom) += ".part"; }
+
 // The names of the files in the update's folder are the package's own, checked by stfs.cpp.
 fs::path Below(const fs::path& folder, const std::vector<std::string>& parts) {
   fs::path path = folder;
@@ -66,6 +85,22 @@ bool IsPatch(const StfsFile& file) {
 uint32_t PackedUpdateTitle(const fs::path& file) {
   const auto header = ReadStfsHeader(file);
   return header && header->content_type == kTitleUpdateContent ? header->title_id : 0;
+}
+
+std::shared_ptr<TitleUpdateScan> StartTitleUpdateScan(std::vector<fs::path> files) {
+  auto scan = std::make_shared<TitleUpdateScan>();
+  std::thread([scan, files = std::move(files)] {
+    for (const fs::path& file : files) {
+      if (scan->stop) break;
+      if (OnlineOnly(file)) continue;
+      const uint32_t title = PackedUpdateTitle(file);
+      if (!title) continue;
+      std::lock_guard lock(scan->mutex);
+      scan->found.emplace_back(file, title);
+    }
+    scan->done = true;
+  }).detach();
+  return scan;
 }
 
 std::string TitleUpdateText(TitleUpdateResult result, const std::string& game, bool german) {
@@ -164,6 +199,11 @@ std::string TakeTitleUpdateOut(const fs::path& rom) {
   return {};
 }
 
+void ClearTitleUpdateRest(const fs::path& rom) {
+  std::error_code ec;
+  if (!rom.empty() && fs::exists(fs::symlink_status(PartFolder(rom), ec))) fs::remove_all(PartFolder(rom), ec);
+}
+
 TitleUpdateResult UnpackTitleUpdate(const fs::path& package, const TitleUpdateGame& game, const TitleUpdateHooks& hooks) {
   using R = TitleUpdateResult;
   const auto header = ReadStfsHeader(package);
@@ -181,7 +221,7 @@ TitleUpdateResult UnpackTitleUpdate(const fs::path& package, const TitleUpdateGa
   };
 
   // An empty folder is in nobody's way; anything else stays as it is.
-  const fs::path folder = TitleUpdateFolder(game.rom), work = fs::path(folder) += ".part";
+  const fs::path folder = TitleUpdateFolder(game.rom), work = PartFolder(game.rom);
   std::error_code ec;
   const bool empty_folder = fs::is_directory(fs::symlink_status(folder, ec)) && fs::is_empty(folder, ec);
   if (!empty_folder && fs::exists(fs::symlink_status(folder, ec))) {
@@ -247,6 +287,8 @@ TitleUpdateResult UnpackTitleUpdate(const fs::path& package, const TitleUpdateGa
     if (!out) return R::kCannotWrite;
     if (!read) return R::kDamaged;
   }
+  // The one the game will read, as it lies there now.
+  if (!fits(Sha256FileHex(work / kPatch))) return R::kCannotWrite;
   if (empty_folder) fs::remove(folder, ec);
   // A virus scanner may still look at the new files for a moment (Windows).
   for (int attempt = 0; attempt < 10; ++attempt) {

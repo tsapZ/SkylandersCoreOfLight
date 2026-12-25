@@ -14,6 +14,13 @@
 #include <utility>
 #include <vector>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 #include "stfs.h"
 #include "xiso.h"
 
@@ -152,21 +159,20 @@ int main(int argc, char** argv) {
     return result == R::kDone ? 0 : 1;
   }
 
-  // Where the blocks lie, against the arithmetic nxe_art.cpp had for one and two tables per level.
-  for (const uint32_t tables : {1u, 2u}) {
+  // Where the blocks lie, with one hash table per level and with two: fixed numbers, the first column from the Python
+  // tool that unpacked the real packages (unpack_update.py), both from the formula at free60.org, worked out apart.
+  const struct {
+    uint64_t block, one, two;
+  } places[] = {{0x0, 0xC000, 0xD000},           {0xA9, 0xB5000, 0xB6000},
+                {0xAA, 0xB8000, 0xBB000},        {0x70E3, 0x7199000, 0x7244000},
+                {0x70E4, 0x719D000, 0x724B000},  {0x4AF767, 0x4B6901000, 0x4BDA90000},
+                {0x4AF768, 0x4B6905000, 0x4BDA97000}};
+  for (const auto& p : places) {
     StfsHeader header;
     header.first_block = 0xB000;
-    header.tables = tables;
-    bool same = true;
-    for (uint64_t block = 0; block < 200000; ++block) {
-      uint64_t before = (block / 170 + 1) * tables;
-      if (block >= 170) {
-        before += (block / 28900 + 1) * tables;
-        if (block >= 28900) before += tables;
-      }
-      same = same && header.OffsetOf(block) == 0xB000 + (block + before) * 0x1000;
-    }
-    CHECK(same);
+    CHECK(header.OffsetOf(p.block) == p.one);
+    header.tables = 2;
+    CHECK(header.OffsetOf(p.block) == p.two);
   }
 
   const fs::path dir = fs::temp_directory_path() /
@@ -257,8 +263,44 @@ int main(int argc, char** argv) {
   CHECK(with([](Package& p) { p.items[1].parent = 2; }) == R::kDamaged);
   CHECK(with([](Package& p) { p.items[1].parent = 900; }) == R::kDamaged);
 
+  // A chain that comes back to a block it had: in a file, in the file table.
+  for (const size_t block : {size_t(20), size_t(0)}) {
+    Package p = good;
+    std::string bad = Build(p);
+    if (block == 0) Put(bad, 0x37C, 2, 2, true);
+    Put(bad, where[0] - kStfsBlock + block * 0x18 + 0x15, block ? 10 : 0, 3);
+    CHECK(unpack(bad, game) == R::kDamaged);
+  }
+
+  // Two names that are one file on the drive, a file named as a folder; the same name in two folders is fine.
+  CHECK(with([](Package& p) { p.items.push_back({.name = "Default.XEXP", .data = "another patch"}); }) == R::kDamaged);
+  CHECK(with([](Package& p) { p.items.push_back({.name = "default.xexp", .data = "another patch"}); }) == R::kDamaged);
+  CHECK(with([](Package& p) { p.items.push_back({.name = "EMPTY.bin", .parent = 0}); }) == R::kDamaged);
+  CHECK(with([](Package& p) {
+          p.items.push_back({.name = "ARCHIVES", .folder = true});
+          p.items.push_back({.name = "Update.pak", .parent = 4, .data = "x"});
+        }) == R::kDamaged);
+  CHECK(with([](Package& p) { p.items.push_back({.name = "Archives", .data = "x"}); }) == R::kDamaged);
+  CHECK(with([](Package& p) {
+          p.items.push_back({.name = "\xC4.bin", .data = "x"});
+          p.items.push_back({.name = "\xE4.bin", .data = "x"});
+        }) == R::kDamaged);
+
+  // The patch is changed after it was checked: what lies in the folder counts.
+  {
+    Package p = good;
+    std::swap(p.items[1], p.items[2]);  // the patch first
+    TitleUpdateHooks change;
+    change.progress = [&](uint64_t done, uint64_t total) {
+      if (done == total) Write(part / "default.xexp", "another patch");
+      return true;
+    };
+    CHECK(unpack(Build(p), game, change) == R::kCannotWrite);
+  }
+
   // Names that lead somewhere else.
-  for (const char* name : {"..", ".", "../out", "..\\out", "/out", "C:out", "out.", "out ", "NUL", "com1.txt", "a\nb"}) {
+  for (const char* name : {"..", ".", "../out", "..\\out", "/out", "C:out", "out.", "out ", "NUL", "com1.txt", "a\nb", "COM\xB9",
+                           "lpt\xB2.txt", "com\xB3.x"}) {
     CHECK(with([&](Package& p) { p.items[1].name = name; }) == R::kBadName);
     CHECK(with([&](Package& p) { p.items[0].name = name; }) == R::kBadName);
   }
@@ -303,6 +345,12 @@ int main(int argc, char** argv) {
   CHECK(TitleUpdateIn(game.rom));
   CHECK(unpack(whole, game) == R::kAlreadyThere);
 
+  // What a launcher that ended in the middle left behind goes when the page opens; the update stays.
+  ClearTitleUpdateRest(game.rom);
+  Write(part / "archives" / "old.pak", "left over");
+  ClearTitleUpdateRest(game.rom);
+  CHECK(!fs::exists(part) && TitleUpdateIn(game.rom));
+
   // Taken out: kept beside it under another name, the second time too.
   CHECK(TakeTitleUpdateOut(game.rom) == "update-removed");
   CHECK(!TitleUpdateIn(game.rom));
@@ -333,6 +381,53 @@ int main(int argc, char** argv) {
   CHECK(import.TakeSummary().empty());
   CHECK(TitleUpdateIn(game.rom));
   import.Stop();  // nothing runs: no wait
+  // Stopped while it unpacks, as when the launcher closes.
+  CHECK(TakeTitleUpdateOut(game.rom) == "update-removed-3");
+  import.Start(package, game, false);
+  import.Stop();
+  CHECK(!import.running());
+  CHECK(import.TakeSummary() == TitleUpdateText(R::kStopped, "Game", false));
+  CHECK(!fs::exists(part) && !fs::exists(update));
+
+  // The updates among a folder's files; one that is only online isn't opened.
+  auto look = [&](const std::vector<fs::path>& files) {
+    const auto scan = StartTitleUpdateScan(files);
+    for (int i = 0; i < 1000 && !scan->done; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    CHECK(scan->done);
+    return scan->found;
+  };
+  const auto found = look({game.exe, dir / "missing", dir, package});
+  CHECK(found.size() == 1 && found[0].first == package && found[0].second == 0x4156091F);
+  CHECK(look({}).empty());
+#ifdef _WIN32
+  SetFileAttributesW(package.c_str(), FILE_ATTRIBUTE_OFFLINE);
+  CHECK(look({package}).empty());
+  SetFileAttributesW(package.c_str(), FILE_ATTRIBUTE_NORMAL);
+#endif
+
+  // The disc pictures' reader (nxe_art.cpp): a package in memory whose blocks follow each other, with one hash table per
+  // level and with two.
+  const std::string picture = std::string(kStfsBlock, 'a') + std::string(kStfsBlock, 'b') + "end";
+  for (const uint32_t tables : {1u, 2u}) {
+    std::string bytes(0x20000, '\0');
+    std::memcpy(bytes.data(), "PIRS", 4);
+    Put(bytes, 0x340, 0xAD0E, 4);
+    bytes[0x37B] = char(tables == 1 ? 1 : 0);
+    Put(bytes, 0x37C, 1, 2, true);
+    const size_t table = 0xB000 + tables * kStfsBlock;  // block 0, behind the hash tables
+    std::memcpy(&bytes[table + 0x40], "nxebg.jpg", 9);
+    bytes[table + 0x40 + 0x28] = 9;
+    Put(bytes, table + 0x40 + 0x2F, 2, 3, true);
+    Put(bytes, table + 0x40 + 0x34, picture.size(), 4);
+    std::memcpy(&bytes[table + 2 * kStfsBlock], picture.data(), picture.size());
+    const std::vector<uint8_t> data(bytes.begin(), bytes.end());
+    const auto read = ReadStfsFile(data, "nxebg.jpg");
+    CHECK(read && std::string(read->begin(), read->end()) == picture);
+    CHECK(!ReadStfsFile(data, "nxeslot.jpg"));
+    const std::vector<uint8_t> cut(bytes.begin(), bytes.begin() + std::ptrdiff_t(table + 3 * kStfsBlock));
+    CHECK(!ReadStfsFile(cut, "nxebg.jpg"));
+    CHECK(!ReadStfsFile({}, "nxebg.jpg"));
+  }
 
   // Every result has a sentence in both languages.
   for (int r = 0; r <= int(R::kStopped); ++r) {

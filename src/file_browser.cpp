@@ -88,12 +88,10 @@ bool LessNoCase(std::string_view a, std::string_view b) {
   return a.size() < b.size();
 }
 
-// The title a file is the packed update of, 0 for any other file. Looked at in every folder that is opened, so small
-// files (an update has several MB) are left alone.
-uint32_t UpdateTitleOf(const fs::directory_entry& file) {
+// Whether a file is worth a look for a packed update: one has several MB.
+bool MaybeUpdate(const fs::directory_entry& file) {
   std::error_code ec;
-  if (!file.is_regular_file(ec) || file.file_size(ec) < (1u << 20) || ec) return 0;
-  return PackedUpdateTitle(file.path());
+  return file.is_regular_file(ec) && file.file_size(ec) >= (1u << 20) && !ec;
 }
 
 }  // namespace
@@ -108,6 +106,32 @@ void FileBrowser::StartSearch() {
 
 void FileBrowser::StopSearch() {
   if (search_) search_->stop = true;
+  if (scan_) scan_->stop = true;
+  scan_.reset();
+}
+
+void FileBrowser::ListUpdates() {
+  if (!scan_) return;
+  std::lock_guard lock(scan_->mutex);
+  for (; listed_updates_ < scan_->found.size(); ++listed_updates_) {
+    const auto& [path, title] = scan_->found[listed_updates_];
+    const int game = GameForTitleId(title);
+    const std::string name = Utf8(path.filename());
+    const std::string label =
+        game < 0 ? name
+                 : std::string(german_ ? AllGames()[size_t(game)].name_de : AllGames()[size_t(game)].name_en) +
+                       (german_ ? ": gepacktes Update (" : ": packed update (") + name + ")";
+    // By its name among the discs, which come before the folders.
+    size_t at = 0;
+    while (at < entries_.size() && entries_[at].kind != Entry::Kind::kFolder &&
+           !(entries_[at].kind == Entry::Kind::kIso && LessNoCase(label, entries_[at].label))) {
+      ++at;
+    }
+    entries_.insert(entries_.begin() + std::ptrdiff_t(at), {Entry::Kind::kIso, label, path});
+    // The first one is chosen, as List does with a disc; a choice the player made stays on its row.
+    if (untouched_) selected_ = 1;
+    else if (selected_ >= int(at)) ++selected_;
+  }
 }
 
 void FileBrowser::ListSearch() {
@@ -155,6 +179,10 @@ void FileBrowser::List(const fs::path& folder) {
   entries_.clear();
   selected_ = scroll_ = 0;
   folder_ = folder;
+  if (scan_) scan_->stop = true;
+  scan_.reset();
+  listed_updates_ = 0;
+  untouched_ = true;
   if (folder.empty()) {
     // The disc search first, then the usual places, then every drive.
     if (!folders_only_ && !for_backup_ && !for_update_) {
@@ -258,6 +286,7 @@ void FileBrowser::List(const fs::path& folder) {
                         folder});
   }
   std::vector<std::pair<std::string, fs::path>> folders, isos;
+  std::vector<fs::path> maybe_updates;
   std::error_code ec;
   for (fs::directory_iterator it(folder, fs::directory_options::skip_permission_denied, ec), end; it != end;
        it.increment(ec)) {
@@ -277,15 +306,11 @@ void FileBrowser::List(const fs::path& folder) {
       // An export of "Meine Daten exportieren" (data_transfer.h) instead of a disc in that mode; for the Wii U figures
       // Cemu's compressed Wii U games (.wua, wua_unpack.h, #166) next to the folders.
       // A packed update, also among the discs: chosen there it goes where it belongs (LauncherUi::TakeUpdatePackage).
-      const uint32_t update = !folders_only_ && !for_backup_ && !for_language_ && (for_update_ || ext.empty())
-                                  ? UpdateTitleOf(*it) : 0;
-      if (update) {
-        const int game = GameForTitleId(update);
-        isos.emplace_back(game < 0 ? name
-                                   : std::string(german_ ? AllGames()[size_t(game)].name_de : AllGames()[size_t(game)].name_en) +
-                                         (german_ ? ": gepacktes Update (" : ": packed update (") + name + ")",
-                          p);
-      } else if (for_update_) {
+      // Which ones are updates is found out beside this (ListUpdates).
+      if (!folders_only_ && !for_backup_ && !for_language_ && (for_update_ || ext.empty()) && MaybeUpdate(*it)) {
+        maybe_updates.push_back(p);
+      }
+      if (for_update_) {
         continue;  // only updates and folders
       } else if (for_wiiu_ ? ext == ".wua" : ext == (for_backup_ ? ".zip" : ".iso") && !folders_only_) {
         isos.emplace_back(name, p);
@@ -304,6 +329,7 @@ void FileBrowser::List(const fs::path& folder) {
   // The discs first: what the owner is looking for.
   for (const auto& [name, p] : isos) entries_.push_back({Entry::Kind::kIso, name, p});
   for (const auto& [name, p] : folders) entries_.push_back({Entry::Kind::kFolder, name, p});
+  if (!maybe_updates.empty()) scan_ = StartTitleUpdateScan(std::move(maybe_updates));
   // The first disc chosen (the unpacked one here, else the first ISO); for a folder the first one
   // in it, or "this folder" when it has none.
   if (folders_only_) {
@@ -407,6 +433,8 @@ void FileBrowser::Draw(float width, float height) {
   }
   Text(dl, regular_, 20 * u, {left, top}, kDim, FitStart(regular_, 20 * u, where, width - 2 * left));
 
+  ListUpdates();
+  const int chosen_before = selected_;
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
   auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
   const int n = int(entries_.size());
@@ -467,9 +495,11 @@ void FileBrowser::Draw(float width, float height) {
   } else if (n <= (folders_only_ ? 2 : 1) && !folder_.empty()) {
     Text(dl, regular_, 19 * u, {left, list_top + row_h * (folders_only_ ? 2.2f : 1.2f)}, kDim,
          folders_only_ ? (german_ ? "Hier sind keine Ordner." : "No folders here.")
+         : scan_ && !scan_->done ? (german_ ? "Einen Moment ..." : "One moment ...")
          : for_update_ ? (german_ ? "Hier sind kein Update und keine Ordner." : "No update and no folders here.")
                        : (german_ ? "Hier sind keine ISO-Dateien und keine Ordner." : "No ISO files and no folders here."));
   }
+  if (selected_ != chosen_before) untouched_ = false;
   if (n && (clicked >= 0 || once(ImGuiKey_Enter) || once(ImGuiKey_GamepadFaceDown))) {
     Choose(entries_[clicked >= 0 ? clicked : selected_]);
   } else if (!folders_only_ && !for_backup_ && !for_update_ && (once(ImGuiKey_GamepadFaceUp) || once(ImGuiKey_Y))) {

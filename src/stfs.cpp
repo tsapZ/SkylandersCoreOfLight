@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <set>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -37,8 +38,18 @@ bool SafeName(const std::string& name) {
   for (const char* device : {"con", "prn", "aux", "nul", "conin$", "conout$"}) {
     if (stem == device) return false;
   }
-  return !(stem.size() == 4 && (stem.starts_with("com") || stem.starts_with("lpt")) &&
-           std::isdigit(static_cast<unsigned char>(stem[3])));
+  if (stem.size() != 4 || !(stem.starts_with("com") || stem.starts_with("lpt"))) return true;
+  const auto digit = static_cast<unsigned char>(stem[3]);  // Windows takes the superscript 1, 2 and 3 as well
+  return !(std::isdigit(digit) || digit == 0xB9 || digit == 0xB2 || digit == 0xB3);
+}
+
+// A Latin-1 name as Windows compares it.
+std::string Folded(std::string name) {
+  for (char& c : name) {
+    const auto b = static_cast<unsigned char>(c);
+    if ((b >= 'A' && b <= 'Z') || (b >= 0xC0 && b <= 0xDE && b != 0xD7)) c = char(b + 0x20);
+  }
+  return name;
 }
 
 std::string Utf8FromLatin1(const std::string& text) {
@@ -93,6 +104,29 @@ StfsEntry ReadStfsEntry(const uint8_t* data) {
   entry.parent = int16_t(uint16_t(data[0x32] << 8 | data[0x33]));
   entry.size = Big32(data + 0x34);
   return entry;
+}
+
+std::optional<std::vector<uint8_t>> ReadStfsFile(const std::vector<uint8_t>& d, const std::string& name) {
+  const auto header = ReadStfsHeader(d.data(), d.size());
+  if (!header) return std::nullopt;
+  for (uint32_t b = 0; b < header->table_blocks; ++b) {
+    const uint64_t table = header->OffsetOf(header->table_first + b);
+    for (uint64_t e = table; e < table + kStfsBlock && e + kStfsEntrySize <= d.size(); e += kStfsEntrySize) {
+      const StfsEntry entry = ReadStfsEntry(d.data() + e);
+      if (entry.name.empty() || entry.name != name) continue;
+      if (entry.size > d.size()) return std::nullopt;
+      std::vector<uint8_t> out;
+      out.reserve(entry.size);
+      for (uint64_t block = entry.first; out.size() < entry.size; ++block) {
+        const uint64_t at = header->OffsetOf(block);
+        const size_t n = std::min<size_t>(kStfsBlock, entry.size - out.size());
+        if (at + n > d.size()) return std::nullopt;
+        out.insert(out.end(), d.begin() + at, d.begin() + at + n);
+      }
+      return out;
+    }
+  }
+  return std::nullopt;
 }
 
 // The provider opened once: a package has up to 90,000 blocks.
@@ -157,9 +191,11 @@ bool StfsReader::Block(uint64_t number, uint8_t* out, uint32_t& next) {
 bool StfsReader::Read(uint32_t first, uint64_t size, const std::function<bool(const uint8_t*, size_t)>& take) {
   if (header_.tables != 1 || size > file_size_) return false;
   std::vector<uint8_t> block(kStfsBlock);
+  std::vector<bool> seen(size_t(file_size_ / kStfsBlock) + 1);
   for (uint32_t number = first; size;) {
     uint32_t next = 0;
-    if (!Block(number, block.data(), next)) return false;
+    if (number >= seen.size() || seen[number] || !Block(number, block.data(), next)) return false;
+    seen[number] = true;
     const size_t n = size_t(std::min<uint64_t>(size, kStfsBlock));
     if (!take(block.data(), n)) return false;
     size -= n;
@@ -181,14 +217,17 @@ StfsReader::Files StfsReader::List(std::vector<StfsFile>& out) {
                          });
   if (!read) return Files::kDamaged;
   uint64_t total = 0;
+  std::set<std::string> names, folders;  // whole paths, folded
   for (const StfsEntry& entry : entries) {
     if (entry.name.empty() || entry.folder) continue;
     StfsFile file;
     file.first = entry.first;
     file.size = entry.size;
+    std::string whole;
     for (const StfsEntry* at = &entry;;) {
       if (!SafeName(at->name)) return Files::kBadName;
       file.parts.insert(file.parts.begin(), Utf8FromLatin1(at->name));
+      whole = Folded(at->name) + (whole.empty() ? "" : "/") + whole;
       if (at->parent == -1) break;
       if (at->parent < 0 || size_t(at->parent) >= entries.size() || file.parts.size() > kMostFolders) {
         return Files::kDamaged;
@@ -196,10 +235,18 @@ StfsReader::Files StfsReader::List(std::vector<StfsFile>& out) {
       at = &entries[size_t(at->parent)];
       if (!at->folder) return Files::kDamaged;
     }
+    // Two that are one file on the drive: the second would take the place of the first, which was checked.
+    for (size_t slash = whole.find('/'); slash != std::string::npos; slash = whole.find('/', slash + 1)) {
+      folders.insert(whole.substr(0, slash));
+    }
+    if (!names.insert(whole).second) return Files::kDamaged;
     // More than the package holds: the same blocks again and again, which would fill the drive.
     total += file.size;
     if (total > file_size_) return Files::kDamaged;
     out.push_back(std::move(file));
+  }
+  for (const std::string& folder : folders) {
+    if (names.count(folder)) return Files::kDamaged;  // a file and a folder of the same name
   }
   return Files::kOk;
 }

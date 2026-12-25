@@ -49,7 +49,12 @@ struct StfsEntry {
 };
 StfsEntry ReadStfsEntry(const uint8_t* data);
 
-// A file of the package with its folders, checked: no name leaves the folder it is written to.
+// The file `name` of a whole package in memory whose blocks follow each other (one written once and never changed, as the
+// one on a disc, nxe_art.cpp), or nothing.
+std::optional<std::vector<uint8_t>> ReadStfsFile(const std::vector<uint8_t>& package, const std::string& name);
+
+// A file of the package with its folders, checked: no name leaves the folder it is written to, and no two are the same
+// file where the case of a name doesn't count.
 struct StfsFile {
   std::vector<std::string> parts;  // UTF-8, the file's name last
   uint32_t first = 0, size = 0;
@@ -68,8 +73,8 @@ class StfsReader {
   StfsReader& operator=(const StfsReader&) = delete;
 
   Files List(std::vector<StfsFile>& out);
-  // Hands `size` bytes from block `first` on to `take`, a block at a time; false when a block is damaged or missing, or
-  // when `take` says to stop.
+  // Hands `size` bytes from block `first` on to `take`, a block at a time; false when a block is damaged or missing, when
+  // the chain comes back to a block it had, or when `take` says to stop.
   bool Read(uint32_t first, uint64_t size, const std::function<bool(const uint8_t*, size_t)>& take);
 
  private:

@@ -367,6 +367,11 @@ class LauncherUi {
   int update_remove_ = 0;
   TitleUpdateGame UpdateGame(int which) const;
   void AskUpdate(int which);
+  // Something else changes the files of this game, or the game itself runs, for any profile: true, and a note says so.
+  bool FilesBusy(size_t index);
+  bool StillRuns(size_t index);
+  // The other way round, for what else changes a game's files.
+  bool UnpackingUpdate();
   // 1 or 2 when the file is one of the two's packed update, else 0.
   static int UpdateFileFor(const std::filesystem::path& file);
   // `which`: the game it was chosen for, 0 when it turned up among the discs.

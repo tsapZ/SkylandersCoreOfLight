@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <fstream>
 #include <iterator>
-#include <optional>
 #include <system_error>
 #include <utility>
 #include <vector>
@@ -14,36 +13,8 @@
 #include "textures.h"
 
 namespace coreoflight {
-namespace {
 
 namespace fs = std::filesystem;
-
-// One file of the STFS package (stfs.h) from a disc, whose blocks follow each other (a package written once and never
-// changed), or nothing.
-std::optional<std::vector<uint8_t>> ReadStfsFile(const std::vector<uint8_t>& d, const std::string& name) {
-  const auto header = ReadStfsHeader(d.data(), d.size());
-  if (!header) return std::nullopt;
-  for (uint32_t b = 0; b < header->table_blocks; ++b) {
-    const uint64_t table = header->OffsetOf(header->table_first + b);
-    for (uint64_t e = table; e < table + kStfsBlock && e + kStfsEntrySize <= d.size(); e += kStfsEntrySize) {
-      const StfsEntry entry = ReadStfsEntry(d.data() + e);
-      if (entry.name.empty() || entry.name != name) continue;
-      if (entry.size > d.size()) return std::nullopt;
-      std::vector<uint8_t> out;
-      out.reserve(entry.size);
-      for (uint64_t block = entry.first; out.size() < entry.size; ++block) {
-        const uint64_t at = header->OffsetOf(block);
-        const size_t n = std::min<size_t>(kStfsBlock, entry.size - out.size());
-        if (at + n > d.size()) return std::nullopt;
-        out.insert(out.end(), d.begin() + at, d.begin() + at + n);
-      }
-      return out;
-    }
-  }
-  return std::nullopt;
-}
-
-}  // namespace
 
 fs::path NxeArt(const fs::path& rom_dir, const fs::path& cache_dir, const std::string& name) {
   std::error_code ec;
@@ -55,7 +26,7 @@ fs::path NxeArt(const fs::path& rom_dir, const fs::path& cache_dir, const std::s
   }
   std::ifstream in(package, std::ios::binary);
   const std::vector<uint8_t> data{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-  const auto file = ReadStfsFile(data, name);
+  const auto file = ReadStfsFile(data, name);  // stfs.h
   if (!file) return {};
   fs::create_directories(cache_dir, ec);
   const fs::path temp = fs::path(cached) += ".new";
