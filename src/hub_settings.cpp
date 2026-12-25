@@ -574,7 +574,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
   // The packed Xbox 360 update from the player's own console (title_update_import.h); the value says whether one is in
   // (LauncherUi::UpdateLabel), pressing again takes it out.
   GameSetting update;
-  update.cvar = superchargers ? "sc_update" : "im_update";
+  update.cvar = superchargers ? "import_sc_update" : "import_im_update";  // "import_*": its symbol (setting_look.h)
   update.en = "Title update";
   update.de = "Titel-Update";
   update.help_en = std::string(superchargers ? "The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks. "

@@ -1414,7 +1414,7 @@ bool LauncherUi::UpdateLabel() {
       en = "Choose file";
       de = "Datei w\xC3\xA4hlen";
     }
-    done = settings_.SetActionLabel(which == 1 ? "sc_update" : "im_update", en, de) && done;
+    done = settings_.SetActionLabel(which == 1 ? "import_sc_update" : "import_im_update", en, de) && done;
   }
   return done;
 }
@@ -4077,7 +4077,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
     if (game_action == "im_language") AskLanguage({});  // the language first, then the PS3 disc
     if (game_action == "sc_language") AskLanguage({}, true);  // the language first, then the other 360 disc
     if (game_action == "sc_wiiu" || game_action == "im_wiiu") AskWiiu(game_action == "sc_wiiu");  // the Wii U game, or take out
-    if (game_action == "sc_update" || game_action == "im_update") AskUpdate(game_action == "sc_update" ? 1 : 2);  // the package, or take out
+    if (game_action == "import_sc_update") AskUpdate(1);  // the package, or take out
+    if (game_action == "import_im_update") AskUpdate(2);
     // "Check game files" (game_files.h, #41): all there, or what isn't and the offer
     // to set the disc up again.
     if (game_action == "check_game_files" && settings_game_ < found_.size()) {
