@@ -1,5 +1,7 @@
 #include "figure_edit_ui.h"
 
+#include "portal/edited_figures.h"
+
 #include <algorithm>
 #include <bit>
 #include <cfloat>
@@ -609,7 +611,9 @@ void FigureEditPage::DrawDetails(ImDrawList* dl, ImVec2 a, ImVec2 b, float u, co
     }
   }
   // The line at the very bottom first: the rest gets what is left over it.
-  const std::string foot = Changed() ? (german_ ? "Noch nicht gespeichert. Davor wird die Figur gesichert." : "Not saved yet. The figure is backed up first.")
+  const bool cheat = skylanders::portal::EditsProgress(file_.now(), edit_);  // hat and nickname alone don't
+  const std::string foot = Changed() ? std::string(german_ ? "Noch nicht gespeichert. Davor wird die Figur gesichert." : "Not saved yet. The figure is backed up first.") +
+                                           (!cheat ? "" : german_ ? " Danach z\xC3\xA4hlt sie in den Spielen als Cheat." : " After that it counts as a cheat in the games.")
                            : file_.can_undo() ? (german_ ? "Gespeichert. Die Sicherung liegt bereit." : "Saved. The backup is there.")
                                               : std::string();
   float end = b.y - 16 * u;

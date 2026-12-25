@@ -5,6 +5,7 @@
 #include <system_error>
 
 #include "figure_edit_file.h"
+#include "portal/edited_figures.h"
 #include "portal/figure_file.h"
 
 namespace fs = std::filesystem;
@@ -40,9 +41,11 @@ int main() {
   sp::FigureEdit edit = page.now();
   CHECK(page.Save(edit) == FigureEditFile::Result::kDone);  // nothing changed: nothing written, no backup
   CHECK(sp::ListFigureBackups(backups).empty());
+  const auto listed = [&] { return sp::ReadEditedFigures(figures).contains(sp::EditedFigureKey(fresh)); };
+  CHECK(!listed());
   edit.gold = 500;
   CHECK(page.Save(edit) == FigureEditFile::Result::kDone);
-  CHECK(page.now() == edit && page.can_undo());
+  CHECK(page.now() == edit && page.can_undo() && listed());
   sp::SetLevel(edit, 12);
   CHECK(page.Save(edit) == FigureEditFile::Result::kDone);
   CHECK(sp::ListFigureBackups(backups).size() == 1);
@@ -60,6 +63,15 @@ int main() {
   CHECK(page.Undo() == FigureEditFile::Result::kDone);
   CHECK(sp::LoadFigureFile(file) == fresh && page.now() == sp::FigureEdit{} && !page.can_undo());
   CHECK(page.Undo() == FigureEditFile::Result::kDone && sp::LoadFigureFile(file) == fresh);
+  CHECK(!listed());
+  // A nickname is only looks: not on the list. A figure that was on it before stays there after an undo.
+  edit = page.now();
+  edit.nickname = "Blub";
+  CHECK(page.Save(edit) == FigureEditFile::Result::kDone && !listed());
+  CHECK(sp::SetFigureEdited(figures, fresh, true));
+  edit.gold = 3;
+  CHECK(page.Save(edit) == FigureEditFile::Result::kDone && page.Undo() == FigureEditFile::Result::kDone && listed());
+  CHECK(sp::SetFigureEdited(figures, fresh, false));
 
   // Something else wrote the file meanwhile: neither a save nor an undo goes over it.
   edit = page.now();

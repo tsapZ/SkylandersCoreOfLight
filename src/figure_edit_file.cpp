@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "platform.h"
+#include "portal/edited_figures.h"
 
 namespace coreoflight {
 
@@ -30,6 +31,18 @@ bool FigureEditFile::Meanwhile() const {
   return !there || *there != data_;
 }
 
+bool FigureEditFile::Mark(const sp::FigureEdit& edit) {
+  if (!sp::EditsProgress(now_, edit)) return true;
+  if (sp::ReadEditedFigures(figures_dir_).contains(sp::EditedFigureKey(data_))) return true;
+  if (!sp::SetFigureEdited(figures_dir_, data_, true)) return false;
+  marked_ = true;
+  return true;
+}
+
+void FigureEditFile::Unmark() {
+  if (marked_ && sp::SetFigureEdited(figures_dir_, data_, false)) marked_ = false;
+}
+
 FigureEditFile::Result FigureEditFile::Save(const sp::FigureEdit& edit) {
   if (IsRealToySubpath(file_)) return Result::kNotAllowed;
   if (Meanwhile()) return Result::kMeanwhile;
@@ -41,7 +54,13 @@ FigureEditFile::Result FigureEditFile::Save(const sp::FigureEdit& edit) {
     backup = sp::BackUpFigureFile(file_, sp::FigureBackupDir(file_, figures_dir_));
     if (backup.empty()) return Result::kNoBackup;
   }
-  if (!sp::SaveFigureFileAtomic(file_, *next)) return Result::kNotWritten;
+  // On the list before the file changes: an edited figure the games don't know of must not be there.
+  const bool was_marked = marked_;
+  if (!Mark(edit)) return Result::kNotWritten;
+  if (!sp::SaveFigureFileAtomic(file_, *next)) {
+    if (!was_marked) Unmark();
+    return Result::kNotWritten;
+  }
   if (backup_.empty()) {
     backup_ = backup;
     before_ = data_;
@@ -59,6 +78,7 @@ FigureEditFile::Result FigureEditFile::Undo() {
   if (!kept || *kept != before_) return Result::kNoBackup;
   if (!sp::RestoreFigureBackup(backup_, file_, sp::FigureBackupDir(file_, figures_dir_))) return Result::kNotWritten;
   data_ = before_;
+  Unmark();
   now_ = sp::ReadFigureEdit(data_).value_or(sp::FigureEdit{});
   backup_.clear();
   return Result::kDone;

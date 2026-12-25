@@ -36,7 +36,13 @@ class FigureEditFile {
  private:
   bool Meanwhile() const;
 
+  // Puts it on the list of edited figures (portal/edited_figures.h), where the games see that it counts as a cheat, or takes
+  // off what this page put there.
+  bool Mark(const skylanders::portal::FigureEdit& edit);
+  void Unmark();
+
   std::filesystem::path file_, figures_dir_, backup_;
+  bool marked_ = false;  // this page put it on the list
   skylanders::portal::FigureData data_{};
   skylanders::portal::FigureData before_{};  // what the backup holds
   skylanders::portal::FigureEdit now_;

@@ -187,9 +187,11 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   page.settings.push_back(Switch(
       "figures_edit", "Edit figures", "Figuren bearbeiten",
       "On: the figure library can change a Skylander's level, gold, path, upgrades, hat and nickname (A on the figure, then "
-      "X). A backup is made first. Not during a Soul Gem or Nuzlocke run.",
+      "X). A backup is made first. A figure with another level, gold or upgrades counts as a cheat in the games. Not "
+      "during a Soul Gem or Nuzlocke run.",
       "An: In der Figuren-Bibliothek lassen sich Stufe, Gold, Pfad, Verbesserungen, Hut und Spitzname eines "
-      "Skylanders \xC3\xA4ndern (A auf der Figur, dann X). Vorher wird sie gesichert. Nicht w\xC3\xA4hrend eines "
+      "Skylanders \xC3\xA4ndern (A auf der Figur, dann X). Vorher wird sie gesichert. Mit "
+      "ge\xC3\xA4nderter Stufe, Gold oder Verbesserungen z\xC3\xA4hlt sie in den Spielen als Cheat. Nicht w\xC3\xA4hrend eines "
       "Seelenstein- oder Nuzlocke-Laufs.",
       settings.figures_edit));
   page.settings.push_back(Switch(
