@@ -139,6 +139,7 @@ inline std::string CoopReportLine(std::string_view line) {
                         : has("NVIDIA")                  ? "NVIDIA"
                         : has("Intel")                   ? "Intel"
                         : has("Microsoft") || has("MFT") ? "Microsoft"
+                        : has("FFmpeg")                  ? "FFmpeg"
                                                          : "other";
     std::string out = std::string(tag) + " " + maker + (has("(hardware)") ? " hardware" : "");
     // The software encoder after the card's failed ("...; hardware: <why>", the add-on's H264Encoder::Open):
@@ -168,7 +169,7 @@ inline std::string CoopReportLine(std::string_view line) {
     static constexpr std::string_view kReasons[] = {
         "connection failed", "connection closed", "by the launcher", "the game's window closed",
         "the host ended the session", "the window closed", "no connection", "no window with",
-        "no local description", "both play their own copy of", "the friend left", "no own copy", "figure", "game link", "check",
+        "no local description", "no H.264 decoder", "both play their own copy of", "the friend left", "no own copy", "figure", "game link", "check",
         "--capture needs the hardware encoder", "no graphics card that can convert the game's picture"};
     for (const std::string_view reason : kReasons) {
       if (rest.starts_with(reason)) return std::string(tag) + " " + std::string(reason);
