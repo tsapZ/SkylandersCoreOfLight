@@ -483,7 +483,7 @@ void FileBrowser::Draw(float width, float height) {
                              : "Dumps of your cartridges (.cci, .3ds) here and two folders down are found.")
          : for_figures_ ? (german_ ? "Unterordner z\xC3\xA4hlen mit. Imaginators pr\xC3\xBC" "ft jede Datei selbst; nur echte kommen dazu."
                                  : "Subfolders count too. Imaginators checks every file itself; only real ones come in.")
-         : for_data_ ? (german_ ? "Darin kommt ein Ordner Skylanders mit allem: Spielst\xC3\xA4nde, Figuren, Profile."
+         : for_data_ ? (german_ ? "Hier entsteht ein Ordner Skylanders mit allem: Spielst\xC3\xA4nde, Figuren, Profile."
                               : "A Skylanders folder with everything goes in here: saves, figures, profiles.")
          : german_ ? "Spiele in diesem Ordner und seinen Unterordnern werden gefunden, mit ihrer Disc; neue kommen hierher."
                    : "Games in this folder and its subfolders are found, with their disc; new ones go here.");

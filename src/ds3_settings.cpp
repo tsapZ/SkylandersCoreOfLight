@@ -107,7 +107,7 @@ std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string
                {{"1", "Standard", "Standard"}, {"2", "2x", "2x"}, {"4", "4x", "4x"}, {"8", "8x", "8x"}, {"16", "16x", "16x"}}),
       m.Choice("tex_filter", "Upscale textures", "Texturen hochrechnen",
                "The 3DS's small textures, drawn sharper or softer when they are shown large.",
-               "Die kleinen Texturen des 3DS, gro\xC3\x9F gezeigt sch\xC3\xA4rfer oder weicher.", "0",
+               "Macht die kleinen Texturen des 3DS sch\xC3\xA4rfer oder weicher.", "0",
                {{"0", "Off", "Aus"}, {"1", "Sharp", "Scharf"}, {"2", "Smooth", "Weich"}}),
       m.Switch("fullscreen", "Fullscreen", "Vollbild", "F11 switches while playing.", "Im Spiel schaltet F11 um.", false),
   };

@@ -1719,7 +1719,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
       // The game shows it in place of Spanish: whatever its F4 > Game > Language says but Italian.
       std::snprintf(text, sizeof(text),
                     german ? "Imaginators spricht jetzt %s (%d Texte, %d Stimmen, %d Filme). Im Spiel unter F4 > Spiel > "
-                             "Sprache alles au\xC3\x9F" "er Italienisch."
+                             "Sprache alles au\xC3\x9F" "er Italienisch w\xC3\xA4hlen."
                            : "Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > "
                              "Language, choose anything but Italian.",
                     name.c_str(), job->texts, job->voices, job->movies);

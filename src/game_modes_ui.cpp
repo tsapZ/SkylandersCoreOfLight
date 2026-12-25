@@ -272,7 +272,7 @@ void GameModesScreen::ReadRun() {
   char line[256];
   if (kind_ == RunKind::kNuzlocke) {
     std::snprintf(line, sizeof(line),
-                  german_ ? "Dein Durchlauf: %zu Skylanders dabei, %zu gefallen, %zu Level geschafft."
+                  german_ ? "Dein Durchlauf: %zu Skylander dabei, %zu gefallen, %zu Level geschafft."
                           : "Your run: %zu Skylanders alive, %zu fallen, %zu levels done.",
                   open, fallen.size(), levels);
     standing_ = line;
@@ -280,14 +280,14 @@ void GameModesScreen::ReadRun() {
       standing_ += (i ? ", " : german_ ? "\nGefallen: " : "\nFallen: ") + fallen[i];
       // Where and at which level, as the portal menu says it (a run from before that was kept has neither).
       const logic::Grave grave = logic::GraveOf(run, fallen[i]);
-      const std::string level = grave.level ? "Level " + std::to_string(grave.level) : std::string();
+      const std::string level = grave.level ? (german_ ? "Stufe " : "Level ") + std::to_string(grave.level) : std::string();
       if (!grave.place.empty() || !level.empty()) {
         standing_ += " (" + grave.place + (grave.place.empty() || level.empty() ? "" : ", ") + level + ")";
       }
     }
   } else {
     std::snprintf(line, sizeof(line),
-                  german_ ? "Dein Durchlauf: %zu Skylanders frei, %zu Level geschafft."
+                  german_ ? "Dein Durchlauf: %zu Skylander frei, %zu Level geschafft."
                           : "Your run: %zu Skylanders free, %zu levels done.",
                   open, levels);
     standing_ = line;
@@ -321,7 +321,7 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
                     german_ ? "Nach einem neu geschafften Level w\xC3\xA4hlst du einen von drei Skylandern oder M\xC3\xBCnzen."
                             : "After a newly finished level you choose one of three Skylanders, or coins."});
     rows.push_back({"run_shop", german_ ? "M\xC3\xBCnzen und ein Shop" : "Coins and a shop", on_off("run_shop"),
-                    german_ ? "Neu geschaffte Level bringen M\xC3\xBCnzen. Damit kaufst du Skylander im Portalmen\xC3\xBC."
+                    german_ ? "Neu geschaffte Level bringen M\xC3\xBCnzen. Damit kaufst du Skylander im Portal-Men\xC3\xBC."
                             : "Newly finished levels bring coins. Buy Skylanders with them in the portal menu."});
   }
   if (kind_ == RunKind::kNuzlocke) {

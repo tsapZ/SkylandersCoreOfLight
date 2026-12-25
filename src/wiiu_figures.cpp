@@ -727,7 +727,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     // A title update reads its own package list: it gets the Wii U characters' entries too (ImaginatorsRecomp #19).
     // If that fails (the game running), the next start from here does it.
     const bool update_list = SyncWiiuUpdateList(rom) >= 0;
-    end(german ? std::string("Die Wii-U-Figuren sind in ") + tool.name_de + ": im Portalmen\xC3\xBC unter Nintendo." +
+    end(german ? std::string("Die Wii-U-Figuren sind in ") + tool.name_de + ": im Portal-Men\xC3\xBC unter Nintendo." +
                      (update_list ? "" : " Das Titel-Update bekommt sie beim n\xC3\xA4" "chsten Start von hier.")
                : std::string("The Wii U figures are in ") + tool.name_en + ": in the portal menu under Nintendo." +
                      (update_list ? "" : " The title update gets them the next time you start the game from here."));

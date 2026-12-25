@@ -1767,8 +1767,8 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
       if (used) {
         text += german_ ? game + " benutzt es." : game + " uses it.";
       } else {
-        text += german_ ? game + " spielt mit dem virtuellen Portal. Zum Benutzen: Einstellungen des Spiels (Y / Tab) > Portal > \"Automatisch\" oder \"Nur echtes USB-Portal\"."
-                        : game + " plays with the virtual portal. To use the real one: the game's settings (Y / Tab) > Portal > \"Automatic\" or \"Real USB portal only\".";
+        text += german_ ? game + " spielt mit dem virtuellen Portal. F\xC3\xBCr das echte: Einstellungen des Spiels (Y / Tab) > Portal > \"Automatisch\" oder \"Nur echtes Portal\"."
+                        : game + " plays with the virtual portal. To use the real one: the game's settings (Y / Tab) > Portal > \"Automatic\" or \"Real portal only\".";
       }
       ShowToast(text, 10.0);
     }
@@ -2078,7 +2078,8 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
   std::string games;
   for (const std::string& g : data_transfer_.settings_differ()) games += (games.empty() ? "" : ", ") + g;
   const std::string text =
-      (german_ ? "Schon mit eigenen Einstellungen auf diesem PC: " : "These games already have settings on this PC: ") + games +
+      (german_ ? "Diese Spiele haben hier schon Einstellungen: " : "These games already have settings on this "
+                                                                   "PC: ") + games +
       (german_ ? ". Durch die aus der Datei ersetzen? Die jetzigen bleiben als Kopie daneben. Alles andere kommt so "
                  "oder so dazu, ohne etwas ungefragt zu \xC3\xBC" "berschreiben."
                : ". Replace them with the ones from the file? The current ones are kept as a copy next to them. "
@@ -2135,8 +2136,8 @@ bool LauncherUi::DrawImportFiguresQuestion(float width, float height) {
   if (names.size() > 3) some += ", ...";
   const std::string text =
       (german_ ? "In der Datei anders als hier: " : "Different in the file: ") + std::to_string(names.size()) + " (" + some + "). " +
-      (german_ ? "Durch die aus der Datei ersetzen, mit deren Level, Gold und Upgrades? Deine kommen vorher in die "
-                 "Backups, das Portal-Men\xC3\xBC im Spiel kann sie zur\xC3\xBC" "ckholen."
+      (german_ ? "Durch die aus der Datei ersetzen, mit deren Stufe, Gold und Upgrades? Deine werden vorher gesichert, "
+                 "das Portal-Men\xC3\xBC im Spiel kann sie zur\xC3\xBC" "ckholen."
                : "Replace them with the ones from the file, with their level, gold and upgrades? Yours are backed up "
                  "first, and the portal menu in the game can put them back.");
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
@@ -2285,8 +2286,9 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
   char text[400];
   std::snprintf(text, sizeof(text),
-                german_ ? "Spielst\xC3\xA4nde in der Datei: %zu, deine hier: %zu. Deine kommen zuerst in die Kopien (RT auf der "
-                          "Karte holt einen zur\xC3\xBC" "ck), dann ersetzen die aus der Datei sie. Bevor eine deiner "
+                german_ ? "Spielst\xC3\xA4nde in der Datei: %zu, deine hier: %zu. Deine werden zuerst gesichert (RT "
+                          "auf der Karte holt einen zur\xC3\xBC" "ck), dann durch die aus der Datei ersetzt. Bevor "
+                          "eine deiner "
                           "Figuren ersetzt wird, fragt der Launcher."
                         : "Saves in the file: %zu, yours here: %zu. Yours go into the backups first (RT on the card puts "
                           "one back), then the file's take their place. You're asked before any of your figures is "
@@ -3486,7 +3488,7 @@ bool LauncherUi::DrawHubUpdate(float width, float height) {
 #endif
   const char* keeps =
       appimage_
-          ? (german_ ? "Diese AppImage aktualisiert sich nicht selbst: lade die neue Datei von der Release-Seite."
+          ? (german_ ? "Dieses AppImage aktualisiert sich nicht selbst: lade die neue Datei von der Release-Seite."
                      : "This AppImage doesn't update itself: download the new file from the release page.")
           : archive_update
           ? (german_ ? "Core of Light l\xC3\xA4" "dt sie, tauscht seine Dateien aus und startet neu. Spiele und Spielst\xC3\xA4nde bleiben."

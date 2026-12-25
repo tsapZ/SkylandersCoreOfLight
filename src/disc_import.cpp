@@ -321,8 +321,8 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
         std::snprintf(region, sizeof(region), "%08X", id.region);
         say(other_name +
                 (german ? ": Das ist ein anderer Build (Version " + std::string(version) + ", Region " + region +
-                              "), nicht die Disc, f\xC3\xBCr die der Port gemacht ist. Sein Code unterscheidet "
-                              "sich; das Spiel kann ihn nicht ausf\xC3\xBChren, deshalb wird er nicht eingerichtet. "
+                              "), nicht die Disc, f\xC3\xBCr die der Port gemacht ist. Ihr Code ist anders: Das Spiel "
+                              "l\xC3\xA4uft damit nicht, deshalb wird sie nicht eingerichtet. "
                               "Nimm die Disc, die auf der Seite des Spiels steht."
                         : ": this is another build (version " + std::string(version) + ", region " + region +
                               "), not the disc the port is made for. Its code differs, so the game can't run it "
@@ -332,7 +332,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       }
       say(german ? "Diese Disc kennt Core of Light nicht: ein anderes Spiel oder ein anderer Build (jedes "
                    "Spiel ist f\xC3\xBCr den Code einer Disc gemacht, meist der europ\xC3\xA4ischen; siehe die "
-                   "Seite des Spiels). Was f\xC3\xBCr eine Disc es ist, steht in Problem melden."
+                   "Seite des Spiels). \xE2\x80\x9EProblem melden\xE2\x80\x9C sagt, welche Disc es ist."
                  : "Core of Light doesn't know this disc: another game or another build (each game is made for "
                    "one disc's code, usually the European one's; see the game's page). \"Report a problem\" "
                    "says which disc it is.",
@@ -353,11 +353,11 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     if (folder) {
       if (const std::string missing = MissingDiscFile(iso, games[game].rom_required); !missing.empty()) {
         say(name + (german ? ": der Ordner ist keine vollst\xC3\xA4ndige Kopie der Disc, es fehlt " + missing +
-                               " (* ist ein Sprachordner wie eng). Manche Entpack-Programme lassen die Ordner "
-                               "in den Ordnern der Disc weg; nimm stattdessen die ISO."
+                               " (* ist ein Sprachordner wie eng). Manche Entpack-Programme lassen Unterordner weg; "
+                               "nimm stattdessen die ISO."
                            : ": the folder isn't a complete copy of the disc, " + missing +
                                " is missing (* is a language folder such as eng). Some extraction tools leave "
-                               "out the folders inside the disc's folders; pick the ISO instead."),
+                               "out subfolders; pick the ISO instead."),
             Phase::kFailed);
         return;
       }

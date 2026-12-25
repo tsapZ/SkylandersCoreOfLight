@@ -445,12 +445,12 @@ void CoopScreen::Message(const std::string& text) {
 void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, bool back) {
   static const TwoCards kChoices[2] = {
       {"Fortschritt speichern", "Save my progress",
-       "XP, Gold und H\xC3\xBC" "te, die deine Figuren bei deinem Freund bekommen, kommen in deine Dateien.",
+       "EP, Gold und H\xC3\xBC" "te, die deine Figuren bei deinem Freund bekommen, kommen in deine Dateien.",
        "The XP, gold and hats your figures earn in your friend's game are saved to your files."},
       {"Nur ausprobieren", "Just try it out", "Deine Figuren bleiben, wie sie sind.", "Your figures stay as they are."},
   };
   if (DrawTwoCards(width, top, bottom, u, kChoices, save_choice_,
-                   german_ ? "Deine Figur w\xC3\xA4hlst du im Spiel: \xC3\x96" "ffne mit deinem Controller das Portalmen\xC3\xBC, "
+                   german_ ? "Deine Figur w\xC3\xA4hlst du im Spiel: \xC3\x96" "ffne mit deinem Controller das Portal-Men\xC3\xBC, "
                              "dort sind auch deine eigenen Figuren. Die Story speichert das Spiel deines Freundes."
                            : "You pick your figure in the game: open the portal menu with your controller; your own figures are "
                              "there too. Your friend's game saves the story.")) {
@@ -892,7 +892,7 @@ void CoopScreen::Draw(float width, float height) {
     }
     if (Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_Y)) show_me_ = !show_me_;
     hints.push_back({"Y", "Y", Rgba(220, 180, 40),
-                     german_ ? (show_me_ ? "Mein Name und Bild: sichtbar" : "Mein Name und Bild: aus")
+                     german_ ? (show_me_ ? "Mein Name und Bild: an" : "Mein Name und Bild: aus")
                              : (show_me_ ? "My name and picture: shown" : "My name and picture: hidden")});
   } else if (mode_ == Mode::kWay) {
     DrawWayChoice(width, band_bottom + 34 * u, bottom, u, back);
@@ -1134,7 +1134,8 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                   "Your friend needs SuperChargers and Core of Light in the latest version. Without them, use \"Share my game\".");
     }
     if (error.rfind("both play their own copy of", 0) == 0) {
-      return text("Dein Freund m\xC3\xB6" "chte SuperChargers mit dir auf zwei eigenen Kopien spielen. Daf\xC3\xBCr brauchst du das Spiel "
+      return text("Dein Freund m\xC3\xB6" "chte SuperChargers mit dir spielen, jeder mit eigenem Spiel. Daf\xC3\xBCr "
+                  "brauchst du das Spiel "
                   "hier in der neuesten Version, oder dein Freund w\xC3\xA4hlt \"Mein Spiel teilen\".",
                   "Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version "
                   "of the game here, or your friend can choose \"Share my game\".");
@@ -1252,7 +1253,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     };
     if (host) {
       if (f.code.empty()) {
-        look.todo = text("Dein Code wird gemacht ...", "Making your code ...");
+        look.todo = text("Erstelle deinen Code ...", "Making your code ...");
       } else if (f.given) {
         look.todo = f.waiting ? text("Warte auf das Spielfenster ...", "Waiting for the game's window ...")
                               : text("Verbinde ...", "Connecting ...");
@@ -1271,7 +1272,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       look.todo = text("F\xC3\xBCg den Code deines Freundes ein", "Paste your friend's code");
       look.buttons = {button("X", "V", kX, text("Einf\xC3\xBCgen", "Paste"), ButtonState::kNow)};
     } else if (f.code.empty()) {
-      look.todo = text("Deine Antwort wird gemacht ...", "Making your reply ...");
+      look.todo = text("Erstelle deine Antwort ...", "Making your reply ...");
     } else {
       look.step += step(2);
       look.todo = f.copied ? text("Warte, bis dein Freund sie eingef\xC3\xBCgt hat ...",

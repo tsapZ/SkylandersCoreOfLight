@@ -117,8 +117,8 @@ const char* ElementDe(sp::Element e) {
     case sp::Element::kEarth: return "Erde";
     case sp::Element::kWater: return "Wasser";
     case sp::Element::kFire: return "Feuer";
-    case sp::Element::kTech: return "Technik";
-    case sp::Element::kUndead: return "Untot";
+    case sp::Element::kTech: return "Technologie";
+    case sp::Element::kUndead: return "Gespenster";
     case sp::Element::kLife: return "Leben";
     case sp::Element::kAir: return "Luft";
     case sp::Element::kLight: return "Licht";
@@ -1410,7 +1410,7 @@ void FiguresScreen::Draw(float width, float height) {
   const float grid_top = by_element ? top + 48 * u : versions_of_.empty() ? top + 8 * u : top + 56 * u;
   if (!versions_of_.empty() && n) {
     Text(dl, bold_, 24 * u, {left + 6 * u, top + 6 * u}, kGold,
-         Fit(bold_, 24 * u, versions_of_ + (german_ ? ": Varianten" : ": versions"), grid_w));
+         Fit(bold_, 24 * u, versions_of_ + (german_ ? ": Versionen" : ": versions"), grid_w));
   }
   const int visible = std::max(1, int((count_y - 6 * u - grid_top) / row_h));
 
@@ -1608,7 +1608,7 @@ void FiguresScreen::Draw(float width, float height) {
   if (n && !shown[selected_]->file.empty() &&
       (ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false) || ImGui::IsKeyPressed(ImGuiKey_Delete, false))) {
     if (game_running_) {
-      message_ = german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch schreiben."
+      message_ = german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch speichern."
                          : "Close the game first: it could still write this figure.";
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
@@ -1747,7 +1747,8 @@ void FiguresScreen::Draw(float width, float height) {
         dl->AddRectFilled({x, y}, {x + std::max(9 * u, w * std::clamp(p, 0.0f, 1.0f)), y + 9 * u}, kGold, 4.5f * u);
       }
       y += 24 * u;
-      std::snprintf(text, sizeof(text), s.next_xp ? "%u / %u XP" : "%u XP", unsigned(s.xp), unsigned(s.next_xp));
+      std::snprintf(text, sizeof(text), s.next_xp ? (german_ ? "%u / %u EP" : "%u / %u XP") : german_ ? "%u EP" : "%u XP",
+                    unsigned(s.xp), unsigned(s.next_xp));
       Text(dl, regular_, 16 * u, {x, y}, kDim, text);
       y += 34 * u;
       // The rows are gathered first and drawn when they fit: with a hat they ran past the panel
@@ -1790,7 +1791,7 @@ void FiguresScreen::Draw(float width, float height) {
         for (int bit = 0; bit < 3; ++bit) {
           if (s.platforms & (1 << bit)) on += (on.empty() ? "" : ", ") + std::string(kPlatforms[bit]);
         }
-        if (!on.empty()) row(german_ ? "War auf" : "Played on", on);
+        if (!on.empty()) row(german_ ? "Gespielt auf" : "Played on", on);
       }
       if (s.last_played) {
         std::snprintf(text, sizeof(text), "%02u.%02u.%04u", unsigned(s.last_played->day), unsigned(s.last_played->month),
@@ -1872,7 +1873,7 @@ void FiguresScreen::Draw(float width, float height) {
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   if (n && versions_of_.empty() && VersionsOf(*shown[selected_], every) > 1) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Varianten" : "Versions");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Versionen" : "Versions");
   } else if (n && shown[selected_]->stats && KindOf(*shown[selected_]) != kKindTraps && shown[selected_]->category != "Items") {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), "Upgrades");
   }
@@ -1959,7 +1960,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         if (s.gold) entries.push_back({f, double(s.gold), text, {}});
         break;
       case 2:
-        std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u XP" : "Level %u, %u XP",
+        std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : "Level %u, %u XP",
                       unsigned(s.level), unsigned(s.xp));
         if (s.xp) entries.push_back({f, double(s.xp), text, {}});
         break;
@@ -1991,7 +1992,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         if (int(f->element) == e && f->stats->xp && (!best || f->stats->xp > best->stats->xp)) best = f;
       }
       if (!best) continue;
-      std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u XP" : "Level %u, %u XP",
+      std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : "Level %u, %u XP",
                     unsigned(best->stats->level), unsigned(best->stats->xp));
       const sp::Element el = sp::Element(e);
       entries.push_back({best, double(100 - e), text,
@@ -2035,7 +2036,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         case 0: std::snprintf(text, sizeof(text), "%s", PlayTime(s.play_seconds, german_).c_str()); break;
         case 1:
         case 6:
-          std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u XP" : "Level %u, %u XP",
+          std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : "Level %u, %u XP",
                         unsigned(s.level), unsigned(s.xp));
           break;
         case 2: std::snprintf(text, sizeof(text), "%u Gold", unsigned(s.gold)); break;
@@ -2289,7 +2290,7 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
   Text(dl, bold_, 26 * u, {x, a.y + 20 * u}, kGold,
        Fit(bold_, 26 * u, (german_ ? "Hab ich: ganze Gruppen, " : "I own it: whole groups, ") + where, w));
   Text(dl, regular_, 17 * u, {x, a.y + 56 * u}, kDim,
-       german_ ? "F\xC3\xBCr deine Sammlung im Launcher. Figuren-Dateien entstehen dabei nicht."
+       german_ ? "F\xC3\xBCr deine Sammlung im Launcher. Figurendateien entstehen dabei nicht."
                : "For your collection in the launcher. It makes no figure files.",
        w);
   const float cw = (w - (cols > 1 ? 20 * u : 0)) / float(cols), top = a.y + 96 * u;

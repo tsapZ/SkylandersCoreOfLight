@@ -505,9 +505,9 @@ void SettingsScreen::Draw(float width, float height) {
     const int state = loader_ ? loader_->state() : -1;
     const char* text = state == 0 ? (german_ ? "Die Einstellungen des Spiels werden gelesen ..."
                                              : "Reading the game's settings ...")
-                                  : (german_ ? "Das Spiel hat seine Einstellungen nicht genannt (\xC3\xA4ltere Version? "
-                                               "Neu bauen hilft)."
-                                             : "The game didn't report its settings (an older build? Rebuilding it helps).");
+                                  : (german_ ? "Das Spiel hat seine Einstellungen nicht genannt (alte Version? Ein "
+                                               "Update hilft)."
+                                             : "The game didn't report its settings (an older version? An update helps).");
     Text(dl, regular_, 24 * u, {left, top + 20 * u}, kDim, text, width - 2 * left);
     const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
     hint_bar_.End(Hint(dl, bold_, hint_bar_.Size(), foot, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back"));

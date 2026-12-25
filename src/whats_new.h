@@ -17,7 +17,7 @@ inline constexpr WhatsNewLine kWhatsNew[] = {
     {"Each game's pages use the font from that game. You can choose another one on the page Core of Light.",
      "Die Seiten jedes Spiels haben die Schrift aus dem Spiel. Auf der Seite Core of Light kannst du eine andere wählen."},
     {"Your own Imaginators show their battle class with its symbol, and their real level and hat.",
-     "Eigene Imaginators zeigen ihre Kampfklasse mit Symbol, dazu ihr echtes Level und den richtigen Hut."},
+     "Eigene Imaginators zeigen ihre Kampfklasse mit Symbol, dazu ihre echte Stufe und den richtigen Hut."},
     {"Names in Japanese, Chinese, Korean or Thai are readable. Many messages are in clearer English.",
      "Namen auf Japanisch, Chinesisch, Koreanisch oder Thai sind lesbar."},
 };

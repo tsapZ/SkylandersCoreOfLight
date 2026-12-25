@@ -101,7 +101,7 @@ inline const char* CoopReasonText(CoopReason reason, bool failed, bool german) {
     case CoopReason::kNone:
       return "";
     case CoopReason::kSlow:
-      return text("Das dauert l\xC3\xA4nger als sonst. Lasst Core of Light auf beiden PCs offen: es wird weiter versucht.",
+      return text("Das dauert l\xC3\xA4nger als sonst. Lasst Core of Light auf beiden PCs offen: es probiert weiter.",
                   "This takes longer than usual. Keep Core of Light open on both PCs: it is still trying.");
     case CoopReason::kStrict:
       return failed ? text("Ein strenger Router l\xC3\xA4sst euch nicht zueinander. Aktualisiert Core of Light auf beiden PCs und "
@@ -109,7 +109,7 @@ inline const char* CoopReasonText(CoopReason reason, bool failed, bool german) {
                            "A strict router keeps you apart. Update Core of Light on both PCs and make new codes. If that "
                            "doesn't help, turn on UPnP in one of the routers.")
                     : text("Ein strenger Router macht das Verbinden schwerer. Lasst Core of Light auf beiden PCs offen: es "
-                           "wird weiter versucht.",
+                           "probiert weiter.",
                            "A strict router makes connecting harder. Keep Core of Light open on both PCs: it is still trying.");
     case CoopReason::kBothStrict:
       return failed ? text("Eure beiden Router lassen keine direkte Verbindung zu. Schaltet in einem davon UPnP ein (FRITZ!Box: "
@@ -119,7 +119,8 @@ inline const char* CoopReasonText(CoopReason reason, bool failed, bool german) {
                            "free VPN (Radmin VPN worked for one player). Then make new codes.")
                     : text("Eure beiden Router sind streng, da klappt es meistens nicht. Es wird noch versucht. Besser: "
                            "schaltet in einem Router UPnP ein und macht neue Codes.",
-                           "Both of your routers are strict, so this mostly doesn't work. It is still trying. Better: turn "
+                           "Both of your routers are strict, so this usually doesn't work. It is still trying. Better: "
+                           "turn "
                            "on UPnP in one router and make new codes.");
     case CoopReason::kOwnOffline:
       return text("Core of Light kommt von diesem PC aus nicht ins Internet. Pr\xC3\xBC" "f die Verbindung, schalte ein VPN oder "

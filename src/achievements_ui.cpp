@@ -175,7 +175,7 @@ void AchievementsScreen::Draw(float width, float height) {
     DrawGems(width, top, bottom, u);
   } else if (!list_.known) {
     Text(dl, regular_, 22 * u, {left, top + 20 * u}, kDim,
-         german_ ? "Noch keine Erfolgsliste: das Spiel legt seine Erfolge mit Bildern ab, wenn es einmal "
+         german_ ? "Noch keine Erfolgsliste: das Spiel legt seine Erfolge mit Bildern ab, sobald es "
                    "etwa eine halbe Minute lief."
                  : "No list yet: the game saves its achievements and their pictures once it has run for about "
                    "half a minute.",

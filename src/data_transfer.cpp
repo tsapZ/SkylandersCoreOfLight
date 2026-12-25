@@ -277,7 +277,7 @@ void DataTransfer::StartExport(const std::vector<Found>& games, bool german) {
     if (ok) fs::rename(temp, file, ec);
     if (!ok || ec) {
       fs::remove(temp, ec);
-      summary = german ? "Der Export hat nicht geklappt (der Desktop ist nicht beschreibbar?)."
+      summary = german ? "Der Export hat nicht geklappt (Desktop nicht beschreibbar?)."
                        : "The export didn't work (can't write to the desktop?).";
       HubWarn("data export: failed");
     } else {
@@ -370,7 +370,7 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
         summary = std::string(german ? info.name_de : info.name_en) +
                   (german ? " hat noch keine Spielst\xC3\xA4nde." : " has no saves yet.");
       } else {
-        summary = german ? "Der Export hat nicht geklappt (der Desktop ist nicht beschreibbar?)."
+        summary = german ? "Der Export hat nicht geklappt (Desktop nicht beschreibbar?)."
                          : "The export didn't work (can't write to the desktop?).";
         HubWarn("data export of one game: failed");
       }
@@ -477,7 +477,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     if (name.empty() || name.back() == '/') continue;  // a folder entry (a ZIP packed again elsewhere)
     if (method != 0 || size != usize) {
       // Packed again with compression (by Windows or another tool): this launcher only reads its own.
-      error = german ? "Die Datei wurde neu gepackt; nimm bitte die Datei, wie der Export sie gemacht hat."
+      error = german ? "Die Datei wurde neu gepackt; nimm bitte die Originaldatei vom Export."
                      : "The file was packed again; please use the original one from the export.";
       return false;
     }
@@ -634,7 +634,7 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
       auto no_backup = [&] {
         stop("a backup failed (" + LastSaveError() + ")",
              "Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.",
-             "Nichts importiert: Deine Spielst\xC3\xA4nde lie\xC3\x9F" "en sich nicht erst sichern. L\xC3\xA4uft das "
+             "Nichts importiert: Deine Spielst\xC3\xA4nde lie\xC3\x9F" "en sich vorher nicht sichern. L\xC3\xA4uft das "
              "Spiel? Schlie\xC3\x9F" "e es und versuch es noch einmal.");
       };
       if (!PutBackUnfinishedSaves(profile, one_game_exe)) {
@@ -817,7 +817,7 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
       summary = line;
       if (backed_up) {
         std::snprintf(line, sizeof(line),
-                      german ? " Deine bisherigen sind in den Kopien (%zu, RT auf der Karte)."
+                      german ? " Deine bisherigen sind gesichert (%zu, RT auf der Karte)."
                              : " Yours are in the backups (%zu, RT on its card).",
                       backed_up);
         summary += line;
@@ -848,13 +848,13 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
       summary += line;
     }
     if (!kept.empty()) {
-      summary += german ? " Behalten (deins ist anders): " : " Kept (yours differ): ";
+      summary += german ? " Behalten (bei dir anders): " : " Kept (yours differ): ";
       for (size_t i = 0; i < kept.size() && i < 3; ++i) summary += (i ? ", " : "") + kept[i];
       if (kept.size() > 3) summary += ", ...";
       summary += ".";
     }
     if (waiting) {
-      summary += german ? " Einstellungen nicht eingerichteter Spiele warten, bis sie eingerichtet sind: dann noch einmal importieren."
+      summary += german ? " Ein paar Spiele sind noch nicht eingerichtet: danach f\xC3\xBCr ihre Einstellungen noch einmal importieren."
                         : " Some games aren't set up yet: set them up, then import again for their settings.";
     }
     if (!broken.empty()) {

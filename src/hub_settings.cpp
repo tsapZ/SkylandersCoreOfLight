@@ -219,10 +219,10 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     font.cvar = "font";
     font.en = "Font";
     font.de = "Schrift";
-    font.help_en = "Names and buttons in the lettering of your games, read from their discs. Automatic takes the game you "
+    font.help_en = "Names and buttons in the font of your games, read from their discs. Automatic takes the game you "
                    "played last, for the start screen and the pages of all games. A game's own pages always have its own "
-                   "lettering, except with Plain.";
-    font.help_de = "Namen und Kn\xC3\xB6" "pfe in der Schrift deiner Spiele, von ihrer Disc gelesen. Automatisch nimmt das "
+                   "font, except with Plain.";
+    font.help_de = "Namen und Kn\xC3\xB6" "pfe in der Schrift deiner Spiele, von den Discs gelesen. Automatisch nimmt das "
                    "zuletzt gespielte Spiel, f\xC3\xBCr die Startseite und die Seiten f\xC3\xBCr alle Spiele. Die Seiten "
                    "eines Spiels haben immer seine eigene Schrift, au\xC3\x9F" "er bei Schlicht.";
     font.type = "string";
@@ -270,7 +270,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
       "auto_backup", "Back up saves", "Spielst\xC3\xA4nde sichern",
       "When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that "
       "changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.",
-      "Beim Start und Ende eines Spiels und alle 60 Minuten w\xC3\xA4hrend es l\xC3\xA4uft eine Kopie jedes "
+      "Beim Start und Ende eines Spiels und alle 60 Minuten, w\xC3\xA4hrend es l\xC3\xA4uft, eine Kopie jedes "
       "Spielstands, der sich ge\xC3\xA4ndert hat (je etwa 100 KB; die neuesten 10 bleiben). RT auf einer "
       "Karte zeigt sie und holt einen zur\xC3\xBC" "ck.",
       settings.auto_backup));
@@ -287,7 +287,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                    "where it is.";
   folder.help_de = "Wo deine Spiele liegen und wohin neue kommen. Core of Light findet die Spiele in diesem Ordner und "
                    "seinen Unterordnern, mit ihrer Disc, auch von einem anderen PC dorthin kopierte (ein anderes "
-                   "Laufwerk, ein Netzlaufwerk, ein Linux-Ordner, wenn er mit Proton l\xC3\xA4uft). Ein woanders "
+                   "Laufwerk, ein Netzlaufwerk, ein Linux-Ordner, wenn es mit Proton l\xC3\xA4uft). Ein woanders "
                    "installiertes Spiel bleibt, wo es ist.";
   folder.type = "action";
   {
@@ -349,10 +349,10 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   export_data.help_en = "For a new PC: your figures, saves (with their backups), achievements, profiles, the "
                         "launcher's settings and each game's settings in one file on the desktop. Not in it: the "
                         "games (set them up from your discs again), the pictures (the games make them again) and HD packs.";
-  export_data.help_de = "F\xC3\xBCr einen neuen PC: deine Figuren, Spielst\xC3\xA4nde (mit ihren Kopien), Erfolge, "
+  export_data.help_de = "F\xC3\xBCr einen neuen PC: deine Figuren, Spielst\xC3\xA4nde (mit Sicherungen), Erfolge, "
                         "Profile, die Einstellungen von Core of Light und jedes Spiels in einer Datei auf dem Desktop. Nicht "
-                        "drin: die Spiele (richte sie wieder von deinen Discs ein) und die Bilder und HD-Pakete "
-                        "(die kommen wieder).";
+                        "drin: die Spiele (richte sie wieder von deinen Discs ein), die Bilder (machen die Spiele neu) "
+                        "und HD-Pakete.";
   export_data.type = "action";
   export_data.options = {{"", "Save to desktop", "Auf den Desktop"}};
   data_page.settings.push_back(std::move(export_data));
@@ -466,8 +466,8 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     row.help_en = "The key for this controller button, in all your games (F4 > Keyboard in a game changes it "
                   "for that game only).\n\nPress A (or click), then the key you want. Esc keeps "
                   "the old one, Delete puts the default back. Saving writes it into every game.";
-    row.help_de = "Die Taste, die diese Controller-Taste spielt, in allen deinen Spielen (F4 > Tastatur im Spiel "
-                  "ist dieselbe Einstellung, f\xC3\xBCr eigene Tasten eines Spiels).\n\nA (oder ein Klick), dann "
+    row.help_de = "Die Taste f\xC3\xBCr diese Controller-Taste, in allen deinen Spielen (F4 > Tastatur im Spiel "
+                  "\xC3\xA4ndert sie nur f\xC3\xBCr dieses Spiel).\n\nA (oder ein Klick), dann "
                   "die gew\xC3\xBCnschte Taste. Esc l\xC3\xA4sst die alte, Entf holt die Standardtaste. Speichern "
                   "tr\xC3\xA4gt sie in jedes Spiel ein.";
     row.type = "key";
@@ -563,10 +563,10 @@ GameSettingsPage OneGameRows(const std::string& key) {
                    " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle dein eigenes Wii-U-Spiel, "
                    "Cemus .wua, wie sie ist, oder den entpackten Ordner, und SkyP4tchers Konverter bringt sie in dein "
                    "Xbox-360-Spiel (das "
-                   "Portalmen\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
+                   "Portal-Men\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
                    "); die "
-                   "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und ein "
-                   "erneuter Druck hier legt sie zur\xC3\xBC" "ck.";
+                   "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und noch "
+                   "einmal dr\xC3\xBC" "cken holt sie zur\xC3\xBC" "ck.";
     wiiu.type = "action";
     wiiu.options = {{"", "Add", "Hinzuf\xC3\xBCgen"}};
     page.settings.push_back(std::move(wiiu));

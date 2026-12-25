@@ -225,7 +225,7 @@ void ProfilesScreen::StartPictureChoice() {
     if (!tab.pictures.empty()) picture_tabs_.push_back(std::move(tab));
   }
   if (picture_tabs_.empty()) {
-    Message(german_ ? "Noch keine Bilder: jedes Spiel legt die Bilder seiner Figuren ab, wenn es einmal "
+    Message(german_ ? "Noch keine Bilder: jedes Spiel legt die Bilder seiner Figuren ab, sobald es "
                       "ein paar Minuten lief."
                     : "No pictures yet: each game saves its figures' pictures once it has run for a few minutes.", NoticeKind::kInfo);
     return;
@@ -389,7 +389,7 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
     dl->AddLine({c.x, c.y - 30 * s}, {c.x, c.y + 30 * s}, kDim, 6 * s);
     Centered(dl, bold_, 28 * s, x, w, y + 240 * s, kWhite, german_ ? "Neues Profil" : "New profile");
     Text(dl, regular_, 19 * s, {x + 20 * s, y + 290 * s}, kDim,
-         german_ ? "Eigene Spielst\xC3\xA4nde und Figuren, deine bisherigen bleiben, wie sie sind."
+         german_ ? "Eigene Spielst\xC3\xA4nde und Figuren; deine bisherigen bleiben, wie sie sind."
                  : "Its own saves and figures; your current ones stay as they are.",
          w - 40 * s);
     return;
@@ -399,7 +399,7 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
   DrawProfilePicture(dl, p, {x + w * 0.5f, y + 120 * s}, 70 * s);
   Centered(dl, bold_, 30 * s, x, w, y + 206 * s, kWhite, Fit(bold_, 30 * s, p.name, w - 30 * s));
   if (IsMainProfile(p)) {
-    const std::string about = german_ ? "Deine Daten wie die Spiele sie kennen" : "Your data as the games keep it";
+    const std::string about = german_ ? "Deine Daten, wie die Spiele sie kennen" : "Your data as the games keep it";
     const float size = std::min(17 * s, 17 * s * (w - 40 * s) / std::max(1.0f, TextWidth(regular_, 17 * s, about)));
     Centered(dl, regular_, size, x, w, y + 244 * s, kDim, about);
   }

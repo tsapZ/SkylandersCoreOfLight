@@ -81,8 +81,8 @@ ElementLook LookOf(sp::Element element) {
     case sp::Element::kEarth: return {"Erde", "Earth", Rgba(222, 164, 104), Rgba(104, 56, 22)};
     case sp::Element::kWater: return {"Wasser", "Water", Rgba(120, 194, 255), Rgba(19, 74, 138)};
     case sp::Element::kFire: return {"Feuer", "Fire", Rgba(255, 126, 70), Rgba(150, 30, 14)};
-    case sp::Element::kTech: return {"Technik", "Tech", Rgba(255, 182, 52), Rgba(160, 82, 6)};
-    case sp::Element::kUndead: return {"Untot", "Undead", Rgba(196, 200, 226), Rgba(64, 60, 92)};
+    case sp::Element::kTech: return {"Technologie", "Tech", Rgba(255, 182, 52), Rgba(160, 82, 6)};
+    case sp::Element::kUndead: return {"Gespenster", "Undead", Rgba(196, 200, 226), Rgba(64, 60, 92)};
     case sp::Element::kLife: return {"Leben", "Life", Rgba(128, 226, 92), Rgba(30, 104, 34)};
     case sp::Element::kAir: return {"Luft", "Air", Rgba(140, 222, 255), Rgba(28, 104, 160)};
     case sp::Element::kLight: return {"Licht", "Light", Rgba(255, 240, 170), Rgba(140, 116, 36)};
