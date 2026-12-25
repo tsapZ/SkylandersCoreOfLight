@@ -238,6 +238,9 @@ void GameModesScreen::Set(const std::string& name, const std::string& value) {
   // Every setting, so all six games play by the same rules and not by their own settings files; what a newer version
   // wrote stays.
   for (const auto& [setting, now] : values_) text = logic::SetModeLine(text, setting, now);
+  // Whoever has a Challenge from here chose it: the games don't tell him that a limit from before made it one
+  // (portal/run_logic.h kChallengeTold).
+  if (KindOf(values_) == RunKind::kChallenge) text = logic::SetModeLine(text, "challenge_told", "true");
   if ((!before && std::filesystem::exists(path, ec)) || !ReplaceFileText(path, text)) {
     error_ = german_ ? "Der Spielmodus konnte nicht gespeichert werden." : "The game mode couldn't be saved.";
     HubWarn("game mode: could not write game_mode.txt");
