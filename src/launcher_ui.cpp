@@ -741,8 +741,8 @@ bool LauncherUi::DiscReady(size_t index) {
       if (!import_.running()) browser_.Open();
       return false;
     case DiscState::kOther:
-      say("Diese Disc-Version unterst\xC3\xBCtzt das Spiel nicht (X: eine andere Disc einlesen)",
-          "The game doesn't support this disc version (X: set up another disc)");
+      say(("Diese Disc-Version unterst\xC3\xBCtzt das Spiel nicht (" + ButtonText("X", true, "D") + ": eine andere Disc einlesen)").c_str(),
+          ("The game doesn't support this disc version (" + ButtonText("X", false, "D") + ": set up another disc)").c_str());
       return false;
     default:
       say("Die Disc wird noch gepr\xC3\xBC" "ft", "The disc is still being checked");
@@ -2138,10 +2138,11 @@ bool LauncherUi::DrawStarting(float width, float height) {
                starting_game_ < background_art_.size() ? background_art_[starting_game_] : std::filesystem::path());
   const Game& game = AllGames()[std::min(starting_game_, AllGames().size() - 1)];
   const std::string title = german_ ? std::string(game.name_de) + " startet ..." : std::string(game.name_en) + " is starting ...";
-  Text(dl, bold_, 44 * u, {(width - TextWidth(bold_, 44 * u, title.c_str())) * 0.5f, height * 0.42f}, kGold,
+  // In the upper part: the games' backgrounds have their logo in the lower right half.
+  Text(dl, bold_, 44 * u, {(width - TextWidth(bold_, 44 * u, title.c_str())) * 0.5f, height * 0.28f}, kGold,
        title.c_str());
   // A ring of dots turning, so it doesn't look stuck.
-  const ImVec2 c{width * 0.5f, height * 0.42f + 110 * u};
+  const ImVec2 c{width * 0.5f, height * 0.28f + 110 * u};
   const double t = ImGui::GetTime() - starting_since_;
   for (int i = 0; i < 12; ++i) {
     const float a = float(i) / 12.0f * 6.2832f;
@@ -3169,8 +3170,8 @@ void LauncherUi::OpenCoop() {
 void LauncherUi::HostGame(size_t game) {
   coop_host_pick_ = false;
   if (game >= found_.size() || found_[game].exe.empty()) {
-    ShowToast(german_ ? "Dieses Spiel ist noch nicht eingerichtet (X: Disc einlesen)."
-                      : "This game isn't set up yet (X: add a disc).",
+    ShowToast(german_ ? "Dieses Spiel ist noch nicht eingerichtet (" + ButtonText("X", true, "D") + ": Disc einlesen)."
+                      : "This game isn't set up yet (" + ButtonText("X", false, "D") + ": add a disc).",
               5.0);
     return;
   }

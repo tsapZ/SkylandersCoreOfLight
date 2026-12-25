@@ -162,6 +162,17 @@ void LeftStripe(ImDrawList* dl, ImVec2 a, ImVec2 b, float w, float r, ImU32 col)
   dl->PathFillConvex(col);
 }
 
+// A day as the reader writes it, the same two ways as achievements.h FileTimeDate.
+std::string DayText(unsigned day, unsigned month, unsigned year, bool german) {
+  char text[32];
+  if (german) {
+    std::snprintf(text, sizeof(text), "%02u.%02u.%04u", day, month, year);
+  } else {
+    std::snprintf(text, sizeof(text), "%04u-%02u-%02u", year, month, day);
+  }
+  return text;
+}
+
 // A hint: the controller button or the keyboard key (hints.h), and what it does.
 float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* button, ImU32 col,
            const char* label, const char* key = nullptr) {
@@ -1592,8 +1603,8 @@ void FiguresScreen::Draw(float width, float height) {
   if (!n) {
     Text(dl, regular_, 22 * u, {left, grid_top + 10 * u}, kDim,
          tab_ == kTabFavourites && !all_
-             ? (german_ ? "Von deinen Favoriten ist keine Figur da (X: alle Skylander)."
-                        : "None of your favourites is among your figures (X: every Skylander).")
+             ? (german_ ? "Von deinen Favoriten ist keine Figur da (" + ButtonText("X", true, "A") + ": alle Skylander)."
+                        : "None of your favourites is among your figures (" + ButtonText("X", false, "A") + ": every Skylander).")
          : all_ ? (german_ ? "Keine Skylander." : "No Skylanders.")
               : (german_ ? "Hier sind noch keine Figuren (Ordner Dokumente\\Skylanders\\Figures)."
                          : "No figures here yet (folder Documents\\Skylanders\\Figures)."),
@@ -1928,8 +1939,8 @@ void FiguresScreen::Draw(float width, float height) {
         if (!on.empty()) row(german_ ? "Gespielt auf" : "Played on", on);
       }
       if (s.last_played) {
-        std::snprintf(text, sizeof(text), "%02u.%02u.%04u", unsigned(s.last_played->day), unsigned(s.last_played->month),
-                      unsigned(s.last_played->year));
+        const std::string day = DayText(s.last_played->day, s.last_played->month, s.last_played->year, german_);
+        std::snprintf(text, sizeof(text), "%s", day.c_str());
         row(german_ ? "Zuletzt gespielt" : "Last played", text);
       }
       // Fitting them: closer together first, then without the hat's picture line, then the last
@@ -2107,8 +2118,8 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         break;
       case 5:
         if (s.last_played) {
-          std::snprintf(text, sizeof(text), "%02u.%02u.%04u", unsigned(s.last_played->day),
-                        unsigned(s.last_played->month), unsigned(s.last_played->year));
+          const std::string day = DayText(s.last_played->day, s.last_played->month, s.last_played->year, german_);
+          std::snprintf(text, sizeof(text), "%s", day.c_str());
           entries.push_back({f, double(s.last_played->year) * 10000 + s.last_played->month * 100 + s.last_played->day,
                              text, {}});
         }

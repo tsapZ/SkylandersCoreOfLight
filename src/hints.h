@@ -5,6 +5,7 @@
 // short cross-fade between the two (the owner's wish, 2026-10-23).
 
 #include <algorithm>
+#include <string>
 
 #include "imgui.h"
 
@@ -33,6 +34,10 @@ struct HintRowFit {
 void UpdateHintInput();
 // Whether the hints show the keyboard's keys now, not the controller's buttons (keys or the mouse were used last).
 bool KeyboardHintsShown();
+
+// A button named inside a sentence, as the hints show it now: the keyboard's key, "Square" on a PlayStation pad, Nintendo's
+// letter in that place. `key` as in HintGlyph, where the screen uses another key than usual.
+std::string ButtonText(const char* button, bool german, const char* key = nullptr);
 
 // The kind of controller that pressed a button last (#29): the hints draw its buttons, PlayStation's
 // symbols (cross, circle, ...) and L1 / R1, Nintendo's letters in their places and L / R / ZL / ZR.
