@@ -278,19 +278,24 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   auto json = Parser(text).Parse();
   std::shared_ptr<GameSettings> out = json ? FromJson(*json) : nullptr;
   if (!out) return OwnRowsOnly(key);
-  // A button of the launcher's own at the end of the graphics page: the game's shader cache emptied
+  // A button of the launcher's own at the end of the graphics page: the game's shader cache ("Graphics cache") emptied
   // (the owner's wish, 2026-10-24, after a colleague saw a tinted picture following a graphics
   // change). LauncherUi deletes it; the game builds it again on its next start.
   GameSetting reset;
   reset.cvar = "reset_shader_cache";
-  reset.en = "Shader cache";
-  reset.de = "Shader-Cache";
-  reset.help_en = "Deletes the shaders this game has kept from earlier starts. The next start builds them "
-                  "again (it stutters a little at first). Worth a try when the picture shows errors after "
-                  "an update or a change of the graphics settings.";
-  reset.help_de = "L\xC3\xB6scht die Shader, die das Spiel von fr\xC3\xBCheren Starts aufbewahrt. Der n\xC3\xA4" "chste "
-                  "Start baut sie neu (am Anfang ruckelt es kurz). Einen Versuch wert, wenn das Bild nach "
-                  "einem Update oder einer ge\xC3\xA4nderten Grafikeinstellung Fehler zeigt.";
+  reset.en = "Graphics cache";
+  reset.de = "Grafik-Cache";
+  reset.help_en = "Worth a try when the picture shows errors after an update or after you changed a graphics "
+                  "setting.\n"
+                  "\n"
+                  "The game keeps finished parts of its graphics from earlier starts. This deletes them, and the "
+                  "next start makes them again: it stutters a little at first. Your saves stay.";
+  reset.help_de = "Einen Versuch wert, wenn das Bild nach einem Update oder einer ge\xC3\xA4nderten "
+                  "Grafikeinstellung Fehler zeigt.\n"
+                  "\n"
+                  "Das Spiel hebt fertige Teile seiner Grafik von fr\xC3\xBCheren Starts auf. Das hier l\xC3\xB6scht "
+                  "sie, und der n\xC3\xA4" "chste Start baut sie neu: Am Anfang ruckelt es kurz. Deine "
+                  "Spielst\xC3\xA4nde bleiben.";
   reset.type = "action";
   reset.options = {{"", "Clear", "Leeren"}};
   auto page = std::find_if(out->pages.begin(), out->pages.end(),
@@ -300,13 +305,11 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   GameSetting check;
   check.cvar = "check_game_files";
   check.en = "Check game files";
-  check.de = "Disc-Dateien pr\xC3\xBC" "fen";
-  check.help_en = "Checks that the game's disc files are all there and whole (names and sizes, against the "
-                  "list the launcher kept when the disc was set up). If something is missing, it says what "
-                  "and offers to take the disc again.";
-  check.help_de = "Pr\xC3\xBC" "ft, ob die Dateien der Disc alle da und vollst\xC3\xA4ndig sind (Namen und "
-                  "Gr\xC3\xB6\xC3\x9F" "en, mit der Liste, die Core of Light beim Einrichten der Disc angelegt hat). "
-                  "Fehlt etwas, sagt er was, und bietet an, die Disc noch einmal einzulesen.";
+  check.de = "Spieldateien pr\xC3\xBC" "fen";
+  check.help_en = "Checks that all of the game's files from your disc are there and whole. If something is missing, "
+                  "you see what, and you can take the disc again.";
+  check.help_de = "Pr\xC3\xBC" "ft, ob alle Dateien des Spiels von deiner Disc da und vollst\xC3\xA4ndig sind. Fehlt "
+                  "etwas, siehst du, was, und kannst die Disc noch einmal einlesen.";
   check.type = "action";
   check.options = {{"", "Check", "Pr\xC3\xBC" "fen"}};
   if (!out->pages.empty()) out->pages.front().settings.push_back(std::move(check));

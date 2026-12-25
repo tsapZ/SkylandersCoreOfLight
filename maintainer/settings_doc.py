@@ -56,9 +56,9 @@ itself. "Next start" means the change shows after you start the game again.
 | **Normal gaming PC** | *Preset* **Quality**, that's how it starts (on a weak graphics card the setup picks *Performance*). |
 | **Strong, with a 4K screen** | *Preset* **Best**. It draws nine times the pixels of the console, so it needs a strong graphics card. |
 
-Turn on *Frame rate display* to see what your PC manages, then go one step up or down.
+Turn on *Show FPS* to see what your PC manages, then go one step up or down.
 
-If the picture looks broken, try *Graphics interface* first, and please [tell me](https://github.com/tsapZ/{repo}/issues)
+If the picture looks broken, try *DirectX or Vulkan* first, and please [tell me](https://github.com/tsapZ/{repo}/issues)
 which card you have.
 """
 OUTRO = """
