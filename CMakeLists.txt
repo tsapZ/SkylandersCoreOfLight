@@ -113,6 +113,8 @@ set(COREOFLIGHT_SOURCES
   src/updates.cpp
   src/version_order.cpp
   src/nxe_art.cpp
+  src/stfs.cpp
+  src/title_update_import.cpp
   src/profiles.cpp
   src/profiles_ui.cpp
   src/name_entry.cpp
@@ -410,6 +412,18 @@ if(BUILD_TESTING)
     target_link_libraries(coreoflight_wua_unpack_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
   endif()
   add_test(NAME wua_unpack COMMAND coreoflight_wua_unpack_test)
+  # The packed title updates (stfs.cpp, title_update_import.cpp): packages the test makes itself.
+  add_executable(coreoflight_title_update_test tests/title_update_import_test.cpp src/title_update_import.cpp src/stfs.cpp
+                 src/xiso.cpp ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp)
+  target_include_directories(coreoflight_title_update_test PRIVATE src ${PORTAL_DIR}/src)
+  target_compile_features(coreoflight_title_update_test PRIVATE cxx_std_20)
+  target_compile_definitions(coreoflight_title_update_test PRIVATE COREOFLIGHT_LINUX_ARCH="${COREOFLIGHT_LINUX_ARCH}")
+  if(WIN32)
+    target_link_libraries(coreoflight_title_update_test PRIVATE bcrypt)
+  else()
+    target_link_libraries(coreoflight_title_update_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
+  endif()
+  add_test(NAME title_update COMMAND coreoflight_title_update_test)
   # The game language a new game setup gets from the launcher (setup_language.h, #239).
   add_executable(coreoflight_setup_language_test tests/setup_language_test.cpp)
   target_include_directories(coreoflight_setup_language_test PRIVATE src)

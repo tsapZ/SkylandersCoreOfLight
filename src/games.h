@@ -99,6 +99,8 @@ class DiscResult {
   std::shared_ptr<std::atomic<DiscState>> state_ = std::make_shared<std::atomic<DiscState>>(DiscState::kUnknown);
 };
 
+struct Profile;  // profiles.h
+
 struct Found {
   std::filesystem::path exe;      // empty: not found
   std::filesystem::path rom;      // the folder with default.xex the game uses
@@ -129,6 +131,7 @@ bool StartGame(const Found& game, std::string& error, void** process, const std:
 
 // Whether a copy of the game runs on the active profile's data; unlike TakeRunningGame it changes nothing.
 bool GameRuns(const Found& game);
+bool GameRuns(const Found& game, const Profile& profile);  // on this one's
 
 // A copy of the game that runs already on the active profile's data (the games keep one copy per data folder,
 // skylanders-portal one_copy.h): its process, as StartGame gives one, with its window brought to the front; nullptr
