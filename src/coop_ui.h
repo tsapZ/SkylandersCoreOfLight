@@ -183,7 +183,7 @@ class CoopScreen {
   };
   // Two framed cards with a portal each, `chosen` with the pad, the keys or the mouse, a note below: true when one was taken.
   bool DrawTwoCards(float width, float top, float bottom, float u, const TwoCards (&cards)[2], int& chosen,
-                    const char* note);
+                    const char* note, const char* lead = nullptr);
   void StopAddon();
   // A slot is free again; an add-on still running in it is asked to end and does so on its own (SayGoodbye).
   void LetGo(int slot);
@@ -200,6 +200,7 @@ class CoopScreen {
   int choice_ = 0;  // on kChoose: 0 host, 1 join
   bool has_game_ = false;   // a game to host was picked (Host); Play together starts without one
   bool host_pick_ = false;  // "Host" chosen without a game: the start screen picks it (TakeHostPick)
+  bool figures_there_ = false;  // the guest has figures of their own (asked when the page opens)
   int save_choice_ = 0;     // on kSave: 0 save the figures' progress, 1 just try
   // "Just try" on the save screen: the add-on's --no-figure-save, the game's writes stay out of the files
   // (saving is the default, the owner's choice 2026-12-08).

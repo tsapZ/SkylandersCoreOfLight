@@ -496,10 +496,14 @@ void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, b
       {"Nur ausprobieren", "Just try it out", "Deine Figuren bleiben, wie sie sind.", "Your figures stay as they are."},
   };
   if (DrawTwoCards(width, top, bottom, u, kChoices, save_choice_,
-                   german_ ? "Deine Figur w\xC3\xA4hlst du im Spiel: \xC3\x96" "ffne mit deinem Controller das Portal-Men\xC3\xBC, "
-                             "dort sind auch deine eigenen Figuren. Die Story speichert das Spiel deines Freundes."
-                           : "You pick your figure in the game: open the portal menu with your controller; your own figures are "
-                             "there too. Your friend's game saves the story.")) {
+                   german_ ? "Im Spiel \xC3\xB6" "ffnest du mit deinem Controller das Portal-Men\xC3\xBC und w\xC3\xA4hlst einen aus. "
+                             "Die Story speichert das Spiel deines Freundes."
+                           : "In the game, open the portal menu with your controller and pick one. Your friend's game saves the story.",
+                   // Players missed it as the second half of a small line and thought they need real toys (a video, 2026-12-25).
+                   figures_there_ ? (german_ ? "Deine eigenen Skylander kommen mit, ganz ohne Portal und echte Figuren."
+                                             : "Your own Skylanders come along, no portal or real toys needed.")
+                                  : (german_ ? "Du hast hier noch keine Skylander: Nimm im Spiel einfach einen von deinem Freund."
+                                             : "You have no Skylanders here yet: just take one of your friend's in the game."))) {
     figure_no_save_ = save_choice_ == 1;
     StartAddon(false);
   }
@@ -535,10 +539,10 @@ void CoopScreen::DrawWayChoice(float width, float top, float bottom, float u, bo
 }
 
 bool CoopScreen::DrawTwoCards(float width, float top, float bottom, float u, const TwoCards (&cards)[2], int& chosen_card,
-                              const char* note) {
+                              const char* note, const char* lead) {
   const ImGuiIO& io = ImGui::GetIO();
   ImDrawList* dl = ImGui::GetWindowDrawList();
-  const float avail_w = width - 80 * u, gap = 32 * u, note_h = 80 * u;
+  const float avail_w = width - 80 * u, gap = 32 * u, note_h = (lead ? 118 : 80) * u;
   const float avail_h = bottom - top - note_h;
   const bool side = avail_w >= 860 * u;
   const float card_w = side ? std::min((avail_w - gap) * 0.5f, 520 * u) : std::min(avail_w, 720 * u);
@@ -575,7 +579,12 @@ bool CoopScreen::DrawTwoCards(float width, float top, float bottom, float u, con
     Text(dl, regular_, 18 * u, {tx, a.y + card_h * 0.5f - 8 * u}, kDim, german_ ? cards[i].text_de : cards[i].text_en,
          tw);
   }
-  Text(dl, regular_, 18 * u, {x0, cards_bottom + 26 * u}, kDim, note, width - 2 * x0);
+  float note_y = cards_bottom + 26 * u;
+  if (lead) {
+    Text(dl, bold_, 24 * u, {x0, note_y}, kWhite, lead, width - 2 * x0);
+    note_y += 38 * u;
+  }
+  Text(dl, regular_, 18 * u, {x0, note_y}, kDim, note, width - 2 * x0);
   return go;
 }
 
@@ -1089,6 +1098,7 @@ void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool 
   }
   if (go && choice_ == 1) {
     save_choice_ = 0;
+    figures_there_ = CountFigures() > 0;
     mode_ = Mode::kSave;
   }
   if (back) open_ = false;
