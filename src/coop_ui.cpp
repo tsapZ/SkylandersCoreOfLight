@@ -584,7 +584,7 @@ bool CoopScreen::DrawTwoCards(float width, float top, float bottom, float u, con
     Text(dl, bold_, 24 * u, {x0, note_y}, kWhite, lead, width - 2 * x0);
     note_y += 38 * u;
   }
-  Text(dl, regular_, 18 * u, {x0, note_y}, kDim, note, width - 2 * x0);
+  Text(dl, regular_, 18 * u, {x0, note_y}, kWhite, note, width - 2 * x0);  // on the bright sky, dimmed it was hard to read
   return go;
 }
 
