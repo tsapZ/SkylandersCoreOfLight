@@ -618,7 +618,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     if (!RemoveWuaScratch()) {
       return Finish(*s, german ? "Ein alter Zwischenordner l\xC3\xA4sst sich nicht l\xC3\xB6schen (" +
                                      PathUtf8(WuaScratch()) + ")."
-                               : "An old scratch folder can't be removed (" + PathUtf8(WuaScratch()) + ").");
+                               : "An old temporary folder can't be removed (" + PathUtf8(WuaScratch()) + ").");
     }
     const fs::path scratch = IsWuaFile(wiiu) ? WuaScratchFor(wiiu) : WuaScratch();
     auto end = [&](std::string summary) {
