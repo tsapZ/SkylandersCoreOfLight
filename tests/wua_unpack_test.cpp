@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "error_text.h"
 #include "zarchive/zarchivewriter.h"
 
 namespace fs = std::filesystem;
@@ -77,10 +78,10 @@ int main() {
                {"0005000c10aabb00_v0/content/archives/Dlc.pak", "dlc"}});
   std::atomic<float> progress{0.0f};
   std::atomic<uint64_t> bytes{0};
-  std::string error;
+  coreoflight::ErrorText error;
   const fs::path out = dir / "out";
   CHECK(coreoflight::UnpackWuaArchives(full, out, {"Bowser.pak", "APA4.pak"}, &progress, &bytes, error));
-  if (!error.empty()) std::fprintf(stderr, "error: %s\n", error.c_str());
+  if (!error.log.empty()) std::fprintf(stderr, "error: %s\n", error.log.c_str());
   const fs::path archives = out / "content" / "archives";
   // The newest update's content under the game's spelling of the name (the update has it as bowser.PAK).
   CHECK(Read(archives / "Bowser.pak") == "update v32");
@@ -96,19 +97,19 @@ int main() {
 
   // Another marker picks the other game; one no game has stops before anything is written.
   const fs::path out2 = dir / "out2";
-  error.clear();
+  error = {};
   CHECK(coreoflight::UnpackWuaArchives(full, out2, {"Other.pak"}, nullptr, nullptr, error));
   CHECK(Read(out2 / "content" / "archives" / "Other.pak") == "another game");
-  error.clear();
+  error = {};
   CHECK(!coreoflight::UnpackWuaArchives(full, dir / "out3", {"Bowser.pak", "APL1.pak"}, nullptr, nullptr, error));
-  CHECK(error.find("APL1.pak") != std::string::npos);
+  CHECK(error.log.find("APL1.pak") != std::string::npos);
   CHECK(!fs::exists(dir / "out3"));
 
   // A game whose title folder has no title id (0000000000000000_v0, as a player's .wua of the US SuperChargers, #187).
   const fs::path zero_id = dir / "zero.wua";
   Write(zero_id, {{"0000000000000000_v0/content/archives/Bowser.pak", "us bowser"},
                   {"0000000000000000_v0/content/archives/DonkeyKong.pak", "us dk"}});
-  error.clear();
+  error = {};
   CHECK(coreoflight::UnpackWuaArchives(zero_id, dir / "out9", {"Bowser.pak"}, nullptr, nullptr, error));
   CHECK(Read(dir / "out9" / "content" / "archives" / "Bowser.pak") == "us bowser");
   CHECK(Read(dir / "out9" / "content" / "archives" / "DonkeyKong.pak") == "us dk");
@@ -127,58 +128,62 @@ int main() {
       file.write("XXXXXXXX", 8);
     }
     const fs::path to = dir / ("out_broken_" + name);
-    error.clear();
+    error = {};
     std::atomic<float> done{0.0f};
     CHECK(coreoflight::UnpackWuaArchives(broken, to, {"Bowser.pak"}, &done, nullptr, error) == unpacks);
     if (unpacks) {
-      CHECK(error.empty());
+      CHECK(error.log.empty() && error.de.empty());
       CHECK(done.load() == 1.0f);
       CHECK(!fs::exists(to / "content" / "archives" / name));
       CHECK(Read(to / "content" / "archives" / "Bowser.pak") == "bowser");
       CHECK(Read(to / "content" / "archives" / "Good.bk2") == "a good movie");
     } else {
-      CHECK(error.find("damaged at " + name) != std::string::npos);
+      CHECK(error.log.find("damaged at " + name) != std::string::npos);
     }
   }
 
   // Only an update: no game.
   const fs::path update_only = dir / "update.wua";
   Write(update_only, {{"0005000e10aabb00_v32/content/archives/Bowser.pak", "update"}});
-  error.clear();
+  error = {};
   CHECK(!coreoflight::UnpackWuaArchives(update_only, dir / "out4", {"Bowser.pak"}, nullptr, nullptr, error));
-  CHECK(error.find("Bowser.pak") != std::string::npos);
+  CHECK(error.log.find("Bowser.pak") != std::string::npos);
   // The message says what the archive holds and where the marker is (#187).
-  CHECK(error.find("0005000e10aabb00_v32 (update)") != std::string::npos);
-  CHECK(error.find("is at 0005000e10aabb00_v32/content/archives/Bowser.pak") != std::string::npos);
+  CHECK(error.log.find("0005000e10aabb00_v32 (update)") != std::string::npos);
+  // The player reads what is missing, not how the archive looks inside.
+  CHECK(error.en.find("(Bowser.pak is missing)") != std::string::npos);
+  CHECK(error.de.find("(Bowser.pak fehlt)") != std::string::npos);
+  CHECK(error.de.find("0005000e") == std::string::npos);
+  CHECK(error.log.find("is at 0005000e10aabb00_v32/content/archives/Bowser.pak") != std::string::npos);
   // A game whose marker sits deeper than content/archives: named with its place, nothing unpacked.
   const fs::path deeper = dir / "deeper.wua";
   Write(deeper, {{"0005000010aabb00_v0/content/archives/en/BOWSER.PAK", "b"},
                  {"0005000c10aabb00_v0/content/archives/Dlc.pak", "dlc"}});
-  error.clear();
+  error = {};
   CHECK(!coreoflight::UnpackWuaArchives(deeper, dir / "out7", {"Bowser.pak"}, nullptr, nullptr, error));
-  CHECK(error.find("0005000010aabb00_v0 (game), 0005000c10aabb00_v0 (DLC)") != std::string::npos);
-  CHECK(error.find("is at 0005000010aabb00_v0/content/archives/en/BOWSER.PAK") != std::string::npos);
+  CHECK(error.log.find("0005000010aabb00_v0 (game), 0005000c10aabb00_v0 (DLC)") != std::string::npos);
+  CHECK(error.log.find("is at 0005000010aabb00_v0/content/archives/en/BOWSER.PAK") != std::string::npos);
   CHECK(!fs::exists(dir / "out7"));
   // None anywhere.
-  error.clear();
+  error = {};
   CHECK(!coreoflight::UnpackWuaArchives(update_only, dir / "out8", {"Nothing.pak"}, nullptr, nullptr, error));
-  CHECK(error.find("Nothing.pak is nowhere in it") != std::string::npos);
+  CHECK(error.log.find("Nothing.pak is nowhere in it") != std::string::npos);
 
   // Folders nested deeper than any game's: a damaged archive, not a crash.
   std::string deep = "0005000010aabb00_v0/content/archives";
   for (int i = 0; i < 40; ++i) deep += "/d";
   const fs::path deep_wua = dir / "deep.wua";
   Write(deep_wua, {{"0005000010aabb00_v0/content/archives/Bowser.pak", "b"}, {deep + "/x.pak", "x"}});
-  error.clear();
+  error = {};
   CHECK(!coreoflight::UnpackWuaArchives(deep_wua, dir / "out5", {"Bowser.pak"}, nullptr, nullptr, error));
-  CHECK(error.find("too deep") != std::string::npos);
+  CHECK(error.log.find("too deep") != std::string::npos);
 
   // Not an archive at all.
   const fs::path text = dir / "text.wua";
   std::ofstream(text) << "not an archive, just some text that is long enough to have a footer's size or more......";
-  error.clear();
+  error = {};
   CHECK(!coreoflight::UnpackWuaArchives(text, dir / "out6", {"Bowser.pak"}, nullptr, nullptr, error));
-  CHECK(!error.empty());
+  CHECK(!error.log.empty() && error.In(true).starts_with("Die Datei "));
 
   std::error_code ec;
   fs::remove_all(dir, ec);

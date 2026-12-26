@@ -18,6 +18,8 @@
 
 #include "xiso.h"
 
+#include "error_text.h"
+
 #ifdef _WIN32
 #include <windows.h>
 #include <bcrypt.h>
@@ -387,6 +389,15 @@ bool MakeDirs(const fs::path& dir) {
 #endif
 }
 
+// The system's last error as a code, for ReasonText.
+static std::error_code LastErrorCode() {
+#ifdef _WIN32
+  return {int(GetLastError()), std::system_category()};
+#else
+  return {errno, std::generic_category()};
+#endif
+}
+
 std::string LastErrorText() {
 #ifdef _WIN32
   const DWORD code = GetLastError();
@@ -404,13 +415,14 @@ std::string LastErrorText() {
 }
 
 bool XisoImage::Extract(const fs::path& to, const std::function<bool(uint64_t, uint64_t)>& progress,
-                        std::string& error, const std::string& skip_folder) {
+                        ErrorText& error, const std::string& skip_folder) {
   const uint64_t total = total_size(skip_folder);
   uint64_t done = 0;
   std::error_code ec;
   if (!MakeDirs(to)) {
-    error = "cannot make the folder " + std::string(reinterpret_cast<const char*>(to.u8string().c_str())) + " (" +
-            LastErrorText() + ")";
+    const std::error_code code = LastErrorCode();
+    const std::string folder = reinterpret_cast<const char*>(to.u8string().c_str());
+    error = FileError("cannot make the folder " + folder + " (" + LastErrorText() + ")", folder, code);
     return false;
   }
   std::vector<char> buffer(size_t(4) << 20);
@@ -431,7 +443,11 @@ bool XisoImage::Extract(const fs::path& to, const std::function<bool(uint64_t, u
     if (folder_length + fs::path(std::u8string(reinterpret_cast<const char8_t*>(e->path.data()), e->path.size()))
                             .wstring()
                             .size() >= MAX_PATH) {
-      error = "path too long, over 260 characters: " + e->path + "; install the game into a folder with a shorter path";
+      error = {"path too long, over 260 characters: " + e->path,
+               "The game's folder is too deep for Windows: with the disc's files the path gets over 260 characters. "
+               "Install the game into a folder with a shorter path.",
+               "Der Ordner des Spiels liegt zu tief f\xC3\xBCr Windows: Mit den Dateien der Disc wird der Pfad l\xC3\xA4nger als 260 "
+               "Zeichen. Installiere das Spiel in einen Ordner mit k\xC3\xBCrzerem Pfad."};
       return false;
     }
   }
@@ -444,31 +460,36 @@ bool XisoImage::Extract(const fs::path& to, const std::function<bool(uint64_t, u
       continue;
     }
     if (!MakeDirs(target.parent_path())) {
-      error = "cannot make the folder for " + e.path + " (" + LastErrorText() + ")";
+      const std::error_code code = LastErrorCode();
+      error = FileError("cannot make the folder for " + e.path + " (" + LastErrorText() + ")", e.path, code);
       return false;
     }
     std::ofstream out(target, std::ios::binary | std::ios::trunc);
     if (!out) {
-      error = "cannot write " + e.path + " (" + LastErrorText() + ")";
+      const std::error_code code = LastErrorCode();
+      error = FileError("cannot write " + e.path + " (" + LastErrorText() + ")", e.path, code);
       return false;
     }
     uint64_t left = e.size, at = e.offset;
     while (left) {
       const size_t n = size_t(std::min<uint64_t>(left, buffer.size()));
       if (!ReadAt(at, buffer.data(), n)) {
-        error = "cannot read " + e.path + " from the image";
+        error = {"cannot read " + e.path + " from the image",
+                 "The disc file can't be read to its end (" + e.path + "). It is damaged or not complete: copy it again.",
+                 "Die Disc-Datei l\xC3\xA4sst sich nicht ganz lesen (" + e.path +
+                     "). Sie ist besch\xC3\xA4" "digt oder nicht vollst\xC3\xA4ndig: Kopiere sie noch einmal."};
         return false;
       }
       out.write(buffer.data(), std::streamsize(n));
       if (!out) {
-        error = "cannot write " + e.path + " (disk full?)";
+        error = UnfinishedFileError("cannot write " + e.path + " (disk full?)", e.path);
         return false;
       }
       left -= n;
       at += n;
       done += n;
       if (progress && !progress(done, total)) {
-        error = "stopped";
+        error = {"stopped", "Stopped.", "Abgebrochen."};
         return false;
       }
     }

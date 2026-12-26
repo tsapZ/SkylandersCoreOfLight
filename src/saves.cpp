@@ -7,6 +7,7 @@
 #include <cstring>
 #include <fstream>
 
+#include "error_text.h"
 #include "games.h"
 #include "platform.h"
 #include "profiles.h"
@@ -41,11 +42,12 @@ std::string RelativeSave(const SaveSlot& slot) {
          PathUtf8(slot.folder.filename());
 }
 
-std::string g_error;  // why the last copy failed (LastSaveError)
+ErrorText g_error;  // why the last copy failed (LastSaveError)
 
 bool Failed(const std::error_code& ec, const fs::path& path) {
   const std::u8string u8 = path.filename().u8string();
-  g_error = ec.message() + " (" + std::string(u8.begin(), u8.end()) + ")";
+  const std::string name(u8.begin(), u8.end());
+  g_error = FileError(ec.message() + " (" + name + ")", name, ec);
   return false;
 }
 
@@ -273,7 +275,9 @@ std::string NowName() {
 
 }  // namespace
 
-std::string LastSaveError() { return g_error; }
+std::string LastSaveError() { return g_error.log; }
+
+std::string LastSaveErrorText(bool german) { return g_error.In(german); }
 
 fs::path BackupsDir(const Profile& p, const Game& game, bool update) {
   return SkylandersDir() / "Backups" / (std::string(game.key) + (update ? " update" : "")) /

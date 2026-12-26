@@ -19,6 +19,7 @@
 #include <thread>
 #include <vector>
 
+#include "error_text.h"
 #include "game_files.h"
 #include "hub_log.h"
 #include "language_import.h"
@@ -104,14 +105,6 @@ uint64_t FolderBytes(const fs::path& folder) {
     if (it->is_regular_file(ec)) total += it->file_size(ec);
   }
   return total;
-}
-
-std::string Gigabytes(uint64_t bytes, bool german) {
-  char text[32];
-  std::snprintf(text, sizeof(text), "%.1f GB", double(bytes) / double(1ull << 30));
-  std::string out = text;
-  if (german) std::replace(out.begin(), out.end(), '.', ',');
-  return out;
 }
 
 #ifndef _WIN32
@@ -416,7 +409,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     // point them at the old disc's entries.
     fs::remove_all(rom / "archives" / "german_text_backup", ec);
     shared->total = total;
-    std::string error;
+    ErrorText error;
     bool ok = false;
     uint64_t written = 0;
     if (folder) {
@@ -426,13 +419,13 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       ok = true;
       for (const auto& [relative, size] : files) {
         if (shared->cancel) {
-          error = "stopped";
+          error.log = "stopped";
           ok = false;
           break;
         }
         MakeDirs((rom / relative).parent_path());
         if (!fs::copy_file(iso / relative, rom / relative, fs::copy_options::overwrite_existing, ec)) {
-          error = (german ? "kann nicht kopieren: " : "cannot copy: ") + relative.string() + " (" + ec.message() + ")";
+          error = FileError("cannot copy " + PathUtf8(relative) + " (" + ec.message() + ")", PathUtf8(relative), ec);
           ok = false;
           break;
         }
@@ -457,7 +450,10 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
                            : ": stopped, the disc isn't set up."),
             Phase::kFailed);
       } else {
-        say(name + (german ? ": Entpacken fehlgeschlagen (" : ": unpacking failed (") + error + ")", Phase::kFailed);
+        HubWarn("disc import: " + error.log);  // the exact words; the player's come next
+        say(name + (german ? ": Die Disc lie\xC3\x9F sich nicht einrichten. " : ": the disc couldn't be set up. ") +
+                error.In(german),
+            Phase::kFailed);
       }
       return;
     }

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <exception>
 #include <fstream>
 #include <iterator>
@@ -9,6 +10,7 @@
 #include <memory>
 #include <string_view>
 
+#include "error_text.h"
 #include "platform.h"
 #include "zarchive/zarchivereader.h"
 
@@ -53,6 +55,11 @@ bool IsSpareMovie(const std::string& key) {
   return key.ends_with(".bk2") && std::find(std::begin(kNeeded), std::end(kNeeded), key) == std::end(kNeeded);
 }
 
+ErrorText Damaged(std::string log) {
+  return {std::move(log), "The file is damaged or not complete. Copy it again, or make it again in Cemu.",
+          "Die Datei ist besch\xC3\xA4" "digt oder nicht vollst\xC3\xA4ndig. Kopiere sie noch einmal oder mach sie in Cemu neu."};
+}
+
 struct File {
   ZArchiveNodeHandle node;
   fs::path relative;  // below content/archives
@@ -68,26 +75,26 @@ constexpr int kMaxDepth = 32;
 // by its path, which it compares without case; two names that differ only in case (none in these games) end up as one
 // file, as they would on Windows anyway.
 bool Collect(ZArchiveReader& reader, ZArchiveNodeHandle dir, const std::string& archive_path, const fs::path& relative,
-             int depth, std::map<std::string, File>& out, std::string& error) {
+             int depth, std::map<std::string, File>& out, ErrorText& error) {
   if (depth > kMaxDepth) {
-    error = "the archive is damaged (folders nested too deep at " + archive_path + ")";
+    error = Damaged("the archive is damaged (folders nested too deep at " + archive_path + ")");
     return false;
   }
   const uint32_t count = reader.GetDirEntryCount(dir);
   for (uint32_t i = 0; i < count; ++i) {
     ZArchiveReader::DirEntry entry;
     if (!reader.GetDirEntry(dir, i, entry)) {
-      error = "the archive is damaged (an entry of " + archive_path + " can't be read)";
+      error = Damaged("the archive is damaged (an entry of " + archive_path + " can't be read)");
       return false;
     }
     if (!SafeName(entry.name)) {
-      error = "unsafe name in the archive: " + std::string(entry.name);
+      error = Damaged("unsafe name in the archive: " + std::string(entry.name));
       return false;
     }
     const std::string path = archive_path + "/" + std::string(entry.name);
     const ZArchiveNodeHandle node = reader.LookUp(path);
     if (node == ZARCHIVE_INVALID_NODE) {
-      error = "the archive is damaged (" + path + " can't be found)";
+      error = Damaged("the archive is damaged (" + path + " can't be found)");
       return false;
     }
     const fs::path rel = relative / PathFromUtf8(entry.name);
@@ -148,11 +155,11 @@ bool IsWiiuDiscImage(const fs::path& path) {
 }
 
 bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::vector<std::string>& markers,
-                       std::atomic<float>* progress, std::atomic<uint64_t>* bytes, std::string& error) {
+                       std::atomic<float>* progress, std::atomic<uint64_t>* bytes, ErrorText& error) {
   try {
     std::unique_ptr<ZArchiveReader> reader(ZArchiveReader::OpenFromFile(wua));
     if (!reader) {
-      error = "not a .wua archive (or a damaged one)";
+      error = Damaged("not a .wua archive (or a damaged one)");
       return false;
     }
     // The title folders at the top: the game (any folder but an update or a DLC: 00050000, a name that isn't a title
@@ -189,20 +196,25 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
       if (lacks != markers.begin()) missing = *lacks;  // a game with the first marker: name what it lacks
     }
     if (!game) {
-      error = missing.empty() ? "no Wii U game with a content/archives folder in the archive"
-                              : "no game in the archive has " + missing;
+      std::string log = missing.empty() ? "no Wii U game with a content/archives folder in the archive"
+                                        : "no game in the archive has " + missing;
       // What is in it instead (#187), so a report shows the archive's layout: its title folders, and where the
       // marker is if it is anywhere.
       std::string inside;
       for (size_t i = 0; i < titles.size() && i < 8; ++i) {
         inside += (i ? ", " : "") + titles[i].name + " (" + TitleKind(titles[i].parsed, titles[i].high) + ")";
       }
-      error += titles.empty() ? " (the archive has no folders at its top)" : " (in the archive: " + inside + ")";
+      log += titles.empty() ? " (the archive has no folders at its top)" : " (in the archive: " + inside + ")";
       if (!missing.empty()) {
         int budget = 20000;
         const std::string found = FindAnywhere(*reader, "", Lower(missing), 0, budget);
-        error += found.empty() ? "; " + missing + " is nowhere in it" : "; " + missing + " is at " + found;
+        log += found.empty() ? "; " + missing + " is nowhere in it" : "; " + missing + " is at " + found;
       }
+      error = {std::move(log),
+               "It doesn't hold the whole game" + (missing.empty() ? std::string() : " (" + missing + " is missing)") +
+                   ". Take the .wua of the right, complete game, not only its update.",
+               "Es ist nicht das ganze Spiel drin" + (missing.empty() ? std::string() : " (" + missing + " fehlt)") +
+                   ". Nimm die .wua des richtigen, vollst\xC3\xA4ndigen Spiels, nicht nur die des Updates."};
       return false;
     }
     const Title* update = nullptr;
@@ -229,13 +241,19 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
     std::error_code ec;
     fs::create_directories(out_dir, ec);
     if (ec) {
-      error = "can't make " + PathUtf8(out_dir) + ": " + ec.message();
+      error = FileError("can't make " + PathUtf8(out_dir) + ": " + ec.message(), PathUtf8(out_dir), ec);
       return false;
     }
     const fs::space_info room = fs::space(out_dir, ec);
     if (!ec && room.available < total + (uint64_t(1) << 30)) {
-      error = "not enough room on the drive of " + PathUtf8(target) + ": " + std::to_string(total >> 20) + " MB to unpack, " +
-              std::to_string(room.available >> 20) + " MB free";
+      const uint64_t needed = total + (uint64_t(1) << 30);
+      const std::string drive = PathUtf8(target.root_name());
+      error = {"not enough room on the drive of " + PathUtf8(target) + ": " + std::to_string(total >> 20) +
+                   " MB to unpack, " + std::to_string(room.available >> 20) + " MB free",
+               "Not enough room on " + (drive.empty() ? "the drive" : drive) + " (" + Gigabytes(room.available, false) +
+                   " free, " + Gigabytes(needed, false) + " needed). Free some space and try again.",
+               "Nicht genug Platz auf " + (drive.empty() ? "dem Laufwerk" : drive) + " (" + Gigabytes(room.available, true) +
+                   " frei, " + Gigabytes(needed, true) + " n\xC3\xB6tig). Schaff Platz und versuch es noch einmal."};
       return false;
     }
 
@@ -246,7 +264,8 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
       fs::create_directories(out.parent_path(), ec);
       std::ofstream file(out, std::ios::binary | std::ios::trunc);
       if (!file) {
-        error = "can't write " + PathUtf8(out);
+        error = FileError("can't write " + PathUtf8(out), PathUtf8(out.filename()),
+                          std::error_code(errno, std::generic_category()));
         return false;
       }
       bool left_out = false;
@@ -259,7 +278,7 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
           break;
         }
         if (got != want) {
-          error = "the archive is damaged at " + GenericPathUtf8(f.relative);
+          error = Damaged("the archive is damaged at " + GenericPathUtf8(f.relative));
           return false;
         }
         file.write(buffer.data(), std::streamsize(got));
@@ -273,7 +292,7 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
         continue;
       }
       if (!file.flush()) {
-        error = "can't write " + PathUtf8(out) + " (drive full?)";
+        error = UnfinishedFileError("can't write " + PathUtf8(out) + " (drive full?)", PathUtf8(out.filename()));
         return false;
       }
     }
@@ -281,7 +300,7 @@ bool UnpackWuaArchives(const fs::path& wua, const fs::path& target, const std::v
     return true;
   } catch (const std::exception& e) {
     // ZArchiveReader's tables are std::vector::at: a damaged archive throws.
-    error = std::string("the archive is damaged (") + e.what() + ")";
+    error = Damaged(std::string("the archive is damaged (") + e.what() + ")");
     return false;
   }
 }

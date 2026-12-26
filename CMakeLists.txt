@@ -142,6 +142,7 @@ set(COREOFLIGHT_SOURCES
   src/handheld.cpp
   src/gpu_tier.cpp
   src/gpu_names.cpp
+  src/plain_errors.cpp
   src/portable.cpp
   src/language_import.cpp
   src/package_list.cpp
@@ -433,6 +434,14 @@ if(BUILD_TESTING)
     target_link_libraries(coreoflight_wua_unpack_test PRIVATE LibArchive::LibArchive OpenSSL::Crypto Threads::Threads)
   endif()
   add_test(NAME wua_unpack COMMAND coreoflight_wua_unpack_test)
+  # The English messages from outside the launcher in plain words, both languages (plain_errors.cpp, error_text.h), with
+  # the library's own mod reader and folder copy making them: folders the test makes itself.
+  add_executable(coreoflight_plain_errors_test tests/plain_errors_test.cpp src/plain_errors.cpp
+                 ${PORTAL_DIR}/src/portal/mod_list.cpp)
+  target_include_directories(coreoflight_plain_errors_test PRIVATE src ${PORTAL_DIR}/src)
+  target_link_libraries(coreoflight_plain_errors_test PRIVATE skylanders_portal_figures)
+  target_compile_features(coreoflight_plain_errors_test PRIVATE cxx_std_20)
+  add_test(NAME plain_errors COMMAND coreoflight_plain_errors_test)
   # The packed title updates (stfs.cpp, title_update_import.cpp): packages the test makes itself.
   add_executable(coreoflight_title_update_test tests/title_update_import_test.cpp src/title_update_import.cpp src/stfs.cpp
                  src/xiso.cpp ${COREOFLIGHT_PLATFORM_SOURCES} src/hub_log.cpp)

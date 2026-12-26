@@ -10,6 +10,7 @@
 
 #include "games.h"
 #include "hub_settings.h"
+#include "plain_errors.h"
 #include "platform.h"
 
 namespace coreoflight {
@@ -235,6 +236,13 @@ std::shared_ptr<GameSettings> FromJson(const Json& root) {
             assignments.push_back({a.items[0].text, a.items[1].text, a.items[2].text, a.items[3].text});
           }
         }
+      }
+      // A row of the Mods page that can't be used says why in the library's English (plain_errors.h).
+      for (const auto& [option, assignments] : g.presets) {
+        if (assignments.empty() || assignments.front().cvar != "mods") continue;
+        g.help_en = ModHelpText(g.help_en, false);
+        g.help_de = ModHelpText(g.help_de, true);
+        break;
       }
       if (g.cvar.empty() && g.presets.empty()) continue;
       page.settings.push_back(std::move(g));
