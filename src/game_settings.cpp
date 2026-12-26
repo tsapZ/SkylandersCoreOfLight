@@ -311,10 +311,10 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
     plain.en = "Try the plain picture";
     plain.de = "Schlichtes Bild testen";
     plain.help_en = "For a picture that looks wrong. Starts the game once without everything that makes it look better than "
-                    "on the Xbox 360. Go back to the place and look: is it right now?\n"
+                    "on the Xbox 360. Go back to the place: does it look right there?\n"
                     "\n"
                     "Write that into your report, it tells me where to look. Your settings stay as they are, and the next "
-                    "start is as always.";
+                    "start is as usual.";
     plain.help_de = "F\xC3\xBCr ein Bild, das falsch aussieht. Startet das Spiel einmal ohne alles, was es sch\xC3\xB6ner macht "
                     "als auf der Xbox 360. Geh zur selben Stelle und schau: Stimmt das Bild jetzt?\n"
                     "\n"

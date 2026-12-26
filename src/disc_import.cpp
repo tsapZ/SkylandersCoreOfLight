@@ -302,10 +302,10 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       // Another build of SuperChargers (e.g. non-European): it can't run, but its languages
       // can come into a SuperChargers set up from a matching disc.
       if (IsSuperChargersDisc(iso)) {
-        say(german ? "Diese SuperChargers-Disc ist ein anderer Build und l\xC3\xA4uft so nicht. Ihre Sprachen gehen aber: "
+        say(german ? "Diese SuperChargers-Disc ist eine andere Fassung und l\xC3\xA4uft so nicht. Ihre Sprachen gehen aber: "
                      "Karte von SuperChargers: Y > Sprache und Figuren (SuperChargers zuerst von einer "
                      "passenden Disc einrichten)."
-                   : "This SuperChargers disc is another build and can't run as it is, but you can use its languages: "
+                   : "This SuperChargers disc is another edition and can't run as it is, but you can use its languages: "
                      "SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).",
             Phase::kFailed);
         return;
@@ -320,21 +320,21 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
                       (id.version >> 8) & 0xFFFF, id.version & 0xFF);
         std::snprintf(region, sizeof(region), "%08X", id.region);
         say(other_name +
-                (german ? ": Das ist ein anderer Build (Version " + std::string(version) + ", Region " + region +
-                              "), nicht die Disc, f\xC3\xBCr die der Port gemacht ist. Ihr Code ist anders: Das Spiel "
-                              "l\xC3\xA4uft damit nicht, deshalb wird sie nicht eingerichtet. "
+                (german ? ": Das ist eine andere Fassung (Version " + std::string(version) + ", Region " + region +
+                              ") als die, f\xC3\xBCr die der Port gemacht ist. Das Spiel l\xC3\xA4uft damit nicht, deshalb "
+                              "wird die Disc nicht eingerichtet. "
                               "Nimm die Disc, die auf der Seite des Spiels steht."
-                        : ": this is another build (version " + std::string(version) + ", region " + region +
-                              "), not the disc the port is made for. Its code differs, so the game can't run it "
-                              "and it isn't set up. Use the disc named on the game's page."),
+                        : ": this is a different edition (version " + std::string(version) + ", region " + region +
+                              ") than the one the port is made for. The game can't run it, so the disc isn't set up. Use "
+                              "the disc named on the game's page."),
             Phase::kFailed);
         return;
       }
-      say(german ? "Diese Disc kennt Core of Light nicht: ein anderes Spiel oder ein anderer Build (jedes "
-                   "Spiel ist f\xC3\xBCr den Code einer Disc gemacht, meist der europ\xC3\xA4ischen; siehe die "
+      say(german ? "Diese Disc kennt Core of Light nicht: ein anderes Spiel oder eine andere Fassung (jedes Spiel ist "
+                   "f\xC3\xBCr eine bestimmte Disc gemacht, meist die europ\xC3\xA4ische; siehe die "
                    "Seite des Spiels). \xE2\x80\x9EProblem melden\xE2\x80\x9C sagt, welche Disc es ist."
-                 : "Core of Light doesn't know this disc: another game or another build (each game is made for "
-                   "one disc's code, usually the European one's; see the game's page). \"Report a problem\" "
+                 : "Core of Light doesn't know this disc: another game or another edition (each game is made for one "
+                   "certain disc, usually the European one; see the game's page). \"Report a problem\" "
                    "says which disc it is.",
           Phase::kFailed);
       return;

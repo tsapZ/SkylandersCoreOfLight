@@ -90,19 +90,19 @@ std::string FigureEditPage::Open(Subject subject) {
   mode_ = Mode::kPage;
   at_ = 0;
   if (subject.locked && subject.locked()) {
-    return german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch speichern." : "Close the game first: it could still write this figure.";
+    return german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch speichern." : "Close the game first: it could still save this figure.";
   }
   switch (file_.Open(subject.file, subject.figures_dir)) {
     case FigureEditFile::Refusal::kNone: break;
     case FigureEditFile::Refusal::kRealToy:
-      return german_ ? "Das ist die Kopie eines echten Spielzeugs. Die l\xC3\xA4sst sich nicht bearbeiten." : "This is the copy of a real toy. Those can't be edited.";
+      return german_ ? "Das ist die Kopie eines echten Spielzeugs. Die l\xC3\xA4sst sich nicht bearbeiten." : "This is a copy of a real toy. Those can't be edited.";
     case FigureEditFile::Refusal::kUnreadable:
       return german_ ? "Die Datei der Figur l\xC3\xA4sst sich nicht lesen." : "The figure's file can't be read.";
     case FigureEditFile::Refusal::kKind:
       switch (file_.kind()) {
         case sp::EditRefusal::kImaginators:
-          return german_ ? "Sensei und Kreationskristalle sind signiert. Die lassen sich hier nicht bearbeiten."
-                         : "Senseis and creation crystals are signed. They can't be edited here.";
+          return german_ ? "Sensei und Kreationskristalle sind gesch\xC3\xBCtzt und lassen sich hier nicht bearbeiten."
+                         : "Senseis and creation crystals are protected and can't be edited here.";
         case sp::EditRefusal::kVehicle:
           return german_ ? "Fahrzeuge lassen sich noch nicht bearbeiten." : "Vehicles can't be edited yet.";
         case sp::EditRefusal::kDamaged:
@@ -232,8 +232,8 @@ void FigureEditPage::Press(const Place& place) {
     case Row::kHeroic: Step(place.row, 1, false); break;
     case Row::kHat:
       if (subject_.hats.empty()) {
-        Say(NoticeKind::kInfo, german_ ? "Noch keine H\xC3\xBCte da: Das Spiel legt sie beim ersten Start ab."
-                                       : "No hats yet: a game leaves them at its first start.");
+        Say(NoticeKind::kInfo, german_ ? "Noch keine H\xC3\xBCte da: Sie kommen, sobald ein Spiel lief."
+                                       : "No hats yet: they come once a game has run.");
         break;
       }
       hat_at_ = 0;
@@ -264,11 +264,11 @@ void FigureEditPage::Save() {
       break;
     case FigureEditFile::Result::kMeanwhile:
       Say(NoticeKind::kBad, german_ ? "Nicht gespeichert: Die Datei hat sich inzwischen ge\xC3\xA4ndert. \xC3\x96" "ffne die Figur neu."
-                                    : "Not saved: the file has changed meanwhile. Open the figure again.");
+                                    : "Not saved: the file has since changed. Open the figure again.");
       break;
     case FigureEditFile::Result::kNoBackup:
-      Say(NoticeKind::kBad, german_ ? "Nicht gespeichert: Die Sicherung davor lie\xC3\x9F sich nicht anlegen."
-                                    : "Not saved: the backup before it could not be made.");
+      Say(NoticeKind::kBad, german_ ? "Nicht gespeichert: Die Sicherung lie\xC3\x9F sich nicht anlegen."
+                                    : "Not saved: the backup could not be made.");
       break;
     default: Say(NoticeKind::kBad, german_ ? "Die Figur lie\xC3\x9F sich nicht speichern." : "Could not save the figure."); break;
   }
@@ -595,8 +595,8 @@ void FigureEditPage::DrawDetails(ImDrawList* dl, ImVec2 a, ImVec2 b, float u, co
           status = hat->bonuses;
           picture = hat->picture;
         }
-        text = subject_.hats.empty() ? (german_ ? "Noch keine H\xC3\xBCte da: Das Spiel legt sie beim ersten Start ab."
-                                                : "No hats yet: a game leaves them at its first start.")
+        text = subject_.hats.empty() ? (german_ ? "Noch keine H\xC3\xBCte da: Sie kommen, sobald ein Spiel lief."
+                                                : "No hats yet: they come once a game has run.")
                : edit_.hat > 45      ? (german_ ? "Ein Spiel, das \xC3\xA4lter ist als der Hut, zeigt ihn nicht." : "A game older than the hat doesn't show it.")
                                      : std::string();
         break;

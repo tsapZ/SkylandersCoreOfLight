@@ -709,7 +709,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
         HubWarn("Wii U figures: " + why);
         why = german ? "In deinem Wii-U-Spiel fehlen wohl Dateien. Nimm das ganze Spiel, am einfachsten die .wua so, wie sie ist. (" +
                            why + ")"
-                     : "Your Wii U game seems to be missing files. Use the complete game, the easiest is the .wua as it is. (" +
+                     : "Your Wii U game seems to be missing files. Use the complete game; the .wua as it is works best. (" +
                            why + ")";
         break;
       }

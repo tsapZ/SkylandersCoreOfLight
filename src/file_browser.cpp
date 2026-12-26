@@ -566,8 +566,8 @@ void FileBrowser::Draw(float width, float height) {
                                 : "The .zip from \"Export my data\" or \"Share one game's saves\".")
          : for_update_ ? (german_ ? "Eine gro\xC3\x9F" "e Datei ohne Endung von deiner eigenen Konsole, etwa tu00000006_00000000."
                                   : "One big file without an ending from your own console, such as tu00000006_00000000.")
-         : for_sc_language_ ? (german_ ? "Ihre .iso oder ihr entpackter Ordner, auch ein anderer Build; sie selbst bleibt, wie sie ist."
-                                      : "Its .iso or unpacked folder, another build is fine too; the disc itself stays as it is.")
+         : for_sc_language_ ? (german_ ? "Ihre .iso oder ihr entpackter Ordner, auch eine andere Fassung; sie bleibt, wie sie ist."
+                                      : "Its .iso or unpacked folder, another edition is fine too; the disc stays as it is.")
          : for_language_ ? (german_ ? "Eine entschl\xC3\xBCsselte .iso oder ihr entpackter Ordner; sie selbst bleibt, wie sie ist."
                                   : "A decrypted .iso or its unpacked folder; the disc itself stays as it is.")
          : german_ ? "ISO, entpackte Disc oder von der Xbox 360 installiertes Spiel (mit seinem .data-Ordner)."

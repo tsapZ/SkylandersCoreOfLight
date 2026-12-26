@@ -235,7 +235,7 @@ void SetupScreen::TakeSearchResults() {
     // Imaginators' PS3 disc isn't one to set up (its languages come later, in the settings).
     if (d.game < 0 || d.languages || size_t(d.game) >= rows_.size()) {
       if (picked) {
-        message_ = german_ ? "Diese Disc-Version unterst\xC3\xBCtzt keines der Spiele."
+        message_ = german_ ? "Keines der Spiele unterst\xC3\xBCtzt diese Disc-Version."
                            : "None of the games supports this disc version.";
       }
       continue;

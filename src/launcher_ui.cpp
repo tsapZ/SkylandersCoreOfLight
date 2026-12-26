@@ -741,7 +741,7 @@ bool LauncherUi::DiscReady(size_t index) {
       if (!import_.running()) browser_.Open();
       return false;
     case DiscState::kOther:
-      say(("Diese Disc-Version unterst\xC3\xBCtzt das Spiel nicht (" + ButtonText("X", true, "D") + ": eine andere Disc einlesen)").c_str(),
+      say(("Das Spiel unterst\xC3\xBCtzt diese Disc-Version nicht (" + ButtonText("X", true, "D") + ": eine andere Disc einlesen)").c_str(),
           ("The game doesn't support this disc version (" + ButtonText("X", false, "D") + ": set up another disc)").c_str());
       return false;
     default:
@@ -1527,7 +1527,7 @@ bool LauncherUi::DrawTakeOut(float width, float height) {
       const std::string kept = TakeTitleUpdateOut(found_[index].rom);
       ShowToast(kept.empty() ? (german_ ? "Das Update lie\xC3\x9F sich nicht herausnehmen. L\xC3\xA4uft das Spiel noch?"
                                         : "The update couldn't be taken out. Is the game still running?")
-                             : (german_ ? "Das Update ist heraus. Seine Dateien liegen noch neben dem Spiel, im Ordner " + kept + "."
+                             : (german_ ? "Das Update ist raus. Seine Dateien liegen noch neben dem Spiel, im Ordner " + kept + "."
                                         : "The update is out. Its files are still beside the game, in the folder " + kept + "."),
                 12.0);
       language_label_pending_ = true;
@@ -1667,9 +1667,9 @@ bool LauncherUi::DrawLanguage(float width, float height) {
   Text(dl, bold_, 32 * u, {(width - TextWidth(bold_, 32 * u, title)) * 0.5f, a.y + 26 * u}, kGold, title);
   const char* line = language_for_sc_
                          ? (german_ ? "Welche Sprache soll SuperChargers sprechen? Danach w\xC3\xA4hlst du eine Xbox-360-Disc "
-                                      "des Spiels, die sie hat (.iso oder entpackter Ordner; auch ein anderer Build geht)."
+                                      "des Spiels, die sie hat (.iso oder entpackter Ordner; auch eine andere Fassung geht)."
                                     : "Which language should SuperChargers speak? Then you pick an Xbox 360 disc of the "
-                                      "game that has it (.iso or unpacked folder; another build is fine).")
+                                      "game that has it (.iso or unpacked folder; another edition is fine).")
                      : language_source_.empty()
                          ? (german_ ? "Welche Sprache soll Imaginators sprechen? Danach w\xC3\xA4hlst du deine PS3-Disc "
                                       "des Spiels (.iso oder entpackter Ordner)."
@@ -1888,7 +1888,8 @@ bool LauncherUi::DrawProfileBadge(float width, float u) {
       if (used) {
         text += german_ ? game + " benutzt es." : game + " uses it.";
       } else {
-        text += german_ ? game + " spielt mit dem virtuellen Portal. F\xC3\xBCr das echte: Einstellungen des Spiels (Y / Tab) > Portal > \"Automatisch\" oder \"Nur echtes Portal\"."
+        text += german_ ? game + " spielt mit dem virtuellen Portal. F\xC3\xBCr das echte: Einstellungen des Spiels (Y / "
+                                 "Tab) > Portal > \xE2\x80\x9E" "Automatisch\xE2\x80\x9C oder \xE2\x80\x9ENur echtes Portal\xE2\x80\x9C."
                         : game + " plays with the virtual portal. To use the real one: the game's settings (Y / Tab) > Portal > \"Automatic\" or \"Real portal only\".";
       }
       ShowToast(text, 10.0);
@@ -2426,8 +2427,8 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
                           "auf der Karte holt einen zur\xC3\xBC" "ck), dann durch die aus der Datei ersetzt. Bevor "
                           "eine deiner "
                           "Figuren ersetzt wird, fragt Core of Light."
-                        : "Saves in the file: %zu, yours here: %zu. Yours go into the backups first (RT on the card puts "
-                          "one back), then the file's take their place. You're asked before any of your figures is "
+                        : "Saves in the file: %zu, yours here: %zu. Yours are backed up first (RT on the card puts one "
+                          "back), then replaced by the file's. You're asked before any of your figures is "
                           "replaced.",
                 data_transfer_.one_game_saves(), data_transfer_.one_game_saves_here());
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text, nullptr, bw - 72 * u);
