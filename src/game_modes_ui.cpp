@@ -70,7 +70,7 @@ std::map<std::string, std::string> Defaults() {
           {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
           {"run_versions_apart", "false"}, {"run_gem_random", "false"}, {"run_items_locked", "false"},
           {"run_seller", "false"},    {"run_shop_missed", "true"}, {"run_gem_finish", "false"},
-          {"run_shop_every", "1"}};
+          {"run_shop_every", "1"},    {"run_star_shards", "true"}, {"run_stars_more", "false"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -343,7 +343,8 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
   const way::PageState state = State();
   const way::Offers offers{.gem_random = kRandomGemsOffered || values_.at("run_gem_random") == "true",
                            .seller = kSellerOffered || values_.at("run_seller") == "true",
-                           .no_healing = no_healing_row_};
+                           .no_healing = no_healing_row_,
+                           .stars = kStarsOffered};
   std::vector<Row> rows;
   for (const way::PageRow id : group_ ? way::GroupRows(*group_, state.values, offers) : way::FirstPage(state.values, offers)) {
     // The modes are on the left, the code and a new run have buttons, and the shop is in the games.

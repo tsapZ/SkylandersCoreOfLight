@@ -35,6 +35,8 @@ inline constexpr bool kNoHealingOffered = false;
 inline constexpr bool kRandomGemsOffered = false;
 // Whether the page offers the seller in the hub (run_seller): once the sellers are in all six games.
 inline constexpr bool kSellerOffered = false;
+// The rules with a level's stars (run_star_shards, run_stars_more): offered once all six games tell them.
+inline constexpr bool kStarsOffered = false;
 // The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
 RunKind ActiveRunKind(const std::vector<Found>& found);
 const char* RunKindName(RunKind kind, bool german);
