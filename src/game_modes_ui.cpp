@@ -70,7 +70,8 @@ std::map<std::string, std::string> Defaults() {
           {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
           {"run_versions_apart", "false"}, {"run_gem_random", "false"}, {"run_items_locked", "false"},
           {"run_seller", "false"},    {"run_shop_missed", "true"}, {"run_gem_finish", "false"},
-          {"run_shop_every", "1"},    {"run_star_shards", "true"}, {"run_stars_more", "false"}};
+          {"run_shop_every", "1"},    {"run_star_shards", "true"}, {"run_stars_more", "false"},
+          {"run_packs", "0"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -381,6 +382,8 @@ void GameModesScreen::ChangeRow(const Row& row, int step) {
     Set(name, std::to_string(((std::atoi(now.c_str()) + step) % 4 + 4) % 4));  // the games' range: 0..3
   } else if (name == "run_shop_every") {
     Set(name, std::to_string(logic::NextShopEvery(std::atoi(now.c_str()), step)));
+  } else if (name == "run_packs") {
+    Set(name, std::to_string(logic::NextPackWay(std::atoi(now.c_str()), step, values_.at("run_shop") == "true")));
   } else if (name == "run_team_size") {
     Set(name, std::to_string(logic::NextTeamSize(ToMode(values_), step)));
   } else if (name == "run_no_healing") {
