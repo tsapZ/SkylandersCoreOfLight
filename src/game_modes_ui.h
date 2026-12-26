@@ -28,6 +28,9 @@ inline constexpr bool kNuzlockeOffered = true;
 // The row "No healing" (run_no_healing): off until all six games have it. A mode file that has it on shows it anyway, so
 // nobody is stuck with something the page doesn't say.
 inline constexpr bool kNoHealingOffered = false;
+// Whether the page offers random Skylanders in the Soul Gems (run_gem_random, off by default): only once all six games
+// can do it, as the mode counts for all of them. Who has it on already keeps seeing it.
+inline constexpr bool kRandomGemsOffered = false;
 // The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
 RunKind ActiveRunKind(const std::vector<Found>& found);
 const char* RunKindName(RunKind kind, bool german);

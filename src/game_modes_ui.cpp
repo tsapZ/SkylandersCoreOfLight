@@ -67,7 +67,7 @@ std::map<std::string, std::string> Defaults() {
   return {{"run_soul_gems", "false"}, {"run_nuzlocke", "false"}, {"run_level_random", "true"}, {"run_level_pick", "false"},
           {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"},
           {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
-          {"run_versions_apart", "false"}};
+          {"run_versions_apart", "false"}, {"run_gem_random", "false"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -336,6 +336,15 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
                      : "Newly finished levels bring new Skylanders, Soul Gems don't.";
     }
     rows.push_back({"run_nuzlocke_gems", way::kTitle.In(german_), (gems ? way::kGems : way::kLevels).In(german_), info});
+  }
+  // The gems of a Soul Gem run only: a Nuzlocke run's bring nobody. First, as in the games' menu.
+  if (kind_ == RunKind::kSoulGems && (kRandomGemsOffered || values_.at("run_gem_random") == "true")) {
+    rows.push_back({"run_gem_random",
+                    german_ ? "Zuf\xC3\xA4lliger Skylander im Seelenstein" : "Random Skylander in a Soul Gem",
+                    on_off("run_gem_random"),
+                    german_ ? "Ein Seelenstein bringt irgendeinen Skylander statt seinen eigenen. Wer in welchem steckt, steht pro "
+                              "Durchlauf fest."
+                            : "A Soul Gem brings any Skylander instead of its own. Who is in which gem is decided once per run."});
   }
   if (IsRun(kind_)) {
     rows.push_back({"run_level_random", german_ ? "Nach einem Level: zuf\xC3\xA4lliger Skylander" : "After a level: a random Skylander",
