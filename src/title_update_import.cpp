@@ -112,7 +112,7 @@ std::string TitleUpdateText(TitleUpdateResult result, const std::string& game, b
   switch (result) {
     case TitleUpdateResult::kDone:
       return german ? "Das Update ist in " + game + ". Starte das Spiel wie immer."
-                    : "The update is in " + game + ". Start the game as always.";
+                    : "The update is in " + game + ". Start the game as usual.";
     case TitleUpdateResult::kNotAPackage:
       return german ? "Das ist kein gepacktes Xbox-360-Update." : "That isn't a packed Xbox 360 update.";
     case TitleUpdateResult::kOtherGame:
@@ -139,7 +139,7 @@ std::string TitleUpdateText(TitleUpdateResult result, const std::string& game, b
       return german ? "Die Update-Datei ist besch\xC3\xA4" "digt oder nicht vollst\xC3\xA4ndig. Kopiere sie noch einmal von der Konsole."
                     : "The update file is damaged or not complete. Copy it from the console again.";
     case TitleUpdateResult::kBadName:
-      return german ? "In der Update-Datei steht ein Dateiname, der nicht in den Update-Ordner geh\xC3\xB6rt. Ich habe nichts entpackt."
+      return german ? "In der Update-Datei steht ein Dateiname, der nicht in den Update-Ordner geh\xC3\xB6rt. Es wurde nichts entpackt."
                     : "The update file has a file name in it that doesn't belong in the update folder. Nothing was unpacked.";
     case TitleUpdateResult::kNoRoom:
       return german ? "Auf dem Laufwerk von " + game + " ist nicht genug Platz f\xC3\xBCr das Update."
@@ -148,7 +148,7 @@ std::string TitleUpdateText(TitleUpdateResult result, const std::string& game, b
       return german ? "Der Update-Ordner neben " + game + " l\xC3\xA4sst sich nicht schreiben."
                     : "The update folder beside " + game + " can't be written.";
     case TitleUpdateResult::kStopped:
-      return german ? "Das Update ist nicht drin: abgebrochen." : "The update isn't in: it was stopped.";
+      return german ? "Abgebrochen: Das Update ist nicht drin." : "Stopped: the update wasn't added.";
   }
   return {};
 }

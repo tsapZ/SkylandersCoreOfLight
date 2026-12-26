@@ -94,14 +94,14 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
       const auto size = it->file_size(ec);
       // Figure files only: a dump's 1024 bytes, or a .dump / .bin / .dmp that isn't (said why).
       if (ec || size != 1024) {
-        if (ext == ".dump" || ext == ".bin" || ext == ".dmp") skip(it->path(), german ? "keine 1024 Bytes" : "not 1024 bytes");
+        if (ext == ".dump" || ext == ".bin" || ext == ".dmp") skip(it->path(), german ? "keine Figur" : "not a figure");
         continue;
       }
       const auto data = sp::LoadFigureFile(it->path());
       if (!data) continue;
       const uint16_t crc = uint16_t((*data)[0x1E] | (*data)[0x1F] << 8);
       if (sp::FigureCrc16(data->data(), 0x1E) != crc) {
-        skip(it->path(), german ? "Kopf-Pr\xC3\xBC" "fsumme falsch" : "header checksum wrong");
+        skip(it->path(), german ? "besch\xC3\xA4" "digt" : "damaged");
         continue;
       }
       std::string other_game;

@@ -520,7 +520,8 @@ void CoopScreen::DrawWayChoice(float width, float top, float bottom, float u, bo
        "Your friend sees your game and plays along as player 2. They don't need the game."},
   };
   if (DrawTwoCards(width, top, bottom, u, kWays, way_choice_,
-                   german_ ? "F\xC3\xBCr \"Jeder mit eigenem Spiel\" braucht dein Freund SuperChargers und Core of Light auch in der "
+                   german_ ? "F\xC3\xBCr \xE2\x80\x9EJeder mit eigenem Spiel\xE2\x80\x9C braucht dein Freund SuperChargers "
+                             "und Core of Light auch in der "
                              "neuesten Version."
                            : "For \"Each on their own copy\" your friend needs SuperChargers and Core of Light too, both in the "
                              "latest version.")) {
@@ -1193,13 +1194,14 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                   "Your graphics card's video encoder is busy. Close OBS or any other recording, then invite again.");
     }
     if (error.rfind("both play their own copy of", 0) == 0 && host) {
-      return text("Dein Freund braucht SuperChargers und Core of Light in der neuesten Version. Ohne geht \"Mein Spiel teilen\".",
+      return text("Dein Freund braucht SuperChargers und Core of Light in der neuesten Version. Ohne geht \xE2\x80\x9EMein "
+                  "Spiel teilen\xE2\x80\x9C.",
                   "Your friend needs SuperChargers and Core of Light in the latest version. Without them, use \"Share my game\".");
     }
     if (error.rfind("both play their own copy of", 0) == 0) {
       return text("Dein Freund m\xC3\xB6" "chte SuperChargers mit dir spielen, jeder mit eigenem Spiel. Daf\xC3\xBCr "
                   "brauchst du das Spiel "
-                  "hier in der neuesten Version, oder dein Freund w\xC3\xA4hlt \"Mein Spiel teilen\".",
+                  "hier in der neuesten Version, oder dein Freund w\xC3\xA4hlt \xE2\x80\x9EMein Spiel teilen\xE2\x80\x9C.",
                   "Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version "
                   "of the game here, or your friend can choose \"Share my game\".");
     }
@@ -1429,7 +1431,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                              "Your friend pastes it and gets a reply. Paste that here within a minute.")
                       : text("Egal wie: Chat, Discord, Mail.", "Any way you like: a chat, Discord, an email.");
   } else if (!host && !s.given) {
-    status = text("Dein Freund w\xC3\xA4hlt \"Gastgeber sein\" und schickt dir seinen Code.",
+    status = text("Dein Freund w\xC3\xA4hlt \xE2\x80\x9EGastgeber sein\xE2\x80\x9C und schickt dir seinen Code.",
                   "Your friend chooses \"Host a game\" and sends you their code.");
   } else if (!host && !s.code.empty()) {
     status = text("Dein Freund hat eine Minute, um sie einzuf\xC3\xBCgen.", "Your friend has a minute to paste it.");

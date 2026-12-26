@@ -971,9 +971,9 @@ void FiguresScreen::OpenEdit(const Figure& f) {
   // A run is only one while its figures come up by playing.
   if (const RunKind run = games_ ? ActiveRunKind(*games_) : RunKind::kNormal; run == RunKind::kSoulGems || run == RunKind::kNuzlocke) {
     say(run == RunKind::kNuzlocke
-            ? (german_ ? "Nicht w\xC3\xA4hrend eines Nuzlocke-Laufs: Da z\xC3\xA4hlt, was du erspielst."
+            ? (german_ ? "Nicht im Nuzlocke-Durchlauf: Da z\xC3\xA4hlt, was du erspielst."
                        : "Not during a Nuzlocke run: what counts there is what you earn by playing.")
-            : (german_ ? "Nicht w\xC3\xA4hrend eines Seelenstein-Laufs: Da z\xC3\xA4hlt, was du erspielst."
+            : (german_ ? "Nicht im Seelenstein-Durchlauf: Da z\xC3\xA4hlt, was du erspielst."
                        : "Not during a Soul Gem run: what counts there is what you earn by playing."));
     return;
   }
@@ -1747,7 +1747,7 @@ void FiguresScreen::Draw(float width, float height) {
       (ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false) || ImGui::IsKeyPressed(ImGuiKey_Delete, false))) {
     if (game_running_) {
       message_ = german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch speichern."
-                         : "Close the game first: it could still write this figure.";
+                         : "Close the game first: it could still save this figure.";
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
     } else {
@@ -1793,8 +1793,8 @@ void FiguresScreen::Draw(float width, float height) {
       tree_index_ = 0;
     } else {
       // Say why nothing opens: the games leave a figure's tree once they have shown it.
-      message_ = german_ ? "Noch keine Verbesserungen da: Das Spiel legt sie ab, wenn die Figur einmal darin war."
-                         : "No upgrade tree yet: it appears once the figure has been in the game.";
+      message_ = german_ ? "Noch keine Verbesserungen da: Sie kommen, sobald die Figur einmal im Spiel war."
+                         : "No upgrades here yet: they come once the figure has been in the game.";
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
     }
@@ -1974,15 +1974,15 @@ void FiguresScreen::Draw(float width, float height) {
       Text(dl, regular_, 18 * u, {x, y}, kDim,
            f.marked ? (german_ ? "Als \xE2\x80\x9E" "Hab ich\xE2\x80\x9C markiert; im Figurenordner ist keine Datei von ihm. "
                                  "Y nimmt die Markierung zur\xC3\xBC" "ck."
-                               : "Marked \"I own it\"; there is no file of it in the figure folder. Y removes the "
+                               : "Marked \"I own it\"; there is no file of it in the figures folder. Y removes the "
                                  "mark.")
            : f.owned ? (german_ ? "Noch nicht gespielt: Die Figur hat noch keinen Spielstand."
                                 : "Not played yet: the figure has no progress saved.")
                      : !marks_enabled_ || f.twin ? (german_ ? "Nicht in deinem Figurenordner."
-                                                 : "Not in your figure folder.")
+                                                 : "Not in your figures folder.")
                      : (german_ ? "Nicht in deinem Figurenordner. Hast du ihn trotzdem? Y markiert ihn als "
                                   "\xE2\x80\x9E" "Hab ich\xE2\x80\x9C."
-                                : "Not in your figure folder. Do you have it anyway? Y marks it \"I own it\"."),
+                                : "Not in your figures folder. Do you have it anyway? Y marks it \"I own it\"."),
            w);
     }
     // The file's name at the bottom, below the rows (left out when they fill the panel).

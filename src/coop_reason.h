@@ -113,11 +113,12 @@ inline const char* CoopReasonText(CoopReason reason, bool failed, bool german) {
                            "A strict router makes connecting harder. Keep Core of Light open on both PCs: it is still trying.");
     case CoopReason::kBothStrict:
       return failed ? text("Eure beiden Router lassen keine direkte Verbindung zu. Schaltet in einem davon UPnP ein (FRITZ!Box: "
-                           "\"Selbstst\xC3\xA4ndige Portfreigaben\") oder geht beide ins selbe kostenlose VPN (bei einem Spieler "
+                           "\xE2\x80\x9ESelbstst\xC3\xA4ndige Portfreigaben\xE2\x80\x9C) oder geht beide ins selbe "
+                           "kostenlose VPN (bei einem Spieler "
                            "klappte Radmin VPN). Macht dann neue Codes.",
                            "Your two routers allow no direct connection. Turn on UPnP in one of them, or both join the same "
                            "free VPN (Radmin VPN worked for one player). Then make new codes.")
-                    : text("Eure beiden Router sind streng, da klappt es meistens nicht. Es wird noch versucht. Besser: "
+                    : text("Eure beiden Router sind streng, da klappt es meistens nicht. Es probiert weiter. Besser: "
                            "Schaltet in einem Router UPnP ein und macht neue Codes.",
                            "Both of your routers are strict, so this usually doesn't work. It is still trying. Better: turn "
                            "on UPnP in one router and make new codes.");

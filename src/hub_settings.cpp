@@ -187,12 +187,11 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   page.settings.push_back(Switch(
       "figures_edit", "Edit figures", "Figuren bearbeiten",
       "On: the figure library can change a Skylander's level, gold, path, upgrades, hat and nickname (A on the figure, then "
-      "X). A backup is made first. A figure with another level, gold or upgrades counts as a cheat in the games. Not "
+      "X). A backup is made first. Anything but a new hat or nickname counts as a cheat in the games. Not "
       "during a Soul Gem or Nuzlocke run.",
       "An: In der Figuren-Bibliothek lassen sich Stufe, Gold, Pfad, Verbesserungen, Hut und Spitzname eines "
-      "Skylanders \xC3\xA4ndern (A auf der Figur, dann X). Vorher wird sie gesichert. Mit "
-      "ge\xC3\xA4nderter Stufe, Gold oder Verbesserungen z\xC3\xA4hlt sie in den Spielen als Cheat. Nicht w\xC3\xA4hrend eines "
-      "Seelenstein- oder Nuzlocke-Laufs.",
+      "Skylanders \xC3\xA4ndern (A auf der Figur, dann X). Vorher wird sie gesichert. Alles au\xC3\x9F" "er Hut und "
+      "Spitzname z\xC3\xA4hlt in den Spielen als Cheat. Nicht im Seelenstein- oder Nuzlocke-Durchlauf.",
       settings.figures_edit));
   page.settings.push_back(Switch(
       "title_music", "Title music", "Titelmusik",
@@ -375,7 +374,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   export_game.de = "Spielst\xC3\xA4nde eines Spiels teilen";
   export_game.help_en = "One game's saves in a file on the desktop, for a friend or your other PC. You pick the game "
                         "next, and whether your figures come along. \"Import my data\" takes the file: there that "
-                        "game's saves are copied into the backups first and then replaced.";
+                        "game's saves are backed up first, then replaced.";
   export_game.help_de = "Die Spielst\xC3\xA4nde eines Spiels in einer Datei auf dem Desktop, f\xC3\xBCr einen Freund "
                         "oder deinen anderen PC. Du w\xC3\xA4hlst gleich das Spiel und ob deine Figuren mitkommen. "
                         "\xE2\x80\x9EMeine Daten importieren\xE2\x80\x9C nimmt die Datei: Dort werden die "
@@ -389,8 +388,8 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   import_data.de = "Meine Daten importieren";
   import_data.help_en = "Pick the file from \"Export my data\". Saves that are already here stay. When your settings or "
                         "Skylanders differ from the file's, you're asked whether to replace them; Skylanders are "
-                        "copied into the backups first. A file from \"Share one game's saves\" replaces that game's saves, once "
-                        "you agree; yours are copied into the backups first.";
+                        "backed up first. A file from \"Share one game's saves\" replaces that game's saves, once "
+                        "you agree; yours are backed up first.";
   import_data.help_de = "W\xC3\xA4hle die Datei aus \xE2\x80\x9EMeine Daten exportieren\xE2\x80\x9C. Spielst\xC3\xA4nde, "
                         "die schon da sind, bleiben. Sind Einstellungen oder Skylander hier anders als in der Datei, "
                         "wirst du gefragt, ob sie ersetzt werden; Skylander werden vorher gesichert. Eine Datei aus "
@@ -402,9 +401,9 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   // The games' updates without asking (#27, the owner's wish: on unless someone wants to keep a version).
   help_page.settings.push_back(Switch(
       "auto_update_games", "Update games automatically", "Spiele automatisch aktualisieren",
-      "On: a game's new version, found by the daily check, is installed right away, one game after the "
+      "On: a game's new version is installed as soon as a check finds it, one game after the "
       "other (a running one after you close it).\nOff: the update waits on the game's card until you pick it.",
-      "An: Die neue Version eines Spiels, gefunden bei der t\xC3\xA4glichen Suche, wird gleich installiert, "
+      "An: Findet die Suche eine neue Version eines Spiels, wird sie gleich installiert, "
       "ein Spiel nach dem anderen (ein laufendes erst nach dem Beenden).\nAus: Das Update wartet auf der "
       "Karte des Spiels, bis du es w\xC3\xA4hlst.",
       settings.auto_update_games));
@@ -413,10 +412,10 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   updates.cvar = "check_updates";
   updates.en = "Check for updates";
   updates.de = "Nach Updates suchen";
-  updates.help_en = "Asks GitHub for new versions of Core of Light and of every game (it does so by itself once "
-                    "a day). A newer Core of Light offers to update itself; a game's update shows on its card.";
-  updates.help_de = "Fragt bei GitHub nach neuen Versionen von Core of Light und aller Spiele (das passiert auch "
-                    "von selbst einmal am Tag). Ein neueres Core of Light bietet an, sich zu aktualisieren; das "
+  updates.help_en = "Asks GitHub for new versions of Core of Light and of every game (by itself at most every six hours). "
+                    "A newer Core of Light offers to update itself; a game's update shows on its card.";
+  updates.help_de = "Fragt bei GitHub nach neuen Versionen von Core of Light und aller Spiele (von selbst "
+                    "h\xC3\xB6" "chstens alle sechs Stunden). Ein neueres Core of Light bietet an, sich zu aktualisieren; das "
                     "Update eines Spiels steht auf seiner Karte.";
   updates.type = "action";
   updates.options = {{"", "Check now", "Jetzt suchen"}};
@@ -501,7 +500,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
   import.cvar = "import_im_figures";
   import.en = "Import Imaginators figures";
   import.de = "Imaginators-Figuren importieren";
-  import.help_en = "Imaginators' own toys (senseis, creation crystals, chests) can't be made, only copied from "
+  import.help_en = "Imaginators' own toys (Senseis, creation crystals, chests) can't be made, only copied from "
                    "real figures. Pick a folder with such figure files (subfolders count too): Imaginators "
                    "checks each one itself, and only the ones it accepts are added to your figures (with their "
                    "file names). A figure you have already stays as it is.";
@@ -540,14 +539,14 @@ GameSettingsPage OneGameRows(const std::string& key) {
   sc_language.en = "SuperChargers language";
   sc_language.de = "SuperChargers-Sprache";
   sc_language.help_en = "Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of "
-                        "the game has others, even one that can't run here itself (another build): pick the language, "
+                        "the game has others, even one that can't run here itself (another edition): pick the language, "
                         "then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies "
                         "into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB "
                         "for a copy of your disc's own movies; your saves stay. The disc's own languages come back here "
                         "too.";
   sc_language.help_de = "Jede europ\xC3\xA4ische Disc von SuperChargers spricht zwei seiner sechs Sprachen. Eine andere "
-                        "Xbox-360-Disc des Spiels hat andere, auch eine, die hier selbst nicht l\xC3\xA4uft (ein anderer "
-                        "Build): W\xC3\xA4hle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und "
+                        "Xbox-360-Disc des Spiels hat andere, auch eine, die hier selbst nicht l\xC3\xA4uft (eine andere "
+                        "Fassung): W\xC3\xA4hle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und "
                         "Core of Light bringt Texte, Stimmen und Filme in dein SuperChargers, anstelle einer seiner zwei "
                         "Sprachen. Ein paar Minuten und etwa 2,5 GB f\xC3\xBCr eine Kopie der Filme deiner Disc; "
                         "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";
@@ -576,7 +575,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
                    "Xbox-360-Spiel (das "
                    "Portal-Men\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
                    "); die "
-                   "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und noch "
+                   "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben erhalten, und noch "
                    "einmal dr\xC3\xBC" "cken holt sie zur\xC3\xBC" "ck.";
     wiiu.type = "action";
     wiiu.options = {{"", "Add", "Hinzuf\xC3\xBCgen"}};
