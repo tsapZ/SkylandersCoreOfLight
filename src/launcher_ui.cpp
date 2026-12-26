@@ -2479,7 +2479,7 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
   const std::string text = ask_reimport_ +
                            (german_ ? ". Die Disc noch einmal einlesen? Spielst\xC3\xA4nde und Einstellungen bleiben."
-                                    : ". Set up the disc again? Saves and settings stay.");
+                                    : ". Add the disc again? Saves and settings stay.");
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -3176,7 +3176,7 @@ void LauncherUi::HostGame(size_t game) {
   coop_host_pick_ = false;
   if (game >= found_.size() || found_[game].exe.empty()) {
     ShowToast(german_ ? "Dieses Spiel ist noch nicht eingerichtet (" + ButtonText("X", true, "D") + ": Disc einlesen)."
-                      : "This game isn't set up yet (" + ButtonText("X", false, "D") + ": add a disc).",
+                      : "This game isn't set up yet (" + ButtonText("X", false, "D") + ": add the disc).",
               5.0);
     return;
   }
@@ -4495,7 +4495,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
             place_ >= 0 || top_focus_ >= 0 ? (german_ ? "\xC3\x96" "ffnen" : "Open") : (german_ ? "Starten" : "Play"));
   hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Spiel einstellen" : "Game settings", "Tab");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Disc einlesen" : "Add a disc", "D");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Disc einlesen" : "Add the disc", "D");
   hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Profile" : "Profiles", "P");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
             import_.running() ? (german_ ? "Einlesen abbrechen" : "Stop") : (german_ ? "Beenden" : "Quit"));
