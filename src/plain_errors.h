@@ -10,6 +10,7 @@
 namespace coreoflight {
 
 // Why a mod can't be used: `problem` as skylanders-portal's portal/mod_list.cpp says it, without the full stop.
+// The words are the library's (portal/mod_words.h), the games' own Mods page shows the same.
 std::string ModProblemText(const std::string& problem, bool german);
 
 // The help of a row on a game's Mods page (portal_rex/mods.cpp ModsPage), which the launcher shows from the game's

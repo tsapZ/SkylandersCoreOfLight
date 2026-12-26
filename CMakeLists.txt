@@ -154,6 +154,7 @@ set(COREOFLIGHT_SOURCES
   ${PORTAL_DIR}/src/portal_rex/element_shape.cpp
   ${PORTAL_DIR}/src/portal_rex/stone_portal.cpp
   # The games' own report writes the same summary (problem_report.cpp).
+  ${PORTAL_DIR}/src/portal/mod_words.cpp
   ${PORTAL_DIR}/src/portal/problem_report_text.cpp
   # The rules of the runs (game_modes_ui.cpp): the same files and words as the games.
   ${PORTAL_DIR}/src/portal/run_logic.cpp
@@ -437,7 +438,7 @@ if(BUILD_TESTING)
   # The English messages from outside the launcher in plain words, both languages (plain_errors.cpp, error_text.h), with
   # the library's own mod reader and folder copy making them: folders the test makes itself.
   add_executable(coreoflight_plain_errors_test tests/plain_errors_test.cpp src/plain_errors.cpp
-                 ${PORTAL_DIR}/src/portal/mod_list.cpp)
+                 ${PORTAL_DIR}/src/portal/mod_list.cpp ${PORTAL_DIR}/src/portal/mod_words.cpp)
   target_include_directories(coreoflight_plain_errors_test PRIVATE src ${PORTAL_DIR}/src)
   target_link_libraries(coreoflight_plain_errors_test PRIVATE skylanders_portal_figures)
   target_compile_features(coreoflight_plain_errors_test PRIVATE cxx_std_20)
