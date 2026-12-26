@@ -69,7 +69,8 @@ std::map<std::string, std::string> Defaults() {
           {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"},
           {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
           {"run_versions_apart", "false"}, {"run_gem_random", "false"}, {"run_items_locked", "false"},
-          {"run_seller", "false"},    {"run_shop_missed", "true"}, {"run_gem_finish", "false"}};
+          {"run_seller", "false"},    {"run_shop_missed", "true"}, {"run_gem_finish", "false"},
+          {"run_shop_every", "1"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -257,7 +258,7 @@ void GameModesScreen::ReadRun() {
   const auto text = ReadRunText(figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt"));
   logic::RunState run = logic::ParseRunState(text.value_or(std::string()));
   run.nuzlocke = kind_ == RunKind::kNuzlocke;
-  run_ = way::NumbersOf(run, {}, values_.at("run_shop") == "true");
+  run_ = way::NumbersOf(run, {}, ToMode(values_));
   const way::PageState state = State();
   const std::string numbers = way::NumbersText(state, german_);
   if (numbers.empty()) {
@@ -377,6 +378,8 @@ void GameModesScreen::ChangeRow(const Row& row, int step) {
   const std::string now = values_.at(name);
   if (name == "run_redraw") {
     Set(name, std::to_string(((std::atoi(now.c_str()) + step) % 4 + 4) % 4));  // the games' range: 0..3
+  } else if (name == "run_shop_every") {
+    Set(name, std::to_string(logic::NextShopEvery(std::atoi(now.c_str()), step)));
   } else if (name == "run_team_size") {
     Set(name, std::to_string(logic::NextTeamSize(ToMode(values_), step)));
   } else if (name == "run_no_healing") {
