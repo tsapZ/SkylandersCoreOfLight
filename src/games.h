@@ -217,6 +217,9 @@ FigurePictures AllFigurePictures(const std::vector<FigurePictures>& by_game);
 
 // "key = value" lines of an ini file (";" and "#" start a comment, a byte order mark is skipped).
 std::unordered_map<std::string, std::string> ReadIni(const std::filesystem::path& path);
+// Whether one of these games (their exes, empty ones left out) has Shared progress on in its settings file now. They all
+// share one figures folder.
+bool AnySharesProgress(const std::vector<std::filesystem::path>& exes);
 std::filesystem::path DocumentsDir();
 void SetDocumentsDir(const std::filesystem::path& dir);  // --documents=<folder>, to try on a copy
 bool DocumentsMoved();  // --documents was given
