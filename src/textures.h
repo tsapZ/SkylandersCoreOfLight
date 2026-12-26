@@ -55,6 +55,7 @@ constexpr int kUiPlainTitle = 121;  // the same letters on their own plate, 1920
 constexpr int kUiHeading = 122;    // the heading letters (heading.h)
 constexpr int kUiStoneRing = 123;  // the stone edge bent into a round frame, its hole 80 % of it
 constexpr int kUiResolutionSteps = 124;  // the same picture at 1x to 4x, two by two (settings_ui.cpp)
+constexpr int kUiLightShards = 125;      // the symbol of a run's Light Shards (game_modes_ui.cpp), 128x128
 ImTextureID LoadUiTexture(int resource_id);
 // Once a frame, before anything is drawn: pictures drawn smaller than they are use their smaller versions (ImGui's own sampler
 // stops at the full size).

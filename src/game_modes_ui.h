@@ -1,6 +1,6 @@
 #pragma once
 
-// The game modes (game_modes_ui.cpp; "Game modes" on the start screen): the normal game, a Challenge (every figure, rules
+// The game modes (game_modes_ui.cpp; "Game mode" on the start screen): the normal game, a Challenge (every figure, rules
 // of the player's own; the owner, 2026-12-24), the Soul Gem run (#71) or a Nuzlocke run (#263), with the rules of the
 // chosen one beside it. The mode belongs to the profile and counts for all six
 // games (the owner, 2026-12-22): game_mode.txt next to the profile's figures, which the games' portal menu reads and
@@ -16,6 +16,7 @@
 #include "launcher_style.h"
 #include "portal/run_code.h"
 #include "portal/run_logic.h"
+#include "portal/run_way_text.h"
 
 struct ImFont;
 
@@ -60,12 +61,19 @@ class GameModesScreen {
 
  private:
   struct Row {
-    const char* setting;  // of kModeSettings (portal/run_logic.h); "" for "new run"
+    skylanders::run_way_text::PageRow id;  // names, places and texts: the same ones as in the games' portal menu
     std::string label;
     std::string value;
-    const char* help;  // what it does, below the list while the row is chosen
+    std::string help;  // what it does, below the list while the row is chosen
+    bool idle;         // does nothing with the other switches as they are
   };
+  // The first page, or the group that is open.
   std::vector<Row> Rows() const;
+  skylanders::run_way_text::PageState State() const;
+  // A on a row: opens a group, else changes the setting.
+  void ChooseRow(const Row& row);
+  // Out of the open group, to its row. False on the first page.
+  bool LeaveGroup();
   void Set(const std::string& name, const std::string& value);
   void ChooseKind(RunKind kind);
   void ChangeRow(const Row& row, int step);
@@ -90,10 +98,11 @@ class GameModesScreen {
   std::map<std::string, std::string> values_;
   RunKind kind_ = RunKind::kNormal;
   int kind_row_ = 0;
-  bool run_begun_ = false, run_gems_ = false;  // the Nuzlocke run under way, and whether its Skylanders come by Soul Gems
+  std::optional<skylanders::run_way_text::PageRow> group_;  // the group of rules that is open
+  skylanders::run_way_text::RunNumbers run_;                // how the chosen mode's run stands
   bool no_healing_row_ = false;  // kNoHealingOffered, or it was on when the page opened or the mode was chosen
   int option_ = -1;  // the row on the right, -1: the modes on the left
-  std::string standing_;  // how the chosen mode's run stands
+  std::string standing_;  // the same in words
   bool ask_new_ = false;
   bool ask_yes_ = false;
   enum class CodePanel { kNone, kShow, kAsk };

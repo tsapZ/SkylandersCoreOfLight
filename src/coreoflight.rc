@@ -28,3 +28,5 @@
 123 RCDATA "..\\assets\\ui\\heading\\ring.png"
 // The settings page's example of the resolution's steps (assets/ui/settings/README.md).
 124 RCDATA "..\\assets\\ui\\settings\\resolution.jpg"
+// The symbol of a run's Light Shards (assets/ui/symbols/README.md).
+125 RCDATA "..\\assets\\ui\\symbols\\light_shards.png"
