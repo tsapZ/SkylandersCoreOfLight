@@ -244,7 +244,7 @@ class LauncherUi {
   bool install_is_update_ = false;
   void UpdateInstall();
   // Updates from GitHub Releases (updates.h, #17). The releases known (the last check's, then a
-  // check in the background once a day or when asked) go into setups_: a game whose release is
+  // check in the background at most every six hours or when asked) go into setups_: a game whose release is
   // newer than its setup here gets the release's setup, downloaded when it is needed (the card
   // shows the progress). The launcher's own newer release is offered at the start, when it was
   // installed by its setup.

@@ -26,7 +26,7 @@ struct HubSettings {
   bool animations = true;         // screens slide and fade in
   bool fullscreen = false;        // the window fills the screen (F11 / Alt+Enter switch it too)
   bool auto_backup = true;        // the saves copied at a game's start, end and every 60 minutes
-  bool auto_update_games = true;  // a game's update found by the daily check installs without asking (#27)
+  bool auto_update_games = true;  // a game's update found by a check installs without asking (#27)
   std::string handheld = "auto";  // handheld mode (#39): "auto" (handheld.h DetectHandheld), "on", "off"
   bool setup_done = false;        // the first-run setup (setup_ui.h) finished or skipped
   bool ask_name = false;          // a first start that has no name for the main profile yet (profile_rules.h AsksForName)

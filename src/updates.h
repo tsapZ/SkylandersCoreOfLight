@@ -2,7 +2,7 @@
 
 // Updates from GitHub Releases (#17): the newest release of the launcher's and each game's
 // repository (github.com/tsapZ/<repo>), each with its setup as an asset. Asked through the GitHub
-// API without an account (60 requests an hour per address), at most once a day unless the player
+// API without an account (60 requests an hour per address), at most every six hours by itself or when the player
 // asks (hub settings > "Nach Updates suchen"); the answers are kept in
 // %LOCALAPPDATA%\CoreOfLight\releases.txt, so the cards know them right at the start.
 
