@@ -14,6 +14,7 @@
 
 #include "games.h"
 #include "launcher_style.h"
+#include "portal/run_code.h"
 #include "portal/run_logic.h"
 
 struct ImFont;
@@ -31,6 +32,8 @@ inline constexpr bool kNoHealingOffered = false;
 // Whether the page offers random Skylanders in the Soul Gems (run_gem_random, off by default): only once all six games
 // can do it, as the mode counts for all of them. Who has it on already keeps seeing it.
 inline constexpr bool kRandomGemsOffered = false;
+// Whether the page offers the seller in the hub (run_seller): once the sellers are in all six games.
+inline constexpr bool kSellerOffered = false;
 // The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
 RunKind ActiveRunKind(const std::vector<Found>& found);
 const char* RunKindName(RunKind kind, bool german);
@@ -67,7 +70,13 @@ class GameModesScreen {
   void ChooseKind(RunKind kind);
   void ChangeRow(const Row& row, int step);
   void ReadRun();
-  void NewRun();
+  // `seed`: who is in which Soul Gem, from a friend's code; 0: the run draws its own.
+  void NewRun(uint32_t seed = 0);
+  // The run's code (portal/run_code.h): X shows it; the clipboard's is told in words before it counts.
+  void OpenCode();
+  void PasteCode();
+  void PlayCode();
+  void DrawCode(ImDrawList* dl, float width, float height, float u, int step, bool accept, bool back);
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
@@ -87,6 +96,13 @@ class GameModesScreen {
   std::string standing_;  // how the chosen mode's run stands
   bool ask_new_ = false;
   bool ask_yes_ = false;
+  enum class CodePanel { kNone, kShow, kAsk };
+  CodePanel code_panel_ = CodePanel::kNone;
+  int code_button_ = 0;    // the button that is chosen, from the left
+  std::string code_;       // this mode's own
+  std::string code_note_;  // under it: copied, or what is wrong with the one on the clipboard
+  skylanders::portal::run::RunCode pasted_;
+  std::string pasted_rules_;  // in words, a line each
   std::string error_;
 };
 

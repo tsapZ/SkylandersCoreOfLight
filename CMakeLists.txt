@@ -158,6 +158,7 @@ set(COREOFLIGHT_SOURCES
   ${PORTAL_DIR}/src/portal/problem_report_text.cpp
   # The rules of the runs (game_modes_ui.cpp): the same files and words as the games.
   ${PORTAL_DIR}/src/portal/run_logic.cpp
+  ${PORTAL_DIR}/src/portal/run_code.cpp
   ${IMGUI_DIR}/imgui.cpp
   ${IMGUI_DIR}/imgui_draw.cpp
   ${IMGUI_DIR}/imgui_tables.cpp

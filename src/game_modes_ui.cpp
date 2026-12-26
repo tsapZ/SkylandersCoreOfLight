@@ -67,7 +67,8 @@ std::map<std::string, std::string> Defaults() {
   return {{"run_soul_gems", "false"}, {"run_nuzlocke", "false"}, {"run_level_random", "true"}, {"run_level_pick", "false"},
           {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"},
           {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
-          {"run_versions_apart", "false"}, {"run_gem_random", "false"}, {"run_items_locked", "false"}};
+          {"run_versions_apart", "false"}, {"run_gem_random", "false"}, {"run_items_locked", "false"},
+          {"run_seller", "false"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -214,6 +215,7 @@ void GameModesScreen::Init(ImFont* regular, ImFont* bold, bool german) {
 void GameModesScreen::Open(const std::vector<Found>& found, bool game_running) {
   open_ = true;
   ask_new_ = false;
+  code_panel_ = CodePanel::kNone;
   error_.clear();
   option_ = -1;
   game_running_ = game_running;
@@ -303,15 +305,71 @@ void GameModesScreen::ReadRun() {
   }
 }
 
-void GameModesScreen::NewRun() {
+void GameModesScreen::NewRun(uint32_t seed) {
   if (game_running_ || !IsRun(kind_)) return;
   const std::filesystem::path path = figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt");
-  if (!ReplaceRunText(path, logic::FormatRunState({}))) {
+  logic::RunState fresh;
+  fresh.seed = seed;
+  if (!ReplaceRunText(path, logic::FormatRunState(fresh))) {
     error_ = german_ ? "Der Durchlauf konnte nicht neu begonnen werden." : "The run couldn't be started again.";
     return;
   }
   HubLog(std::string("game mode: a new ") + RunKindName(kind_, false));
   ReadRun();
+}
+
+void GameModesScreen::OpenCode() {
+  code_panel_ = CodePanel::kShow;
+  code_ = kind_ == RunKind::kNormal ? std::string() : logic::MakeRunCode(ToMode(values_));
+  code_button_ = code_.empty() ? 1 : 0;
+  code_note_.clear();
+}
+
+void GameModesScreen::PasteCode() {
+  const char* clipboard = ImGui::GetClipboardText();
+  const std::optional<logic::RunCode> code = logic::ReadRunCode(clipboard ? clipboard : "");
+  if (!code) {
+    code_note_ = german_ ? "In der Zwischenablage ist kein g\xC3\xBCltiger Code. Kopiere ihn noch einmal ganz."
+                         : "There is no valid code on the clipboard. Copy the whole code again.";
+    return;
+  }
+  if (code->unknown) {
+    code_note_ = german_ ? "Dieser Code hat Regeln, die dein Core of Light noch nicht kennt. Hol dir zuerst das Update."
+                         : "This code has rules your Core of Light doesn't know yet. Get the update first.";
+    return;
+  }
+  pasted_ = *code;
+  // The page as it would be with these rules.
+  GameModesScreen page = *this;
+  for (const auto& [name, value] : pasted_.values) page.values_[name] = value;
+  page.kind_ = KindOf(page.values_);
+  page.no_healing_row_ = kNoHealingOffered || page.values_.at("run_no_healing") == "true";
+  page.run_begun_ = false;
+  pasted_rules_.clear();
+  for (const Row& row : page.Rows()) pasted_rules_ += row.label + ": " + row.value + "\n";
+  if (pasted_.seed) {
+    pasted_rules_ += german_ ? "Gleiches Gl\xC3\xBC" "ck wie bei deinem Freund\n" : "The same luck as your friend\n";
+  }
+  if (!pasted_rules_.empty()) pasted_rules_.pop_back();
+  code_panel_ = CodePanel::kAsk;
+  code_button_ = 0;  // "No" first, as with a new run
+  code_note_.clear();
+}
+
+void GameModesScreen::PlayCode() {
+  code_panel_ = CodePanel::kNone;
+  const RunKind kind = logic::ModeOf(pasted_.values);
+  if (game_running_ && IsRun(kind)) return;  // the run's file is the game's now; the panel says so
+  for (const auto& [name, value] : pasted_.values) values_[name] = value;
+  Set("run_nuzlocke", std::string(values_.at("run_nuzlocke")));
+  if (!error_.empty()) return;
+  HubLog("game mode: from a code");
+  kind_ = kind;
+  kind_row_ = KindRow(kind_);
+  option_ = -1;
+  no_healing_row_ = kNoHealingOffered || values_.at("run_no_healing") == "true";
+  ReadRun();
+  NewRun(pasted_.seed);
 }
 
 std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
@@ -358,6 +416,13 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
     rows.push_back({"run_shop", german_ ? "M\xC3\xBCnzen und ein Shop" : "Coins and a shop", on_off("run_shop"),
                     german_ ? "Neu geschaffte Level bringen M\xC3\xBCnzen. Damit kaufst du Skylander im Portal-Men\xC3\xBC."
                             : "Newly finished levels bring coins. Buy Skylanders with them in the portal menu."});
+    // The seller only knows a Soul Gem run so far (skylanders-portal, the games' menu has the same row).
+    if (kind_ == RunKind::kSoulGems && values_.at("run_shop") == "true" &&
+        (kSellerOffered || values_.at("run_seller") == "true")) {
+      rows.push_back({"run_seller", skylanders::run_way_text::kSeller.In(german_), on_off("run_seller"),
+                      german_ ? "Im Hub steht jemand, der dir die Skylander auch verkauft. Der Shop im Portal-Men\xC3\xBC bleibt offen."
+                              : "Somebody in the hub sells you the Skylanders too. The shop in the portal menu stays open."});
+    }
     rows.push_back({"run_items_locked", skylanders::run_way_text::kItemsLocked.In(german_), on_off("run_items_locked"),
                     german_ ? "Auch Fallen und Kreationskristalle. Jedes neu geschaffte Level schaltet einige davon frei. "
                               "Abenteuer-Packs, Troph\xC3\xA4" "en und Fahrzeuge sind immer offen."
@@ -450,7 +515,11 @@ void GameModesScreen::Draw(float width, float height) {
   const bool can_restart = IsRun(kind_) && !game_running_;
   const int kinds = KindsShown(kind_);
   kind_row_ = std::min(kind_row_, kinds - 1);
-  if (ask_new_) {
+  const bool panel_open = ask_new_ || code_panel_ != CodePanel::kNone;  // the page behind it takes nothing
+  const bool code_step = up || down || go_left || go_right;
+  if (code_panel_ != CodePanel::kNone) {
+    // DrawCode below, with the mouse.
+  } else if (ask_new_) {
     if (up || down || go_left || go_right) ask_yes_ = !ask_yes_;
     if (back) {
       ask_new_ = false;
@@ -463,6 +532,8 @@ void GameModesScreen::Draw(float width, float height) {
     if (can_restart && (once(ImGuiKey_GamepadFaceUp) || once(ImGuiKey_Y))) {
       ask_new_ = true;
       ask_yes_ = false;  // "No" first: a second press by mistake deletes nothing
+    } else if (once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X)) {
+      OpenCode();
     }
     if (option_ < 0) {
       if (up) kind_row_ = (kind_row_ + kinds - 1) % kinds;
@@ -495,7 +566,7 @@ void GameModesScreen::Draw(float width, float height) {
   }
   for (int i = 0; i < kinds; ++i) {
     const ImVec2 a{left, top + float(i) * (mode_h + gap)}, b{a.x + col_w, a.y + mode_h};
-    if (!ask_new_ && Over(a, b)) {
+    if (!panel_open && Over(a, b)) {
       if (moved) {
         kind_row_ = i;
         option_ = -1;
@@ -524,7 +595,7 @@ void GameModesScreen::Draw(float width, float height) {
   float y = top;
   for (int i = 0; i < int(rows.size()); ++i, y += row_h + row_gap) {
     const ImVec2 a{rx, y}, b{rx + col_w, y + row_h};
-    if (!ask_new_ && Over(a, b)) {
+    if (!panel_open && Over(a, b)) {
       if (moved) option_ = i;
       if (clicked) ChangeRow(rows[size_t(i)], 1);
     }
@@ -567,8 +638,12 @@ void GameModesScreen::Draw(float width, float height) {
   if (can_restart) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Neuer Durchlauf" : "Start a new run", "Y");
   }
+  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(60, 110, 210), german_ ? "Code teilen" : "Share a code", "X");
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
   hint_bar_.End(hx);
+
+  // Only from the frame after it opened: the press that opened it is not one on its buttons.
+  if (panel_open && code_panel_ != CodePanel::kNone) DrawCode(dl, width, height, u, code_step ? 1 : 0, accept, back);
 
   if (ask_new_) {
     const float pw = std::min(700 * u, width - 2 * left);
@@ -597,6 +672,94 @@ void GameModesScreen::Draw(float width, float height) {
     }
   }
   ImGui::End();
+}
+
+// The code to copy and the button for one from the clipboard, or the pasted one's rules with the question.
+void GameModesScreen::DrawCode(ImDrawList* dl, float width, float height, float u, int step, bool accept, bool back) {
+  const ImGuiIO& io = ImGui::GetIO();
+  const bool moved = io.MouseDelta.x != 0 || io.MouseDelta.y != 0;
+  const bool clicked = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+  const bool ask = code_panel_ == CodePanel::kAsk;
+  const RunKind kind = ask ? logic::ModeOf(pasted_.values) : kind_;
+  const bool wait = ask && IsRun(kind) && game_running_;  // a new run needs the games closed
+  const bool only_paste = !ask && code_.empty();
+
+  std::string title, info;
+  if (ask) {
+    title = RunKindName(kind, german_);
+    info = pasted_rules_;
+    if (!info.empty()) info += "\n\n";
+    if (wait) {
+      info += german_ ? "Beende zuerst das Spiel, dann kannst du damit anfangen." : "Close the game first, then you can start with it.";
+    } else if (IsRun(kind)) {
+      const std::filesystem::path path = figures_ / (kind == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt");
+      const bool begun = logic::RunBegun(logic::ParseRunState(ReadRunText(path).value_or(std::string())));
+      info += begun ? (german_ ? "Damit f\xC3\xA4ngst du neu an: Der Durchlauf, den du hast, wird f\xC3\xBCr alle sechs Spiele gel\xC3\xB6scht. "
+                                 "Spielst\xC3\xA4nde und Figuren bleiben."
+                               : "You start again with it: the run you have is deleted, for all six games. Saves and figures stay.")
+                    : (german_ ? "Damit f\xC3\xA4ngst du einen neuen Durchlauf an." : "You start a new run with it.");
+    } else {
+      info += german_ ? "Gilt ab dem n\xC3\xA4" "chsten Level." : "Counts from the next level on.";
+    }
+  } else {
+    title = german_ ? "Regeln als Code teilen" : "Share the rules as a code";
+    info = only_paste ? (german_ ? "Das normale Spiel hat keine Regeln zum Teilen. Hast du einen Code von einem Freund kopiert, f\xC3\xBCge ihn hier ein."
+                                 : "The normal game has no rules to share. If you copied a friend's code, paste it here.")
+                      : (german_ ? "Wer diesen Code einf\xC3\xBCgt, spielt mit denselben Regeln. Dein Durchlauf und deine Figuren stecken nicht darin."
+                                 : "Whoever pastes this code plays by the same rules. Your run and your figures are not in it.");
+  }
+
+  const float pw = std::min(760 * u, width - 96 * u), in = 28 * u, text_w = pw - 2 * in;
+  // Many rules in a low window: smaller text rather than a panel that leaves it.
+  float size = 20 * u;
+  const auto info_h = [&] { return FontFor(regular_, info.c_str())->CalcTextSizeA(size, FLT_MAX, text_w, info.c_str()).y; };
+  const float code_h = ask || only_paste ? 0 : 66 * u, note_h = code_note_.empty() ? 0 : 58 * u, frame_h = 160 * u + code_h + note_h;
+  while (size > 13 * u && frame_h + info_h() > height - 40 * u) size -= 0.5f * u;
+  const float ph = frame_h + info_h();
+  const ImVec2 a{(width - pw) * 0.5f, (height - ph) * 0.5f}, b{a.x + pw, a.y + ph};
+  DrawQuestionPanel(dl, width, height, a, b, u);
+  Text(dl, bold_, 28 * u, {a.x + in, a.y + 22 * u}, kGold, title);
+  float y = a.y + 66 * u;
+  Text(dl, regular_, size, {a.x + in, y}, kWhite, info, text_w);
+  y += info_h() + 14 * u;
+  if (code_h > 0) {
+    float cs = 27 * u;
+    if (const float w = TextWidth(bold_, cs, code_); w > text_w) cs *= text_w / w;
+    Text(dl, bold_, cs, {a.x + in + (text_w - TextWidth(bold_, cs, code_)) * 0.5f, y + (code_h - 14 * u - cs) * 0.5f}, kGold, code_);
+    y += code_h;
+  }
+  if (note_h > 0) Text(dl, regular_, 18 * u, {a.x + in, y}, kWhite, code_note_, text_w);
+
+  // Two buttons: copy and paste, or no and yes; one alone where the other has nothing to do.
+  const auto press = [&](int button) {
+    if (ask) {
+      if (button == 1 && !wait) PlayCode();
+      else code_panel_ = CodePanel::kNone;
+    } else if (button == 1) {
+      PasteCode();
+    } else {
+      ImGui::SetClipboardText(code_.c_str());
+      code_note_ = german_ ? "Kopiert. F\xC3\xBCg ihn zum Beispiel bei Discord ein." : "Copied. Paste it on Discord, for example.";
+    }
+  };
+  const bool two = !only_paste && !wait;
+  if (step && two) code_button_ = 1 - code_button_;
+  if (!two) code_button_ = only_paste ? 1 : 0;
+  const float by = b.y - 74 * u, bw = two ? (text_w - 16 * u) * 0.5f : text_w;
+  int pressed = accept ? code_button_ : -1;
+  for (int i = 0; i < 2; ++i) {
+    if (!two && i != code_button_) continue;
+    const ImVec2 p{a.x + in + (two ? float(i) * (bw + 16 * u) : 0), by}, q{p.x + bw, by + 50 * u};
+    if (Over(p, q)) {
+      if (moved) code_button_ = i;
+      if (clicked) pressed = i;
+    }
+    const char* label = ask ? (i ? (german_ ? "Ja, damit spielen" : "Yes, play with it") : wait ? "OK" : (german_ ? "Nein" : "No"))
+                            : (i ? (german_ ? "Code einf\xC3\xBCgen" : "Paste a code") : (german_ ? "Code kopieren" : "Copy the code"));
+    DrawChoiceButton(dl, bold_, p, q, 21 * u, label, code_button_ == i);
+  }
+  if (back) code_panel_ = CodePanel::kNone;
+  else if (pressed >= 0) press(pressed);
 }
 
 }  // namespace coreoflight
