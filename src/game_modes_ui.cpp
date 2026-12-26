@@ -359,9 +359,9 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
                     german_ ? "Neu geschaffte Level bringen M\xC3\xBCnzen. Damit kaufst du Skylander im Portal-Men\xC3\xBC."
                             : "Newly finished levels bring coins. Buy Skylanders with them in the portal menu."});
     rows.push_back({"run_items_locked", skylanders::run_way_text::kItemsLocked.In(german_), on_off("run_items_locked"),
-                    german_ ? "Auch Fallen und Kreationskristalle. Jedes neu geschaffte Level schaltet etwas davon frei. "
+                    german_ ? "Auch Fallen und Kreationskristalle. Jedes neu geschaffte Level schaltet einige davon frei. "
                               "Abenteuer-Packs, Troph\xC3\xA4" "en und Fahrzeuge sind immer offen."
-                            : "Traps and creation crystals too. Every newly finished level unlocks one. Adventure Packs, trophies "
+                            : "Traps and creation crystals too. Every newly finished level unlocks some. Adventure Packs, trophies "
                               "and vehicles are always open."});
   }
   if (kind_ == RunKind::kNuzlocke) {
