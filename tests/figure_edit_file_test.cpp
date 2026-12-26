@@ -72,7 +72,8 @@ int main() {
   CHECK(page.Save(edit) == FigureEditFile::Result::kDone && !listed());
   CHECK(sp::SetFigureEdited(figures, fresh, true));
   edit.gold = 3;
-  CHECK(page.Save(edit) == FigureEditFile::Result::kDone && page.Undo() == FigureEditFile::Result::kDone && listed());
+  CHECK(page.Save(edit) == FigureEditFile::Result::kDone && sp::IsLeftOutOfSharedProgress(file, figures));  // also when it was on the list
+  CHECK(page.Undo() == FigureEditFile::Result::kDone && listed() && !sp::IsLeftOutOfSharedProgress(file, figures));
   CHECK(sp::SetFigureEdited(figures, fresh, false));
 
   // Something else wrote the file meanwhile: neither a save nor an undo goes over it.
