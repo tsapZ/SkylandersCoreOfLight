@@ -69,7 +69,7 @@ std::map<std::string, std::string> Defaults() {
           {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"},
           {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
           {"run_versions_apart", "false"}, {"run_gem_random", "false"}, {"run_items_locked", "false"},
-          {"run_seller", "false"}};
+          {"run_seller", "false"},    {"run_shop_missed", "true"}, {"run_gem_finish", "false"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
