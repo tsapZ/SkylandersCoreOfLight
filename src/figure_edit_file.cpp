@@ -1,9 +1,12 @@
 #include "figure_edit_file.h"
 
 #include <optional>
+#include <span>
 
 #include "platform.h"
 #include "portal/edited_figures.h"
+#include "portal/figures_folder_use.h"
+#include "portal/shared_files.h"
 
 namespace coreoflight {
 
@@ -36,11 +39,24 @@ bool FigureEditFile::Mark(const sp::FigureEdit& edit) {
   if (sp::ReadEditedFigures(figures_dir_).contains(sp::EditedFigureKey(data_))) return true;
   if (!sp::SetFigureEdited(figures_dir_, data_, true)) return false;
   marked_ = true;
+  // What was edited stays its own: shared, it would give its level and gold to every version of the Skylander. The note is
+  // there before the file changes, so a running game never shares it in between.
+  if (!sp::IsLeftOutOfSharedProgress(file_, figures_dir_)) {
+    if (!sp::LeaveOutOfSharedProgress(std::span(&file_, 1), figures_dir_, true)) {
+      Unmark();
+      return false;
+    }
+    left_out_ = true;
+  }
   return true;
 }
 
 void FigureEditFile::Unmark() {
   if (marked_ && sp::SetFigureEdited(figures_dir_, data_, false)) marked_ = false;
+  if (left_out_) {
+    sp::FiguresFolderUse use(figures_dir_);
+    if (sp::TakeBackIntoSharedProgress(file_, use, figures_dir_)) left_out_ = false;
+  }
 }
 
 FigureEditFile::Result FigureEditFile::Save(const sp::FigureEdit& edit) {

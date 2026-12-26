@@ -7,6 +7,7 @@
 #include "figure_edit_file.h"
 #include "portal/edited_figures.h"
 #include "portal/figure_file.h"
+#include "portal/shared_files.h"
 
 namespace fs = std::filesystem;
 namespace sp = skylanders::portal;
@@ -46,6 +47,7 @@ int main() {
   edit.gold = 500;
   CHECK(page.Save(edit) == FigureEditFile::Result::kDone);
   CHECK(page.now() == edit && page.can_undo() && listed());
+  CHECK(sp::IsLeftOutOfSharedProgress(file, figures));  // its other versions do not get what was edited
   sp::SetLevel(edit, 12);
   CHECK(page.Save(edit) == FigureEditFile::Result::kDone);
   CHECK(sp::ListFigureBackups(backups).size() == 1);
@@ -63,7 +65,7 @@ int main() {
   CHECK(page.Undo() == FigureEditFile::Result::kDone);
   CHECK(sp::LoadFigureFile(file) == fresh && page.now() == sp::FigureEdit{} && !page.can_undo());
   CHECK(page.Undo() == FigureEditFile::Result::kDone && sp::LoadFigureFile(file) == fresh);
-  CHECK(!listed());
+  CHECK(!listed() && !sp::IsLeftOutOfSharedProgress(file, figures));
   // A nickname is only looks: not on the list. A figure that was on it before stays there after an undo.
   edit = page.now();
   edit.nickname = "Blub";
