@@ -19,6 +19,7 @@
 #include "game_font.h"
 #include "game_modes_ui.h"
 #include "games.h"
+#include "hub_log.h"
 #include "profiles.h"
 #include "imgui.h"
 #include "launcher_style.h"
@@ -29,6 +30,7 @@
 #include "portal/figure_file.h"
 #include "portal/imaginator_picture.h"
 #include "portal/menu_favourites.h"
+#include "portal/shared_files.h"
 #include "portal_rex/element_shape.h"
 #include "portal_rex/stone_portal.h"
 #include "soul_gems.h"
@@ -2286,12 +2288,18 @@ bool FiguresScreen::CanReset(const Figure& f) {
 
 // Zurücksetzen (#75): the file backed up first (nothing changes if that fails), then the figure as it
 // comes out of the box written over it (StartedOver: the same toy, variant and serial; an Imaginators
-// toy keeps its signed blocks; a chase figure gets its level 5 and 2100 gold again, #215).
-static bool ResetFigureFile(const fs::path& file, const fs::path& figures_dir) {
+// toy keeps its signed blocks; a chase figure gets its level 5 and 2100 gold again, #215). It stays out of the games'
+// Shared progress from then on, as one restored from a backup in a game: else it would get its old level back.
+// `shares`: a game has Shared progress on, so also when nothing was shared yet. `left_out` false: that didn't work, the
+// reset did.
+static bool ResetFigureFile(const fs::path& file, const fs::path& figures_dir, bool shares, bool& left_out) {
   const std::optional<sp::FigureData> old = sp::LoadFigureFile(file);
   if (!old) return false;
   if (sp::BackUpFigureFile(file, sp::FigureBackupDir(file, figures_dir)).empty()) return false;
-  return sp::SaveFigureFileAtomic(file, StartedOver(*old, false, file));
+  if (!sp::SaveFigureFileAtomic(file, StartedOver(*old, false, file))) return false;
+  left_out = sp::LeaveOutOfSharedProgress({&file, 1}, figures_dir, shares);
+  if (!left_out) HubWarn("figure reset: shared_progress.txt is damaged or can't be written, the figure isn't left out");
+  return true;
 }
 
 void FiguresScreen::DrawManage(float width, float height, float u) {
@@ -2369,7 +2377,12 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
     const bool reset = manage_choice_ == 1;
     const std::string name = f.name;
     const fs::path file = f.file;
-    const bool done = reset ? ResetFigureFile(file, figures_dir_) : MovePathToTrash(file);
+    bool left_out = true;
+    std::vector<fs::path> exes;
+    if (reset && games_) {
+      for (const Found& g : *games_) exes.push_back(g.exe);
+    }
+    const bool done = reset ? ResetFigureFile(file, figures_dir_, AnySharesProgress(exes), left_out) : MovePathToTrash(file);
     message_ = reset ? (done ? (german_ ? "Zur\xC3\xBC" "ckgesetzt: " : "Reset: ") + name +
                                    (german_ ? " (die alte Datei liegt in Backups\\Figures)"
                                             : " (the old file is in Backups\\Figures)")
@@ -2379,7 +2392,13 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
                                    (german_ ? " (im Papierkorb)" : " (in the recycle bin)")
                              : (german_ ? "Die Figur lie\xC3\x9F sich nicht l\xC3\xB6schen."
                                         : "Could not delete the figure."));
-    message_until_ = ImGui::GetTime() + 6.0;
+    if (!left_out) {
+      message_ += german_ ? ". Die Spiele geben ihr vielleicht wieder den geteilten Fortschritt: shared_progress.txt im "
+                            "Figurenordner ist besch\xC3\xA4" "digt oder gesperrt."
+                          : ". The games may give it the shared progress again: shared_progress.txt in the figures folder is "
+                            "damaged or locked.";
+    }
+    message_until_ = ImGui::GetTime() + (left_out ? 6.0 : 12.0);
     message_kind_ = done ? NoticeKind::kGood : NoticeKind::kBad;
     // The lists again (f is gone with them), the same tab and chip; after a reset the same figure
     // chosen, after a delete the one that took its place.

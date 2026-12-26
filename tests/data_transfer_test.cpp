@@ -1,6 +1,7 @@
 // data_transfer.cpp with one game's saves (#161), here Imaginators with its photos: each photo is a save folder of its
 // own beside its slot's. The export takes them with the slot, the import counts saves only, and the photos of the saves
-// it replaces go into the backups with them, never to the new save. Every folder is made here in the temporary folder;
+// it replaces go into the backups with them, never to the new save. The figures it replaces stay out of the games' Shared
+// progress (skylanders-portal shared_files.h). Every folder is made here in the temporary folder;
 // no real save, picture or desktop is touched.
 
 #include <chrono>
@@ -18,6 +19,9 @@
 #include "hub_log.h"
 #include "platform.h"
 #include "portal/figure_file.h"
+#include "portal/figure_stats.h"
+#include "portal/figures_folder_use.h"
+#include "portal/shared_files.h"
 #include "profiles.h"
 #include "saves.h"
 
@@ -26,16 +30,13 @@ using namespace coreoflight;
 
 static fs::path g_documents;
 static Profile g_profile;
+static bool g_shares = false;  // a game has Shared progress on
 
 // What data_transfer.cpp and saves.cpp need of games.cpp, profiles.cpp and hub_log.cpp, which need the launcher.
 namespace skylanders {
 fs::path DocumentsFolder() { return {}; }  // never the real one: ExportFolder then takes DocumentsDir
-namespace portal {
-bool IsFigureFileName(const fs::path&) { return false; }
-fs::path FigureBackupDir(const fs::path&, const fs::path&) { return {}; }
-fs::path BackUpFigureFile(const fs::path&, const fs::path&, int, std::string_view) { return {}; }
-}  // namespace portal
 }  // namespace skylanders
+namespace sp = skylanders::portal;
 namespace coreoflight {
 fs::path DocumentsDir() { return g_documents; }
 fs::path SkylandersDir() { return g_documents / "Skylanders"; }
@@ -53,6 +54,7 @@ const Profile& ActiveProfile() { return g_profile; }
 fs::path ProfileFiguresDir(const Profile& p) { return p.root / "Figures"; }
 fs::path GameDataFolder(const Profile& p, const fs::path&) { return p.root / "Imaginators"; }
 bool InUpdateFolder(const Profile&, const fs::path&) { return false; }
+bool AnySharesProgress(const std::vector<fs::path>& exes) { return g_shares && !exes.empty(); }
 void HubLog(const std::string&) {}
 void HubWarn(const std::string& line) { std::printf("%s\n", line.c_str()); }
 }  // namespace coreoflight
@@ -97,6 +99,27 @@ static char Is(const std::string& name) {
 static void Wait(DataTransfer& t) {
   for (int i = 0; i < 3000 && t.running(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
   CHECK(!t.running());
+}
+
+static fs::path Figures() { return g_profile.root / "Figures"; }
+
+static sp::FigureData Figure(uint16_t id, uint16_t variant, uint8_t serial, uint32_t xp, uint16_t gold) {
+  sp::FigureData d = sp::CreateBlankFigure(id, variant, {serial, 0x22, 0x33, 0xAB});
+  CHECK(sp::CreateFigureSaveArea(d, gold, xp));
+  return d;
+}
+
+static void PutFigure(const fs::path& file, const sp::FigureData& data) {
+  fs::create_directories(file.parent_path());
+  CHECK(sp::SaveFigureFileAtomic(file, data));
+}
+
+// What a game does with a figure about to go on its portal, with Shared progress on.
+static sp::ShareResult PutOn(const fs::path& file) {
+  sp::FiguresFolderUse use(Figures());
+  sp::ShareOptions options;
+  options.figures_dir = Figures();
+  return sp::ShareInto(file, use, options).result;
 }
 
 int main() {
@@ -204,6 +227,90 @@ int main() {
       options_kept = options_kept || (it->path().filename() == "IMAGINATORS_OPTIONS.xsg" && Read(it->path())[0] == 'I');
     }
     CHECK(options_kept == marked);
+  }
+
+  // A one-game file with an old Spyro in it, onto a PC whose Spyros share their progress: the replaced figure keeps what the
+  // file had until the player takes it back in, a figure that is only added shares like any new one, and the others go on.
+  const fs::path spyro = fs::path("Spyros Adventure") / "Spyro.dump", series2 = fs::path("Giants") / "Spyro (Series 2).dump",
+                 legendary = fs::path("Spyros Adventure") / "Legendary Spyro.dump", eruptor = "Eruptor.dump";
+  const sp::FigureData old = Figure(16, 0, 1, 300, 30), old_eruptor = Figure(9, 0, 4, 200, 20);
+  pc("eleven");
+  Save("IMAGINATORS_0", "A");
+  PutFigure(Figures() / spyro, old);
+  PutFigure(Figures() / legendary, Figure(416, 0, 3, 100, 10));
+  PutFigure(Figures() / eruptor, old_eruptor);
+  DataTransfer figures_out;
+  figures_out.StartExportGame(0, found, true, false);
+  Wait(figures_out);
+  const fs::path with_figures = figures_out.TakeExported();
+  std::string said;
+  const auto import = [&](bool replace) {
+    DataTransfer t;
+    CHECK(t.PlanImport(with_figures, {found}, false, error));
+    t.StartImport(false, replace);
+    Wait(t);
+    said = t.TakeSummary();
+  };
+  // "first": a game has it on, but nothing was shared yet.
+  for (const std::string how : {"shared", "first", "off"}) {
+    pc(how.c_str());
+    const bool shares = how != "off";
+    g_shares = shares;
+    PutFigure(Figures() / spyro, Figure(16, 0, 1, 5000, 1000));
+    PutFigure(Figures() / series2, Figure(16, 0x1801, 2, 9000, 2000));
+    if (how == "shared") CHECK(PutOn(Figures() / spyro) == sp::ShareResult::kChanged);
+    const auto before = sp::LoadFigureFile(Figures() / spyro);
+    import(false);
+    CHECK(sp::LoadFigureFile(Figures() / spyro) == before && !sp::IsLeftOutOfSharedProgress(Figures() / spyro, Figures()));
+    import(true);
+    CHECK(sp::LoadFigureFile(Figures() / spyro) == old && sp::LoadFigureFile(Figures() / eruptor) == old_eruptor);
+    CHECK(sp::ListFigureBackups(sp::FigureBackupDir(Figures() / spyro, Figures())).size() == 1);
+    CHECK(sp::IsLeftOutOfSharedProgress(Figures() / spyro, Figures()) == shares);
+    CHECK(!sp::IsLeftOutOfSharedProgress(Figures() / legendary, Figures()));
+    if (shares) {
+      CHECK(PutOn(Figures() / spyro) == sp::ShareResult::kLeftOut && sp::LoadFigureFile(Figures() / spyro) == old);
+      CHECK(PutOn(Figures() / legendary) == sp::ShareResult::kChanged);
+      CHECK(said.find("shared progress") == std::string::npos);
+      // Damaged notes: the figures are replaced all the same, and the player hears that they may change again.
+      std::ofstream(sp::SharedNotesFile(Figures()), std::ios::binary | std::ios::trunc) << "shared pro";
+      PutFigure(Figures() / spyro, Figure(16, 0, 1, 5000, 1000));
+      import(true);
+      CHECK(sp::LoadFigureFile(Figures() / spyro) == old && said.find("shared progress again") != std::string::npos);
+    } else {  // nobody shares here: no notes and no lock file from the launcher
+      CHECK(!fs::exists(sp::SharedNotesFile(Figures()), ec) && !fs::exists(Figures() / "shared_progress.lock", ec));
+    }
+  }
+
+  g_shares = false;
+
+  // The notes and the lock file of a PC that shares: the lock never goes along, the notes only into a folder without
+  // figures, old ones there or not. Next to figures the folder stays without notes, or keeps its own.
+  pc("six");
+  Save("IMAGINATORS_0", "A");
+  PutFigure(Figures() / spyro, Figure(16, 0, 1, 5000, 1000));
+  PutFigure(Figures() / series2, Figure(16, 0x1801, 2, 9000, 2000));
+  CHECK(PutOn(Figures() / spyro) == sp::ShareResult::kChanged && fs::exists(Figures() / "shared_progress.lock", ec));
+  const std::string notes = Read(sp::SharedNotesFile(Figures()));
+  CHECK(!notes.empty());
+  DataTransfer notes_out;
+  notes_out.StartExportGame(0, found, true, false);
+  Wait(notes_out);
+  const fs::path with_notes = notes_out.TakeExported();
+  CHECK(Read(with_notes).find("shared_progress.lock") == std::string::npos);
+  for (const std::string had : {"", "old notes"}) {
+    for (const bool figure_here : {false, true}) {
+      pc(had.empty() ? (figure_here ? "seven" : "eight") : (figure_here ? "nine" : "ten"));
+      if (figure_here) PutFigure(Figures() / series2, Figure(16, 0x1801, 2, 100, 10));
+      fs::create_directories(Figures());
+      if (!had.empty()) std::ofstream(sp::SharedNotesFile(Figures()), std::ios::binary) << had;
+      DataTransfer t;
+      CHECK(t.PlanImport(with_notes, {found}, false, error));
+      t.StartImport(false, false);
+      Wait(t);
+      CHECK(t.TakeSummary().find("shared_progress") == std::string::npos);
+      CHECK(Read(sp::SharedNotesFile(Figures())) == (figure_here ? had : notes));
+      CHECK(!fs::exists(Figures() / "shared_progress.lock", ec) && fs::exists(Figures() / spyro, ec));
+    }
   }
 
   fs::remove_all(base, ec);

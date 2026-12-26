@@ -391,6 +391,7 @@ if(BUILD_TESTING)
   add_executable(coreoflight_data_transfer_test tests/data_transfer_test.cpp src/data_transfer.cpp src/saves.cpp
                  ${COREOFLIGHT_PLATFORM_SOURCES})
   target_include_directories(coreoflight_data_transfer_test PRIVATE src ${PORTAL_DIR}/src)
+  target_link_libraries(coreoflight_data_transfer_test PRIVATE skylanders_portal_figures)
   target_compile_features(coreoflight_data_transfer_test PRIVATE cxx_std_20)
   if(WIN32)
     target_link_libraries(coreoflight_data_transfer_test PRIVATE bcrypt)

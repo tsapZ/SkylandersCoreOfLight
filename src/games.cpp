@@ -130,6 +130,15 @@ std::unordered_map<std::string, std::string> ReadIni(const fs::path& path) {
   return out;
 }
 
+bool AnySharesProgress(const std::vector<fs::path>& exes) {
+  return std::any_of(exes.begin(), exes.end(), [](const fs::path& exe) {
+    if (exe.empty()) return false;
+    const auto settings = ReadIni(exe.parent_path() / (UserDataName(exe) + ".toml"));
+    const auto it = settings.find("portal_shared_progress");
+    return it != settings.end() && (it->second == "true" || it->second == "1");
+  });
+}
+
 namespace {
 fs::path g_documents_dir;  // --documents=<folder>
 }  // namespace

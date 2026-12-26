@@ -77,6 +77,7 @@ class DataTransfer {
     bool save = false;  // a one-game file's save file (replaces what is there, after the backups)
     bool options = false;  // such a save file of the game's options, only taken when the marker says so
     std::filesystem::path figures_dir;  // a figure file: the figures folder it goes into (for its backups)
+    bool notes = false;  // a figures folder's shared_progress.txt: only for a folder without figures
   };
 
  private:
@@ -96,6 +97,7 @@ class DataTransfer {
   int one_game_ = -1;
   size_t one_game_saves_ = 0, one_game_saves_here_ = 0;
   std::filesystem::path one_game_exe_;  // that game's exe here (its user data, its saves)
+  std::vector<std::filesystem::path> game_exes_;  // every game's exe here, empty for one that isn't set up
 };
 
 }  // namespace coreoflight
