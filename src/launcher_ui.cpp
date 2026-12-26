@@ -2982,7 +2982,11 @@ void LauncherUi::UpdateQueue() {
 // small portals with the link between them, then the name; framed in gold when chosen with the pad. True when clicked.
 std::vector<LauncherUi::Place> LauncherUi::Places() const {
   std::vector<Place> places{Place::kFigures, Place::kModes};
+#ifdef _WIN32
   if (coop_available_) places.push_back(Place::kTogether);
+#else
+  places.push_back(Place::kTogether);  // not there yet on Linux: OpenCoop says so (#326: a hidden button looks like a fault)
+#endif
   for (const Place place : {Place::kAchievements, Place::kSaves, Place::k3ds, Place::kSettings}) places.push_back(place);
   return places;
 }
@@ -3159,7 +3163,14 @@ void LauncherUi::SayCoopUpdate() {
 }
 
 void LauncherUi::OpenCoop() {
-  if (!coop_available_) return;
+  if (!coop_available_) {
+#ifndef _WIN32
+    ShowToast(german_ ? "Online zusammen spielen geht bisher nur unter Windows."
+                      : "Playing together online only works on Windows so far.",
+              8.0);
+#endif
+    return;
+  }
   // Both need the same version, and the check by itself is only every six hours: a host played on without the fix that was
   // out for two hours (2026-12-22).
   if (hub_update_) {
