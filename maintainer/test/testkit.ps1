@@ -232,7 +232,9 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
   $before = Get-Date
   # --discord_presence=false: a test run showed "playing with Chop Chop" on the owner's Discord (2026-12-04, he asked
   # why Spyro was running); before $Extra, so a run that tests the presence can still turn it on.
-  $gameArgs = "--user_data_root=$UserData --portal_mode=software --fullscreen=false --resolution=1920x1080 " +
+  # --language=english: pictures of a run end up in public polls and answers, and those are English (owner 2026-12-25);
+  # without it the game takes the language of Windows. A run that is about German says so in $Extra, the last one wins.
+  $gameArgs = "--user_data_root=$UserData --portal_mode=software --language=english --fullscreen=false --resolution=1920x1080 " +
           "--audio_mute=true --skip_intro=true --discord_presence=false --input_script=$Script $Extra"
   # RULES.md: a setting with an empty value can make the game drop its command line and run on the real data.
   if ($gameArgs -match '(^|\s)--\w+=(\s|$)') { throw "a setting with an empty value: $($Matches[0])" }
