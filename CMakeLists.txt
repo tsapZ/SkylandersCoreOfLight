@@ -97,6 +97,8 @@ set(COREOFLIGHT_SOURCES
   src/music.cpp
   src/figure_import.cpp
   src/figures_ui.cpp
+  src/figure_edit_ui.cpp
+  src/figure_edit_file.cpp
   src/textures.cpp
   src/xiso.cpp
   src/settings_ui.cpp
@@ -311,6 +313,20 @@ if(BUILD_TESTING)
   target_compile_features(coreoflight_mark_groups_test PRIVATE cxx_std_20)
   add_test(NAME mark_groups COMMAND coreoflight_mark_groups_test)
 
+  # A figure file changed on the library's Edit page (figure_edit_file.h): its backup, the way back, what is refused.
+  # Made-up figures in a folder of the test's own.
+  add_executable(coreoflight_figure_edit_test tests/figure_edit_file_test.cpp src/figure_edit_file.cpp
+                 ${COREOFLIGHT_PLATFORM_SOURCES})
+  target_include_directories(coreoflight_figure_edit_test PRIVATE src)
+  target_compile_features(coreoflight_figure_edit_test PRIVATE cxx_std_20)
+  if(WIN32)
+    target_link_libraries(coreoflight_figure_edit_test PRIVATE skylanders_portal_figures bcrypt)
+  else()
+    target_link_libraries(coreoflight_figure_edit_test PRIVATE skylanders_portal_figures LibArchive::LibArchive OpenSSL::Crypto
+                          Threads::Threads)
+  endif()
+  add_test(NAME figure_edit COMMAND coreoflight_figure_edit_test)
+
   # Which game's font a page of the launcher has (game_font.h): Dear ImGui without a window and made-up fonts; pairs of a
   # game key and a disc folder can be given as more arguments.
   add_executable(coreoflight_game_font_test tests/game_font_test.cpp src/game_font.cpp src/game_font_files.cpp
@@ -328,6 +344,10 @@ if(BUILD_TESTING)
   target_compile_features(coreoflight_name_font_test PRIVATE cxx_std_20)
   add_test(NAME name_font COMMAND coreoflight_name_font_test ${CMAKE_CURRENT_SOURCE_DIR}/fonts)
 
+  add_executable(coreoflight_ds3_setup_error_test tests/ds3_setup_error_test.cpp)
+  target_include_directories(coreoflight_ds3_setup_error_test PRIVATE src)
+  target_compile_features(coreoflight_ds3_setup_error_test PRIVATE cxx_std_20)
+  add_test(NAME ds3_setup_error COMMAND coreoflight_ds3_setup_error_test)
   add_executable(coreoflight_package_list_test tests/package_list_test.cpp src/package_list.cpp)
   target_include_directories(coreoflight_package_list_test PRIVATE src)
   target_compile_features(coreoflight_package_list_test PRIVATE cxx_std_20)
@@ -375,6 +395,7 @@ if(BUILD_TESTING)
   add_executable(coreoflight_data_transfer_test tests/data_transfer_test.cpp src/data_transfer.cpp src/saves.cpp
                  ${COREOFLIGHT_PLATFORM_SOURCES})
   target_include_directories(coreoflight_data_transfer_test PRIVATE src ${PORTAL_DIR}/src)
+  target_link_libraries(coreoflight_data_transfer_test PRIVATE skylanders_portal_figures)
   target_compile_features(coreoflight_data_transfer_test PRIVATE cxx_std_20)
   if(WIN32)
     target_link_libraries(coreoflight_data_transfer_test PRIVATE bcrypt)

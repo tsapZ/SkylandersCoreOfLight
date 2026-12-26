@@ -276,7 +276,9 @@ int main() {
                            {root + "coreoflight", new_exe},
                            {root + "fonts/", ""},
                            {root + "fonts/NotoSans-Regular.ttf", "font bytes"},
-                           {root + "libSDL3.so.0", "library"}}));
+                           {root + "libSDL3.so.0", "library"},
+                           {root + "coop/", ""},
+                           {root + "coop/skylanders_coop", "the co-op add-on"}}));
     const std::string whole = ReadBack(tar);
     Write(cut, whole.substr(0, whole.size() / 2));
     CHECK(PackageTar(bare, {{root, ""}, {root + "LICENSE", "text"}}));
@@ -295,6 +297,7 @@ int main() {
     CHECK(fs::exists(dir / "LICENSE") && fs::file_size(dir / "LICENSE") == 0);
     CHECK(ReadBack(dir / "libSDL3.so.0") == "library");
     CHECK((fs::status(dir / "coreoflight").permissions() & fs::perms::owner_exec) != fs::perms::none);
+    CHECK((fs::status(dir / "coop" / "skylanders_coop").permissions() & fs::perms::owner_exec) != fs::perms::none);
     CheckUpdated(dir, "coreoflight", new_exe);
 
     // The next package among files of the player's: a backup they made of the launcher, and a file the package has only

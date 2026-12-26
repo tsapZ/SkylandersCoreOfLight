@@ -741,8 +741,8 @@ bool LauncherUi::DiscReady(size_t index) {
       if (!import_.running()) browser_.Open();
       return false;
     case DiscState::kOther:
-      say("Diese Disc-Version unterst\xC3\xBCtzt das Spiel nicht (X: eine andere Disc einlesen)",
-          "The game doesn't support this disc version (X: set up another disc)");
+      say(("Diese Disc-Version unterst\xC3\xBCtzt das Spiel nicht (" + ButtonText("X", true, "D") + ": eine andere Disc einlesen)").c_str(),
+          ("The game doesn't support this disc version (" + ButtonText("X", false, "D") + ": set up another disc)").c_str());
       return false;
     default:
       say("Die Disc wird noch gepr\xC3\xBC" "ft", "The disc is still being checked");
@@ -823,7 +823,7 @@ void LauncherUi::Start(size_t index) {
   }
   if (!DiscReady(index)) return;
   // A Nuzlocke run nobody is in yet: its first Skylander comes before the game (not while a friend waits).
-  if (!coop_starting_ && first_screen_.Open(found_, index, hub_.animations)) return;
+  if (!coop_starting_ && once_args_.empty() && first_screen_.Open(found_, index, hub_.animations)) return;
   music_.Stop();
   // The title update's package list in step with the Wii U figures (ImaginatorsRecomp #19): an update set up after
   // them, or the figures put in by an older launcher. Two short reads; a write only when they differ.
@@ -832,7 +832,9 @@ void LauncherUi::Start(size_t index) {
   std::string error;
   // The saves as they are before the game touches them (unchanged ones aren't copied again).
   if (hub_.auto_backup) AutoBackup(ActiveProfile(), AllGames()[index], found_[index].exe);
-  if (StartGame(found_[index], error, &process, coop_game_args_)) {
+  std::vector<std::string> more = coop_game_args_;
+  more.insert(more.end(), once_args_.begin(), once_args_.end());
+  if (StartGame(found_[index], error, &process, more)) {
     track(process);
   } else {
     error_ = (german_ ? "Konnte nicht starten: " : "Could not start: ") + error;
@@ -2138,10 +2140,11 @@ bool LauncherUi::DrawStarting(float width, float height) {
                starting_game_ < background_art_.size() ? background_art_[starting_game_] : std::filesystem::path());
   const Game& game = AllGames()[std::min(starting_game_, AllGames().size() - 1)];
   const std::string title = german_ ? std::string(game.name_de) + " startet ..." : std::string(game.name_en) + " is starting ...";
-  Text(dl, bold_, 44 * u, {(width - TextWidth(bold_, 44 * u, title.c_str())) * 0.5f, height * 0.42f}, kGold,
+  // In the upper part: the games' backgrounds have their logo in the lower right half.
+  Text(dl, bold_, 44 * u, {(width - TextWidth(bold_, 44 * u, title.c_str())) * 0.5f, height * 0.28f}, kGold,
        title.c_str());
   // A ring of dots turning, so it doesn't look stuck.
-  const ImVec2 c{width * 0.5f, height * 0.42f + 110 * u};
+  const ImVec2 c{width * 0.5f, height * 0.28f + 110 * u};
   const double t = ImGui::GetTime() - starting_since_;
   for (int i = 0; i < 12; ++i) {
     const float a = float(i) / 12.0f * 6.2832f;
@@ -2984,7 +2987,7 @@ std::vector<LauncherUi::Place> LauncherUi::Places() const {
 void LauncherUi::OpenPlace(Place place) {
   switch (place) {
     case Place::kFigures:
-      figures_screen_.Configure(hub_.figures_only_mine, hub_.figures_marks, hub_.figures_progress);
+      figures_screen_.Configure(hub_.figures_only_mine, hub_.figures_marks, hub_.figures_progress, hub_.figures_edit);
       figures_screen_.Open(FiguresDir(), &found_);
       break;
     case Place::kModes:
@@ -3169,8 +3172,8 @@ void LauncherUi::OpenCoop() {
 void LauncherUi::HostGame(size_t game) {
   coop_host_pick_ = false;
   if (game >= found_.size() || found_[game].exe.empty()) {
-    ShowToast(german_ ? "Dieses Spiel ist noch nicht eingerichtet (X: Disc einlesen)."
-                      : "This game isn't set up yet (X: add a disc).",
+    ShowToast(german_ ? "Dieses Spiel ist noch nicht eingerichtet (" + ButtonText("X", true, "D") + ": Disc einlesen)."
+                      : "This game isn't set up yet (" + ButtonText("X", false, "D") + ": add a disc).",
               5.0);
     return;
   }
@@ -4115,6 +4118,21 @@ bool LauncherUi::DrawScreens(float width, float height) {
         ask_reimport_ = what + ": " + names;
       }
     }
+    // "Try the plain picture" (game_settings.cpp): the usual start, once with the console's picture.
+    if (game_action == "plain_picture" && settings_game_ < found_.size()) {
+      if (GameRuns(found_[settings_game_])) {
+        settings_.ShowMessage(german_ ? "Das Spiel l\xC3\xA4uft schon: Beende es zuerst"
+                                      : "The game is already running: close it first");
+      } else {
+        // An update can wait: the wrong picture is in this version.
+        if (settings_game_ < update_put_off_.size()) update_put_off_[settings_game_] = true;
+        error_.clear();
+        once_args_ = {"--plain_picture=true"};
+        Start(settings_game_);
+        once_args_.clear();
+        if (!started_ && !error_.empty()) settings_.ShowMessage(error_, NoticeKind::kBad);
+      }
+    }
     if (game_action == "reset_shader_cache" && settings_game_ < found_.size()) {
       const std::filesystem::path exe = found_[settings_game_].exe;
       std::error_code ec;
@@ -4297,7 +4315,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   }
   // Start / F: the figure library (figures_ui.h).
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false) || ImGui::IsKeyPressed(ImGuiKey_F, false)) {
-    figures_screen_.Configure(hub_.figures_only_mine, hub_.figures_marks, hub_.figures_progress);
+    figures_screen_.Configure(hub_.figures_only_mine, hub_.figures_marks, hub_.figures_progress, hub_.figures_edit);
     figures_screen_.Open(FiguresDir(), &found_);
   }
   // LB / Q: the launcher's own settings (hub_settings.h); a click on a pad at the top: their

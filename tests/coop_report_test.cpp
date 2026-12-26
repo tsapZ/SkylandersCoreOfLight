@@ -34,6 +34,9 @@ int main() {
   Is("ENCODER Microsoft H.264 encoder (software); hardware: no hardware H.264 encoder",
      "ENCODER Microsoft (card encoder: none)");
   Is("ERROR --capture needs the hardware encoder", "ERROR --capture needs the hardware encoder");
+  Is("DECODER FFmpeg H.264 VA-API (hardware)", "DECODER FFmpeg hardware");
+  Is("DECODER FFmpeg H.264 (software) (the card refused: VA-API: Input/output error)", "DECODER FFmpeg");
+  Is("ERROR no H.264 decoder: ffmpeg", "ERROR no H.264 decoder");
   Is("CODEC H.265", "CODEC H.265");
   Is("ENDED the host ended the session", "ENDED the host ended the session");
   Is("ENDED connection failed", "ENDED connection failed");
@@ -62,6 +65,13 @@ int main() {
   Is("NET 203.0.113.9:50000", "");
   Is("NET", "");
   Is("OTHER NET nat=203.0.113.9 map=upnp", "OTHER NET map=upnp");
+
+  Is("WRITES saved=31 refused=0 last=none", "WRITES saved=31 refused=0 last=none");
+  Is("OTHER WRITES saved=3 refused=1 last=backup_failed", "OTHER WRITES saved=3 refused=1 last=backup_failed");
+  Is("WRITES saved=3 refused=1 last=Maxmustermann", "");
+  Is("WRITES saved=Sparky refused=1 last=none", "");
+  Is("WRITES saved=3 last=none", "");
+  Is("WRITES last=none refused=2", "");
 
   // What never goes along.
   Is("CONNECTED 16 host:192.0.2.17:65167 srflx:203.0.113.9:50000", "CONNECTED host srflx");

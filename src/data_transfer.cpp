@@ -7,6 +7,7 @@
 #include <ctime>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <string_view>
 #include <thread>
 
@@ -15,6 +16,7 @@
 #include "platform.h"
 #include "portal/data_folder.h"
 #include "portal/figure_file.h"
+#include "portal/shared_files.h"
 #include "profiles.h"
 #include "saves.h"
 
@@ -35,7 +37,9 @@ constexpr std::string_view kDataFolders[] = {"Figures", "Backups", "Profiles", "
                                              "Trap Team Update", "SuperChargers Update", "Imaginators Update"};
 constexpr std::string_view kDataFiles[] = {"coreoflight.toml", "playtime.txt", "owned.txt"};
 // .one_copy.lock: the Linux claim of a game's folder (skylanders-portal one_copy), the pid of a copy that ran.
-constexpr std::string_view kLeftOut[] = {"cache", "Pictures", "Textures", ".one_copy.lock"};
+// shared_progress.lock: who uses a figures folder right now (skylanders-portal figures_folder_use.h).
+constexpr std::string_view kFolderLock = "shared_progress.lock";
+constexpr std::string_view kLeftOut[] = {"cache", "Pictures", "Textures", ".one_copy.lock", kFolderLock};
 // Inside the ZIP: says it is an export of this launcher.
 constexpr char kMarker[] = "Core of Light export.txt";
 constexpr char kImportedSettings[] = "Imported settings";
@@ -64,6 +68,16 @@ fs::path FiguresDirOf(const fs::path& relative) {
     return SkylandersDir() / parts[0] / parts[1] / parts[2];
   }
   return {};
+}
+
+bool AnyFigureIn(const fs::path& figures_dir) {
+  std::error_code ec;
+  for (fs::recursive_directory_iterator it(figures_dir, fs::directory_options::skip_permission_denied, ec), end; it != end;
+       it.increment(ec)) {
+    if (ec) break;
+    if (it->is_regular_file(ec) && sp::IsFigureFileName(it->path())) return true;
+  }
+  return false;
 }
 
 uint32_t Crc32(const std::vector<char>& data) { return coreoflight::Crc32(data.data(), data.size()); }
@@ -358,7 +372,7 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
         for (fs::recursive_directory_iterator it(figures_dir, fs::directory_options::skip_permission_denied, ec), end;
              ok && it != end; it.increment(ec)) {
           if (ec) break;
-          if (!it->is_regular_file(ec) || !ReadAll(it->path(), bytes)) continue;
+          if (!it->is_regular_file(ec) || LeftOut(it->path().filename()) || !ReadAll(it->path(), bytes)) continue;
           ok = zip.Add("Figures/" + Utf8(it->path().lexically_relative(figures_dir)), bytes);
           ++figure_files;
         }
@@ -406,6 +420,8 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
   one_game_ = -1;
   one_game_saves_ = one_game_saves_here_ = 0;
   one_game_exe_.clear();
+  game_exes_.clear();
+  for (const Found& game : games) game_exes_.push_back(game.exe);
   import_file_ = file;
   std::vector<char> zip;
   if (!ReadAll(file, zip) || zip.size() < 22) {
@@ -512,6 +528,8 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     } else {
       continue;  // not one of the export's files
     }
+    if (item.target.filename() == fs::path(kFolderLock)) continue;
+    item.notes = item.target.filename() == sp::SharedNotesFile({}).filename();
     items_.push_back(std::move(item));
   }
   if (!marker) {
@@ -593,8 +611,9 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
   const int one_game = one_game_;
   const size_t one_game_saves = one_game_saves_;
   const fs::path one_game_exe = one_game_exe_;
+  const auto exes = game_exes_;
   const Profile profile = ActiveProfile();
-  std::thread([shared, items, file, german, replace_settings, replace_figures, one_game, one_game_saves, one_game_exe, profile] {
+  std::thread([shared, items, file, german, replace_settings, replace_figures, one_game, one_game_saves, one_game_exe, exes, profile] {
     std::vector<char> zip;
     size_t added = 0, same = 0, replaced = 0, figures_replaced = 0, waiting = 0, backed_up = 0, save_files = 0;
     std::vector<std::string> kept, broken;
@@ -746,10 +765,20 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
       fs::remove_all(Long(stage), ec);
       zip.clear();
     }
+    // The figures replaced, by their folder: they stay out of the games' Shared progress, as one restored from a backup in
+    // a game, or the next game would write the shared level over them.
+    // Notes that come with the file (`with_notes`) are about the figures in it: they only go into a folder without any
+    // figure. Elsewhere the figures here would be counted against another PC's, and their gold could look spent.
+    std::map<fs::path, std::vector<fs::path>> left_out;
+    std::vector<fs::path> with_notes;
+    for (const Item& item : items) {
+      if (item.notes && !AnyFigureIn(item.target.parent_path())) with_notes.push_back(item.target);
+    }
     if (ReadAll(file, zip)) {
       const auto* bytes = reinterpret_cast<const unsigned char*>(zip.data());
       for (const Item& item : items) {
         if (item.save) continue;  // a one-game file's saves: swapped in above
+        if (item.notes && std::find(with_notes.begin(), with_notes.end(), item.target) == with_notes.end()) continue;
         if (uint64_t(item.offset) + 30 > zip.size() || Get32(bytes + item.offset) != 0x04034B50) {
           broken.push_back(item.name);
           continue;
@@ -773,7 +802,7 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
           continue;
         }
         const bool figure = !item.figures_dir.empty() && replace_figures;
-        if (exists && !figure && !(item.settings && replace_settings && !item.game.empty())) {
+        if (exists && !figure && !item.notes && !(item.settings && replace_settings && !item.game.empty())) {
           kept.push_back(item.settings && !item.game.empty() ? item.game : Utf8(item.target.filename()));
           continue;
         }
@@ -798,7 +827,7 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
         }
         if (exists && figure) {
           ++figures_replaced;
-        } else if (exists) {
+        } else if (exists && !item.notes) {
           // A game's settings, replaced as asked: the old one kept beside it.
           fs::copy_file(target, fs::path(target) += ".before-import", fs::copy_options::overwrite_existing, ec);
           ++replaced;
@@ -811,11 +840,19 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
         if (ec) {
           fs::remove(temp, ec);
           broken.push_back(item.name);
+        } else if (exists && figure) {
+          left_out[item.figures_dir].push_back(item.target);
         }
       }
     } else {
       broken.push_back(Utf8(file.filename()));
     }
+    bool all_left_out = true;
+    const bool shares = AnySharesProgress(exes);  // after the import: it may have brought the setting
+    for (const auto& [figures_dir, files] : left_out) {
+      all_left_out = sp::LeaveOutOfSharedProgress(files, figures_dir, shares) && all_left_out;
+    }
+    if (!all_left_out) HubWarn("data import: shared_progress.txt is damaged or can't be written, not every replaced figure is left out");
     // Short: the toast is one line. The numbers that are 0 are left out.
     char line[400];
     std::string summary;
@@ -859,11 +896,21 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
                     figures_replaced);
       summary += line;
     }
+    if (!all_left_out) {
+      summary += german ? " Die Spiele geben ihnen vielleicht wieder den geteilten Fortschritt: shared_progress.txt im Figurenordner "
+                          "ist besch\xC3\xA4" "digt oder gesperrt."
+                        : " The games may give them the shared progress again: shared_progress.txt in the figures folder is damaged "
+                          "or locked.";
+    }
     if (!kept.empty()) {
-      summary += german ? " Behalten (bei dir anders): " : " Kept (yours differ): ";
-      for (size_t i = 0; i < kept.size() && i < 3; ++i) summary += (i ? ", " : "") + kept[i];
-      if (kept.size() > 3) summary += ", ...";
-      summary += ".";
+      // How many, not which: their file names told a player nothing and made the message three lines long.
+      if (kept.size() == 1) {
+        summary += german ? " 1 Datei ist bei dir anders, deine bleibt." : " 1 file differs here, yours stays.";
+      } else {
+        std::snprintf(line, sizeof(line), german ? " %zu Dateien sind bei dir anders, deine bleiben." : " %zu files differ here, yours stay.",
+                      kept.size());
+        summary += line;
+      }
     }
     if (waiting) {
       summary += german ? " Ein paar Spiele sind noch nicht eingerichtet: danach f\xC3\xBCr ihre Einstellungen noch einmal importieren."

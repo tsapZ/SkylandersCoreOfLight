@@ -17,7 +17,9 @@
 #include <vector>
 
 #include "game_font.h"
+#include "game_modes_ui.h"
 #include "games.h"
+#include "hub_log.h"
 #include "profiles.h"
 #include "imgui.h"
 #include "launcher_style.h"
@@ -28,6 +30,7 @@
 #include "portal/figure_file.h"
 #include "portal/imaginator_picture.h"
 #include "portal/menu_favourites.h"
+#include "portal/shared_files.h"
 #include "portal_rex/element_shape.h"
 #include "portal_rex/stone_portal.h"
 #include "soul_gems.h"
@@ -161,6 +164,17 @@ void LeftStripe(ImDrawList* dl, ImVec2 a, ImVec2 b, float w, float r, ImU32 col)
   dl->PathFillConvex(col);
 }
 
+// A day as the reader writes it, the same two ways as achievements.h FileTimeDate.
+std::string DayText(unsigned day, unsigned month, unsigned year, bool german) {
+  char text[32];
+  if (german) {
+    std::snprintf(text, sizeof(text), "%02u.%02u.%04u", day, month, year);
+  } else {
+    std::snprintf(text, sizeof(text), "%04u-%02u-%02u", year, month, day);
+  }
+  return text;
+}
+
 // A hint: the controller button or the keyboard key (hints.h), and what it does.
 float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* button, ImU32 col,
            const char* label, const char* key = nullptr) {
@@ -262,13 +276,15 @@ void FiguresScreen::Init(ImFont* regular, ImFont* bold, bool german) {
   regular_ = regular;
   bold_ = bold;
   german_ = german;
+  edit_page_.Init(regular, bold, german);
 }
 
-void FiguresScreen::Configure(bool only_mine, bool marks, bool progress) {
+void FiguresScreen::Configure(bool only_mine, bool marks, bool progress, bool edit) {
   // The progress counts every figure of a game, so the library opens on all of them then.
   all_ = !only_mine || progress;
   marks_enabled_ = marks;
   progress_ = progress;
+  edit_enabled_ = edit;
 }
 
 void FiguresScreen::LoadGems() {
@@ -304,6 +320,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   copying_ = false;
   managing_ = false;
   grouping_ = false;
+  editing_ = false;
   figures_dir_ = figures_dir;
   selected_ = 0;
   versions_of_.clear();
@@ -937,6 +954,114 @@ bool FiguresScreen::Owned(const Figure& f, const UpgradePath& path, const Upgrad
   return bit >= 0 && ((f.stats->upgrades >> bit) & 1);
 }
 
+bool FiguresScreen::CanEdit(const Figure& f) const {
+  return edit_enabled_ && !f.file.empty() && KindOf(f) == 0 && f.category != "Items";
+}
+
+void FiguresScreen::DrawMessage(float width, float u) {
+  if (message_.empty() || ImGui::GetTime() >= message_until_) return;
+  DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
+             message_kind_, message_);
+}
+
+void FiguresScreen::OpenEdit(const Figure& f) {
+  const auto say = [&](const std::string& why) {
+    message_ = why;
+    message_until_ = ImGui::GetTime() + 5.0;
+    message_kind_ = NoticeKind::kInfo;
+  };
+  // A run is only one while its figures come up by playing.
+  if (const RunKind run = games_ ? ActiveRunKind(*games_) : RunKind::kNormal; run == RunKind::kSoulGems || run == RunKind::kNuzlocke) {
+    say(run == RunKind::kNuzlocke
+            ? (german_ ? "Nicht w\xC3\xA4hrend eines Nuzlocke-Laufs: Da z\xC3\xA4hlt, was du erspielst."
+                       : "Not during a Nuzlocke run: what counts there is what you earn by playing.")
+            : (german_ ? "Nicht w\xC3\xA4hrend eines Seelenstein-Laufs: Da z\xC3\xA4hlt, was du erspielst."
+                       : "Not during a Soul Gem run: what counts there is what you earn by playing."));
+    return;
+  }
+  FigureEditPage::Subject subject;
+  subject.name = f.name;
+  subject.id = f.id;
+  subject.file = f.file;
+  subject.figures_dir = figures_dir_;
+  if (const UpgradeTree* tree = TreeOf(f)) {
+    // Which of its row an upgrade is, from its bit on the figure (skylanders-portal figure_edit.h).
+    const sp::UpgradeLayout layout = sp::UpgradeLayoutOf(f.id);
+    for (const UpgradePath& path : tree->paths) {
+      if (path.kind == 2 && (path.number < 0 || path.number > 1)) continue;
+      if (path.kind == 2) {
+        subject.path_names[path.number] = path.name;
+        subject.path_descriptions[path.number] = path.description;
+      }
+      for (const Upgrade& up : path.upgrades) {
+        FigureEditPage::Tile tile{sp::UpgradeRow::kBasic, 0, up.name, up.description, up.cost, up.picture};
+        int count = 1;
+        switch (path.kind) {
+          case 1: tile.n = up.bit - 2; count = layout.basic; break;
+          case 2:
+            tile.row = path.number ? sp::UpgradeRow::kPath2 : sp::UpgradeRow::kPath1;
+            tile.n = up.bit - 2 - layout.basic;
+            count = layout.path;
+            break;
+          case 3: tile.row = sp::UpgradeRow::kSoulGem; break;
+          case 4: tile.row = sp::UpgradeRow::kWowPow; break;
+          default: count = 0; break;  // the attacks it always has
+        }
+        if (tile.n < 0 || tile.n >= count) continue;
+        // A Wow Pow of several parts is one on the figure.
+        if (std::any_of(subject.tiles.begin(), subject.tiles.end(),
+                        [&](const FigureEditPage::Tile& t) { return t.row == tile.row && t.n == tile.n; })) {
+          continue;
+        }
+        subject.tiles.push_back(std::move(tile));
+      }
+    }
+  }
+  for (const auto& [number, hat] : hats_) {
+    if (sp::HatExists(number)) subject.hats.push_back({number, hat.name, hat.bonuses, hat.picture});
+  }
+  subject.portrait = [this, f](ImDrawList* dl, ImVec2 c, float r) {
+    dl->AddCircleFilled(c, r + 5, Rgba(14, 20, 48), 64);
+    DrawFace(dl, c, r, f, 255, 255);
+  };
+  // Also a game that wasn't started from here (GameRuns: who holds its data folder).
+  subject.locked = [this] {
+    return game_running_ || (games_ && std::any_of(games_->begin(), games_->end(), [](const Found& g) { return !g.exe.empty() && GameRuns(g); }));
+  };
+  if (const std::string why = edit_page_.Open(std::move(subject)); !why.empty()) {
+    say(why);
+    return;
+  }
+  message_.clear();
+  edit_figure_ = f;
+  editing_ = true;
+}
+
+// Back where it was opened, the lists read again when the file was written.
+void FiguresScreen::CloseEdit() {
+  editing_ = false;
+  if (!edit_page_.wrote()) return;
+  const int tab = tab_, kind = kind_, selected = selected_, scroll = grid_scroll_, tree_index = tree_index_;
+  const bool all = all_, tree = tree_;
+  const std::string versions = versions_of_;
+  const fs::path file = edit_figure_.file;
+  Open(figures_dir_);
+  tab_ = tab;
+  kind_ = kind;
+  all_ = all;
+  versions_of_ = versions;
+  selected_ = selected;
+  grid_scroll_ = scroll;
+  Select([&](const Figure& other) { return other.file == file; });
+  if (!tree) return;
+  for (const Figure& other : owned_) {
+    if (other.file != file) continue;
+    tree_ = true;
+    tree_figure_ = other;
+    tree_index_ = tree_index;
+  }
+}
+
 void FiguresScreen::DrawTree(float width, float height, float u) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const ImGuiIO& io = ImGui::GetIO();
@@ -1078,6 +1203,11 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
+  if (CanEdit(tree_figure_)) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Bearbeiten" : "Edit");
+    if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false)) OpenEdit(tree_figure_);
+  }
+  DrawMessage(width, u);
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
   hint_bar_.End(hx);
 }
@@ -1240,6 +1370,11 @@ void FiguresScreen::Draw(float width, float height) {
   // over the plain blue.
   const GameFontScope font{tab_ >= 0 ? tab_ : kEveryGame};
   DrawBackdrop(dl, width, height, tab_ >= 0 ? GameBackground(size_t(tab_)) : fs::path(), true);
+  if (editing_) {
+    if (!edit_page_.Draw(width, height, u)) CloseEdit();
+    ImGui::End();
+    return;
+  }
   if (tree_) {
     DrawTree(width, height, u);
     ImGui::End();
@@ -1470,8 +1605,8 @@ void FiguresScreen::Draw(float width, float height) {
   if (!n) {
     Text(dl, regular_, 22 * u, {left, grid_top + 10 * u}, kDim,
          tab_ == kTabFavourites && !all_
-             ? (german_ ? "Von deinen Favoriten ist keine Figur da (X: alle Skylander)."
-                        : "None of your favourites is among your figures (X: every Skylander).")
+             ? (german_ ? "Von deinen Favoriten ist keine Figur da (" + ButtonText("X", true, "A") + ": alle Skylander)."
+                        : "None of your favourites is among your figures (" + ButtonText("X", false, "A") + ": every Skylander).")
          : all_ ? (german_ ? "Keine Skylander." : "No Skylanders.")
               : (german_ ? "Hier sind noch keine Figuren (Ordner Dokumente\\Skylanders\\Figures)."
                          : "No figures here yet (folder Documents\\Skylanders\\Figures)."),
@@ -1644,6 +1779,13 @@ void FiguresScreen::Draw(float width, float height) {
       ImGui::End();
       return;
     }
+  } else if (n && CanEdit(*shown[selected_]) && !(shown[selected_]->stats && TreeOf(*shown[selected_])) &&
+             (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+              ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))) {
+    // Never played, or no game has left its upgrades yet: straight to the Edit page.
+    OpenEdit(*shown[selected_]);
+    ImGui::End();
+    return;
   } else if (n && shown[selected_]->stats &&
       (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
        (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)))) {
@@ -1799,8 +1941,8 @@ void FiguresScreen::Draw(float width, float height) {
         if (!on.empty()) row(german_ ? "Gespielt auf" : "Played on", on);
       }
       if (s.last_played) {
-        std::snprintf(text, sizeof(text), "%02u.%02u.%04u", unsigned(s.last_played->day), unsigned(s.last_played->month),
-                      unsigned(s.last_played->year));
+        const std::string day = DayText(s.last_played->day, s.last_played->month, s.last_played->year, german_);
+        std::snprintf(text, sizeof(text), "%s", day.c_str());
         row(german_ ? "Zuletzt gespielt" : "Last played", text);
       }
       // Fitting them: closer together first, then without the hat's picture line, then the last
@@ -1870,15 +2012,14 @@ void FiguresScreen::Draw(float width, float height) {
   }
   const std::string counted = (german_ ? "Profil " : "Profile ") + ActiveProfile().name + ": " + count;
   Text(dl, regular_, 17 * u, {left, count_y}, kDim, counted);
-  if (!message_.empty() && ImGui::GetTime() < message_until_) {
-    DrawNotice(ImGui::GetForegroundDrawList(), bold_, regular_, {width - 40 * u, 18 * u}, true, std::min(560 * u, width - 80 * u), u,
-               message_kind_, message_);
-  }
+  DrawMessage(width, u);
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   if (n && versions_of_.empty() && VersionsOf(*shown[selected_], every) > 1) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Versionen" : "Versions");
+  } else if (n && CanEdit(*shown[selected_]) && !(shown[selected_]->stats && TreeOf(*shown[selected_]))) {
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Bearbeiten" : "Edit");
   } else if (n && shown[selected_]->stats && KindOf(*shown[selected_]) != kKindTraps && shown[selected_]->category != "Items") {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Verbesserungen" : "Upgrades");
   }
@@ -1979,8 +2120,8 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         break;
       case 5:
         if (s.last_played) {
-          std::snprintf(text, sizeof(text), "%02u.%02u.%04u", unsigned(s.last_played->day),
-                        unsigned(s.last_played->month), unsigned(s.last_played->year));
+          const std::string day = DayText(s.last_played->day, s.last_played->month, s.last_played->year, german_);
+          std::snprintf(text, sizeof(text), "%s", day.c_str());
           entries.push_back({f, double(s.last_played->year) * 10000 + s.last_played->month * 100 + s.last_played->day,
                              text, {}});
         }
@@ -2147,12 +2288,18 @@ bool FiguresScreen::CanReset(const Figure& f) {
 
 // Zurücksetzen (#75): the file backed up first (nothing changes if that fails), then the figure as it
 // comes out of the box written over it (StartedOver: the same toy, variant and serial; an Imaginators
-// toy keeps its signed blocks; a chase figure gets its level 5 and 2100 gold again, #215).
-static bool ResetFigureFile(const fs::path& file, const fs::path& figures_dir) {
+// toy keeps its signed blocks; a chase figure gets its level 5 and 2100 gold again, #215). It stays out of the games'
+// Shared progress from then on, as one restored from a backup in a game: else it would get its old level back.
+// `shares`: a game has Shared progress on, so also when nothing was shared yet. `left_out` false: that didn't work, the
+// reset did.
+static bool ResetFigureFile(const fs::path& file, const fs::path& figures_dir, bool shares, bool& left_out) {
   const std::optional<sp::FigureData> old = sp::LoadFigureFile(file);
   if (!old) return false;
   if (sp::BackUpFigureFile(file, sp::FigureBackupDir(file, figures_dir)).empty()) return false;
-  return sp::SaveFigureFileAtomic(file, StartedOver(*old, false, file));
+  if (!sp::SaveFigureFileAtomic(file, StartedOver(*old, false, file))) return false;
+  left_out = sp::LeaveOutOfSharedProgress({&file, 1}, figures_dir, shares);
+  if (!left_out) HubWarn("figure reset: shared_progress.txt is damaged or can't be written, the figure isn't left out");
+  return true;
 }
 
 void FiguresScreen::DrawManage(float width, float height, float u) {
@@ -2230,7 +2377,12 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
     const bool reset = manage_choice_ == 1;
     const std::string name = f.name;
     const fs::path file = f.file;
-    const bool done = reset ? ResetFigureFile(file, figures_dir_) : MovePathToTrash(file);
+    bool left_out = true;
+    std::vector<fs::path> exes;
+    if (reset && games_) {
+      for (const Found& g : *games_) exes.push_back(g.exe);
+    }
+    const bool done = reset ? ResetFigureFile(file, figures_dir_, AnySharesProgress(exes), left_out) : MovePathToTrash(file);
     message_ = reset ? (done ? (german_ ? "Zur\xC3\xBC" "ckgesetzt: " : "Reset: ") + name +
                                    (german_ ? " (die alte Datei liegt in Backups\\Figures)"
                                             : " (the old file is in Backups\\Figures)")
@@ -2240,7 +2392,13 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
                                    (german_ ? " (im Papierkorb)" : " (in the recycle bin)")
                              : (german_ ? "Die Figur lie\xC3\x9F sich nicht l\xC3\xB6schen."
                                         : "Could not delete the figure."));
-    message_until_ = ImGui::GetTime() + 6.0;
+    if (!left_out) {
+      message_ += german_ ? ". Die Spiele geben ihr vielleicht wieder den geteilten Fortschritt: shared_progress.txt im "
+                            "Figurenordner ist besch\xC3\xA4" "digt oder gesperrt."
+                          : ". The games may give it the shared progress again: shared_progress.txt in the figures folder is "
+                            "damaged or locked.";
+    }
+    message_until_ = ImGui::GetTime() + (left_out ? 6.0 : 12.0);
     message_kind_ = done ? NoticeKind::kGood : NoticeKind::kBad;
     // The lists again (f is gone with them), the same tab and chip; after a reset the same figure
     // chosen, after a delete the one that took its place.

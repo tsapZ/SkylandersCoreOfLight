@@ -302,8 +302,8 @@ void SavesScreen::Draw(float width, float height) {
   if (!slots_.empty() && copies_.empty()) {
     Text(dl, regular_, 20 * u, {rx, versions_top}, kDim,
          german_ ? "Noch keine \xC3\xA4lteren Versionen. Das Spiel legt beim n\xC3\xA4" "chsten Speichern eine an, "
-                   "oder du sicherst jetzt mit X."
-                 : "No older versions yet. The game keeps one at its next save, or back it up now with X.",
+                   "oder du sicherst jetzt mit " + ButtonText("X", true) + "."
+                 : "No older versions yet. The game keeps one at its next save, or back it up now with " + ButtonText("X", false) + ".",
          col_w);
   }
   const float vrow_h = 66 * u;
