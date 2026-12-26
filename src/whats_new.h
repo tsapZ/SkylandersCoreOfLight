@@ -12,14 +12,14 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Challenge is a new game mode: decide how many Skylanders you may use per level. Every rule says what it does.",
-     "Herausforderung ist ein neuer Spielmodus: Du bestimmst, wie viele Skylander pro Level du einsetzt. Jede Regel sagt, was sie macht."},
-    {"The packed Xbox 360 update of SuperChargers and Imaginators goes in from their page Language and figures (USA disc).",
-     "Das gepackte Xbox-360-Update von SuperChargers und Imaginators kommt über deren Seite Sprache und Figuren hinein (USA-Disc)."},
-    {"A shared save can bring its toy collection for Swap Force, SuperChargers and Imaginators.",
-     "Ein geteilter Spielstand kann in Swap Force, SuperChargers und Imaginators seine Figurensammlung mitbringen."},
-    {"Many settings have clearer names, the same as in the games, and the texts are easier to read.",
-     "Viele Einstellungen heißen klarer, genau wie in den Spielen, und die Texte sind leichter zu lesen."},
+    {"Edit figures (off by default): change the level, gold, upgrades, hat and nickname of your figure files, with a backup first.",
+     "Figuren bearbeiten (standardmäßig aus): Ändere Level, Gold, Verbesserungen, Hut und Spitznamen deiner Figurendateien. Vorher wird gesichert."},
+    {"A 3DS game that can't be set up says what is really missing.",
+     "Lässt sich ein 3DS-Spiel nicht einrichten, steht jetzt da, was wirklich fehlt."},
+    {"Nuzlocke: new Skylanders come from finished levels or from Soul Gems, you choose.",
+     "Nuzlocke: Neue Skylander kommen durch geschaffte Level oder durch Seelensteine, du entscheidest."},
+    {"Play together: a friend who joins sees that their own Skylanders come along.",
+     "Zusammen spielen: Wer mitspielt, sieht gleich, dass die eigenen Skylander mitkommen."},
 };
 
 }  // namespace coreoflight
