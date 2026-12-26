@@ -67,7 +67,7 @@ std::map<std::string, std::string> Defaults() {
   return {{"run_soul_gems", "false"}, {"run_nuzlocke", "false"}, {"run_level_random", "true"}, {"run_level_pick", "false"},
           {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"},
           {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
-          {"run_versions_apart", "false"}, {"run_gem_random", "false"}};
+          {"run_versions_apart", "false"}, {"run_gem_random", "false"}, {"run_items_locked", "false"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -358,6 +358,11 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
     rows.push_back({"run_shop", german_ ? "M\xC3\xBCnzen und ein Shop" : "Coins and a shop", on_off("run_shop"),
                     german_ ? "Neu geschaffte Level bringen M\xC3\xBCnzen. Damit kaufst du Skylander im Portal-Men\xC3\xBC."
                             : "Newly finished levels bring coins. Buy Skylanders with them in the portal menu."});
+    rows.push_back({"run_items_locked", skylanders::run_way_text::kItemsLocked.In(german_), on_off("run_items_locked"),
+                    german_ ? "Auch Fallen und Kreationskristalle. Jedes neu geschaffte Level schaltet etwas davon frei. "
+                              "Abenteuer-Packs, Troph\xC3\xA4" "en und Fahrzeuge sind immer offen."
+                            : "Traps and creation crystals too. Every newly finished level unlocks one. Adventure Packs, trophies "
+                              "and vehicles are always open."});
   }
   if (kind_ == RunKind::kNuzlocke) {
     namespace way = skylanders::run_way_text;
@@ -514,9 +519,10 @@ void GameModesScreen::Draw(float width, float height) {
   // Its rules on the right.
   const float rx = left + col_w + 40 * u;
   // Lower rows when there are many: the texts below them need their place.
-  const float row_h = std::clamp((bottom - top - 150 * u) / float(std::max<size_t>(rows.size(), 1)) - 8 * u, 36 * u, 54 * u);
+  const float row_gap = (rows.size() > 9 ? 5 : 8) * u;
+  const float row_h = std::clamp((bottom - top - 150 * u) / float(std::max<size_t>(rows.size(), 1)) - row_gap, 26 * u, 54 * u);
   float y = top;
-  for (int i = 0; i < int(rows.size()); ++i, y += row_h + 8 * u) {
+  for (int i = 0; i < int(rows.size()); ++i, y += row_h + row_gap) {
     const ImVec2 a{rx, y}, b{rx + col_w, y + row_h};
     if (!ask_new_ && Over(a, b)) {
       if (moved) option_ = i;
