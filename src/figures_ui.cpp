@@ -1702,8 +1702,10 @@ void FiguresScreen::Draw(float width, float height) {
         float line = at.y + r + 9 * u;
         for (const std::string& part : {first, second}) {
           if (part.empty()) continue;
-          const std::string name = Fit(bold_, ts, part, step - 8 * u);
-          Text(dl, bold_, ts, {at.x - TextWidth(bold_, ts, name) * 0.5f, line},
+          // A little too long: smaller letters first, cut only when 12 is still too large.
+          const float ps = std::clamp(ts * (step - 8 * u) / std::max(1.0f, TextWidth(bold_, ts, part)), 12 * u, ts);
+          const std::string name = Fit(bold_, ps, part, step - 7 * u);
+          Text(dl, bold_, ps, {at.x - TextWidth(bold_, ps, name) * 0.5f, line + (ts - ps) * 0.5f},
                chosen ? kGold : Rgba(235, 238, 250, f.owned ? 255 : 150), name);
           line += 17 * u;
         }
