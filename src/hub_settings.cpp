@@ -219,10 +219,10 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     font.cvar = "font";
     font.en = "Font";
     font.de = "Schrift";
-    font.help_en = "Names and buttons in the lettering of your games, read from their discs. Automatic takes the game you "
+    font.help_en = "Names and buttons in the font of your games, read from their discs. Automatic takes the game you "
                    "played last, for the start screen and the pages of all games. A game's own pages always have its own "
-                   "lettering, except with Plain.";
-    font.help_de = "Namen und Kn\xC3\xB6" "pfe in der Schrift deiner Spiele, von ihrer Disc gelesen. Automatisch nimmt das "
+                   "font, except with Plain.";
+    font.help_de = "Namen und Kn\xC3\xB6" "pfe in der Schrift deiner Spiele, von den Discs gelesen. Automatisch nimmt das "
                    "zuletzt gespielte Spiel, f\xC3\xBCr die Startseite und die Seiten f\xC3\xBCr alle Spiele. Die Seiten "
                    "eines Spiels haben immer seine eigene Schrift, au\xC3\x9F" "er bei Schlicht.";
     font.type = "string";
@@ -243,15 +243,15 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     handheld.cvar = "handheld";
     handheld.en = "Handheld mode";
     handheld.de = "Handheld-Modus";
-    handheld.help_en = "For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens "
-                       "are drawn bigger, and a game set up here starts with resolution scale 1x, easier on the "
-                       "battery. Automatic: on when the screen is small or the chip is a handheld's. A game's "
-                       "settings you've made stay as they are.";
-    handheld.help_de = "F\xC3\xBCr Handheld-PCs (ROG Ally, Legion Go, Steam Deck mit Windows): Die Bildschirme "
-                       "von Core of Light werden gr\xC3\xB6\xC3\x9F" "er gezeichnet, und ein hier eingerichtetes Spiel "
-                       "startet mit Aufl\xC3\xB6sungsskala 1x, das schont den Akku. Automatisch: an, wenn der "
-                       "Bildschirm klein ist oder der Chip einer f\xC3\xBCr Handhelds ist. Deine Einstellungen "
-                       "eines Spiels bleiben, wie sie sind.";
+    handheld.help_en = "For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are "
+                       "drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. "
+                       "Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've "
+                       "made stay as they are.";
+    handheld.help_de = "F\xC3\xBCr Handheld-PCs (ROG Ally, Legion Go, Steam Deck mit Windows): Die Bildschirme von "
+                       "Core of Light werden gr\xC3\xB6\xC3\x9F" "er gezeichnet, und ein hier eingerichtetes Spiel "
+                       "startet mit der Aufl\xC3\xB6sung 1x, das schont den Akku. Automatisch: an, wenn der "
+                       "Bildschirm klein ist oder der Chip einer f\xC3\xBCr Handhelds ist. Deine Einstellungen eines "
+                       "Spiels bleiben, wie sie sind.";
     handheld.type = "string";
     handheld.category = kCategory;
     handheld.value = settings.handheld;
@@ -262,15 +262,15 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                                  "The launcher fills the screen and starts that way, for the TV or a handheld. F11 or "
                                  "Alt+Enter switch it too; --fullscreen on its command line (Steam's launch options) "
                                  "starts it in fullscreen whatever this says.",
-                                 "Core of Light f\xC3\xBCllt den Bildschirm und startet auch so, f\xC3\xBCr den Fernseher "
-                                 "oder einen Handheld. F11 oder Alt+Enter schalten auch um; --fullscreen in seiner "
-                                 "Befehlszeile (Steams Startoptionen) startet ihn immer im Vollbild.",
+                                 "Core of Light f\xC3\xBCllt den Bildschirm und startet auch so, f\xC3\xBCr den "
+                                 "Fernseher oder einen Handheld. F11 oder Alt+Enter schalten auch um; --fullscreen "
+                                 "in der Befehlszeile (Steams Startoptionen) startet es immer im Vollbild.",
                                  settings.fullscreen));
   data_page.settings.push_back(Switch(
       "auto_backup", "Back up saves", "Spielst\xC3\xA4nde sichern",
       "When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that "
       "changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.",
-      "Beim Start und Ende eines Spiels und alle 60 Minuten w\xC3\xA4hrend es l\xC3\xA4uft eine Kopie jedes "
+      "Beim Start und Ende eines Spiels und alle 60 Minuten, w\xC3\xA4hrend es l\xC3\xA4uft, eine Kopie jedes "
       "Spielstands, der sich ge\xC3\xA4ndert hat (je etwa 100 KB; die neuesten 10 bleiben). RT auf einer "
       "Karte zeigt sie und holt einen zur\xC3\xBC" "ck.",
       settings.auto_backup));
@@ -287,7 +287,7 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
                    "where it is.";
   folder.help_de = "Wo deine Spiele liegen und wohin neue kommen. Core of Light findet die Spiele in diesem Ordner und "
                    "seinen Unterordnern, mit ihrer Disc, auch von einem anderen PC dorthin kopierte (ein anderes "
-                   "Laufwerk, ein Netzlaufwerk, ein Linux-Ordner, wenn er mit Proton l\xC3\xA4uft). Ein woanders "
+                   "Laufwerk, ein Netzlaufwerk, ein Linux-Ordner, wenn es mit Proton l\xC3\xA4uft). Ein woanders "
                    "installiertes Spiel bleibt, wo es ist.";
   folder.type = "action";
   {
@@ -349,10 +349,10 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   export_data.help_en = "For a new PC: your figures, saves (with their backups), achievements, profiles, the "
                         "launcher's settings and each game's settings in one file on the desktop. Not in it: the "
                         "games (set them up from your discs again), the pictures (the games make them again) and HD packs.";
-  export_data.help_de = "F\xC3\xBCr einen neuen PC: deine Figuren, Spielst\xC3\xA4nde (mit ihren Kopien), Erfolge, "
+  export_data.help_de = "F\xC3\xBCr einen neuen PC: deine Figuren, Spielst\xC3\xA4nde (mit Sicherungen), Erfolge, "
                         "Profile, die Einstellungen von Core of Light und jedes Spiels in einer Datei auf dem Desktop. Nicht "
-                        "drin: die Spiele (richte sie wieder von deinen Discs ein) und die Bilder und HD-Pakete "
-                        "(die kommen wieder).";
+                        "drin: die Spiele (richte sie wieder von deinen Discs ein), die Bilder (machen die Spiele neu) "
+                        "und HD-Pakete.";
   export_data.type = "action";
   export_data.options = {{"", "Save to desktop", "Auf den Desktop"}};
   data_page.settings.push_back(std::move(export_data));
@@ -466,8 +466,8 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
     row.help_en = "The key for this controller button, in all your games (F4 > Keyboard in a game changes it "
                   "for that game only).\n\nPress A (or click), then the key you want. Esc keeps "
                   "the old one, Delete puts the default back. Saving writes it into every game.";
-    row.help_de = "Die Taste, die diese Controller-Taste spielt, in allen deinen Spielen (F4 > Tastatur im Spiel "
-                  "ist dieselbe Einstellung, f\xC3\xBCr eigene Tasten eines Spiels).\n\nA (oder ein Klick), dann "
+    row.help_de = "Die Taste f\xC3\xBCr diese Controller-Taste, in allen deinen Spielen (F4 > Tastatur im Spiel "
+                  "\xC3\xA4ndert sie nur f\xC3\xBCr dieses Spiel).\n\nA (oder ein Klick), dann "
                   "die gew\xC3\xBCnschte Taste. Esc l\xC3\xA4sst die alte, Entf holt die Standardtaste. Speichern "
                   "tr\xC3\xA4gt sie in jedes Spiel ein.";
     row.type = "key";
@@ -515,7 +515,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
                         "stay. The disc's own languages come back here too.";
   im_language.help_de = "Die europ\xC3\xA4ischen Xbox-360-Discs von Imaginators sprechen je zwei Sprachen: Spanisch "
                         "und Italienisch oder Franz\xC3\xB6sisch und Niederl\xC3\xA4ndisch. Deine PS3-Disc des Spiels "
-                        "hat mehr: w\xC3\xA4hle Englisch, Deutsch oder Franz\xC3\xB6sisch, "
+                        "hat mehr: W\xC3\xA4hle Englisch, Deutsch oder Franz\xC3\xB6sisch, "
                         "dann die PS3-Disc (eine entschl\xC3\xBCsselte .iso oder ihren entpackten Ordner), und Core of Light "
                         "bringt Texte, Stimmen und Filme dieser Sprache in dein Imaginators. Etwa eine Minute; "
                         "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";
@@ -536,7 +536,7 @@ GameSettingsPage OneGameRows(const std::string& key) {
                         "too.";
   sc_language.help_de = "Jede europ\xC3\xA4ische Disc von SuperChargers spricht zwei seiner sechs Sprachen. Eine andere "
                         "Xbox-360-Disc des Spiels hat andere, auch eine, die hier selbst nicht l\xC3\xA4uft (ein anderer "
-                        "Build): w\xC3\xA4hle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und "
+                        "Build): W\xC3\xA4hle die Sprache, dann diese Disc (ihre .iso oder ihren entpackten Ordner), und "
                         "Core of Light bringt Texte, Stimmen und Filme in dein SuperChargers, anstelle einer seiner zwei "
                         "Sprachen. Ein paar Minuten und etwa 2,5 GB f\xC3\xBCr eine Kopie der Filme deiner Disc; "
                         "Spielst\xC3\xA4nde bleiben. Hier kommen auch die Sprachen der Disc zur\xC3\xBC" "ck.";
@@ -563,14 +563,38 @@ GameSettingsPage OneGameRows(const std::string& key) {
                    " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle dein eigenes Wii-U-Spiel, "
                    "Cemus .wua, wie sie ist, oder den entpackten Ordner, und SkyP4tchers Konverter bringt sie in dein "
                    "Xbox-360-Spiel (das "
-                   "Portalmen\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
+                   "Portal-Men\xC3\xBC zeigt sie unter Nintendo). Der Konverter wird einmal geladen (" + converter_size +
                    "); die "
-                   "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und ein "
-                   "erneuter Druck hier legt sie zur\xC3\xBC" "ck.";
+                   "Umwandlung dauert ein paar Minuten. Die Originaldateien des Spiels bleiben aufgehoben, und noch "
+                   "einmal dr\xC3\xBC" "cken holt sie zur\xC3\xBC" "ck.";
     wiiu.type = "action";
     wiiu.options = {{"", "Add", "Hinzuf\xC3\xBCgen"}};
     page.settings.push_back(std::move(wiiu));
   }
+  // The packed Xbox 360 update from the player's own console (title_update_import.h); the value says whether one is in
+  // (LauncherUi::UpdateLabel), pressing again takes it out.
+  GameSetting update;
+  update.cvar = superchargers ? "import_sc_update" : "import_im_update";  // "import_*": its symbol (setting_look.h)
+  update.en = "Title update";
+  update.de = "Titel-Update";
+  update.help_en = std::string(superchargers ? "The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks. "
+                                             : "The Xbox 360 update of Imaginators brings two levels, Cursed Tiki Temple "
+                                               "and Lost Imaginite Mines. ") +
+                   "It only works with the USA disc. Pick the packed update from your own console, one big file without "
+                   "an ending such as tu00000006_00000000, and it is checked and unpacked. With the update the game "
+                   "keeps saves of its own; your saves are copied over at the first start. Pressing here again takes the "
+                   "update out.";
+  update.help_de = std::string(superchargers ? "Das Xbox-360-Update von SuperChargers bringt die Strecken des Racing Action "
+                                               "Packs. "
+                                             : "Das Xbox-360-Update von Imaginators bringt zwei Level, Cursed Tiki Temple "
+                                               "und Lost Imaginite Mines. ") +
+                   "Es l\xC3\xA4uft nur mit der USA-Disc. W\xC3\xA4hle das gepackte Update von deiner eigenen Konsole, eine "
+                   "gro\xC3\x9F" "e Datei ohne Endung, etwa tu00000006_00000000: Sie wird gepr\xC3\xBC" "ft und entpackt. Mit "
+                   "dem Update hat das Spiel eigene Spielst\xC3\xA4nde; deine werden beim ersten Start kopiert. Noch einmal "
+                   "dr\xC3\xBC" "cken nimmt das Update heraus.";
+  update.type = "action";
+  update.options = {{"", "Choose file", "Datei w\xC3\xA4hlen"}};
+  page.settings.push_back(std::move(update));
   return page;
 }
 

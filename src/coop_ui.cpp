@@ -445,12 +445,12 @@ void CoopScreen::Message(const std::string& text) {
 void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, bool back) {
   static const TwoCards kChoices[2] = {
       {"Fortschritt speichern", "Save my progress",
-       "XP, Gold und H\xC3\xBC" "te, die deine Figuren bei deinem Freund bekommen, kommen in deine Dateien.",
+       "EP, Gold und H\xC3\xBC" "te, die deine Figuren bei deinem Freund bekommen, kommen in deine Dateien.",
        "The XP, gold and hats your figures earn in your friend's game are saved to your files."},
       {"Nur ausprobieren", "Just try it out", "Deine Figuren bleiben, wie sie sind.", "Your figures stay as they are."},
   };
   if (DrawTwoCards(width, top, bottom, u, kChoices, save_choice_,
-                   german_ ? "Deine Figur w\xC3\xA4hlst du im Spiel: \xC3\x96" "ffne mit deinem Controller das Portalmen\xC3\xBC, "
+                   german_ ? "Deine Figur w\xC3\xA4hlst du im Spiel: \xC3\x96" "ffne mit deinem Controller das Portal-Men\xC3\xBC, "
                              "dort sind auch deine eigenen Figuren. Die Story speichert das Spiel deines Freundes."
                            : "You pick your figure in the game: open the portal menu with your controller; your own figures are "
                              "there too. Your friend's game saves the story.")) {
@@ -477,7 +477,7 @@ void CoopScreen::DrawWayChoice(float width, float top, float bottom, float u, bo
     own_copies_ = way_choice_ == 0;
     if (own_copies_ && game_runs_ && game_runs_()) {
       own_copies_ = false;
-      Message(german_ ? "SuperChargers l\xC3\xA4uft schon: beende es zuerst" : "SuperChargers is already running: close it first");
+      Message(german_ ? "SuperChargers l\xC3\xA4uft schon: Beende es zuerst" : "SuperChargers is already running: close it first");
       return;
     }
     friend_slots_ = own_copies_ ? 1 : host_slots_;
@@ -892,7 +892,7 @@ void CoopScreen::Draw(float width, float height) {
     }
     if (Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_Y)) show_me_ = !show_me_;
     hints.push_back({"Y", "Y", Rgba(220, 180, 40),
-                     german_ ? (show_me_ ? "Mein Name und Bild: sichtbar" : "Mein Name und Bild: aus")
+                     german_ ? (show_me_ ? "Mein Name und Bild: an" : "Mein Name und Bild: aus")
                              : (show_me_ ? "My name and picture: shown" : "My name and picture: hidden")});
   } else if (mode_ == Mode::kWay) {
     DrawWayChoice(width, band_bottom + 34 * u, bottom, u, back);
@@ -1134,7 +1134,8 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                   "Your friend needs SuperChargers and Core of Light in the latest version. Without them, use \"Share my game\".");
     }
     if (error.rfind("both play their own copy of", 0) == 0) {
-      return text("Dein Freund m\xC3\xB6" "chte SuperChargers mit dir auf zwei eigenen Kopien spielen. Daf\xC3\xBCr brauchst du das Spiel "
+      return text("Dein Freund m\xC3\xB6" "chte SuperChargers mit dir spielen, jeder mit eigenem Spiel. Daf\xC3\xBCr "
+                  "brauchst du das Spiel "
                   "hier in der neuesten Version, oder dein Freund w\xC3\xA4hlt \"Mein Spiel teilen\".",
                   "Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version "
                   "of the game here, or your friend can choose \"Share my game\".");
@@ -1252,7 +1253,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     };
     if (host) {
       if (f.code.empty()) {
-        look.todo = text("Dein Code wird gemacht ...", "Making your code ...");
+        look.todo = text("Erstelle deinen Code ...", "Making your code ...");
       } else if (f.given) {
         look.todo = f.waiting ? text("Warte auf das Spielfenster ...", "Waiting for the game's window ...")
                               : text("Verbinde ...", "Connecting ...");
@@ -1271,7 +1272,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       look.todo = text("F\xC3\xBCg den Code deines Freundes ein", "Paste your friend's code");
       look.buttons = {button("X", "V", kX, text("Einf\xC3\xBCgen", "Paste"), ButtonState::kNow)};
     } else if (f.code.empty()) {
-      look.todo = text("Deine Antwort wird gemacht ...", "Making your reply ...");
+      look.todo = text("Erstelle deine Antwort ...", "Making your reply ...");
     } else {
       look.step += step(2);
       look.todo = f.copied ? text("Warte, bis dein Freund sie eingef\xC3\xBCgt hat ...",
@@ -1303,7 +1304,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     status = CoopReasonText(reason, failed, german_);
     status_col = kGold;
   } else if (s.dropped()) {
-    status = host ? text("Dein Freund ist nicht mehr verbunden. Das Spiel l\xC3\xA4uft weiter: lad ihn mit einem neuen "
+    status = host ? text("Dein Freund ist nicht mehr verbunden. Das Spiel l\xC3\xA4uft weiter: Lad ihn mit einem neuen "
                          "Code wieder ein.",
                          "Your friend isn't connected any more. The game goes on: invite them again with a new code.")
                   : text("Die Verbindung zu deinem Freund ist beendet. Lass dir einen neuen Code schicken, um wieder "
@@ -1323,13 +1324,13 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     // A friend after a free seat waits in the game until someone plays the player before theirs (Spyro's Adventure:
     // player 3 joins after player 2; code review 2026-12-14). Y still starts: a controller here may play that one.
     const std::string missing = std::to_string(gap + 2), mate = std::to_string(gap + 1);
-    status = german_ ? "Erst kommt Spieler " + missing + ": spiel ihn mit einem Controller hier oder lad Freund " + mate +
+    status = german_ ? "Erst kommt Spieler " + missing + ": Spiel ihn mit einem Controller hier oder lad Freund " + mate +
                            " ein."
                      : "Player " + missing + " comes first: play as them with a controller here, or invite friend " + mate +
                            ".";
     status_col = kGold;
   } else if (s.in()) {
-    status = !host ? text("Verbunden: das Spiel l\xC3\xA4uft im eigenen Fenster.", "Connected: the game is in its own window.")
+    status = !host ? text("Verbunden: Das Spiel l\xC3\xA4uft im eigenen Fenster.", "Connected: the game is in its own window.")
              : lobby() && !game_started_
                  ? text("Lad noch jemanden ein oder starte das Spiel. Im Spiel \xC3\xB6" "ffnest du das hier mit F10 oder "
                         "Back + LB.",
@@ -1337,10 +1338,10 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
                  : text("Im Spiel \xC3\xB6" "ffnest du das hier mit F10 oder Back + LB.",
                         "During the game, F10 or Back + LB opens this.");
   } else if (free) {
-    status = game_started_    ? text("Lad noch einen Freund ein: er spielt mit seinem eigenen Controller mit.",
+    status = game_started_    ? text("Lad noch einen Freund ein: Er spielt mit seinem eigenen Controller mit.",
                                      "Invite one more friend: they play along with their own controller.")
              : AnyConnected() ? text("Lad noch jemanden ein oder starte das Spiel.", "Invite someone else or start the game.")
-                              : text("Lad deine Freunde ein: jeder bekommt seinen eigenen Code.",
+                              : text("Lad deine Freunde ein: Jeder bekommt seinen eigenen Code.",
                                      "Invite your friends: each of them gets a code of their own.");
   } else if (failed) {
     status = text("Mach einen neuen Code und versuch es noch mal.", "Make a new code and try again.");
@@ -1442,7 +1443,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     if (!LooksLikeCode(pasted)) {
       Message(text("In der Zwischenablage ist kein Code", "There is no code on the clipboard"));
     } else if (pasted == s.code) {
-      Message(text("Das ist dein eigener Code: f\xC3\xBCg den deines Freundes ein", "That's your own code: paste your friend's"));
+      Message(text("Das ist dein eigener Code: F\xC3\xBCg den deines Freundes ein", "That's your own code: paste your friend's"));
     } else {
       // 'given' first: the add-on answers a bad code at once, and its ERROR (OnLine: given = false) must not be
       // overwritten by this (code review 2026-12-08: "Connecting ..." for ever).

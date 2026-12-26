@@ -340,7 +340,8 @@ void SetupScreen::DrawWelcome(float width, float height) {
                  "they need and installs the games for them.",
        left + wrap);
   Text(dl, regular_, 20 * u, {left, 214 * u}, kDim,
-       german_ ? "Die Dateien der Discs sind nicht dabei: es braucht deine eigenen Discs als ISO, entpackten Ordner oder von der Xbox 360 installiert."
+       german_ ? "Die Dateien der Discs sind nicht dabei: Du brauchst deine eigenen Discs als ISO, entpackten Ordner "
+                 "oder von der Xbox 360 installiert."
                : "No game data comes with it: you need your own discs as ISOs, unpacked folders or games installed by an Xbox 360.",
        left + wrap);
   // The language, left / right.
@@ -793,7 +794,16 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
     if (Back() && !stopping_) {
       // Stops after the step running now: the disc being unpacked stops at once (it isn't set up then).
       stopping_ = true;
-      if (current_ >= 0 && rows_[size_t(current_)].state == State::kImporting) job_ = {Job::Kind::kCancel, 0, {}};
+      if (job_.kind == Job::Kind::kImport) {
+        // Not begun yet (the launcher unpacks an update first): the row ends here, or it took the result of an older disc.
+        Row& r = rows_[size_t(current_)];
+        r.state = State::kFailed;
+        r.note = german_ ? "Abgebrochen" : "Stopped";
+        current_ = -1;
+        job_ = {};
+      } else if (current_ >= 0 && rows_[size_t(current_)].state == State::kImporting) {
+        job_ = {Job::Kind::kCancel, 0, {}};
+      }
     }
     hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
          stopping_ ? (german_ ? "Wird angehalten ..." : "Stopping ...") : (german_ ? "Abbrechen" : "Stop"));

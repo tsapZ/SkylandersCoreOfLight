@@ -116,10 +116,9 @@ void SettingsScreen::Init(ImFont* regular, ImFont* bold, bool german) {
 }
 
 void SettingsScreen::Open(const std::string& title, SettingsLoader* loader, std::filesystem::path background,
-                          int page, bool full_title) {
+                          int page) {
   open_ = true;
   title_ = title;
-  full_title_ = full_title;
   background_ = std::move(background);
   loader_ = loader;
   edit_.reset();
@@ -491,7 +490,7 @@ void SettingsScreen::Draw(float width, float height) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, background_);
-  DrawPageTitle(dl, bold_, regular_, u, title_, full_title_ ? "" : german_ ? "Einstellungen" : "Settings");
+  DrawPageTitle(dl, bold_, regular_, u, title_);
 
   // While the "save the changes?" question is up (confirm_discard_), only it takes input; while a key row
   // waits for its key (#156), only the key does (Q, Esc or the arrows are keys a player may want).
@@ -506,9 +505,9 @@ void SettingsScreen::Draw(float width, float height) {
     const int state = loader_ ? loader_->state() : -1;
     const char* text = state == 0 ? (german_ ? "Die Einstellungen des Spiels werden gelesen ..."
                                              : "Reading the game's settings ...")
-                                  : (german_ ? "Das Spiel hat seine Einstellungen nicht genannt (\xC3\xA4ltere Version? "
-                                               "Neu bauen hilft)."
-                                             : "The game didn't report its settings (an older build? Rebuilding it helps).");
+                                  : (german_ ? "Das Spiel hat seine Einstellungen nicht genannt (alte Version? Ein "
+                                               "Update hilft)."
+                                             : "The game didn't report its settings (an older version? An update helps).");
     Text(dl, regular_, 24 * u, {left, top + 20 * u}, kDim, text, width - 2 * left);
     const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
     hint_bar_.End(Hint(dl, bold_, hint_bar_.Size(), foot, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back"));

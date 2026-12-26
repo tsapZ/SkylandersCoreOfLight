@@ -384,10 +384,12 @@ void FindGames(std::vector<Found>& found, const fs::path& launcher_dir) {
   }
 }
 
-bool GameRuns(const Found& game) {
-  const fs::path folder = ActiveProfile().root / GameFolderName(game.exe);
+bool GameRuns(const Found& game, const Profile& profile) {
+  const fs::path folder = profile.root / GameFolderName(game.exe);
   return skylanders::FindDataFolderHolder(folder).held || skylanders::FindDataFolderHolder(fs::path(folder) += " Update").held;
 }
+
+bool GameRuns(const Found& game) { return GameRuns(game, ActiveProfile()); }
 
 bool StartGame(const Found& game, std::string& error, void** process, const std::vector<std::string>& more) {
   // The active profile's own user data (profiles.h); nothing for the main profile. Started from

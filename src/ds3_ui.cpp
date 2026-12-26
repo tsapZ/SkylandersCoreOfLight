@@ -545,7 +545,7 @@ void Ds3Screen::Draw(float width, float height) {
     char line[160];
     if (install_.setting_up()) {
       std::snprintf(line, sizeof(line),
-                    german_ ? "%s: die Spieldateien werden aus deinem Dump gemacht ..." : "%s: making the game files from your dump ...",
+                    german_ ? "%s: Die Spieldateien werden aus deinem Dump gemacht ..." : "%s: making the game files from your dump ...",
                     name.c_str());
     } else {
       std::snprintf(line, sizeof(line), german_ ? "%s wird geladen ... %d %%" : "Getting %s ... %d %%", name.c_str(), int(p * 100));

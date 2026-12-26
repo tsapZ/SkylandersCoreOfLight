@@ -1626,7 +1626,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
     {
       Iga probe;
       if (!probe.Open(DiscReader(job->disc, "permanent_ps3.pak"))) {
-        return finish(german ? "Diese PS3-Disc ist noch verschl\xC3\xBCsselt: nimm ein entschl\xC3\xBCsseltes Abbild "
+        return finish(german ? "Diese PS3-Disc ist noch verschl\xC3\xBCsselt: Nimm ein entschl\xC3\xBCsseltes Abbild "
                                "(.dec.iso) oder den entpackten Ordner."
                              : "This PS3 disc image is still encrypted: use a decrypted one (.dec.iso) or the "
                                "unpacked folder.");
@@ -1719,7 +1719,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
       // The game shows it in place of Spanish: whatever its F4 > Game > Language says but Italian.
       std::snprintf(text, sizeof(text),
                     german ? "Imaginators spricht jetzt %s (%d Texte, %d Stimmen, %d Filme). Im Spiel unter F4 > Spiel > "
-                             "Sprache alles au\xC3\x9F" "er Italienisch."
+                             "Sprache alles au\xC3\x9F" "er Italienisch w\xC3\xA4hlen."
                            : "Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > "
                              "Language, choose anything but Italian.",
                     name.c_str(), job->texts, job->voices, job->movies);
@@ -1742,7 +1742,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
     for (const std::string& s : skipped) HubLog("language import: movie left as it is: " + s);
     if (platform_missing > 0) HubLog("language import: " + std::to_string(platform_missing) + " platform texts stay in the disc's language");
     if (!job->texts) {
-      return finish(german ? "Keine Texte gefunden: passt die Disc zu diesem Imaginators?"
+      return finish(german ? "Keine Texte gefunden: Passt die Disc zu diesem Imaginators?"
                            : "No texts found: does the disc match this Imaginators?");
     }
     if (wiiu_without) {
@@ -1864,7 +1864,7 @@ void LanguageImport::StartSuperChargers(const fs::path& source, const fs::path& 
            std::to_string(job->voice_archives) + " voice archives, " + std::to_string(job->movies) +
            " movies, in place of " + place);
     if (!job->texts) {
-      return finish(german ? "Keine Texte gefunden: passt die Disc zu diesem SuperChargers?"
+      return finish(german ? "Keine Texte gefunden: Passt die Disc zu diesem SuperChargers?"
                            : "No texts found: does the disc match this SuperChargers?");
     }
     std::string place_name = place, name = language;

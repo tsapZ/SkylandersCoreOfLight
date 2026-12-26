@@ -312,7 +312,7 @@ bool ApplyPortableUpdate(const fs::path& archive, const fs::path& launcher_dir, 
     has_fonts |= e.path == fs::path("fonts") / "NotoSans-Regular.ttf";
   }
   if (!has_exe || (is_zip ? !has_marker : !has_fonts)) {
-    error = german ? "Das Update ist kein portabler Core of Light." : "The update isn't a portable Core of Light.";
+    error = german ? "Das Update ist kein portables Core of Light." : "The update isn't a portable Core of Light.";
     return false;
   }
   std::error_code ec;

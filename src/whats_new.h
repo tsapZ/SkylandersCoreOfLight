@@ -12,14 +12,14 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Play together connects more often, and says why when two PCs don't find each other. Both players should update.",
-     "Zusammen spielen klappt öfter und sagt, woran es liegt, wenn sich zwei PCs nicht finden. Beide sollten aktualisieren."},
-    {"Each game's pages use the font from that game. You can choose another one on the page Core of Light.",
-     "Die Seiten jedes Spiels haben die Schrift aus dem Spiel. Auf der Seite Core of Light kannst du eine andere wählen."},
-    {"Your own Imaginators show their battle class with its symbol, and their real level and hat.",
-     "Eigene Imaginators zeigen ihre Kampfklasse mit Symbol, dazu ihr echtes Level und den richtigen Hut."},
-    {"Names in Japanese, Chinese, Korean or Thai are readable. Many messages are in clearer English.",
-     "Namen auf Japanisch, Chinesisch, Koreanisch oder Thai sind lesbar."},
+    {"Challenge is a new game mode: decide how many Skylanders you may use per level. Every rule says what it does.",
+     "Herausforderung ist ein neuer Spielmodus: Du bestimmst, wie viele Skylander pro Level du einsetzt. Jede Regel sagt, was sie macht."},
+    {"The packed Xbox 360 update of SuperChargers and Imaginators goes in from their page Language and figures (USA disc).",
+     "Das gepackte Xbox-360-Update von SuperChargers und Imaginators kommt über deren Seite Sprache und Figuren hinein (USA-Disc)."},
+    {"A shared save can bring its toy collection for Swap Force, SuperChargers and Imaginators.",
+     "Ein geteilter Spielstand kann in Swap Force, SuperChargers und Imaginators seine Figurensammlung mitbringen."},
+    {"Many settings have clearer names, the same as in the games, and the texts are easier to read.",
+     "Viele Einstellungen heißen klarer, genau wie in den Spielen, und die Texte sind leichter zu lesen."},
 };
 
 }  // namespace coreoflight

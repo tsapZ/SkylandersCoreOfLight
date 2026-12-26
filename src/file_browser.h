@@ -19,6 +19,8 @@
 
 namespace coreoflight {
 
+struct TitleUpdateScan;  // title_update_import.h
+
 // The other use: choosing the games folder (a colleague's wish, 2026-10-23, playing on SteamOS with
 // the games on another drive): folders only, "Diesen Ordner nehmen" in each, and under Proton the
 // Linux home folder among the places (Wine's Z: drive is the Linux root).
@@ -60,6 +62,10 @@ class FileBrowser {
   // instead of a disc: .zip files listed, no disc search. Set before Open.
   void SetForBackup(bool backup) { for_backup_ = backup; }
   bool for_backup() const { return for_backup_; }
+  // In disc mode: the packed Xbox 360 update of a game (title_update_import.h) instead of a disc: 1 SuperChargers,
+  // 2 Imaginators, 0 a disc. Set before Open.
+  void SetForUpdate(int game) { for_update_ = game; }
+  int for_update() const { return for_update_; }
   bool is_open() const { return open_; }
   void Draw(float width, float height);
   // The disc (an ISO or an unpacked folder) chosen since the last call, or empty.
@@ -75,7 +81,9 @@ class FileBrowser {
   void Choose(Entry e);  // a copy (List clears the entries)
   void StartSearch();
   void ListSearch();  // the search's results as the entries
-  void StopSearch();
+  void ListUpdates();  // the packed updates found in this folder since the last call, among the discs
+  std::string OnlineUpdate() const;  // a file here that may be an update but is only online
+  void StopSearch();  // both looks
 
   ImFont* regular_ = nullptr;
   ImFont* bold_ = nullptr;
@@ -89,6 +97,7 @@ class FileBrowser {
   bool for_language_ = false;  // the disc is Imaginators' PS3 disc (SetForLanguage)
   bool for_sc_language_ = false;  // ... or another Xbox 360 disc of SuperChargers with the language (#77)
   bool for_backup_ = false;    // the file is a data export to import (SetForBackup)
+  int for_update_ = 0;         // the file is a packed title update (SetForUpdate)
   bool open_ = false;
   std::filesystem::path folder_, last_folder_, chosen_;
   std::vector<Entry> entries_;
@@ -98,6 +107,9 @@ class FileBrowser {
   std::shared_ptr<DiscSearch> search_;  // the running or last search; the list shows it while set
   bool searching_view_ = false;
   size_t listed_found_ = 0;  // how many of the search's discs the entries show
+  std::shared_ptr<TitleUpdateScan> scan_;  // looks into the folder's files for packed updates
+  size_t listed_updates_ = 0;              // how many of its finds the entries show
+  bool untouched_ = false;                 // the player hasn't moved the choice in this folder yet
 };
 
 }  // namespace coreoflight

@@ -67,7 +67,7 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
       shared->done = true;
     };
     if (imaginators.exe.empty()) {
-      finish(german ? "Imaginators ist nicht installiert: die Pr\xC3\xBC" "fung braucht das Spiel."
+      finish(german ? "Imaginators ist nicht installiert: Die Pr\xC3\xBC" "fung braucht das Spiel."
                     : "Imaginators isn't installed: the check needs the game.");
       return;
     }
