@@ -792,6 +792,13 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
                          : "",
                   a.c_str());
     Text(dl, bold_, 22 * u, {left, y + 16 * u}, ok ? kGreen : kDim, text, right);
+    // A player moved the disc into the game folder, thinking it is played from there (Core of Light #322).
+    if (ok && y + 80 * u < foot.y) {
+      Text(dl, regular_, 20 * u, {left, y + 48 * u}, kDim,
+           german_ ? "Die Disc-Datei wird zum Spielen nicht mehr gebraucht, sie kann liegen, wo du willst."
+                   : "The disc file isn't needed to play any more, keep it wherever you like.",
+           right);
+    }
     if (Accept() || Back()) {
       finished_ = true;
       open_ = false;
