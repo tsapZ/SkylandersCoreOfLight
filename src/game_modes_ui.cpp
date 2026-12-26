@@ -66,7 +66,8 @@ std::optional<std::string> ReadAll(const std::filesystem::path& path) {
 std::map<std::string, std::string> Defaults() {
   return {{"run_soul_gems", "false"}, {"run_nuzlocke", "false"}, {"run_level_random", "true"}, {"run_level_pick", "false"},
           {"run_shop", "false"},      {"run_redraw", "1"},       {"run_team_size", "0"},      {"run_no_healing", "false"},
-          {"run_nuzlocke_gems", "false"}};
+          {"run_nuzlocke_gems", "false"}, {"run_fall_here", "false"}, {"run_second_chance", "false"},
+          {"run_versions_apart", "false"}};
 }
 
 logic::ModeValues ToMode(const std::map<std::string, std::string>& values) { return {values.begin(), values.end()}; }
@@ -350,11 +351,26 @@ std::vector<GameModesScreen::Row> GameModesScreen::Rows() const {
                             : "Newly finished levels bring coins. Buy Skylanders with them in the portal menu."});
   }
   if (kind_ == RunKind::kNuzlocke) {
+    namespace way = skylanders::run_way_text;
     const std::string times = values_.at("run_redraw");
     rows.push_back({"run_redraw", german_ ? "Die drei Elemente neu ziehen" : "Draw the three elements again",
                     times == "0" ? (german_ ? "Nie" : "Never") : times + "x",
                     german_ ? "So oft darfst du am Anfang drei andere Elemente ziehen."
                             : "How often you may draw three other elements at the start."});
+    rows.push_back({"run_fall_here", way::kFallHere.In(german_), on_off("run_fall_here"),
+                    german_ ? "Wer f\xC3\xA4" "llt, ist nur in diesem Spiel weg und in den anderen f\xC3\xBC" "nf noch da. Gilt ab dem "
+                              "n\xC3\xA4" "chsten, der f\xC3\xA4" "llt."
+                            : "Whoever falls is gone in that game only and still there in the other five. Counts from the next "
+                              "one that falls."});
+    rows.push_back({"run_second_chance", way::kSecondChance.In(german_), on_off("run_second_chance"),
+                    german_ ? "Wer als Erster f\xC3\xA4" "llt, bleibt im Durchlauf. Das geht einmal pro Durchlauf, in allen sechs "
+                              "Spielen zusammen."
+                            : "The first one to fall stays in the run. Once per run, all six games together."});
+    rows.push_back({"run_versions_apart", way::kVersionsApart.In(german_), on_off("run_versions_apart"),
+                    german_ ? "Serie 2, LightCore, Legend\xC3\xA4" "r und so weiter fallen einzeln. Aus: Mit einem sind alle Versionen "
+                              "dieses Skylanders weg."
+                            : "Series 2, LightCore, Legendary and so on fall on their own. Off: with one of them, every version of "
+                              "that Skylander is gone."});
   }
   const std::string team = values_.at("run_team_size");
   rows.push_back({"run_team_size", german_ ? "Verschiedene Skylander pro Level" : "Different Skylanders per level",
@@ -487,7 +503,9 @@ void GameModesScreen::Draw(float width, float height) {
   }
 
   // Its rules on the right.
-  const float rx = left + col_w + 40 * u, row_h = 54 * u;
+  const float rx = left + col_w + 40 * u;
+  // Lower rows when there are many: the texts below them need their place.
+  const float row_h = std::clamp((bottom - top - 150 * u) / float(std::max<size_t>(rows.size(), 1)) - 8 * u, 36 * u, 54 * u);
   float y = top;
   for (int i = 0; i < int(rows.size()); ++i, y += row_h + 8 * u) {
     const ImVec2 a{rx, y}, b{rx + col_w, y + row_h};
