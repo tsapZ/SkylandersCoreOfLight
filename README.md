@@ -239,6 +239,9 @@ there's a leaderboard too. Start on a
 figure resets it to a new toy (the old file stays as a backup) or deletes it. R3 (F on the
 keyboard) makes a figure a favourite, the same favourites as in the games' portal menu, with a
 Favourites tab of their own. A small Soul Gem on a card means you have found that Skylander's Soul Gem.
+With *Edit figures* turned on in the settings (it's off by default) you can also change a figure file's level, gold,
+upgrades, hat and nickname; a backup is made first. Trap Team shows nicknames only after you turn them on there:
+*Skylander Stats*, *Nickname*.
 
 ### Like a console's dashboard
 
