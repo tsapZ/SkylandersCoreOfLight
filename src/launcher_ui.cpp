@@ -3109,7 +3109,7 @@ int LauncherUi::DrawPlaces(float width, float top, float bottom, float u) {
   const ImGuiIO& io = ImGui::GetIO();
   const std::vector<Place> places = Places();
   static const char* const kNames[][2] = {
-      {"Figuren", "Figures"},     {"Spielmodus", "Game modes"}, {"Zusammen spielen", "Play together"}, {"Erfolge", "Achievements"},
+      {"Sammlung", "Collection"}, {"Spielmodus", "Game modes"}, {"Zusammen spielen", "Play together"}, {"Erfolge", "Achievements"},
       {"Spielst\xC3\xA4nde", "Saves"}, {"3DS-Spiele", "3DS games"},  {"Einstellungen", "Settings"}};
   const float step = std::min(166 * u, (width - 96 * u) / float(places.size()));
   const float r = std::min(33 * u, (bottom - top - 34 * u) * 0.5f);
