@@ -1052,7 +1052,7 @@ void* StartPosix(const fs::path& exe, const std::vector<std::string>& args, cons
 #endif
 
 void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, const fs::path& cwd,
-                   bool no_window) {
+                   bool no_window, const fs::path& output) {
 #ifdef _WIN32
   std::wstring command = ProcessCommandLine(exe, args);
   STARTUPINFOW startup = {sizeof(startup)};
@@ -1060,6 +1060,16 @@ void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, co
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_HIDE;
   }
+  HANDLE file = INVALID_HANDLE_VALUE;
+  if (!output.empty()) {
+    SECURITY_ATTRIBUTES inherit = {sizeof(inherit), nullptr, TRUE};
+    file = CreateFileW(output.c_str(), GENERIC_WRITE, FILE_SHARE_READ, &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file != INVALID_HANDLE_VALUE) {
+      startup.dwFlags |= STARTF_USESTDHANDLES;
+      startup.hStdOutput = startup.hStdError = file;
+    }
+  }
+  const BOOL inherits = file != INVALID_HANDLE_VALUE;
   PROCESS_INFORMATION info = {};
   const DWORD flags = no_window ? CREATE_NO_WINDOW : 0;
   const std::wstring cwd_w = cwd.empty() ? std::wstring() : cwd.wstring();
@@ -1071,10 +1081,11 @@ void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, co
   // all depended on how the launcher was started (from its setup: never).
   const UINT error_mode = SetErrorMode(SEM_FAILCRITICALERRORS);
   SetErrorMode(error_mode | SEM_FAILCRITICALERRORS);
-  const BOOL created = CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE, flags, nullptr,
+  const BOOL created = CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, inherits, flags, nullptr,
                                       cwd_w.empty() ? nullptr : cwd_w.c_str(), &startup, &info);
   const DWORD create_error = created ? ERROR_SUCCESS : GetLastError();
   SetErrorMode(error_mode);
+  if (inherits) CloseHandle(file);  // the child has its own
   if (!created) {
     SetLastError(create_error);
     return nullptr;
@@ -1083,7 +1094,10 @@ void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, co
   return info.hProcess;
 #else
   (void)no_window;
-  return StartPosix(exe, args, cwd, -1, -1);
+  const int file = output.empty() ? -1 : open(PathUtf8(output).c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+  void* const process = StartPosix(exe, args, cwd, -1, file);
+  if (file >= 0) close(file);
+  return process;
 #endif
 }
 
