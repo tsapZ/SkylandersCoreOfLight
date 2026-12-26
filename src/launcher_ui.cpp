@@ -22,6 +22,7 @@
 #include "nxe_art.h"
 #include "pad_state.h"
 #include "pe_imports.h"
+#include "plain_errors.h"
 #include "platform.h"
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
@@ -428,10 +429,11 @@ void LauncherUi::UpdateInstall() {
     const std::string why = GameInstallError(game);
     HubWarn("install: " + std::string(AllGames()[game].name_en) + (update ? " update" : " install") +
             " stopped, code " + std::to_string(code) + (why.empty() ? std::string() : ": " + why));
-    char text[256];
+    const std::string plain = GameInstallText(why, german_);
+    char text[512];
     // code is an int64_t: %lld (a %d took 32 bits of it, the Linux build warned).
     std::snprintf(text, sizeof(text), german_ ? "%s: Installation abgebrochen (Code %lld)%s%s" : "%s: installation stopped (code %lld)%s%s",
-                  name.c_str(), static_cast<long long>(code), why.empty() ? "" : ": ", why.c_str());
+                  name.c_str(), static_cast<long long>(code), plain.empty() ? "" : ": ", plain.c_str());
     error_ = text;
   }
   ShowNotice(code == 0 && game < found_.size() && !found_[game].exe.empty() ? NoticeKind::kGood : NoticeKind::kBad, 8.0);
@@ -3316,7 +3318,7 @@ void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
              std::string(reinterpret_cast<const char*>(to.u8string().c_str())));
       return;
     }
-    message = (german_ ? "Geht nicht: " : "Not possible: ") + error;
+    message = (german_ ? "Geht nicht: " : "Not possible: ") + DataMoveText(error, german_);
   }
   if (hub_screen_.is_open()) {
     hub_screen_.ShowMessage(message);
@@ -3359,7 +3361,7 @@ void LauncherUi::TogglePortableData() {
       std::error_code ec;
       std::filesystem::rename(aside, to, ec);
     }
-    message = (german_ ? "Geht nicht: " : "Not possible: ") + error;
+    message = (german_ ? "Geht nicht: " : "Not possible: ") + DataMoveText(error, german_);
   }
   if (hub_screen_.is_open()) {
     hub_screen_.ShowMessage(message);
@@ -3398,7 +3400,7 @@ void LauncherUi::TakeDataMove() {
   }
   if (!error.empty()) {
     HubWarn("data folder: the move failed: " + error);
-    message = (german_ ? "Verschieben fehlgeschlagen: " : "The move failed: ") + error;
+    message = (german_ ? "Verschieben fehlgeschlagen: " : "The move failed: ") + DataMoveText(error, german_);
   } else if (!told) {
     HubWarn("data folder: copied to " + to + ", but the pointer file couldn't be written");
     message = german_ ? "Kopiert, aber die Spiele lie\xC3\x9F" "en sich nicht umstellen" : "Copied, but the games couldn't be switched to the new folder";
