@@ -37,12 +37,13 @@ class FigureEditFile {
   bool Meanwhile() const;
 
   // Puts it on the list of edited figures (portal/edited_figures.h), where the games see that it counts as a cheat, or takes
-  // off what this page put there.
+  // off what this page put there. With that it keeps its own progress when versions of a Skylander share theirs.
   bool Mark(const skylanders::portal::FigureEdit& edit);
-  void Unmark();
+  void Unmark(bool list, bool shared);
 
   std::filesystem::path file_, figures_dir_, backup_;
-  bool marked_ = false;  // this page put it on the list
+  bool marked_ = false;    // this page put it on the list
+  bool left_out_ = false;  // this page took it out of the shared progress (portal/shared_files.h)
   skylanders::portal::FigureData data_{};
   skylanders::portal::FigureData before_{};  // what the backup holds
   skylanders::portal::FigureEdit now_;

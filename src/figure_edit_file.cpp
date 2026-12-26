@@ -1,9 +1,12 @@
 #include "figure_edit_file.h"
 
 #include <optional>
+#include <span>
 
 #include "platform.h"
 #include "portal/edited_figures.h"
+#include "portal/figures_folder_use.h"
+#include "portal/shared_files.h"
 
 namespace coreoflight {
 
@@ -33,14 +36,30 @@ bool FigureEditFile::Meanwhile() const {
 
 bool FigureEditFile::Mark(const sp::FigureEdit& edit) {
   if (!sp::EditsProgress(now_, edit)) return true;
-  if (sp::ReadEditedFigures(figures_dir_).contains(sp::EditedFigureKey(data_))) return true;
-  if (!sp::SetFigureEdited(figures_dir_, data_, true)) return false;
-  marked_ = true;
+  const bool was_marked = marked_;
+  if (!sp::ReadEditedFigures(figures_dir_).contains(sp::EditedFigureKey(data_))) {
+    if (!sp::SetFigureEdited(figures_dir_, data_, true)) return false;
+    marked_ = true;
+  }
+  // What was edited stays its own: shared, it would give its level and gold to every version of the Skylander. Also for a
+  // figure that was on the list before: it may have been taken back into the sharing since. The note is there before the
+  // file changes, so a running game never shares it in between.
+  if (!sp::IsLeftOutOfSharedProgress(file_, figures_dir_)) {
+    if (!sp::LeaveOutOfSharedProgress(std::span(&file_, 1), figures_dir_, true)) {
+      Unmark(!was_marked, false);
+      return false;
+    }
+    left_out_ = true;
+  }
   return true;
 }
 
-void FigureEditFile::Unmark() {
-  if (marked_ && sp::SetFigureEdited(figures_dir_, data_, false)) marked_ = false;
+void FigureEditFile::Unmark(bool list, bool shared) {
+  if (list && marked_ && sp::SetFigureEdited(figures_dir_, data_, false)) marked_ = false;
+  if (shared && left_out_) {
+    sp::FiguresFolderUse use(figures_dir_);
+    if (sp::TakeBackIntoSharedProgress(file_, use, figures_dir_)) left_out_ = false;
+  }
 }
 
 FigureEditFile::Result FigureEditFile::Save(const sp::FigureEdit& edit) {
@@ -55,10 +74,11 @@ FigureEditFile::Result FigureEditFile::Save(const sp::FigureEdit& edit) {
     if (backup.empty()) return Result::kNoBackup;
   }
   // On the list before the file changes: an edited figure the games don't know of must not be there.
-  const bool was_marked = marked_;
+  const bool was_marked = marked_, was_left_out = left_out_;
   if (!Mark(edit)) return Result::kNotWritten;
-  if (!sp::SaveFigureFileAtomic(file_, *next)) {
-    if (!was_marked) Unmark();
+  // On the disk before it replaces the file: a power cut must not leave a file of zeros.
+  if (!sp::SaveFigureFileAtomic(file_, *next, nullptr, 5, true)) {
+    Unmark(!was_marked, !was_left_out);
     return Result::kNotWritten;
   }
   if (backup_.empty()) {
@@ -78,7 +98,7 @@ FigureEditFile::Result FigureEditFile::Undo() {
   if (!kept || *kept != before_) return Result::kNoBackup;
   if (!sp::RestoreFigureBackup(backup_, file_, sp::FigureBackupDir(file_, figures_dir_))) return Result::kNotWritten;
   data_ = before_;
-  Unmark();
+  Unmark(true, true);
   now_ = sp::ReadFigureEdit(data_).value_or(sp::FigureEdit{});
   backup_.clear();
   return Result::kDone;
