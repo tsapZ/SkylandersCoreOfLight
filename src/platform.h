@@ -75,9 +75,9 @@ bool ExtractArchive(const std::filesystem::path& archive_path, const std::filesy
 // An environment variable of this process, for the programs it starts next; empty takes it away.
 void SetProcessVariable(const char* name, const std::string& value);
 // Subprocess handles: opaque void* matches games.h / launcher_ui.h across platforms
-// (HANDLE on Windows, heap PosixProcess* on POSIX).
+// (HANDLE on Windows, heap PosixProcess* on POSIX). `output`: a file its output and errors go to, made anew.
 void* SpawnProcess(const std::filesystem::path& exe, const std::vector<std::string>& args,
-                   const std::filesystem::path& cwd = {}, bool no_window = false);
+                   const std::filesystem::path& cwd = {}, bool no_window = false, const std::filesystem::path& output = {});
 #ifdef _WIN32
 // The command line of `exe` with `args`, each quoted where it needs it.
 std::wstring ProcessCommandLine(const std::filesystem::path& exe, const std::vector<std::string>& args);

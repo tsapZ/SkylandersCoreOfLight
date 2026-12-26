@@ -1,4 +1,6 @@
 #include "ds3_games.h"
+
+#include "ds3_setup_error.h"
 #include "ds3_settings.h"
 
 #include <algorithm>
@@ -384,7 +386,8 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
       }
       s->setting_up = true;
       const fs::path exe = dest / game.exe, out = dest / "resources" / "game";
-      void* p = SpawnProcess(exe, {"--setup", PathUtf8(dump->file), "--out", PathUtf8(out)}, dest, true);
+      const fs::path said = dest / "setup_output.txt";  // what the setup says; its last line is the reason when it fails
+      void* p = SpawnProcess(exe, {"--setup", PathUtf8(dump->file), "--out", PathUtf8(out)}, dest, true, said);
       if (!p) return fail(german ? "Die Einrichtung lie\xC3\x9F sich nicht starten." : "The setup couldn't be started.");
       int64_t code = -1;
       while (IsProcessRunning(p, 200, &code)) {
@@ -396,12 +399,13 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
       CloseProcessHandle(p);
       s->setting_up = false;
       if (code != 0 || !Ds3SetUp(game)) {
-        return fail(german ? (dump->encrypted ? "Die Einrichtung hat nicht geklappt: Der Dump ist verschl\xC3\xBCsselt, lege boot9.bin "
-                                                "deiner Konsole daneben."
-                                              : "Die Einrichtung hat nicht geklappt.")
-                           : (dump->encrypted ? "The setup didn't work: the dump is encrypted, put your console's boot9.bin next to it."
-                                              : "The setup didn't work."));
+        std::ifstream file(said, std::ios::binary);
+        const std::string output((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        HubLog("3DS: " + name + " setup ended with " + std::to_string(code) + ": " + Ds3SetupReason(output));
+        return fail(Ds3SetupProblem(output, dump->encrypted, german));
       }
+      std::error_code gone;
+      fs::remove(said, gone);
       HubLog("3DS: " + name + " set up from " + PathUtf8(dump->file));
     }
     s->ok = true;
