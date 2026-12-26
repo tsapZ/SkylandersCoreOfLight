@@ -17,6 +17,8 @@
 
 namespace coreoflight {
 
+struct ErrorText;  // error_text.h
+
 class XisoImage {
  public:
   struct Entry {
@@ -37,9 +39,10 @@ class XisoImage {
 
   // Writes every file under `to` (made if missing), default.xex last, without the top folder
   // `skip_folder` if one is given. `progress(done, total)` is called now and then with the bytes
-  // written; returning false stops. False on an error or a stop.
+  // written; returning false stops. False on an error or a stop (`error`: its words for
+  // the log and for the player).
   bool Extract(const std::filesystem::path& to, const std::function<bool(uint64_t, uint64_t)>& progress,
-               std::string& error, const std::string& skip_folder = {});
+               ErrorText& error, const std::string& skip_folder = {});
 
   // Whether `path` ("$SystemUpdate/su20076000_00000000") is in the top folder `folder`, any case.
   static bool InFolder(const std::string& path, const std::string& folder);

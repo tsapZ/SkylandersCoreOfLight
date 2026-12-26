@@ -82,8 +82,9 @@ bool RestoreSave(const Profile& p, const Game& game, const SaveSlot& slot, const
 // copies of a save stay. A save is about 100 KB, a photo 300 KB. Half a save (the game crashed writing it) is left out. How many
 // were copied.
 int AutoBackup(const Profile& p, const Game& game, const std::filesystem::path& exe, size_t keep = 10);
-// Why the last copy or restore failed, for the message.
+// Why the last copy or restore failed: for the log, and for the player.
 std::string LastSaveError();
+std::string LastSaveErrorText(bool german);
 // Where the launcher's copies of the profile's saves of the game are. `update`: the copies of the saves it plays with
 // its title update, in a folder of their own ("imaginators update"): a save the update changed doesn't load without
 // it, and the saves of both have the same names.

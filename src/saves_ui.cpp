@@ -335,7 +335,7 @@ void SavesScreen::Draw(float width, float height) {
     const bool ok = BackupSave(ActiveProfile(), game, slots_[size_t(slot_)]);
     Load();
     Message(ok ? name + (german_ ? " gesichert" : " backed up")
-               : (german_ ? "Konnte nicht sichern: " : "Could not back it up: ") + LastSaveError(),
+               : (german_ ? "Konnte nicht sichern: " : "Could not back it up: ") + LastSaveErrorText(german_),
             ok ? NoticeKind::kGood : NoticeKind::kBad);
   }
 
@@ -387,7 +387,8 @@ void SavesScreen::Draw(float width, float height) {
         const bool ok = RestoreSave(ActiveProfile(), game, s, c);
         Load();
         Message(ok ? name + (german_ ? " zur\xC3\xBC" "ckgeholt" : " brought back")
-                   : (german_ ? "Konnte nicht zur\xC3\xBC" "ckholen: " : "Could not bring it back: ") + LastSaveError(),
+                   : (german_ ? "Konnte nicht zur\xC3\xBC" "ckholen: " : "Could not bring it back: ") +
+                         LastSaveErrorText(german_),
                 ok ? NoticeKind::kGood : NoticeKind::kBad);
       }
     } else if (back) {

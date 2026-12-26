@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "error_text.h"
 #include "games.h"
 #include "xiso.h"
 
@@ -346,9 +347,16 @@ int main() {
     auto image = XisoImage::Open(packed);
     CHECK(image != nullptr);
     if (image) {
-      std::string error;
+      coreoflight::ErrorText error;
       const fs::path out = dir / (gap ? "packed_g" : flag ? "packed_f" : "packed");
       CHECK(image->Extract(out, {}, error));
+      // A stop, and a folder that can't be made (a file is in its place): words for the log and for the player.
+      CHECK(!image->Extract(dir / "stopped", [](uint64_t, uint64_t) { return false; }, error));
+      CHECK(error.log == "stopped" && error.In(true) == "Abgebrochen.");
+      std::ofstream(dir / "in_the_way") << "x";
+      CHECK(!image->Extract(dir / "in_the_way", {}, error));
+      CHECK(error.log.starts_with("cannot make the folder "));
+      CHECK(!error.en.empty() && error.en != error.de && error.de.find("Windows error") == std::string::npos);
       std::ifstream in(out / "big.bin", std::ios::binary);
       CHECK(std::string(std::istreambuf_iterator<char>(in), {}) == big);
       // A piece of a file that lies across two of the parts' blocks, as the language import reads an archive.

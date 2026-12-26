@@ -13,8 +13,10 @@
 #include <utility>
 #include <vector>
 
+#include "error_text.h"
 #include "hub_log.h"
 #include "language_import.h"
+#include "plain_errors.h"
 #include "platform.h"
 #include "updates.h"
 #include "wua_unpack.h"
@@ -650,13 +652,13 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
         SetStep(*s, german ? "Entpacke deine .wua (" + text + " GB, ein paar Minuten)"
                            : "Unpacking your .wua (" + text + " GB, a few minutes)");
       };
-      std::string why;
+      ErrorText why;
       const bool unpacked = WithProgress(*s, part, 0.3f, 0.15f, size_step, [&] {
         return UnpackWuaArchives(wiiu, scratch, WuaMarkers(game), &part, &total, why);
       });
       if (!unpacked) {
-        HubWarn("wiiu figures: " + PathUtf8(wiiu.filename()) + ": " + why);
-        return end((german ? "Die .wua lie\xC3\x9F sich nicht entpacken: " : "Couldn't unpack the .wua: ") + why);
+        HubWarn("wiiu figures: " + PathUtf8(wiiu.filename()) + ": " + why.log);
+        return end((german ? "Die .wua lie\xC3\x9F sich nicht entpacken. " : "Couldn't unpack the .wua. ") + why.In(german));
       }
       HubLog("wiiu figures: " + PathUtf8(wiiu.filename()) + ": content/archives unpacked");
       source = scratch;
@@ -701,11 +703,12 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     }
     if (code != 0) {
       std::string why = LastLine(out);
+      const std::string plain = WiiuToolText(why, german);
       // The converter reads some of the game's archives through others: with only a part of the game's files in the
       // folder it stops on a nonsense offset or a missing file (Core of Light #273, a player who had left files out to
       // save space).
       for (const char* sign : {"struct.error", "FileNotFoundError", "KeyError"}) {
-        if (code < 0 || why.find(sign) == std::string::npos) continue;
+        if (code < 0 || plain != why || why.find(sign) == std::string::npos) continue;
         HubWarn("Wii U figures: " + why);
         why = german ? "In deinem Wii-U-Spiel fehlen wohl Dateien. Nimm das ganze Spiel, am einfachsten die .wua so, wie sie ist. (" +
                            why + ")"
@@ -718,7 +721,8 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
                  (code == -2   ? std::string(german ? "Der Konverter wurde beendet (zu wenig Speicher?)."
                                                     : "The converter was stopped (out of memory?).")
                   : code < 0 ? std::string(german ? "Python startete nicht." : "Python didn't start.")
-                             : why));
+                  : plain != LastLine(out) ? plain
+                                           : why));
     }
     if (!imported.empty()) {
       const int texts = PointWiiuTextAtImport(rom);
@@ -766,7 +770,8 @@ void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& e
                                });
     if (code != 0) {
       const std::string why = LastLine(out);
-      return Finish(*s, (german ? "Nicht alles lie\xC3\x9F sich zur\xC3\xBC" "cklegen: " : "Not everything could be put back: ") + why);
+      return Finish(*s, (german ? "Nicht alles lie\xC3\x9F sich zur\xC3\xBC" "cklegen: " : "Not everything could be put back: ") +
+                            WiiuToolText(why, german));
     }
     // A file an update replaced since the install stays as it is (the tool's report names it).
     Finish(*s, german ? std::string(tool.name_de) + " ist wieder wie vorher." +
