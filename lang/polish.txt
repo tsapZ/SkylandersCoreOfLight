@@ -1243,7 +1243,7 @@ pl: Wł.: Y oznacza Skylandera, którego pliku nie masz (figurkę z półki), ja
 en: Show collection progress
 pl: Pokaż postęp kolekcji
 en: For collectors: each tab of the figure library says how many of its figures you have, e.g. 84/120, and the library shows every figure, the ones you don't have yet greyed.
-pl: Dla kolekcjonerów: każda karta kolekcji mówi, ile z jej figurek masz, np. 84/120, i widać wszystkie figurki, a te, których jeszcze nie masz, są szare.
+pl: Dla kolekcjonerów: każda zakładka kolekcji mówi, ile z jej figurek masz, np. 84/120, i widać wszystkie figurki, a te, których jeszcze nie masz, są szare.
 en: Edit figures
 pl: Edytuj figurki
 en: On: on the page Collection here you can change a Skylander's level, gold, path, upgrades, hat and nickname. Press A on the figure for its upgrades, and there press X. Only figure files, not real toys. A backup is made first. Anything but a new hat or nickname counts as a cheat in the games. Not during a Soul Gem or Nuzlocke run.
