@@ -9,7 +9,7 @@ fi: Ei vielä luetteloa: peli tallentaa saavutuksensa ja niiden kuvat, kun se on
 en: %d of %zu achievements, %u of %u G
 fi: %d/%zu saavutusta, %u/%u G
 en: PLATINUM TROPHY
-fi: PLATINAPALKINTO
+fi: PLATINAPOKAALI
 en: Unlocked on
 fi: Avattu
 en: Next save
@@ -63,7 +63,7 @@ fi: Omat Skylanderisi tulevat mukaan, portaalia tai oikeita leluja ei tarvita.
 en: You have no Skylanders here yet: just take one of your friend's in the game.
 fi: Sinulla ei ole täällä vielä Skylandereita: ota vain pelissä joku kaverisi omista.
 en: For "Each on their own copy" your friend needs SuperChargers and Core of Light too, both in the latest version.
-fi: Tapaan "Kummallakin oma peli" kaverisi tarvitsee myös SuperChargersin ja Core of Lightin, molemmista uusimman version.
+fi: Jos valitset "Kummallakin oma peli", kaverisi tarvitsee myös SuperChargersin ja Core of Lightin, molemmista uusimman version.
 en: SuperChargers is already running: close it first
 fi: SuperChargers on jo käynnissä: sulje se ensin
 en: The co-op add-on is missing
@@ -95,7 +95,7 @@ fi: Oman pelin jakaminen vaatii toistaiseksi Windowsin.
 en: This PC has no H.264 decoder for the picture. Install the package %s, then join again.
 fi: Tässä tietokoneessa ei ole H.264-dekooderia kuvaa varten. Asenna paketti %s ja liity sitten uudelleen.
 en: Player %s comes first: play as them with a controller here, or invite friend %s.
-fi: Pelaaja %s tulee ensin: pelaa sitä täällä ohjaimella tai kutsu kaveri %s.
+fi: Pelaaja %s tulee ensin: ota paikka itse ohjaimella tai kutsu kaveri %s.
 en: Save my progress
 fi: Tallenna edistymiseni
 en: Just try it out
@@ -265,7 +265,7 @@ fi: Vienti on vajaa, %s tiedostoa puuttuu: %s. Sulje kaikki pelit ja tee se uude
 en: On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings).
 fi: Työpöydällä: %s (figuureja %zu, tallennuksia ja muuta %zu, pelien asetuksia %zu).
 en: has no saves yet.
-fi: – ei vielä tallennuksia.
+fi: ei sisällä vielä tallennuksia.
 en: On the desktop: %s (%zu saves%s).
 fi: Työpöydällä: %s (tallennuksia %zu%s).
 en: and your figures
@@ -443,9 +443,9 @@ fi: Näyttöjen asettelu
 en: How the 3DS's two screens share the window. F2 switches while playing.
 fi: Miten 3DS:n kaksi näyttöä jakavat ikkunan. F2 vaihtaa pelin aikana.
 en: Stacked
-fi: Päällekkäin
+fi: Allekkain
 en: Stacked, bottom first
-fi: Päällekkäin, alanäyttö ylhäällä
+fi: Allekkain, alanäyttö ylhäällä
 en: Side by side
 fi: Vierekkäin
 en: Large top, small bottom
@@ -463,7 +463,7 @@ fi: Toinen näyttö kulmassa
 en: With only one screen shown, the other one small in a corner.
 fi: Kun vain yksi näyttö on esillä, toinen näkyy pienenä kulmassa.
 en: When it changes
-fi: Kun se muuttuu
+fi: Kun jokin muuttuu
 en: Corner
 fi: Kulma
 en: Where the small screen is.
@@ -703,7 +703,7 @@ fi: Ei hattua
 en: Put on
 fi: Pue
 en: The game doesn't know one of these letters.
-fi: Peli ei tunne yhtä näistä kirjaimista.
+fi: Peli ei tunne jotakin näistä kirjaimista.
 en: Save the changes?
 fi: Tallennetaanko muutokset?
 en: The figure as it is now is backed up first.
@@ -1027,7 +1027,7 @@ fi: Valitse SuperChargersin pakattu päivitys
 en: Choose the packed update of Imaginators
 fi: Valitse Imaginatorsin pakattu päivitys
 en: Choose an Xbox 360 disc of SuperChargers that has the language
-fi: Valitse SuperChargersin Xbox 360 -levy jolla kieli on
+fi: Valitse kieltä varten SuperChargersin Xbox 360 -levy
 en: Choose your PS3 disc of Imaginators
 fi: Valitse Imaginatorsin PS3-levysi
 en: Choose your disc (ISO or unpacked folder)
@@ -1051,7 +1051,7 @@ fi: Skylanders-levyä
 en: no Skylanders disc
 fi: ei Skylanders-levyä
 en: %s and %s in %s
-fi: %s ja %s, yhteensä %s
+fi: %s ja %s (%s)
 en: folder
 fi: kansio
 en: folders
@@ -1253,7 +1253,7 @@ fi: Pelin aloitusmusiikki, kun sen kortti on valittuna, suoraan pelin levyltä.
 en: Animations
 fi: Animaatiot
 en: Screens slide and fade in; sparks of light run round the chosen game's card and the profile picture.
-fi: Näytöt liukuvat ja häivyttyvät esiin; valokipinät kiertävät valitun pelin korttia ja profiilikuvaa.
+fi: Näytöt liukuvat ja tulevat pehmeästi esiin; valokipinät kiertävät valitun pelin korttia ja profiilikuvaa.
 en: Automatic (last played game)
 fi: Automaattinen (viimeksi pelattu peli)
 en: Plain
@@ -1377,7 +1377,7 @@ fi: Käynnistä vain peli uudelleen. Jos näin käy usein, tee siitä ilmoitus.
 en: Often /dev/shm is full: restarting the computer empties it.
 fi: Usein /dev/shm on täynnä: tietokoneen uudelleenkäynnistys tyhjentää sen.
 en: Report a problem saves the logs as a text file, without your user name.
-fi: Ilmoita ongelmasta tallentaa lokit tekstitiedostona, ilman käyttäjänimeäsi.
+fi: "Ilmoita ongelmasta" tallentaa lokit tekstitiedostona, ilman käyttäjänimeäsi.
 en: The game
 fi: Peli
 en: ended unexpectedly
@@ -1385,7 +1385,7 @@ fi: päättyi yllättäen
 en: Error code 0x%08lX%s
 fi: Virhekoodi 0x%08lX%s
 en: Report a problem puts the logs on the desktop as a text file, without your user name.
-fi: Ilmoita ongelmasta laittaa lokit työpöydälle tekstitiedostona, ilman käyttäjänimeäsi.
+fi: "Ilmoita ongelmasta" laittaa lokit työpöydälle tekstitiedostona, ilman käyttäjänimeäsi.
 en: On the desktop:
 fi: Työpöydällä:
 en: The game doesn't support this disc version (
@@ -1705,15 +1705,15 @@ fi: : sen kuvia luetaan levyltä. Toimii taustalla ja päättyy itsestään.
 en: Host this game
 fi: Isännöi tätä peliä
 en: Pick the game you host
-fi: Valitse peli jota isännöit
+fi: Valitse isännöitävä peli
 en: Profiles
 fi: Profiilit
 en: Stop
-fi: Lopeta
+fi: Keskeytä
 en: B again: stop setting up the disc (it won't be set up then).
 fi: B uudelleen: keskeytä levyn käyttöönotto (levyä ei silloin oteta käyttöön).
 en: PLATINUM TROPHY!
-fi: PLATINAPALKINTO!
+fi: PLATINAPOKAALI!
 en: : every achievement unlocked
 fi: : kaikki saavutukset avattu
 en: Collection
@@ -2005,7 +2005,7 @@ fi: : lisätty sen kohdalle.
 en: Welcome
 fi: Tervetuloa
 en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
-fi: Täällä pelaat kaikkia kuutta Xbox 360:n Skylanders-peliä tietokoneella. Valitse levysi tai anna etsiä ne tietokoneelta. Core of Light näyttää, kuinka paljon tilaa ne vievät, ja ottaa pelit käyttöön. Se kestää muutaman minuutin peliä kohden.
+fi: Täällä pelaat kaikkia kuutta Xbox 360:n Skylanders-peliä tietokoneella. Valitse levysi tai anna Core of Lightin etsiä ne tietokoneelta. Se näyttää, kuinka paljon tilaa pelit vievät, ja ottaa ne käyttöön. Siihen kuluu muutama minuutti peliä kohden.
 en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
 fi: Tarvitset omat levysi. Tietokoneen levyasema ei osaa lukea niitä, Xbox 360 osaa: asenna peli siellä USB-asemalle ja valitse se täällä. Myös ISO (koko levy yhtenä tiedostona) tai purettu kansio käy.
 en: Game data
