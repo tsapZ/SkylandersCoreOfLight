@@ -2320,3 +2320,25 @@ fr: Installe d'abord
 en: None
 de: Keiner
 fr: Aucun
+
+[game_modes_ui.cpp]
+en: No run started yet.
+fr: Pas encore de partie commencée.
+en: Your run:
+fr: Ta partie :
+en: Fallen:
+fr: Tombés :
+en: The run couldn't be started again.
+fr: Impossible de recommencer la partie.
+en: For the main profile
+fr: Pour le profil principal
+en: For the profile
+fr: Pour le profil
+en: , in all six games. Another profile keeps its own mode.
+fr: , dans les six jeux. Un autre profil garde son propre mode.
+en: A new run can be started here once no game is running.
+fr: Une nouvelle partie peut commencer ici quand aucun jeu n'est lancé.
+en: Share a code
+fr: Partager un code
+en: Yes, start again
+fr: Oui, recommencer

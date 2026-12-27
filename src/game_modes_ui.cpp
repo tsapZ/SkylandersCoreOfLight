@@ -15,6 +15,7 @@
 #include "hints.h"
 #include "hub_log.h"
 #include "imgui.h"
+#include "launcher_texts.h"
 #include "launcher_style.h"
 #include "nxe_art.h"
 #include "portal/run_logic.h"
@@ -233,7 +234,7 @@ void GameModesScreen::Set(const std::string& name, const std::string& value) {
   // (portal/run_logic.h kChallengeTold).
   if (KindOf(values_) == RunKind::kChallenge) text = logic::SetModeLine(text, "challenge_told", "true");
   if ((!before && std::filesystem::exists(path, ec)) || !ReplaceFileText(path, text)) {
-    error_ = german_ ? "Der Spielmodus konnte nicht gespeichert werden." : "The game mode couldn't be saved.";
+    error_ = german_ ? "Der Spielmodus konnte nicht gespeichert werden." : T("The game mode couldn't be saved.");
     HubWarn("game mode: could not write game_mode.txt");
     return;
   }
@@ -266,19 +267,19 @@ void GameModesScreen::ReadRun() {
   const way::PageState state = State();
   const std::string numbers = way::NumbersText(state, german_);
   if (numbers.empty()) {
-    standing_ = german_ ? "Noch kein Durchlauf begonnen." : "No run started yet.";
+    standing_ = german_ ? "Noch kein Durchlauf begonnen." : T("No run started yet.");
   } else {
-    standing_ = (german_ ? "Dein Durchlauf: " : "Your run: ") + numbers;
+    standing_ = (german_ ? "Dein Durchlauf: " : T("Your run: ")) + numbers;
     if (run.nuzlocke) standing_ += ", " + way::LevelsText(run_.levels, german_);
   }
   if (const way::Line* hint = way::ModeHint(state)) standing_ += std::string("\n") + hint->In(german_);
   if (!run.nuzlocke) return;
   const std::vector<std::string> fallen = logic::SplitList(run.fallen);
   for (size_t i = 0; i < fallen.size(); ++i) {
-    standing_ += (i ? ", " : german_ ? "\nGefallen: " : "\nFallen: ") + fallen[i];
+    standing_ += (i ? ", " : german_ ? "\nGefallen: " : T("\nFallen: ")) + fallen[i];
     // Where and at which level, as the portal menu says it (a run from before that was kept has neither).
     const logic::Grave grave = logic::GraveOf(run, fallen[i]);
-    const std::string level = grave.level ? (german_ ? "Stufe " : "Level ") + std::to_string(grave.level) : std::string();
+    const std::string level = grave.level ? (german_ ? "Stufe " : T("Level ")) + std::to_string(grave.level) : std::string();
     if (!grave.place.empty() || !level.empty()) {
       standing_ += " (" + grave.place + (grave.place.empty() || level.empty() ? "" : ", ") + level + ")";
     }
@@ -294,10 +295,10 @@ void GameModesScreen::NewRun(uint32_t luck) {
   while (luck == 0) luck = device();
   fresh.luck = luck;
   if (!ReplaceRunText(path, logic::FormatRunState(fresh))) {
-    error_ = german_ ? "Der Durchlauf konnte nicht neu begonnen werden." : "The run couldn't be started again.";
+    error_ = german_ ? "Der Durchlauf konnte nicht neu begonnen werden." : T("The run couldn't be started again.");
     return;
   }
-  HubLog(std::string("game mode: a new ") + RunKindName(kind_, false));
+  HubLog(std::string("game mode: a new ") + way::ModeName(kind_).english);
   ReadRun();
 }
 
@@ -415,12 +416,12 @@ void GameModesScreen::Draw(float width, float height) {
   const bool moved = io.MouseDelta.x != 0 || io.MouseDelta.y != 0;
   const bool clicked = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
   DrawBackdrop(dl, width, height, {});
-  DrawPageTitle(dl, bold_, regular_, u, german_ ? "Spielmodus" : "Game mode");
+  DrawPageTitle(dl, bold_, regular_, u, german_ ? "Spielmodus" : T("Game mode"));
   const float left = 48 * u;
-  std::string whose = profile_.empty() ? (german_ ? "F\xC3\xBCr das Hauptprofil" : "For the main profile")
-                                       : (german_ ? "F\xC3\xBCr das Profil " : "For the profile ") + profile_;
+  std::string whose = profile_.empty() ? (german_ ? "F\xC3\xBCr das Hauptprofil" : T("For the main profile"))
+                                       : (german_ ? "F\xC3\xBCr das Profil " : T("For the profile ")) + profile_;
   whose += german_ ? ", in allen sechs Spielen. Ein anderes Profil beh\xC3\xA4lt seinen eigenen Modus."
-                   : ", in all six games. Another profile keeps its own mode.";
+                   : T(", in all six games. Another profile keeps its own mode.");
   Text(dl, regular_, 19 * u, {left, 78 * u}, kDim, whose, width - 2 * left);
 
   std::vector<Row> rows = Rows();
@@ -512,7 +513,7 @@ void GameModesScreen::Draw(float width, float height) {
     Text(dl, bold_, 25 * u, {x, y}, on ? kGold : kWhite, RunKindName(kKinds[i], german_));
     Text(dl, regular_, text_size, {x, y + name_h}, kDim, KindText(kKinds[i], values_, german_), text_w);
     if (on) {
-      const std::string text = german_ ? "An" : "On";
+      const std::string text = german_ ? "An" : T("On");
       Text(dl, bold_, 19 * u, {b.x - 20 * u - TextWidth(bold_, 19 * u, text), a.y + 14 * u}, kGold, text);
     }
   }
@@ -577,7 +578,7 @@ void GameModesScreen::Draw(float width, float height) {
   if (game_running_) {
     std::string text = way::kCountsInGame.In(german_);
     if (IsRun(kind_)) {
-      text += german_ ? "\nEin neuer Durchlauf geht hier, wenn kein Spiel l\xC3\xA4uft." : "\nA new run can be started here once no game is running.";
+      text += german_ ? "\nEin neuer Durchlauf geht hier, wenn kein Spiel l\xC3\xA4uft." : T("\nA new run can be started here once no game is running.");
     }
     Text(dl, regular_, 17 * u, {rx + 20 * u, y}, kDim, text, col_w - 40 * u);
   }
@@ -587,15 +588,15 @@ void GameModesScreen::Draw(float width, float height) {
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70),
-            option_ < 0 ? (german_ ? "W\xC3\xA4hlen" : "Choose")
+            option_ < 0 ? (german_ ? "W\xC3\xA4hlen" : T("Choose"))
             : option_ < int(rows.size()) && way::KindOf(rows[size_t(option_)].id) == way::RowKind::kGroup
-                ? (german_ ? "\xC3\x96" "ffnen" : "Open")
+                ? (german_ ? "\xC3\x96" "ffnen" : T("Open"))
                 : way::kChange.In(german_));
   if (can_restart) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), way::kNewRun.In(german_), "Y");
   }
-  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(60, 110, 210), german_ ? "Code teilen" : "Share a code", "X");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(60, 110, 210), german_ ? "Code teilen" : T("Share a code"), "X");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
 
   // Only from the frame after it opened: the press that opened it is not one on its buttons.
@@ -607,7 +608,7 @@ void GameModesScreen::Draw(float width, float height) {
     const float info_h = regular_->CalcTextSizeA(20 * u, FLT_MAX, pw - 56 * u, info.c_str()).y;
     const ImVec2 a{(width - pw) * 0.5f, height * 0.5f - 130 * u}, b{a.x + pw, a.y + 170 * u + info_h};
     DrawQuestionPanel(dl, width, height, a, b, u);
-    Text(dl, bold_, 28 * u, {a.x + 28 * u, a.y + 22 * u}, kGold, german_ ? "Neuen Durchlauf starten?" : "Start a new run?");
+    Text(dl, bold_, 28 * u, {a.x + 28 * u, a.y + 22 * u}, kGold, german_ ? "Neuen Durchlauf starten?" : T("Start a new run?"));
     Text(dl, regular_, 20 * u, {a.x + 28 * u, a.y + 66 * u}, kWhite, info, pw - 56 * u);
     const float by = b.y - 74 * u, bw = (pw - 56 * u - 16 * u) * 0.5f;
     for (int i = 0; i < 2; ++i) {
@@ -620,7 +621,7 @@ void GameModesScreen::Draw(float width, float height) {
           if (yes) NewRun();
         }
       }
-      DrawChoiceButton(dl, bold_, p, q, 21 * u, yes ? (german_ ? "Ja, neu anfangen" : "Yes, start again") : (german_ ? "Nein" : "No"),
+      DrawChoiceButton(dl, bold_, p, q, 21 * u, yes ? (german_ ? "Ja, neu anfangen" : T("Yes, start again")) : (german_ ? "Nein" : T("No")),
                        ask_yes_ == yes, yes);
     }
   }
@@ -700,7 +701,7 @@ void GameModesScreen::DrawCode(ImDrawList* dl, float width, float height, float 
       if (moved) code_button_ = i;
       if (clicked) pressed = i;
     }
-    const char* label = ask ? (i ? way::kCodeYes.In(german_) : wait ? "OK" : german_ ? "Nein" : "No")
+    const char* label = ask ? (i ? way::kCodeYes.In(german_) : wait ? "OK" : german_ ? "Nein" : T("No"))
                             : (i ? way::kCodePaste : way::kCodeCopy).In(german_);
     DrawChoiceButton(dl, bold_, p, q, 21 * u, label, code_button_ == i);
   }
