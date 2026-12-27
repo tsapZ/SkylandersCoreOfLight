@@ -1013,15 +1013,15 @@ pt: Usar esta pasta (um disco extraído)
 en: (installed Xbox 360 game)
 pt: (jogo de Xbox 360 instalado)
 en: Where is your Wii U copy of the game?
-pt: Onde está sua cópia de Wii U do jogo?
+pt: Escolha sua cópia de Wii U do jogo
 en: Where are your 3DS dumps?
-pt: Onde estão suas cópias de 3DS?
+pt: Escolha a pasta com suas cópias de 3DS
 en: Which folder has the figure files?
-pt: Qual pasta tem os arquivos de figuras?
+pt: Escolha a pasta com os arquivos de figuras
 en: Where should saves and figures go?
-pt: Onde devem ficar os saves e as figuras?
+pt: Escolha a pasta para os saves e as figuras
 en: Where are your games?
-pt: Onde estão seus jogos?
+pt: Escolha a pasta dos seus jogos
 en: Choose the file you exported
 pt: Escolha o arquivo que você exportou
 en: Choose the packed update of SuperChargers
