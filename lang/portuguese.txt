@@ -41,7 +41,7 @@ pt: Um roteador restritivo dificulta a conexão. Deixe o Core of Light aberto no
 en: Your two routers allow no direct connection. Turn on UPnP in one of them, or both join the same free VPN (Radmin VPN worked for one player). Then make new codes.
 pt: Os roteadores de vocês não permitem conexão direta. Ative o UPnP em um deles ou entrem os dois na mesma VPN gratuita (a Radmin VPN funcionou para um jogador). Depois crie códigos novos.
 en: Both of your routers are strict, so this usually doesn't work. It is still trying. Better: turn on UPnP in one router and make new codes.
-pt: Os roteadores de vocês dois são restritivos, então normalmente não funciona. Ele continua tentando. Melhor: ative o UPnP em um roteador e crie códigos novos.
+pt: Os roteadores de vocês dois são restritivos, então normalmente não funciona. O Core of Light continua tentando. Melhor: ative o UPnP em um roteador e crie códigos novos.
 en: Core of Light can't reach the internet from this PC. Check the connection, turn off a VPN or an extra firewall, and make new codes.
 pt: O Core of Light não consegue acessar a internet neste PC. Verifique a conexão, desative a VPN ou um firewall extra e crie códigos novos.
 en: Core of Light can't reach the internet from your friend's PC. Check the connection there, turn off a VPN or an extra firewall, and make new codes.
@@ -239,7 +239,7 @@ pt: Seu amigo escolhe "Hospedar um jogo" e envia o código para você.
 en: Your friend has a minute to paste it.
 pt: Seu amigo tem um minuto para colar.
 en: Invite friend again
-pt: Convidar de novo o amigo
+pt: Convidar o amigo de novo
 en: Start the game
 pt: Iniciar o jogo
 en: Start without player
@@ -343,7 +343,7 @@ pt: : o disco já está configurado.
 en: : not enough room on %s (%s free, %s needed).
 pt: : não há espaço suficiente em %s (%s livres, %s necessários).
 en: the drive
-pt: a unidade
+pt: disco
 en: The game is installed there. To have it on %s: uninstall it in the Windows settings under Apps (your saves stay), then set it up here again.
 pt: O jogo está instalado lá. Para ter o jogo em %s: desinstale nas configurações do Windows, em Aplicativos (seus saves ficam), e configure de novo aqui.
 en: : copying the disc into the game's rom folder ...
@@ -481,7 +481,7 @@ pt: Velocidade e som
 en: Game speed
 pt: Velocidade do jogo
 en: Everything runs at this pace, music included. 100 % is the 3DS's own.
-pt: Tudo roda neste ritmo, até a música. 100 % é a do próprio 3DS.
+pt: Tudo roda neste ritmo, até a música. 100% é o do próprio 3DS.
 en: In the corner of the picture.
 pt: No canto da imagem.
 en: The language the game speaks from its next start on, if your cartridge has it.
@@ -663,7 +663,7 @@ pt: Ouro
 en: Heroic Challenges
 pt: Desafios Heroicos
 en: On / off
-pt: Sim / não
+pt: Alternar
 en: All hats
 pt: Todos os chapéus
 en: Type
@@ -755,9 +755,9 @@ pt: agora está nos favoritos.
 en: is no longer a favourite.
 pt: não está mais nos favoritos.
 en: Not during a Nuzlocke run: what counts there is what you earn by playing.
-pt: Não durante uma partida Nuzlocke: ali vale o que você ganha jogando.
+pt: Não dá durante uma partida Nuzlocke: ali vale o que você ganha jogando.
 en: Not during a Soul Gem run: what counts there is what you earn by playing.
-pt: Não durante uma partida de Joias da Alma: ali vale o que você ganha jogando.
+pt: Não dá durante uma partida de Joias da Alma: ali vale o que você ganha jogando.
 en: Attacks
 pt: Ataques
 en: Not bought yet
@@ -811,7 +811,7 @@ pt: Jogado em
 en: Marked "I own it"; there is no file of it in the figures folder. Y removes the mark.
 pt: Marcada com "Eu tenho"; não há arquivo dela na pasta de figuras. Y tira a marca.
 en: Not played yet: the figure has no progress saved.
-pt: Ainda não jogada: a figura não tem progresso salvo.
+pt: Ainda não usada: a figura não tem progresso salvo.
 en: Not in your figures folder.
 pt: Não está na sua pasta de figuras.
 en: Not in your figures folder. Do you have it anyway? Y marks it "I own it".
@@ -823,9 +823,9 @@ pt: %d itens
 en: All of them, %d of %d owned
 pt: Todas, %d de %d na coleção
 en: %d figure, %d played
-pt: %d figura, %d jogada
+pt: %d figura, %d usada
 en: %d figures, %d played
-pt: %d figuras, %d jogadas
+pt: %d figuras, %d usadas
 en: Versions
 pt: Versões
 en: Only mine
@@ -1529,7 +1529,7 @@ pt: saves
 en: My figures too
 pt: Minhas figuras também
 en: Whoever imports the file gets these saves instead of theirs; theirs are backed up first.
-pt: Quem importar o arquivo recebe estes saves no lugar dos próprios; antes é feito um backup dos dele.
+pt: Quem importar o arquivo recebe estes saves no lugar dos que já tem; antes é feito um backup deles.
 en: Exporting ...
 pt: Exportando ...
 en: : replace the saves?
@@ -1551,7 +1551,7 @@ pt: ·   Nova:
 en: Saves, figures, the disc and the settings stay.
 pt: Os saves, as figuras, o disco e as configurações ficam.
 en: Play first
-pt: Jogar antes
+pt: Jogar primeiro
 en: Could not start the installer
 pt: Não foi possível abrir o instalador
 en: Started offline (--offline): no updates
