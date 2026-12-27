@@ -71,7 +71,7 @@ da: Co-op-tilføjelsen mangler
 en: Could not start the co-op add-on
 da: Kunne ikke starte co-op-tilføjelsen
 en: The game has ended
-da: Spillet er slut
+da: Spillet er afsluttet
 en: The game goes on
 da: Spillet fortsætter
 en: Play together (beta)
@@ -93,13 +93,13 @@ da: Tilbage til spillet
 en: Sharing your own game needs Windows for now.
 da: For at dele dit eget spil skal du bruge Windows indtil videre.
 en: This PC has no H.264 decoder for the picture. Install the package %s, then join again.
-da: Denne pc har ingen H.264-dekoder til billedet. Installer pakken %s, og slut dig til igen.
+da: Denne pc har ingen H.264-dekoder til billedet. Installer pakken %s, og spil så med igen.
 en: Player %s comes first: play as them with a controller here, or invite friend %s.
 da: Spiller %s skal med først: spil selv som den spiller med en controller her, eller inviter ven %s.
 en: Save my progress
 da: Gem mine fremskridt
 en: Just try it out
-da: Bare prøve det
+da: Bare prøv det
 en: The XP, gold and hats your figures earn in your friend's game are saved to your files.
 da: Den XP, det guld og de hatte, dine figurer tjener i din vens spil, gemmes i dine filer.
 en: Your figures stay as they are.
@@ -119,7 +119,7 @@ da: Spillet kører her. Dine venner ser det og spiller med.
 en: The game runs on your friend's PC. You see it here and play along with your controller or keyboard.
 da: Spillet kører på din vens pc. Du ser det her og spiller med på din controller eller dit tastatur.
 en: Your graphics card's video encoder is busy. Close OBS or any other recording, then invite again.
-da: Dit grafikkorts videokoder er optaget. Luk OBS eller andre optagelser, og inviter så igen.
+da: Dit grafikkorts videokoder er i brug. Luk OBS eller andre optagelser, og inviter så igen.
 en: Your friend needs SuperChargers and Core of Light in the latest version. Without them, use "Share my game".
 da: Din ven skal have SuperChargers og Core of Light i den nyeste version. Brug ellers "Del mit spil".
 en: Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version of the game here, or your friend can choose "Share my game".
@@ -211,7 +211,7 @@ da: Din ven har afsluttet sessionen. Bed om en ny kode for at spille med igen.
 en: Your friend closed their game. You can invite them again.
 da: Din ven har lukket sit spil. Du kan invitere igen.
 en: The game has ended.
-da: Spillet er slut.
+da: Spillet er afsluttet.
 en: You closed the window. Ask your friend for a new code to join again.
 da: Du lukkede vinduet. Bed din ven om en ny kode for at spille med igen.
 en: Connected: the game is in its own window.
@@ -1077,7 +1077,7 @@ da: Dumps af dine kassetter (.cci, .3ds) her og to mapper ned bliver fundet.
 en: Subfolders count too. Imaginators checks every file itself; only real ones come in.
 da: Undermapper tæller med. Imaginators kontrollerer selv hver fil; kun ægte kommer ind.
 en: A Skylanders folder with everything goes in here: saves, figures, profiles.
-da: Her kommer en Skylanders-mappe med det hele: gemte spil, figurer, profiler.
+da: Læg en Skylanders-mappe med det hele her: gemte spil, figurer, profiler.
 en: Games in this folder and its subfolders are found, with their disc; new ones go here.
 da: Spil i denne mappe og dens undermapper bliver fundet, med deres disk; nye lægges her.
 en: Open / add
@@ -1365,7 +1365,7 @@ da: %s: installationen stoppede (kode %lld)%s%s
 en: Missing from the game's folder:
 da: Mangler i spillets mappe:
 en: Windows Security may have removed it: Protection history > Restore.
-da: Windows Sikkerhed har måske fjernet det: Beskyttelseshistorik > Gendan.
+da: Windows Sikkerhed har måske fjernet det: Beskyttelsesoversigt > Gendan.
 en: Windows blocked the game before it started, usually Smart App Control.
 da: Windows blokerede spillet, før det startede, som regel Smart App Control.
 en: Windows Security > App & browser control > Smart App Control
@@ -1649,7 +1649,7 @@ da: Den gamle mappe er i papirkurven nu
 en: %d old folders are in the recycle bin now
 da: %d gamle mapper er i papirkurven nu
 en: Windows didn't start the installer. Look in Windows Security > Protection history whether it was blocked there.
-da: Windows startede ikke installationsprogrammet. Se i Windows Sikkerhed > Beskyttelseshistorik, om det blev blokeret der.
+da: Windows startede ikke installationsprogrammet. Se i Windows Sikkerhed > Beskyttelsesoversigt, om det blev blokeret der.
 en: The installer couldn't be started.
 da: Installationsprogrammet kunne ikke startes.
 en: The download failed. Check your internet connection, then try again.
