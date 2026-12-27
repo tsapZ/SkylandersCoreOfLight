@@ -57,6 +57,7 @@ Name: "portuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; 
 Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"; InfoBeforeFile: "disclaimer_pl.txt"
 Name: "swedish"; MessagesFile: "compiler:Languages\Swedish.isl"; InfoBeforeFile: "disclaimer_sv.txt"
 Name: "danish"; MessagesFile: "compiler:Languages\Danish.isl"; InfoBeforeFile: "disclaimer_da.txt"
+Name: "norwegian"; MessagesFile: "compiler:Languages\Norwegian.isl"; InfoBeforeFile: "disclaimer_no.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -139,6 +140,14 @@ danish.UninstallFigures=Figurerne (Skylanders\Figures: niveauer, guld, hatte)
 danish.UninstallData=Billeder, HD-teksturer, sikkerhedskopier af gemte spil og launcherens indstillinger
 danish.UninstallKeep=Det, der ikke er sat flueben ved, bliver.
 danish.AntivirusTookIt=Dit antivirusprogram fjernede den nye version af Core of Light, sandsynligvis en falsk alarm. Den version, du havde før, er tilbage, og dine gemte spil og figurer er ikke rørt.%n%nSådan får du den nye: åbn Virus- og trusselsbeskyttelse > Beskyttelseshistorik i Windows Sikkerhed, vælg posten og derefter Handlinger > Gendan, og opdater igen.
+norwegian.UninstallTitle=Avinstaller Core of Light
+norwegian.UninstallIntro=Selve Core of Light fjernes. Hva mer skal fjernes?
+norwegian.UninstallGames=Spillene også (alle de seks Recompiled-spillene og platene som er lagt til i dem)
+norwegian.UninstallSaves=Lagringer, prestasjoner og profiler
+norwegian.UninstallFigures=Figurene (Skylanders\Figures: nivåer, gull, hatter)
+norwegian.UninstallData=Bilder, HD-teksturer, sikkerhetskopier av lagringer og innstillingene til launcheren
+norwegian.UninstallKeep=Det som ikke er krysset av, blir liggende.
+norwegian.AntivirusTookIt=Antivirusprogrammet ditt fjernet den nye versjonen av Core of Light, mest sannsynlig en falsk alarm. Versjonen du hadde før, er tilbake, og lagringene og figurene dine er ikke rørt.%n%nSlik får du den nye: åpne Virus- og trusselbeskyttelse > Beskyttelseslogg i Windows Sikkerhet, velg oppføringen og så Handlinger > Gjenopprett, og oppdater på nytt.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher
