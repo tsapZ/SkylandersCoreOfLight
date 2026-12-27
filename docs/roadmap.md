@@ -14,7 +14,7 @@ done when it was seen working in a real build, not inferred.
 | Profiles | released: own saves, figures and achievements per profile |
 | The 3DS games | the five 3DS Skylanders recompiled for Windows, early beta ([tsapZ/3dsrecomp](https://github.com/tsapZ/3dsrecomp/releases)) |
 | Online co-op | released (beta) on Windows: the game runs on one PC, friends join over the internet from the launcher |
-| Native renderer | in the games as an experimental choice (press F4, open the page *Graphics*, *Graphics interface*); being worked on |
+| Native renderer | in the games as an experimental choice (F4 > Graphics > *DirectX or Vulkan* > *New Vulkan*); being worked on |
 
 ## How far the games are
 
