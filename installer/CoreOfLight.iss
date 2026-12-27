@@ -49,6 +49,7 @@ CloseApplications=yes
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "disclaimer.txt"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "disclaimer_de.txt"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "disclaimer_fr.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -67,6 +68,14 @@ german.UninstallFigures=Die Figuren (Skylanders\Figures: Level, Gold, Hüte)
 german.UninstallData=Bilder, HD-Texturen, Sicherungen der Spielstände und die Einstellungen von Core of Light
 german.UninstallKeep=Was nicht angehakt ist, bleibt.
 german.AntivirusTookIt=Dein Virenschutz hat die neue Version von Core of Light entfernt, sehr wahrscheinlich ein Fehlalarm. Deine vorherige Version ist wieder da, Spielstände und Figuren wurden nicht angefasst.%n%nSo bekommst du die neue: Öffne in der Windows-Sicherheit Viren- & Bedrohungsschutz > Schutzverlauf, wähle den Eintrag und dann Aktionen > Wiederherstellen, und starte das Update noch einmal.
+french.UninstallTitle=Désinstaller Core of Light
+french.UninstallIntro=Core of Light lui-même est supprimé. Que faut-il supprimer avec lui ?
+french.UninstallGames=Les jeux aussi (les six jeux Recompiled et leurs disques installés)
+french.UninstallSaves=Sauvegardes, succès et profils
+french.UninstallFigures=Les figurines (Skylanders\Figures : niveaux, or, chapeaux)
+french.UninstallData=Images, textures HD, copies de secours et paramètres du lanceur
+french.UninstallKeep=Ce qui n'est pas coché reste.
+french.AntivirusTookIt=Ton antivirus a retiré la nouvelle version de Core of Light, sans doute une fausse alerte. La version que tu avais est de retour, et tes sauvegardes et figurines n'ont pas été touchées.%n%nPour avoir la nouvelle : ouvre dans Sécurité Windows Protection contre les virus et menaces > Historique de protection, choisis l'entrée puis Actions > Restaurer, et refais la mise à jour.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher
