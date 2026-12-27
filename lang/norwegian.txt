@@ -39,7 +39,7 @@ no: En streng ruter holder dere fra hverandre. Oppdater Core of Light på begge 
 en: A strict router makes connecting harder. Keep Core of Light open on both PCs: it is still trying.
 no: En streng ruter gjør det vanskeligere å koble til. La Core of Light stå åpen på begge PC-ene: den prøver fortsatt.
 en: Your two routers allow no direct connection. Turn on UPnP in one of them, or both join the same free VPN (Radmin VPN worked for one player). Then make new codes.
-no: De to ruterne deres tillater ingen direkte tilkobling. Slå på UPnP i en av dem, eller bli med i det samme gratis VPN-et begge to (Radmin VPN virket for én spiller). Lag så nye koder.
+no: De to ruterne deres tillater ingen direkte tilkobling. Slå på UPnP i en av dem, eller bruk det samme gratis VPN-et begge to (Radmin VPN virket for én spiller). Lag så nye koder.
 en: Both of your routers are strict, so this usually doesn't work. It is still trying. Better: turn on UPnP in one router and make new codes.
 no: Begge ruterne deres er strenge, så dette virker vanligvis ikke. Den prøver fortsatt. Bedre: slå på UPnP i en av ruterne og lag nye koder.
 en: Core of Light can't reach the internet from this PC. Check the connection, turn off a VPN or an extra firewall, and make new codes.
@@ -297,9 +297,9 @@ no: %zu figurer er erstattet (dine ligger i Backups).
 en: The games may give them the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
 no: Spillene gir dem kanskje den delte fremgangen igjen: shared_progress.txt i figurmappen er skadet eller låst.
 en: 1 file differs here, yours stays.
-no: 1 fil er annerledes her, din blir.
+no: 1 fil er annerledes her, din blir ikke rørt.
 en: %zu files differ here, yours stay.
-no: %zu filer er annerledes her, dine blir.
+no: %zu filer er annerledes her, dine blir ikke rørt.
 en: Some games aren't set up yet: set them up, then import again for their settings.
 no: Noen spill er ikke satt opp ennå: sett dem opp, og importer på nytt for å få innstillingene deres.
 en: Couldn't read:
@@ -329,7 +329,7 @@ no: Den mappen har ingen default.xex (den utpakkede platen mangler).
 en: The disc has no default.xex.
 no: Platen har ingen default.xex.
 en: This SuperChargers disc is another edition and can't run as it is, but you can use its languages: SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).
-no: Denne SuperChargers-platen er en annen utgave og kan ikke kjøres som den er, men du kan bruke språkene på den: kortet til SuperChargers: Y > Språk og figurer (sett opp SuperChargers fra en plate som passer, først).
+no: Denne SuperChargers-platen er en annen utgave og kan ikke kjøres som den er, men du kan bruke språkene på den: kortet til SuperChargers: Y > Språk og figurer (sett først opp SuperChargers fra en plate som passer).
 en: : this is a different edition (version %s, region %s) than the one the port is made for. The game can't run it, so the disc isn't set up. Use the disc named on the game's page.
 no: : dette er en annen utgave (versjon %s, region %s) enn den spillet her er laget for. Den kan ikke kjøres, så platen blir ikke satt opp. Bruk platen som står på spillets side.
 en: Core of Light doesn't know this disc: another game or another edition (each game is made for one certain disc, usually the European one; see the game's page). "Report a problem" says which disc it is.
@@ -345,7 +345,7 @@ no: : ikke nok plass på %s (%s ledig, %s trengs).
 en: the drive
 no: stasjonen
 en: The game is installed there. To have it on %s: uninstall it in the Windows settings under Apps (your saves stay), then set it up here again.
-no: Spillet er installert der. For å ha det på %s: avinstaller det i Windows-innstillingene under Apper (lagringene dine blir), og sett det opp her igjen.
+no: Spillet er installert der. For å ha det på %s: avinstaller det i Windows-innstillingene under Apper (lagringene dine beholder du), og sett det opp her igjen.
 en: : copying the disc into the game's rom folder ...
 no: : kopierer platen til mappen rom i spillet ...
 en: : unpacking the disc into the game's rom folder ...
@@ -399,7 +399,7 @@ no: Spillet kunne ikke startes.
 
 [ds3_settings.cpp]
 en: is installed. Your save stays.
-no: er installert. Lagringen din blir.
+no: er installert. Lagringen din beholder du.
 en: Installed games are in
 no: Installerte spill ligger i
 en: Where the launcher looks for your cartridges' dumps (.cci or .3ds), two folders deep.
@@ -501,7 +501,7 @@ no: De fem siste kopiene blir liggende.
 en: Install again
 no: Installer på nytt
 en: Downloads this game's package again. Your save stays.
-no: Laster ned pakken til dette spillet på nytt. Lagringen din blir.
+no: Laster ned pakken til dette spillet på nytt. Lagringen din beholder du.
 en: Update
 no: Oppdater
 en: Folder with your dumps
@@ -1133,7 +1133,7 @@ no: Grafikkbuffer
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
 no: Verdt et forsøk når bildet viser feil etter en oppdatering eller etter at du har endret en grafikkinnstilling.
 en: The game keeps finished parts of its graphics from earlier starts. This deletes them, and the next start makes them again: it stutters a little at first. Your saves stay.
-no: Spillet tar vare på ferdige deler av grafikken fra tidligere starter. Dette sletter dem, og neste start lager dem på nytt: da hakker det litt i begynnelsen. Lagringene dine blir.
+no: Spillet tar vare på ferdige deler av grafikken fra tidligere starter. Dette sletter dem, og neste start lager dem på nytt: da hakker det litt i begynnelsen. Lagringene dine beholder du.
 en: For a picture that looks wrong. Starts the game once without everything that makes it look better than on the Xbox 360. Go back to the place: does it look right there?
 no: For et bilde som ser feil ut. Starter spillet én gang uten alt som gjør at det ser bedre ut enn på Xbox 360. Gå tilbake til stedet: ser det riktig ut der?
 en: Check game files
@@ -1159,11 +1159,11 @@ no: Hvor høyt tittelmusikken spilles i launcheren. Trykk venstre / høyre (rask
 en: Font
 no: Skrift
 en: Names and buttons in the font of your games, read from their discs. Automatic takes the game you played last, for the start screen and the pages of all games. A game's own pages always have its own font, except with Plain.
-no: Navn og knapper med skriften fra spillene dine, lest fra platene. Automatisk tar spillet du spilte sist, for startskjermen og sidene for alle spill. Et spills egne sider har alltid sin egen skrift, unntatt med Enkel.
+no: Navn og knapper med skriften fra spillene dine, lest fra platene. Automatisk tar spillet du spilte sist, for startskjermen og sidene for alle spill. Sidene til ett enkelt spill har alltid skriften til det spillet, unntatt med Enkel.
 en: Handheld mode
 no: Håndholdt modus
 en: For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've made stay as they are.
-no: For håndholdte PC-er (ROG Ally, Legion Go, Steam Deck med Windows): skjermbildene i launcheren tegnes større, og et spill som settes opp her, starter med en oppløsning på 1x, som sparer batteriet. Automatisk: på når skjermen er liten eller brikken er en til håndholdte. Innstillinger du har gjort i et spill, blir som de er.
+no: For håndholdte PC-er (ROG Ally, Legion Go, Steam Deck med Windows): skjermbildene i launcheren tegnes større, og et spill som settes opp her, starter med en oppløsning på 1x, som sparer batteriet. Automatisk: på når skjermen er liten eller brikken er laget for håndholdte. Innstillinger du har gjort i et spill, blir som de er.
 en: Games folder
 no: Spillmappe
 en: Where your games are and where new ones go. The launcher finds the games in this folder and in its subfolders, with their disc, also ones copied there from another PC (another drive, a network drive, a Linux folder when it runs with Proton). A game installed somewhere else stays where it is.
@@ -1175,7 +1175,7 @@ no: Hvor spillene har lagringene, prestasjonene og figurene dine, og hvor launch
 en: Portable data (USB stick)
 no: Bærbare data (USB-pinne)
 en: For a stick or a drive that goes from PC to PC: your saves, achievements, figures, profiles and settings move into a Skylanders folder next to Core of Light, and new games go into a Games folder there. Any PC, any drive letter. Games already set up somewhere else stay there: copy their folders into Games to take them along. Off moves your data back to Documents\\Skylanders.
-no: For en pinne eller en stasjon som går fra PC til PC: lagringer, prestasjoner, figurer, profiler og innstillinger flyttes til en Skylanders-mappe ved siden av Core of Light, og nye spill havner i en Games-mappe der. Alle PC-er, alle stasjonsbokstaver. Spill som allerede er satt opp et annet sted, blir der: kopier mappene deres til Games for å ta dem med. Slår du dette av, flyttes dataene tilbake til Dokumenter\\Skylanders.
+no: For en pinne eller en stasjon som går fra PC til PC: lagringer, prestasjoner, figurer, profiler og innstillinger flyttes til en Skylanders-mappe ved siden av Core of Light, og nye spill havner i en Games-mappe der. Alle PC-er, alle stasjonsbokstaver. Spill som allerede er satt opp et annet sted, blir værende der: kopier mappene deres til Games for å ta dem med. Slår du dette av, flyttes dataene tilbake til Dokumenter\\Skylanders.
 en: Export my data
 no: Eksporter dataene mine
 en: For a new PC: your figures, saves (with their backups), achievements, profiles, the launcher's settings and each game's settings in one file on the desktop. Not in it: the games (set them up from your discs again), the pictures (the games make them again) and HD packs.
@@ -1187,7 +1187,7 @@ no: Lagringene fra ett spill i en fil på skrivebordet, til en venn eller den an
 en: Import my data
 no: Importer dataene mine
 en: Pick the file from "Export my data". Saves that are already here stay. When your settings or Skylanders differ from the file's, you're asked whether to replace them; Skylanders are backed up first. A file from "Share one game's saves" replaces that game's saves, once you agree; yours are backed up first.
-no: Velg filen fra "Eksporter dataene mine". Lagringer som allerede er her, blir. Hvis innstillingene eller skylanderne dine er annerledes enn i filen, blir du spurt om de skal erstattes; skylandere sikkerhetskopieres først. En fil fra "Del lagringene fra ett spill" erstatter lagringene til det spillet når du sier ja; dine sikkerhetskopieres først.
+no: Velg filen fra "Eksporter dataene mine". Lagringer som allerede er her, blir ikke rørt. Hvis innstillingene eller skylanderne dine er annerledes enn i filen, blir du spurt om de skal erstattes; skylandere sikkerhetskopieres først. En fil fra "Del lagringene fra ett spill" erstatter lagringene til det spillet når du sier ja; dine sikkerhetskopieres først.
 en: Check for updates
 no: Se etter oppdateringer
 en: Asks GitHub for new versions of Core of Light and of every game (by itself at most every six hours). A newer Core of Light offers to update itself; a game's update shows on its card.
@@ -1199,7 +1199,7 @@ no: Hvor sterkt kontrolleren til denne spilleren vibrerer i alle spillene (det s
 en: The key for this controller button, in all your games (F4 > Keyboard in a game changes it for that game only).
 no: Tasten for denne knappen på kontrolleren, i alle spillene dine (F4 > Tastatur i et spill endrer den bare for det spillet).
 en: Press A (or click), then the key you want. Esc keeps the old one, Delete puts the default back. Saving writes it into every game.
-no: Trykk på A (eller klikk), og så på tasten du vil ha. Esc beholder den gamle, Delete setter tilbake standarden. Når du lagrer, skrives den til alle spillene.
+no: Trykk på A (eller klikk), og så på tasten du vil ha. Esc beholder den gamle, Delete går tilbake til standard. Når du lagrer, skrives den til alle spillene.
 en: Import Imaginators figures
 no: Importer Imaginators-figurer
 en: Imaginators' own toys (Senseis, creation crystals, chests) can't be made, only copied from real figures. Pick a folder with such figure files (subfolders count too): Imaginators checks each one itself, and only the ones it accepts are added to your figures (with their file names). A figure you have already stays as it is.
@@ -1207,11 +1207,11 @@ no: De egne lekene til Imaginators (Senseier, skaperkrystaller, kister) kan ikke
 en: Imaginators language
 no: Språk i Imaginators
 en: The European Xbox 360 discs of Imaginators speak two languages each: Spanish and Italian, or French and Dutch. Your PS3 disc of the game has more: pick English, German or French, then the PS3 disc (a decrypted .iso or its unpacked folder), and the launcher puts that language's texts, voices and movies into your Imaginators. About a minute; your saves stay. The disc's own languages come back here too.
-no: De europeiske Xbox 360-platene av Imaginators kan to språk hver: spansk og italiensk, eller fransk og nederlandsk. PS3-platen din av spillet har flere: velg engelsk, tysk eller fransk, og så PS3-platen (en dekryptert .iso eller den utpakkede mappen), så legger launcheren tekstene, stemmene og filmene på det språket inn i Imaginators. Omtrent et minutt; lagringene dine blir. Her får du også tilbake språkene på platen.
+no: De europeiske Xbox 360-platene av Imaginators kan to språk hver: spansk og italiensk, eller fransk og nederlandsk. PS3-platen din av spillet har flere: velg engelsk, tysk eller fransk, og så PS3-platen (en dekryptert .iso eller den utpakkede mappen), så legger launcheren tekstene, stemmene og filmene på det språket inn i Imaginators. Omtrent et minutt; lagringene dine beholder du. Her får du også tilbake språkene på platen.
 en: SuperChargers language
 no: Språk i SuperChargers
 en: Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of the game has others, even one that can't run here itself (another edition): pick the language, then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB for a copy of your disc's own movies; your saves stay. The disc's own languages come back here too.
-no: Hver europeiske plate av SuperChargers kan to av de seks språkene. En annen Xbox 360-plate av spillet har andre, også en som ikke kan kjøres her selv (en annen utgave): velg språket, så den platen (.iso-filen eller den utpakkede mappen), så legger launcheren tekstene, stemmene og filmene inn i SuperChargers, i stedet for et av de to språkene. Noen minutter, og omtrent 2,5 GB til en kopi av filmene fra din egen plate; lagringene dine blir. Her får du også tilbake språkene på platen.
+no: Hver europeiske plate av SuperChargers kan to av de seks språkene. En annen Xbox 360-plate av spillet har andre, også en som ikke kan kjøres her selv (en annen utgave): velg språket, så den platen (.iso-filen eller den utpakkede mappen), så legger launcheren tekstene, stemmene og filmene inn i SuperChargers, i stedet for et av de to språkene. Noen minutter, og omtrent 2,5 GB til en kopi av filmene fra din egen plate; lagringene dine beholder du. Her får du også tilbake språkene på platen.
 en: Wii U figures
 no: Wii U-figurer
 en: The Wii U version of %s has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under Nintendo). The converter is downloaded once (%s); the conversion takes a few minutes. Your game's original files are kept, and pressing here again puts them back.
@@ -1447,7 +1447,7 @@ no: Fjern Wii U-figurene fra
 en: Nothing is deleted; your saves from before count again.
 no: Ingenting slettes; lagringene dine fra før gjelder igjen.
 en: The game's original files come back; your saves stay.
-no: De opprinnelige filene til spillet kommer tilbake; lagringene dine blir.
+no: De opprinnelige filene til spillet kommer tilbake; lagringene dine beholder du.
 en: Take out
 no: Fjern
 en: Keep
@@ -1477,9 +1477,9 @@ no: (det på platen)
 en: now
 no: nå
 en: A few minutes; your saves stay. You can go back here any time.
-no: Noen minutter; lagringene dine blir. Du kan bytte tilbake her når som helst.
+no: Noen minutter; lagringene dine beholder du. Du kan bytte tilbake her når som helst.
 en: About a minute. Your saves stay; you can go back any time: Y on Imaginators' card > Language and figures.
-no: Omtrent et minutt. Lagringene dine blir; du kan bytte tilbake når som helst: Y på kortet til Imaginators > Språk og figurer.
+no: Omtrent et minutt. Lagringene dine beholder du; du kan bytte tilbake når som helst: Y på kortet til Imaginators > Språk og figurer.
 en: %s speaks %s already.
 no: %s snakker allerede %s.
 en: Xbox 360 portal on USB (not tested yet).
@@ -1541,7 +1541,7 @@ no: Lagringer i filen: %zu, dine her: %zu. Dine sikkerhetskopieres først (RT p�
 en: Game files are missing
 no: Spillfiler mangler
 en: . Add the disc again? Saves and settings stay.
-no: . Legge til platen på nytt? Lagringer og innstillinger blir.
+no: . Legge til platen på nytt? Lagringer og innstillinger beholder du.
 en: Update for
 no: Oppdatering til
 en: unknown (copied)
@@ -1551,7 +1551,7 @@ no: Installert:
 en: ·   New:
 no: ·   Ny:
 en: Saves, figures, the disc and the settings stay.
-no: Lagringer, figurer, platen og innstillingene blir.
+no: Lagringer, figurer, platen og innstillingene beholder du.
 en: Play first
 no: Spill først
 en: Could not start the installer
@@ -1581,7 +1581,7 @@ no: kopiert
 en: Updates found
 no: Oppdateringer funnet
 en: Saves, figures, the discs and the settings stay.
-no: Lagringer, figurer, platene og innstillingene blir.
+no: Lagringer, figurer, platene og innstillingene beholder du.
 en: Download
 no: Last ned
 en: Updating games:
@@ -1627,7 +1627,7 @@ no: Spilldataene ligger nå i
 en: Moving the game data ...
 no: Flytter spilldataene ...
 en: Saves, figures, profiles and settings. The old folder stays until you delete it.
-no: Lagringer, figurer, profiler og innstillinger. Den gamle mappen blir til du sletter den.
+no: Lagringer, figurer, profiler og innstillinger. Den gamle mappen blir liggende til du sletter den.
 en: %zu files copied
 no: %zu filer kopiert
 en: Game data moved
@@ -1661,9 +1661,9 @@ no: Installert: %s   ·   Nedlasting: %.1f MB
 en: This AppImage doesn't update itself: download the new file from the release page.
 no: Denne AppImage-filen oppdaterer ikke seg selv: last ned den nye filen fra utgivelsessiden.
 en: The launcher downloads it, swaps its files and starts again. Games and saves stay.
-no: Launcheren laster den ned, bytter ut filene sine og starter på nytt. Spill og lagringer blir.
+no: Launcheren laster den ned, bytter ut filene sine og starter på nytt. Spill og lagringer beholder du.
 en: The launcher downloads it, installs it and starts again. Games and saves stay.
-no: Launcheren laster den ned, installerer den og starter på nytt. Spill og lagringer blir.
+no: Launcheren laster den ned, installerer den og starter på nytt. Spill og lagringer beholder du.
 en: Couldn't start the new launcher; please start it yourself.
 no: Kunne ikke starte den nye launcheren; start den selv.
 en: Could not start the update
