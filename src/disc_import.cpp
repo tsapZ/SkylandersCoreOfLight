@@ -470,7 +470,12 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       }
     }
     WriteDiscFileList(rom, list);
-    say(name + (german ? ": Disc eingerichtet, bereit zum Spielen." : ": disc set up, ready to play."), Phase::kDone);
+    // Players kept the ISO or asked where to put it (#322): the game runs from its own folder.
+    std::string done = german ? ": Disc eingerichtet, bereit zum Spielen." : ": disc set up, ready to play.";
+    if (!folder) {
+      done += german ? " Die ISO-Datei braucht das Spiel jetzt nicht mehr." : " The game doesn't need the ISO file any more.";
+    }
+    say(name + done, Phase::kDone);
   }).detach();
 }
 
