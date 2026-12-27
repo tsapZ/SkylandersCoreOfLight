@@ -247,7 +247,7 @@ pl: Zacznij bez gracza
 en: Friends
 pl: Znajomi
 en: Again: really kick
-pl: Jeszcze raz: na pewno wyrzuć
+pl: Jeszcze raz: na pewno wyrzucić?
 en: Kick
 pl: Wyrzuć
 en: There is no code on the clipboard
@@ -611,7 +611,7 @@ pl: Sensei i Creation Crystals są chronione i nie można ich tu edytować.
 en: Vehicles can't be edited yet.
 pl: Pojazdów nie można jeszcze edytować.
 en: This figure's save data is damaged. Editing would lose it.
-pl: Zapisane dane tej figurki są uszkodzone. Przez edycję by przepadły.
+pl: Zapisane dane tej figurki są uszkodzone. Edycja by je skasowała.
 en: Only Skylanders can be edited.
 pl: Edytować można tylko Skylanderów.
 en: Its name and picture come once a game with this Skylander has been started.
@@ -639,7 +639,7 @@ pl: Nie ma jeszcze kapeluszy: pojawią się po uruchomieniu gry.
 en: Close the game first, then save.
 pl: Najpierw zamknij grę, potem zapisz.
 en: Saved. Undo brings the figure back as it was before.
-pl: Zapisano. Cofnij przywraca figurkę taką, jak przedtem.
+pl: Zapisano. "Cofnij" przywraca poprzedni stan figurki.
 en: Not saved: the file has since changed. Open the figure again.
 pl: Nie zapisano: plik zmienił się w międzyczasie. Otwórz figurkę jeszcze raz.
 en: Not saved: the backup could not be made.
@@ -977,7 +977,7 @@ pl: Jak nowa zabawka: poziom 1, bez złota, ulepszeń, kapelusza i przydomka. Ob
 en: The file goes to the recycle bin (it can be restored from there).
 pl: Plik trafi do Kosza (można go stamtąd przywrócić).
 en: Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
-pl: Jak nowa zabawka: ten rzadki wariant zaczyna z poziomem 5 i 2100 sztukami złota, bez ulepszeń, kapelusza i przydomka. Obecny plik zostaje w Backups\\Figures, a menu portalu w grze może go przywrócić (Kopie zapasowe).
+pl: Jak nowa zabawka: ten rzadki wariant zaczyna od poziomu 5 i ma 2100 złota, bez ulepszeń, kapelusza i przydomka. Obecny plik zostaje w Backups\\Figures, a menu portalu w grze może go przywrócić (Kopie zapasowe).
 
 [file_browser.cpp]
 en: : packed update (
@@ -1075,13 +1075,13 @@ pl: Otwórz / użyj
 en: The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.
 pl: Wersja z Wii U, nie ta z Xbox 360: plik .wua z Cemu albo folder z content\\archives.
 en: Dumps of your cartridges (.cci, .3ds) here and two folders down are found.
-pl: Znajdowane są zrzuty twoich kartridży (.cci, .3ds) tutaj i do dwóch folderów w głąb.
+pl: Launcher znajdzie zrzuty twoich kartridży (.cci, .3ds) tutaj i do dwóch folderów w głąb.
 en: Subfolders count too. Imaginators checks every file itself; only real ones come in.
 pl: Podfoldery też się liczą. Imaginators samo sprawdza każdy plik; przyjmuje tylko prawdziwe.
 en: A Skylanders folder with everything goes in here: saves, figures, profiles.
 pl: Tutaj powstanie folder Skylanders ze wszystkim: zapisy, figurki, profile.
 en: Games in this folder and its subfolders are found, with their disc; new ones go here.
-pl: Gry z tego folderu i jego podfolderów są znajdowane razem z płytą; nowe trafią tutaj.
+pl: Launcher znajdzie gry w tym folderze i jego podfolderach, razem z płytą; nowe trafią tutaj.
 en: Open / add
 pl: Otwórz / dodaj
 en: Find my discs
