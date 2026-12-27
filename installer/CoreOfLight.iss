@@ -53,6 +53,7 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "disclaimer_it.txt"
 Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"; InfoBeforeFile: "disclaimer_nl.txt"
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile: "disclaimer_es.txt"
+Name: "portuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; InfoBeforeFile: "disclaimer_pt.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -103,6 +104,14 @@ spanish.UninstallFigures=Las figuras (Skylanders\Figures: niveles, oro, sombrero
 spanish.UninstallData=Imágenes, texturas HD, copias de seguridad de los guardados y ajustes del launcher
 spanish.UninstallKeep=Lo que no esté marcado se queda.
 spanish.AntivirusTookIt=Tu antivirus ha quitado la versión nueva de Core of Light, muy probablemente por una falsa alarma. Vuelves a tener la versión anterior, y tus guardados y figuras siguen intactos.%n%nPara tener la nueva: en Seguridad de Windows abre Protección antivirus y contra amenazas > Historial de protección, elige la entrada y después Acciones > Restaurar, y repite la actualización.
+portuguese.UninstallTitle=Desinstalar o Core of Light
+portuguese.UninstallIntro=O Core of Light será removido. O que mais você quer apagar?
+portuguese.UninstallGames=Também os jogos (os seis jogos Recompiled e os discos configurados para eles)
+portuguese.UninstallSaves=Saves, conquistas e perfis
+portuguese.UninstallFigures=As figuras (Skylanders\Figures: níveis, ouro, chapéus)
+portuguese.UninstallData=Imagens, texturas HD, backups dos saves e configurações do launcher
+portuguese.UninstallKeep=O que não estiver marcado fica.
+portuguese.AntivirusTookIt=Seu antivírus removeu a versão nova do Core of Light, muito provavelmente por um alarme falso. A versão que você tinha está de volta, e seus saves e suas figuras não foram alterados.%n%nPara ter a nova: na Segurança do Windows, abra Proteção contra vírus e ameaças > Histórico de proteção, escolha o item e depois Ações > Restaurar, e atualize de novo.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher
