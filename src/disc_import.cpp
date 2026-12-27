@@ -319,9 +319,9 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
                               ") als die, f\xC3\xBCr die der Port gemacht ist. Das Spiel l\xC3\xA4uft damit nicht, deshalb "
                               "wird die Disc nicht eingerichtet. "
                               "Nimm die Disc, die auf der Seite des Spiels steht."
-                        : T(": this is a different edition (version ") + std::string(version) + T(", region ") + region +
-                              T(") than the one the port is made for. The game can't run it, so the disc isn't set up. Use "
-                              "the disc named on the game's page.")),
+                        : texts::Fill(T(": this is a different edition (version %s, region %s) than the one the port is made for. The game can't "
+                                        "run it, so the disc isn't set up. Use the disc named on the game's page."),
+                                      {version, region})),
             Phase::kFailed);
         return;
       }
@@ -350,9 +350,9 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
         say(name + (german ? ": Der Ordner ist keine vollst\xC3\xA4ndige Kopie der Disc, es fehlt " + missing +
                                " (* ist ein Sprachordner wie eng). Manche Entpack-Programme lassen Unterordner weg; "
                                "nimm stattdessen die ISO."
-                           : T(": the folder isn't a complete copy of the disc, ") + missing +
-                               T(" is missing (* is a language folder such as eng). Some extraction tools leave "
-                               "out subfolders; pick the ISO instead.")),
+                           : texts::Fill(T(": the folder isn't a complete copy of the disc, %s is missing (* is a language folder such as eng). Some "
+                                         "extraction tools leave out subfolders; pick the ISO instead."),
+                                       {missing})),
             Phase::kFailed);
         return;
       }
@@ -395,14 +395,15 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       const std::string drive = rom.root_name().string();
       std::string text = name + (german ? ": nicht genug Platz auf " + (drive.empty() ? "dem Laufwerk" : drive) + " (" +
                                               Gigabytes(*free, true) + " frei, " + Gigabytes(needed, true) + " n\xC3\xB6tig)."
-                                        : T(": not enough room on ") + (drive.empty() ? T("the drive") : drive) + " (" +
-                                              Gigabytes(*free, false) + T(" free, ") + Gigabytes(needed, false) + T(" needed)."));
+                                        : texts::Fill(T(": not enough room on %s (%s free, %s needed)."),
+                                                      {drive.empty() ? T("the drive") : drive, Gigabytes(*free, false), Gigabytes(needed, false)}));
       if (!drive.empty() && GamesFolderChosen() && GamesFolder().root_name() != rom.root_name()) {
         const std::string other = GamesFolder().root_name().string();
         text += german ? " Das Spiel ist dort installiert. F\xC3\xBCr " + other + ": in den Windows-Einstellungen unter Apps " +
                              "deinstallieren (deine Spielst\xC3\xA4nde bleiben), dann hier neu einrichten."
-                       : T(" The game is installed there. To have it on ") + other + T(": uninstall it in the Windows settings ") +
-                             T("under Apps (your saves stay), then set it up here again.");
+                       : texts::Fill(T(" The game is installed there. To have it on %s: uninstall it in the Windows settings under Apps (your saves "
+                                       "stay), then set it up here again."),
+                                     {other});
       }
       say(text, Phase::kFailed);
       return;

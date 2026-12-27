@@ -1446,12 +1446,12 @@ bool LauncherUi::StillRuns(size_t index) {
   const std::vector<Profile> profiles = LoadProfiles(german_);
   if (std::none_of(profiles.begin(), profiles.end(), [&](const Profile& p) { return GameRuns(found_[index], p); })) return false;
   const std::string name = german_ ? AllGames()[index].name_de : AllGames()[index].name_en;
-  ShowToast(german_ ? "Beende erst " + name + "." : T("Close ", "Beende erst ") + name + T(" first."), 8.0);
+  ShowToast(german_ ? "Beende erst " + name + "." : texts::Fill(T("Close %s first."), {name}), 8.0);
   return true;
 }
 
 static std::string CloseFirst(const std::string& game, bool german) {
-  return german ? "Beende erst " + game + ", dann geht es." : T("Close ", "Beende erst ") + game + T(" first, then try again.");
+  return german ? "Beende erst " + game + ", dann geht es." : texts::Fill(T("Close %s first, then try again."), {game});
 }
 
 std::string LauncherUi::RunningGame() {
@@ -1503,7 +1503,7 @@ void LauncherUi::TakeUpdatePackage(const std::filesystem::path& chosen, int whic
   if (!(which == 1 ? SuperChargersReady() : ImaginatorsReady())) {
     const std::string name = which == 1 ? "SuperChargers" : "Imaginators";
     ShowToast(german_ ? "Das ist das Update von " + name + ". Richte erst das Spiel und seine Disc ein."
-                      : T("That's the update of ") + name + T(". Set up the game and its disc first."),
+                      : texts::Fill(T("That's the update of %s. Set up the game and its disc first."), {name}),
               12.0);
     return;
   }
@@ -1770,7 +1770,7 @@ bool LauncherUi::DrawLanguage(float width, float height) {
   const std::string code = languages[language_row_].code;
   if (code == language_now_) {
     ShowToast(german_ ? std::string(game) + " spricht schon " + languages[language_row_].name_de + "."
-                      : std::string(game) + T(" speaks ") + T(languages[language_row_].name_en) + T(" already."));
+                      : texts::Fill(T("%s speaks %s already."), {std::string(game), T(languages[language_row_].name_en)}));
     return true;
   }
   if (!language_source_.empty()) {
@@ -2487,9 +2487,7 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
     // Not while that game runs: it would write its saves over the file's, or read half-replaced ones.
     if ((!running_key_.empty() && running_game_ == size_t(data_transfer_.one_game())) ||
         GameRuns(found_[size_t(data_transfer_.one_game())])) {
-      ShowToast(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : T("Close ", "Schlie\xC3\x9F" "e zuerst ")) + (german_ ? g.name_de : g.name_en) +
-                    (german_ ? "." : T(" first.")),
-                8.0);
+      ShowToast(german_ ? "Schlie\xC3\x9F" "e zuerst " + std::string(g.name_de) + "." : texts::Fill(T("Close %s first."), {g.name_en}), 8.0);
     } else {
       StartDataImport(false);
     }
@@ -2754,7 +2752,7 @@ void LauncherUi::UpdateReleases() {
       HubLog("updates: GitHub has no " COL_ASSET_PLATFORM " release asset");
       if (manual) {
         ShowToast(german_ ? "F\xC3\xBCr " COL_ASSET_PLATFORM " gibt es noch keine Ver\xC3\xB6" "ffentlichung"
-                          : std::string(T("There is no ")) + COL_ASSET_PLATFORM + T(" release yet"),
+                          : texts::Fill(T("There is no %s release yet"), {COL_ASSET_PLATFORM}),
                   8.0);
       }
     }
@@ -3408,8 +3406,8 @@ void LauncherUi::TogglePortableData() {
   } else if (!portable.empty() && portable != launcher_dir_) {
     // Turned on in a folder above the launcher's: off there, by hand.
     const std::string where = reinterpret_cast<const char*>(portable.u8string().c_str());
-    message = std::string(skylanders::kPortableMarker) + (german_ ? " liegt in " + where + ": dort l\xC3\xB6schen"
-                                                                  : T(" is in ") + where + T(": delete it there"));
+    message = german_ ? std::string(skylanders::kPortableMarker) + " liegt in " + where + ": dort l\xC3\xB6schen"
+                      : texts::Fill(T("%s is in %s: delete it there"), {std::string(skylanders::kPortableMarker), where});
   } else {
     const bool on = portable.empty();
     const std::filesystem::path from = SkylandersDir();

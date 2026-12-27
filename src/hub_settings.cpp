@@ -576,12 +576,11 @@ GameSettingsPage OneGameRows(const std::string& key) {
     wiiu.cvar = sc ? "sc_wiiu" : "im_wiiu";
     wiiu.en = "Wii U figures";
     wiiu.de = "Wii-U-Figuren";
-    wiiu.help_en = std::string(T("The Wii U version of ")) + (sc ? "SuperChargers" : "Imaginators") +
-                   T(" has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or "
-                   "the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
-                   "Nintendo). The converter is downloaded once (") + converter_size +
-                   T("); the conversion takes a few minutes. Your "
-                   "game's original files are kept, and pressing here again puts them back.");
+    wiiu.help_en = texts::Fill(T("The Wii U version of %s has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or "
+                                 "the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
+                                 "Nintendo). The converter is downloaded once (%s); the conversion takes a few minutes. Your "
+                                 "game's original files are kept, and pressing here again puts them back."),
+                               {sc ? "SuperChargers" : "Imaginators", converter_size});
     wiiu.help_de = std::string("Die Wii-U-Version von ") + (sc ? "SuperChargers" : "Imaginators") +
                    " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle dein eigenes Wii-U-Spiel, "
                    "Cemus .wua, wie sie ist, oder den entpackten Ordner, und SkyP4tchers Konverter bringt sie in dein "

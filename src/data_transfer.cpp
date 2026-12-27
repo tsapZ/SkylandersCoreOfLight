@@ -319,8 +319,10 @@ void DataTransfer::StartExport(const std::vector<Found>& games, bool german) {
       const std::string some = unread.front() + (unread.size() > 1 ? ", ..." : "");
       summary = german ? "Der Export ist nicht vollst\xC3\xA4ndig, " + std::to_string(unread.size()) + (unread.size() == 1 ? " Datei fehlt" : " Dateien fehlen") + ": " +
                              some + ". Beende alle Spiele und mach ihn noch einmal."
-                       : T("The export isn't complete, ") + std::to_string(unread.size()) + (unread.size() == 1 ? T(" file is") : T(" files are")) + T(" missing: ") + some +
-                             T(". Close all games and make it again.");
+                       : unread.size() == 1
+                           ? texts::Fill(T("The export isn't complete, 1 file is missing: %s. Close all games and make it again."), {some})
+                           : texts::Fill(T("The export isn't complete, %s files are missing: %s. Close all games and make it again."),
+                                         {std::to_string(unread.size()), some});
     } else {
       written = file;
       char line[300];
@@ -583,8 +585,8 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     }
     const Game& g = AllGames()[size_t(one_game_)];
     if (games[size_t(one_game_)].exe.empty()) {
-      error = std::string(german ? "Richte zuerst " : T("Set up ", "Richte zuerst ")) + (german ? g.name_de : g.name_en) +
-              (german ? " ein, dann importiere seine Spielst\xC3\xA4nde." : T(" first, then import its saves."));
+      error = german ? "Richte zuerst " + std::string(g.name_de) + " ein, dann importiere seine Spielst\xC3\xA4nde."
+                     : texts::Fill(T("Set up %s first, then import its saves."), {g.name_en});
       items_.clear();
       one_game_ = -1;
       return false;

@@ -47,7 +47,7 @@ std::string DataMoveText(const std::string& error, bool german) {
   if (!taken) taken = Between(error, "the target is already there: ", "");
   if (taken) {
     return german ? "In " + *taken + " liegt schon etwas. Nimm einen anderen Ordner."
-                  : T("There is something in ") + *taken + T(" already. Choose another folder.");
+                  : texts::Fill(T("There is something in %s already. Choose another folder."), {*taken});
   }
   if (error.find(" is inside ") != std::string::npos) {
     return german ? "Der neue Ordner kann nicht im alten liegen. Nimm einen anderen."

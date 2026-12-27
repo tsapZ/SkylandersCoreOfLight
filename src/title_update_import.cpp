@@ -113,7 +113,7 @@ std::string TitleUpdateText(TitleUpdateResult result, const std::string& game, b
   switch (result) {
     case TitleUpdateResult::kDone:
       return german ? "Das Update ist in " + game + ". Starte das Spiel wie immer."
-                    : T("The update is in ") + game + T(". Start the game as usual.");
+                    : texts::Fill(T("The update is in %s. Start the game as usual."), {game});
     case TitleUpdateResult::kNotAPackage:
       return german ? "Das ist kein gepacktes Xbox-360-Update." : T("That isn't a packed Xbox 360 update.");
     case TitleUpdateResult::kOtherGame:
@@ -124,15 +124,15 @@ std::string TitleUpdateText(TitleUpdateResult result, const std::string& game, b
                     : T("This update is packed in another way than the ones an Xbox 360 downloads.");
     case TitleUpdateResult::kNoProgram:
       return german ? "Dein " + game + " kann noch kein Update nehmen. Bring erst das Spiel auf den neuesten Stand."
-                    : T("Your ") + game + T(" can't take an update yet. Get the newest version of the game first.");
+                    : texts::Fill(T("Your %s can't take an update yet. Get the newest version of the game first."), {game});
     case TitleUpdateResult::kOtherDisc:
       return german ? "Das Update l\xC3\xA4uft nur mit der USA-Disc, und deine ist eine andere."
                     : T("The update only works with the USA disc, and yours is another one.");
     case TitleUpdateResult::kOtherUpdate:
       return german ? "Das ist eine andere Version des Updates als die, mit der " + game + " hier l\xC3\xA4uft."
-                    : T("This is another version of the update than the one ") + game + T(" runs with here.");
+                    : texts::Fill(T("This is another version of the update than the one %s runs with here."), {game});
     case TitleUpdateResult::kAlreadyThere:
-      return german ? "Dieses Update ist schon in " + game + "." : T("This update is in ") + game + T(" already.");
+      return german ? "Dieses Update ist schon in " + game + "." : texts::Fill(T("This update is in %s already."), {game});
     case TitleUpdateResult::kFolderThere:
       return german ? "Neben dem Spiel liegt schon ein Ordner update mit etwas anderem darin. Benenne ihn erst um."
                     : T("There is a folder named update beside the game already, with something else in it. Rename it first.");
@@ -147,7 +147,7 @@ std::string TitleUpdateText(TitleUpdateResult result, const std::string& game, b
                     : T("There isn't enough room for the update on the drive with ") + game + ".";
     case TitleUpdateResult::kCannotWrite:
       return german ? "Der Update-Ordner neben " + game + " l\xC3\xA4sst sich nicht schreiben."
-                    : T("The update folder beside ") + game + T(" can't be written.");
+                    : texts::Fill(T("The update folder beside %s can't be written."), {game});
     case TitleUpdateResult::kStopped:
       return german ? "Abgebrochen: Das Update ist nicht drin." : T("Stopped: the update wasn't added.");
   }

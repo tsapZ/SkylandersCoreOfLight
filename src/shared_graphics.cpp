@@ -314,10 +314,10 @@ std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, cons
     const std::string all = std::to_string(games.size());
     if (took == games.size()) {
       add(games.size() == 1 ? (german ? "In 1 Spiel gespeichert." : T("Saved in 1 game."))
-                            : (german ? "In allen " + all + " Spielen gespeichert." : T("Saved in all ") + all + T(" games.")));
+                            : (german ? "In allen " + all + " Spielen gespeichert." : texts::Fill(T("Saved in all %s games."), {all})));
     } else {
       add(german ? "In " + std::to_string(took) + " von " + all + (games.size() == 1 ? " Spiel" : " Spielen") + " gespeichert."
-                 : T("Saved in ") + std::to_string(took) + T(" of ") + all + (games.size() == 1 ? T(" game.") : T(" games.")));
+                 : texts::Fill(games.size() == 1 ? T("Saved in %s of %s game.") : T("Saved in %s of %s games."), {std::to_string(took), all}));
     }
   }
   if (!not_saved.empty()) {
@@ -333,8 +333,9 @@ std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, cons
     kept += (kept.empty() ? "" : " ") +
             (german ? Label(c, true) + ": " + names + (one ? " kennt" : " kennen") + " den Wert nicht und " +
                           (one ? "beh\xC3\xA4lt seinen eigenen." : "behalten ihre eigenen.")
-                    : Label(c, false) + ": " + names + (one ? T(" doesn't") : T(" don't")) + T(" have this value and ") +
-                          (one ? T("keeps its own.") : T("keep their own.")));
+                    : Label(c, false) + ": " + texts::Fill(one ? T("%s doesn't have this value and keeps its own.")
+                                                                 : T("%s don't have this value and keep their own."),
+                                                            {names}));
   }
   if (!kept.empty() && !fits(kept)) kept = german ? "Manche behalten ihren eigenen Wert." : T("Some keep their own value.");
   if (!kept.empty() && fits(kept)) add(kept);

@@ -1586,10 +1586,9 @@ void LanguageImport::StartRestore(const fs::path& rom, bool german, const char* 
     std::lock_guard lock(shared->mutex);
     shared->summary = ok ? (german ? name + " spricht wieder die Sprachen der Disc (" + std::to_string(restored) +
                                          " Archive zur\xC3\xBC" "ckgesetzt)."
-                                   : name + T(" speaks its disc's languages again (") + std::to_string(restored) +
-                                         T(" archives restored)."))
+                                   : texts::Fill(T("%s speaks its disc's languages again (%s archives restored)."), {name, std::to_string(restored)}))
                          : (german ? "Zur\xC3\xBC" "cksetzen ging nicht ganz (l\xC3\xA4uft " + name + "?)."
-                                   : T("Couldn't restore everything (is ") + name + T(" running?)."));
+                                   : texts::Fill(T("Couldn't restore everything (is %s running?)."), {name}));
     HubLog("language import: " + shared->summary);
     shared->done = true;
   }).detach();
