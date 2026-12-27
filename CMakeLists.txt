@@ -163,9 +163,20 @@ set(COREOFLIGHT_SOURCES
 )
 
 if(WIN32)
+  # The name and version in the file's properties. Windows wants four numbers there: 0.9.0-beta.1 is 0,9,0,1.
+  if(NOT COREOFLIGHT_VERSION MATCHES "^([0-9]+)[.]([0-9]+)[.]([0-9]+)(-beta[.]([0-9]+))?$")
+    message(FATAL_ERROR "COREOFLIGHT_VERSION ${COREOFLIGHT_VERSION}: expected x.y.z or x.y.z-beta.N")
+  endif()
+  set(COREOFLIGHT_VERSION_LAST 0)
+  if(CMAKE_MATCH_5)
+    set(COREOFLIGHT_VERSION_LAST ${CMAKE_MATCH_5})
+  endif()
+  set(COREOFLIGHT_VERSION_NUMBERS "${CMAKE_MATCH_1},${CMAKE_MATCH_2},${CMAKE_MATCH_3},${COREOFLIGHT_VERSION_LAST}")
+  configure_file(src/version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/version.rc @ONLY)
   add_executable(coreoflight WIN32
     ${COREOFLIGHT_SOURCES}
     src/coreoflight.rc
+    ${CMAKE_CURRENT_BINARY_DIR}/version.rc
     ${IMGUI_DIR}/backends/imgui_impl_win32.cpp
     ${IMGUI_DIR}/backends/imgui_impl_dx11.cpp
   )

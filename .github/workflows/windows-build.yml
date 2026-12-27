@@ -1,0 +1,51 @@
+# Builds the Windows launcher, its setup and its portable ZIP from this repository's source on GitHub's own machines, and
+# runs the unit tests. Nothing is published from here: the files are the run's artifact.
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/windows-build]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Submodules
+        run: git submodule update --init --depth 1
+
+      - name: Build
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cmake --preset release || exit /b 1
+          cmake --build --preset release || exit /b 1
+
+      - name: Unit tests
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cmake --preset release -B out\build\tests -DBUILD_TESTING=ON || exit /b 1
+          cmake --build out\build\tests || exit /b 1
+          ctest --test-dir out\build\tests --output-on-failure
+
+      - name: Setup and portable ZIP
+        shell: powershell
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+          .\tools\package_installer.ps1 -WithoutCoop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-of-light-windows
+          path: |
+            installer/Output/CoreOfLightSetup-*.exe
+            installer/Output/CoreOfLightPortable-*.zip
+          if-no-files-found: error
