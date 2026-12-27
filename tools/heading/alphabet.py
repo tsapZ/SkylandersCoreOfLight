@@ -2,6 +2,7 @@
 layers (shadow, pale line, face; each only a mask, the launcher colours them) and the table for the C++ side.
 alphabet.py <heading.png> <heading_letters.inc>"""
 import sys
+import unicodedata
 
 import cv2
 import numpy as np
@@ -99,6 +100,52 @@ def extra(ch):
         g.a = np.zeros_like(a)
         g.a[30 * U:110 * U] = low
         return g.box(9, -1, 28, 14).box(g.w - 28, -1, g.w - 9, 14)
+    return accented(ch)
+
+
+def accented(ch):
+    """The other languages' capitals: a letter with its mark (Unicode's own parts), two letters in one, or a stroke through one."""
+    if ch in ("\u00c6", "\u0152"):  # AE, OE: the first letter runs into an E
+        one, e = make("A" if ch == "\u00c6" else "O"), make("E")
+        shift = one.w - T
+        g = Glyph(shift + e.w)
+        g.a[:, :one.a.shape[1]] = one.a
+        at = int(shift * U)
+        g.a[:, at:at + e.a.shape[1]] = np.maximum(g.a[:, at:at + e.a.shape[1]], e.a)
+        return g
+    if ch == "\u00d8":  # O with a stroke
+        g = make("O")
+        return g.poly([(g.w - 8, -6), (g.w + 6, -6), (8, 106), (-6, 106)])
+    if ch == "\u0141":  # L with a stroke
+        return make("L").poly([(-8, 58), (40, 34), (40, 50), (-8, 74)])
+    parts = unicodedata.normalize("NFD", ch)
+    if len(parts) != 2:
+        return None
+    g, mark = make(parts[0]), ord(parts[1])
+    a, m = g.a, g.w / 2.0
+    low = cv2.resize(a[10 * U:110 * U], (a.shape[1], 80 * U), interpolation=cv2.INTER_AREA)
+    g.a = np.zeros_like(a)
+    top = 10 if mark in (0x327, 0x328) else 30  # the marks below stand under the letter
+    g.a[top * U:(top + 80) * U] = low
+    if mark == 0x300:  # grave
+        return g.poly([(m - 20, -4), (m + 3, -4), (m + 14, 15), (m - 3, 15)])
+    if mark == 0x301:  # acute
+        return g.poly([(m + 20, -4), (m - 3, -4), (m - 14, 15), (m + 3, 15)])
+    if mark == 0x302:  # circumflex
+        return g.poly([(m - 9, -5), (m + 9, -5), (m + 25, 15), (m + 8, 15), (m, 6), (m - 8, 15), (m - 25, 15)])
+    if mark == 0x308:  # two dots
+        return g.box(m - 23, -1, m - 5, 14).box(m + 5, -1, m + 23, 14)
+    if mark == 0x303:  # tilde
+        return g.poly([(m - 24, 3), (m - 10, -4), (m + 9, 4), (m + 24, -3), (m + 24, 8), (m + 10, 15), (m - 9, 7), (m - 24, 14)])
+    if mark == 0x30A:  # ring
+        return g.box(m - 13, -6, m + 13, 17, (8, 8, 8, 8)).cut(m - 4, 2, m + 4, 9)
+    if mark == 0x307:  # one dot
+        return g.box(m - 10, -2, m + 10, 14)
+    if mark == 0x327:  # cedilla
+        return g.poly([(m - 7, 78), (m + 9, 78), (m + 7, 86), (m + 15, 88), (m + 10, 103), (m - 14, 103), (m - 14, 94), (m + 1, 94),
+                       (m + 1, 91), (m - 8, 90)])
+    if mark == 0x328:  # ogonek
+        return g.poly([(g.w - 18, 78), (g.w - 2, 78), (g.w - 8, 93), (g.w + 3, 93), (g.w + 3, 103), (g.w - 23, 103), (g.w - 24, 92)])
     return None
 
 
@@ -128,6 +175,9 @@ def layers(ch, i):
 
 if __name__ == "__main__":
     chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\u00c4\u00d6\u00dc'-!.0123456789"
+    # French, Spanish, Portuguese, Italian, Dutch, the Nordic languages, Polish. At the end: the letters before stay where they are.
+    chars += "\u00c0\u00c1\u00c2\u00c3\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d1\u00d2\u00d3\u00d4\u00d5\u00d8\u00d9\u00da\u00db"
+    chars += "\u0104\u0106\u0118\u0141\u0143\u0152\u015a\u0179\u017b"
     x = y = 0
     row_h = int(round((100 + 2 * PAD) * PX / 100.0))
     cells, table = [], []
