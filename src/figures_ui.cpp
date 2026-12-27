@@ -552,11 +552,22 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
           })) {
         continue;
       }
-    } else if (have.contains(plain) || marked_.contains(plain)) {
+    } else if (have.contains(plain)) {
       continue;
     }
     const auto data = sp::LoadFigureFile(copy);
     if (!data) continue;
+    if (!toy_number && marked_.contains(plain)) {
+      // Marked as owned before the toy was on the portal: its card is there, the copy knows the rest.
+      const auto mine = std::find_if(owned_.begin(), owned_.end(), [&](const Figure& m) {
+        return m.marked && m.id == plain.first && m.variant == plain.second;
+      });
+      if (mine != owned_.end()) {
+        mine->stats = sp::ParseFigureStats(*data);
+        mine->trap = sp::ReadTrapVillain(*data);
+      }
+      continue;
+    }
     Figure f;
     f.id = plain.first;
     f.variant = plain.second;
