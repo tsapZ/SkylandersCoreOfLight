@@ -304,7 +304,7 @@ fr: Paramètres de %zu jeux remplacés.
 en: %zu figures replaced (yours are in Backups).
 fr: %zu figurines remplacées (les tiennes sont dans Backups).
 en: The games may give them the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
-fr: Les jeux peuvent leur redonner la progression commune : shared_progress.txt dans le dossier des figurines est abîmé ou verrouillé.
+fr: Les jeux peuvent leur redonner la progression partagée : shared_progress.txt dans le dossier des figurines est abîmé ou verrouillé.
 en: 1 file differs here, yours stays.
 fr: 1 fichier est différent ici, le tien reste.
 en: %zu files differ here, yours stay.
@@ -904,7 +904,7 @@ fr: (dans la corbeille)
 en: Could not delete the figure.
 fr: Impossible de supprimer la figurine.
 en: . The games may give it the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
-fr: . Les jeux peuvent lui redonner la progression commune : shared_progress.txt dans le dossier des figurines est abîmé ou verrouillé.
+fr: . Les jeux peuvent lui redonner la progression partagée : shared_progress.txt dans le dossier des figurines est abîmé ou verrouillé.
 en: every game
 fr: tous les jeux
 en: I own it: whole groups,
@@ -1132,7 +1132,7 @@ fr: Passer
 en: Graphics cache
 fr: Cache graphique
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
-fr: À essayer quand l'image a des défauts après une mise à jour ou après un changement de paramètre graphique.
+fr: À essayer quand l'image a des défauts après une mise à jour ou après un changement de réglage graphique.
 en: The game keeps finished parts of its graphics from earlier starts. This deletes them, and the next start makes them again: it stutters a little at first. Your saves stay.
 fr: Le jeu garde des parties déjà calculées de ses graphismes. Ceci les supprime, et le prochain lancement les refait : ça saccade un peu au début. Tes sauvegardes restent.
 en: For a picture that looks wrong. Starts the game once without everything that makes it look better than on the Xbox 360. Go back to the place: does it look right there?
@@ -1986,9 +1986,9 @@ fr: Différent selon le jeu
 en: Could not write the settings file
 fr: Impossible d'écrire le fichier de paramètres
 en: 1 setting saved
-fr: 1 paramètre enregistré
+fr: 1 réglage enregistré
 en: %zu settings saved
-fr: %zu paramètres enregistrés
+fr: %zu réglages enregistrés
 en: Nothing changed
 fr: Rien n'a changé
 en: Reading the game's settings ...
@@ -2004,9 +2004,9 @@ fr: Tes jeux ont ici des valeurs différentes et les gardent jusqu'à ce que tu 
 en: Press the key you want. Esc: keep the old one, Delete: the default.
 fr: Appuie sur la touche voulue. Échap : garder l'ancienne, Suppr : celle par défaut.
 en: You changed 1 setting and haven't saved it yet.
-fr: Tu as changé 1 paramètre et tu ne l'as pas encore enregistré.
+fr: Tu as changé 1 réglage et tu ne l'as pas encore enregistré.
 en: You changed %zu settings and haven't saved them yet.
-fr: Tu as changé %zu paramètres et tu ne les as pas encore enregistrés.
+fr: Tu as changé %zu réglages et tu ne les as pas encore enregistrés.
 en: Discard
 fr: Abandonner
 
