@@ -439,15 +439,15 @@ es: F11 la cambia mientras juegas.
 en: Screens
 es: Pantallas
 en: Screen layout
-es: Distribución de las pantallas
+es: Disposición de pantallas
 en: How the 3DS's two screens share the window. F2 switches while playing.
 es: Cómo comparten la ventana las dos pantallas de la 3DS. F2 la cambia mientras juegas.
 en: Stacked
-es: Una sobre otra
+es: Apiladas
 en: Stacked, bottom first
-es: Una sobre otra, la inferior arriba
+es: Apiladas, inferior arriba
 en: Side by side
-es: Una al lado de otra
+es: Lado a lado
 en: Large top, small bottom
 es: Superior grande, inferior pequeña
 en: Top screen only
@@ -1013,15 +1013,15 @@ es: Usar esta carpeta (un disco descomprimido)
 en: (installed Xbox 360 game)
 es: (juego de Xbox 360 instalado)
 en: Where is your Wii U copy of the game?
-es: ¿Dónde está tu copia del juego de Wii U?
+es: Elige tu copia del juego de Wii U
 en: Where are your 3DS dumps?
-es: ¿Dónde están tus volcados de 3DS?
+es: Elige la carpeta de tus volcados de 3DS
 en: Which folder has the figure files?
-es: ¿En qué carpeta están los archivos de figuras?
+es: Elige la carpeta con los archivos de figuras
 en: Where should saves and figures go?
-es: ¿Dónde se guardan los guardados y las figuras?
+es: Elige la carpeta para guardados y figuras
 en: Where are your games?
-es: ¿Dónde están tus juegos?
+es: Elige la carpeta de tus juegos
 en: Choose the file you exported
 es: Elige el archivo que has exportado
 en: Choose the packed update of SuperChargers
@@ -1139,7 +1139,7 @@ es: El juego conserva partes ya listas de sus gráficos de inicios anteriores. E
 en: For a picture that looks wrong. Starts the game once without everything that makes it look better than on the Xbox 360. Go back to the place: does it look right there?
 es: Para cuando la imagen se ve mal. Inicia el juego una vez sin nada de lo que mejora la imagen respecto a la Xbox 360. Vuelve al mismo sitio: ¿ahí se ve bien?
 en: Check game files
-es: Comprobar los archivos del juego
+es: Comprobar archivos del juego
 en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
 es: Comprueba que todos los archivos del juego de tu disco estén ahí y completos. Si falta algo, ves qué es y puedes volver a añadir el disco.
 en: Clear
@@ -1515,7 +1515,7 @@ es: ¿Sustituirlos por los del archivo, con su nivel, su oro y sus mejoras? Ante
 en: Close the game first.
 es: Primero cierra el juego.
 en: Which game? Its saves go into a file on the desktop, without the game's settings.
-es: ¿Qué juego? Sus guardados van a un archivo en el escritorio, sin los ajustes del juego.
+es: Elige el juego. Sus guardados van a un archivo en el escritorio, sin los ajustes del juego.
 en: not set up
 es: sin configurar
 en: no saves
@@ -1701,7 +1701,7 @@ es: %d figuras en el perfil %s
 en: : reading its pictures from the disc. Runs in the background and ends by itself.
 es: : leyendo sus imágenes del disco. Se hace en segundo plano y termina solo.
 en: Host this game
-es: Ser el anfitrión de este juego
+es: Ser anfitrión
 en: Pick the game you host
 es: Elige el juego del que eres anfitrión
 en: Profiles
@@ -2001,7 +2001,7 @@ es: Ese es el disco de
 en: : filled in there.
 es: : se ha puesto en su sitio.
 en: Welcome
-es: Te damos la bienvenida
+es: Hola
 en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
 es: Aquí juegas en el PC a los seis juegos de Skylanders de Xbox 360. Tú eliges tus discos o dejas que el PC los busque. Core of Light muestra cuánto espacio necesitan y configura los juegos. Tarda unos minutos con cada uno.
 en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
