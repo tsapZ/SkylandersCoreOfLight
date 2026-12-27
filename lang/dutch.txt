@@ -2206,6 +2206,12 @@ nl: ). Het is beschadigd of niet compleet: kopieer het opnieuw.
 en: None
 de: Keiner
 nl: Geen
+en: Delete
+de: Löschen
+nl: Wissen
+en: Caps
+de: Groß / klein
+nl: Hoofdletters
 
 [coop_ui.cpp]
 en: This PC has no H.264 decoder for the picture. Install the package %s, then join again.
