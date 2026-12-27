@@ -427,12 +427,12 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   report.de = "Problem melden";
   report.help_en = "Packs the latest logs and settings of every game, of their setups and of the launcher, "
                    "and a few facts about this PC (Windows, processor, memory, graphics card), into one text "
-                   "file on the desktop. Your Windows user name and the computer's name are taken out. Send it "
-                   "along with what happened.";
+                   "file on the desktop. Your Windows user name, the computer's name and the names of your folders "
+                   "are taken out. Send it along with what happened.";
   report.help_de = "Packt die letzten Logs und Einstellungen aller Spiele, ihrer Setups und von Core of Light sowie "
                    "ein paar Angaben zum PC (Windows, Prozessor, Arbeitsspeicher, Grafikkarte) in eine "
-                   "Textdatei auf dem Desktop. Dein Windows-Benutzername und der Name des PCs werden "
-                   "entfernt. Schick sie mit und schreib dazu, was passiert ist.";
+                   "Textdatei auf dem Desktop. Dein Windows-Benutzername, der Name des PCs und die Namen deiner "
+                   "Ordner werden entfernt. Schick sie mit und schreib dazu, was passiert ist.";
   report.type = "action";
   report.options = {{"", "Create report", "Bericht erstellen"}};
   help_page.settings.insert(help_page.settings.begin(), std::move(report));  // what this tab is opened for

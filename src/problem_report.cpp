@@ -22,7 +22,7 @@
 #include "hub_log.h"
 #include "hub_settings.h"
 #include "platform.h"
-#include "portal_rex/problem_report.h"  // skylanders-portal: SessionSummary
+#include "portal_rex/problem_report.h"  // skylanders-portal: SessionSummary, CleanReportText
 #include "private_words.h"
 #include "profiles.h"
 #include "xiso.h"
@@ -284,7 +284,7 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
   auto clean = [&](std::string text) {
     for (const std::string& name : profile_names) ReplaceProfileName(text, name);
     for (const auto& [from, to] : words) ReplacePrivateWord(text, from, to);
-    return text;
+    return skylanders::CleanReportText(text);
   };
 
   TextReport report;
