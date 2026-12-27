@@ -2,7 +2,8 @@
 // save-backup/pending and puts it back at its next start. A version brought back before that start has to stay, the
 // automatic copy must not take the half written save, and a save whose folder is gone still shows its copies. And
 // Imaginators' photos, save folders of their own beside the slot's: no saves in the list, copied and brought back with
-// their slot, never deleted or mixed between slots. Every folder is made here; no real save or picture is read.
+// their slot, never deleted or mixed between slots. And SuperChargers' Boom 5000 parts, a file beside the saves: with its slot in
+// every copy and back with it, whatever is in it. Every folder is made here; no real save or picture is read.
 
 #include <chrono>
 #include <cstdio>
@@ -236,6 +237,160 @@ static void PhotoCases(const Game& game, const fs::path& exe, const std::functio
   }
 }
 
+// SuperChargers' saves with the Boom 5000's files beside them.
+static fs::path ScData(const Profile& p) { return p.root / "Trap Team"; }
+static fs::path Boom(const Profile& p, const char* name) { return ScData(p) / "boom5000" / name; }
+
+static void ScSave(const Profile& p, const std::string& name, const std::string& text, int minutes) {
+  const fs::path file = ScData(p) / "B13EBABEBABEBABE" / "4156091F" / "00000001" / name / (name + ".xsg");
+  Write(file, text);
+  fs::last_write_time(file, fs::file_time_type::clock::now() - std::chrono::minutes(minutes));
+}
+
+static std::string ScSaveIs(const Profile& p, const std::string& name) {
+  return Read(ScData(p) / "B13EBABEBABEBABE" / "4156091F" / "00000001" / name / (name + ".xsg"));
+}
+
+static void BoomCases(const Game& game, const fs::path& exe, const std::function<Profile(const char*)>& start) {
+  std::error_code ec;
+  const std::string first = "SUPERCHARGERS_0", second = "SUPERCHARGERS_1";
+
+  {  // The names.
+    const std::vector<std::string> names = BoomFileNames(second);
+    CHECK(names.size() == 2 && names[0] == "boom5000/slot_1.txt" && names[1] == "boom5000/slot_1.txt.bak");
+    for (const char* other : {"SUPERCHARGERS_OPTIONS", "SUPERCHARGERS_4", "SUPERCHARGERS_", "SUPERCHARGERS_10", "IMAGINATORS_0",
+                              "SUPERCHARGERS_0.header", ""}) {
+      CHECK(BoomFileNames(other).empty());
+    }
+  }
+
+  {  // Two slots with parts: each copy has its own, also when only the parts changed since; and none without a change.
+    const Profile p = start("boom copies");
+    ScSave(p, first, "save A", 60);
+    ScSave(p, second, "save B", 60);
+    ScSave(p, "SUPERCHARGERS_OPTIONS", "options", 60);
+    Write(Boom(p, "slot_0.txt"), "parts A2");
+    Write(Boom(p, "slot_0.txt.bak"), "parts A1");
+    Write(Boom(p, "slot_1.txt"), "parts B");
+    CHECK(AutoBackup(p, game, exe) == 3);
+    CHECK(AutoBackup(p, game, exe) == 0);
+    Write(Boom(p, "slot_1.txt"), "parts B2");
+    CHECK(AutoBackup(p, game, exe) == 1);
+    CHECK(AutoBackup(p, game, exe) == 0);
+    const auto slots = ListSaves(p, exe);
+    CHECK(slots.size() == 3);
+    if (slots.size() != 3) return;
+    auto copies = ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 1);
+    if (copies.size() != 1) return;
+    CHECK(Read(copies[0].folder / "boom5000" / "slot_0.txt") == "parts A2");
+    CHECK(Read(copies[0].folder / "boom5000" / "slot_0.txt.bak") == "parts A1");
+    CHECK(!fs::exists(copies[0].folder / "boom5000" / "slot_1.txt"));
+
+    // Played on, then the copy put back: its parts with it, the ones of now in the copy made before; the other slot's stay.
+    ScSave(p, first, "save A later", 5);
+    Write(Boom(p, "slot_0.txt"), "parts A3");
+    Write(Boom(p, "slot_0.txt.bak"), "parts A2");
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(ScSaveIs(p, first) == "save A");
+    CHECK(Read(Boom(p, "slot_0.txt")) == "parts A2" && Read(Boom(p, "slot_0.txt.bak")) == "parts A1");
+    CHECK(Read(Boom(p, "slot_1.txt")) == "parts B2" && ScSaveIs(p, second) == "save B");
+    copies = ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 2 && copies[0].before_restore);
+    if (copies.size() != 2) return;
+    CHECK(Read(copies[0].folder / "boom5000" / "slot_0.txt") == "parts A3");
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(ScSaveIs(p, first) == "save A later" && Read(Boom(p, "slot_0.txt")) == "parts A3");
+
+    // By hand, too.
+    CHECK(BackupSave(p, game, slots[1]));
+    copies = ListCopies(p, game, exe, slots[1]);
+    CHECK(!copies.empty() && Read(copies[0].folder / "boom5000" / "slot_1.txt") == "parts B2");
+  }
+
+  {  // No parts: no folder of theirs in the copy, and a restore makes none.
+    const Profile p = start("boom none");
+    ScSave(p, first, "save A", 60);
+    CHECK(AutoBackup(p, game, exe) == 1);
+    CHECK(AutoBackup(p, game, exe) == 0);
+    const auto slots = ListSaves(p, exe);
+    const auto copies = slots.empty() ? std::vector<SaveCopy>{} : ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 1);
+    if (copies.size() != 1) return;
+    CHECK(!fs::exists(copies[0].folder / "boom5000"));
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(!fs::exists(ScData(p) / "boom5000"));
+
+    // A copy without parts (an older launcher's, the SDK's) never takes away those that are there now.
+    Write(Boom(p, "slot_0.txt"), "parts A");
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(Read(Boom(p, "slot_0.txt")) == "parts A");
+  }
+
+  {  // A damaged file is copied as it is, with the good one before it: the game chooses. One without a .bak doesn't keep an old .bak
+     // of other parts beside it, and only the .bak left is taken along as well.
+    const Profile p = start("boom damaged");
+    ScSave(p, first, "save A", 60);
+    Write(Boom(p, "slot_0.txt"), "par");
+    Write(Boom(p, "slot_0.txt.bak"), "parts A1");
+    CHECK(AutoBackup(p, game, exe) == 1);
+    CHECK(AutoBackup(p, game, exe) == 0);
+    const auto slots = ListSaves(p, exe);
+    if (slots.size() != 1) return;
+    Write(Boom(p, "slot_0.txt"), "");
+    fs::remove(Boom(p, "slot_0.txt.bak"), ec);
+    CHECK(AutoBackup(p, game, exe) == 1);  // an empty one
+    fs::remove(Boom(p, "slot_0.txt"), ec);
+    Write(Boom(p, "slot_0.txt.bak"), "parts A3");
+    CHECK(AutoBackup(p, game, exe) == 1);
+    const auto copies = ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 3);
+    if (copies.size() != 3) return;
+    CHECK(!fs::exists(copies[0].folder / "boom5000" / "slot_0.txt"));
+    CHECK(Read(copies[0].folder / "boom5000" / "slot_0.txt.bak") == "parts A3");
+    CHECK(RestoreSave(p, game, slots[0], copies[1]));  // the empty one
+    CHECK(fs::exists(Boom(p, "slot_0.txt")) && Read(Boom(p, "slot_0.txt")).empty() && !fs::exists(Boom(p, "slot_0.txt.bak")));
+    CHECK(RestoreSave(p, game, slots[0], copies[2]));
+    CHECK(Read(Boom(p, "slot_0.txt")) == "par" && Read(Boom(p, "slot_0.txt.bak")) == "parts A1");
+  }
+
+  {  // The save was deleted, a copy is left: it comes back with its parts. Those of the game that was there go aside, as in the game.
+    const Profile p = start("boom deleted");
+    ScSave(p, first, "save A", 60);
+    Write(Boom(p, "slot_0.txt"), "parts A");
+    CHECK(AutoBackup(p, game, exe) == 1);
+    fs::remove_all(ScData(p) / "B13EBABEBABEBABE", ec);
+    Write(Boom(p, "slot_0.txt"), "parts X2");
+    Write(Boom(p, "slot_0.txt.bak"), "parts X1");
+    Write(Boom(p, "slot_0.txt.old"), "older");
+    const auto slots = ListSavesWithCopies(p, game, exe);
+    const auto copies = slots.empty() ? std::vector<SaveCopy>{} : ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 1);
+    if (copies.size() != 1) return;
+    CHECK(RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(ScSaveIs(p, first) == "save A");
+    CHECK(Read(Boom(p, "slot_0.txt")) == "parts A" && !fs::exists(Boom(p, "slot_0.txt.bak")));
+    CHECK(Read(Boom(p, "slot_0.txt.old")) == "older" && Read(Boom(p, "slot_0.txt.old.2")) == "parts X2");
+    CHECK(Read(Boom(p, "slot_0.txt.old.3")) == "parts X1");
+  }
+
+  {  // Its place can't be written (a folder is there): nothing is brought back, the save stays the one that was there.
+    const Profile p = start("boom blocked");
+    ScSave(p, first, "save A", 60);
+    Write(Boom(p, "slot_0.txt"), "parts A");
+    CHECK(AutoBackup(p, game, exe) == 1);
+    ScSave(p, first, "save A later", 5);
+    fs::remove(Boom(p, "slot_0.txt"), ec);
+    Write(Boom(p, "slot_0.txt") / "in the way", "x");
+    const auto slots = ListSaves(p, exe);
+    const auto copies = slots.empty() ? std::vector<SaveCopy>{} : ListCopies(p, game, exe, slots[0]);
+    CHECK(copies.size() == 1);
+    if (copies.size() != 1) return;
+    CHECK(!RestoreSave(p, game, slots[0], copies[0]));
+    CHECK(!LastSaveError().empty() && ScSaveIs(p, first) == "save A later");
+  }
+}
+
 int main() {
   std::error_code ec;
   const fs::path base = fs::temp_directory_path() / "coreoflight_saves_test";
@@ -384,6 +539,7 @@ int main() {
   }
 
   PhotoCases(game, exe, start);
+  BoomCases(game, exe, start);
 
   fs::remove_all(base, ec);
   if (g_failures == 0) std::printf("saves: all tests passed\n");

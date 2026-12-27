@@ -270,7 +270,9 @@ exe and gets out of the way while the game runs; no game needs it.
   since its last automatic copy (a save is about 100 KB; the newest 10 automatic copies of each
   stay). Checked on a copy of the documents: back up, restore the game's previous version, the
   automatic copies of all three saves at a game's start. A path over 260 characters fails with the
-  reason shown (it happened with a deep test folder).
+  reason shown (it happened with a deep test folder). SuperChargers with its title update keeps the Boom 5000's parts
+  beside the saves (`<user data>\boom5000\slot_<n>.txt`, the version before it as `.bak`): they go with their save into
+  every copy, back with it and into the ZIP of one game's saves. A copy without parts leaves the ones that are there.
 - **After a crash** (a game started from here ends with an error code): "<Spiel> wurde unerwartet
   beendet", the code, and A: Problem melden (the same report), B: Schließen. Checked by ending a
   running game from outside (code 0xFFFFFFFF).
