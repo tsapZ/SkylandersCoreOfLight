@@ -77,7 +77,7 @@ nl: Het spel gaat door
 en: Play together (beta)
 nl: Samen spelen (bèta)
 en: Join a friend
-nl: Meedoen met een vriend
+nl: Meespelen met een vriend
 en: Picture quality: up to
 nl: Beeldkwaliteit: tot
 en: Picture quality: automatic
@@ -87,7 +87,7 @@ nl: Mijn naam en afbeelding: zichtbaar
 en: My name and picture: hidden
 nl: Mijn naam en afbeelding: verborgen
 en: Again: disconnect everyone
-nl: Nog eens: iedereen verbreken
+nl: Nog eens: iedereen loskoppelen
 en: Back to the game
 nl: Terug naar het spel
 en: Sharing your own game needs Windows for now.
@@ -127,7 +127,7 @@ nl: Dat is niet de code van je vriend.
 en: Different versions
 nl: Verschillende versies
 en: This Deck's video decoder didn't start. Please send a report.
-nl: De videodecoder van deze Deck is niet gestart. Stuur alsjeblieft een melding.
+nl: De videodecoder van deze Steam Deck is niet gestart. Stuur alsjeblieft een melding.
 en: You
 nl: Jij
 en: The game runs here
@@ -269,7 +269,7 @@ nl: Dat is geen bestand van "Mijn gegevens exporteren".
 en: The file was packed again; please use the original one from the export.
 nl: Het bestand is opnieuw ingepakt; gebruik het originele bestand van de export.
 en: Set up
-nl: Zet eerst
+nl: Klaarzetten
 en: There's no save in the file.
 nl: Er zit geen opslagbestand in het bestand.
 en: %s: the saves from the file are imported (%zu).
@@ -447,7 +447,7 @@ nl: Ander scherm in een hoek
 en: With only one screen shown, the other one small in a corner.
 nl: Als er maar één scherm te zien is, staat het andere klein in een hoek.
 en: When it changes
-nl: Als het wisselt
+nl: Als er iets verandert
 en: Corner
 nl: Hoek
 en: Where the small screen is.
@@ -1069,7 +1069,7 @@ nl: Mijn discs zoeken
 en: is only online. Download it first, then open this folder again.
 nl: staat alleen online. Download het eerst en open deze map dan opnieuw.
 en: The .zip from "Export my data" or "Share one game's saves".
-nl: De .zip van "Mijn gegevens exporteren" of "Opslagbestanden van één spel delen".
+nl: De .zip van "Mijn gegevens exporteren" of "Opslagbestanden delen".
 en: One big file without an ending from your own console, such as tu00000006_00000000.
 nl: Eén groot bestand zonder extensie van je eigen console, zoals tu00000006_00000000.
 en: Its .iso or unpacked folder, another edition is fine too; the disc stays as it is.
@@ -1145,7 +1145,7 @@ nl: Namen en knoppen in het lettertype van je spellen, gelezen van hun discs. Au
 en: Handheld mode
 nl: Handheldmodus
 en: For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've made stay as they are.
-nl: Voor handheld-pc's (ROG Ally, Legion Go, Steam Deck met Windows): de schermen van de launcher worden groter getekend, en een spel dat je hier klaarzet begint met een resolutie van 1x, dat spaart de accu. Automatisch: aan als het scherm klein is of de chip van een handheld is. Spelinstellingen die je hebt gemaakt, blijven zoals ze zijn.
+nl: Voor handheld-pc's (ROG Ally, Legion Go, Steam Deck met Windows): de schermen van de launcher worden groter getekend, en een spel dat je hier klaarzet begint met een resolutie van 1x, wat de accu spaart. Automatisch: aan als het scherm klein is of de chip van een handheld is. Spelinstellingen die je zelf hebt gekozen, blijven zoals ze zijn.
 en: Games folder
 nl: Spellenmap
 en: Where your games are and where new ones go. The launcher finds the games in this folder and in its subfolders, with their disc, also ones copied there from another PC (another drive, a network drive, a Linux folder when it runs with Proton). A game installed somewhere else stays where it is.
@@ -1163,13 +1163,13 @@ nl: Mijn gegevens exporteren
 en: For a new PC: your figures, saves (with their backups), achievements, profiles, the launcher's settings and each game's settings in one file on the desktop. Not in it: the games (set them up from your discs again), the pictures (the games make them again) and HD packs.
 nl: Voor een nieuwe pc: je figuren, opslagbestanden (met hun back-ups), prestaties, profielen, de instellingen van de launcher en die van elk spel in één bestand op het bureaublad. Niet erin: de spellen (zet ze opnieuw klaar met je discs), de afbeeldingen (die maken de spellen opnieuw) en HD-pakketten.
 en: Share one game's saves
-nl: Opslagbestanden van één spel delen
+nl: Opslagbestanden delen
 en: One game's saves in a file on the desktop, for a friend or your other PC. You pick the game next, and whether your figures come along. "Import my data" takes the file: there that game's saves are backed up first, then replaced.
 nl: De opslagbestanden van één spel in een bestand op het bureaublad, voor een vriend of je andere pc. Daarna kies je het spel en of je figuren meegaan. "Mijn gegevens importeren" leest het bestand: van de opslagbestanden van dat spel wordt daar eerst een back-up gemaakt, dan worden ze vervangen.
 en: Import my data
 nl: Mijn gegevens importeren
 en: Pick the file from "Export my data". Saves that are already here stay. When your settings or Skylanders differ from the file's, you're asked whether to replace them; Skylanders are backed up first. A file from "Share one game's saves" replaces that game's saves, once you agree; yours are backed up first.
-nl: Kies het bestand van "Mijn gegevens exporteren". Opslagbestanden die hier al zijn, blijven. Als je instellingen of Skylanders anders zijn dan die in het bestand, wordt gevraagd of je ze wilt vervangen; van Skylanders komt er eerst een back-up. Een bestand van "Opslagbestanden van één spel delen" vervangt de opslagbestanden van dat spel, als je dat goedvindt; van de jouwe komt er eerst een back-up.
+nl: Kies het bestand van "Mijn gegevens exporteren". Opslagbestanden die hier al zijn, blijven. Als je instellingen of Skylanders anders zijn dan die in het bestand, wordt gevraagd of je ze wilt vervangen; van Skylanders komt er eerst een back-up. Een bestand van "Opslagbestanden delen" vervangt de opslagbestanden van dat spel, als je dat goedvindt; van de jouwe komt er eerst een back-up.
 en: Check for updates
 nl: Zoeken naar updates
 en: Asks GitHub for new versions of Core of Light and of every game (by itself at most every six hours). A newer Core of Light offers to update itself; a game's update shows on its card.
@@ -1181,7 +1181,7 @@ nl: Hoe sterk de controller van deze speler in elk spel trilt (hetzelfde als F4 
 en: The key for this controller button, in all your games (F4 > Keyboard in a game changes it for that game only).
 nl: De toets voor deze controllerknop, in al je spellen (F4 > Toetsenbord in een spel wijzigt hem alleen voor dat spel).
 en: Press A (or click), then the key you want. Esc keeps the old one, Delete puts the default back. Saving writes it into every game.
-nl: Druk op A (of klik) en dan op de toets die je wilt. Esc houdt de oude, Delete zet de standaard terug. Opslaan schrijft hem in elk spel.
+nl: Druk op A (of klik) en dan op de toets die je wilt. Esc laat de oude staan, Delete zet de standaard terug. Opslaan schrijft hem in elk spel.
 en: Import Imaginators figures
 nl: Imaginators-figuren importeren
 en: Imaginators' own toys (Senseis, creation crystals, chests) can't be made, only copied from real figures. Pick a folder with such figure files (subfolders count too): Imaginators checks each one itself, and only the ones it accepts are added to your figures (with their file names). A figure you have already stays as it is.
@@ -1213,7 +1213,7 @@ nl: Gegevens en back-ups
 en: Updates and help
 nl: Updates en hulp
 en: On: the figure library opens on your figures. Off: on every Skylander, yours highlighted. X switches in the library too.
-nl: Aan: de figurencollectie opent met je eigen figuren. Uit: met elke Skylander, de jouwe gemarkeerd. X wisselt dit ook in de collectie.
+nl: Aan: de figurencollectie opent met je eigen figuren. Uit: met elke Skylander, die van jou uitgelicht. X wisselt dit ook in de collectie.
 en: Mark figures I own
 nl: Figuren markeren die ik heb
 en: On: Y marks a Skylander you have no file of (a figure on the shelf) as yours. Off: only figure files count, and marks are left out.
@@ -1243,7 +1243,7 @@ nl: Volledig scherm (ook bij de start)
 en: The launcher fills the screen and starts that way, for the TV or a handheld. F11 or Alt+Enter switch it too; --fullscreen on its command line (Steam's launch options) starts it in fullscreen whatever this says.
 nl: De launcher vult het scherm en start ook zo, voor de tv of een handheld. F11 of Alt+Enter wisselt dit ook; met --fullscreen op de opdrachtregel (de startopties van Steam) start hij altijd in volledig scherm, wat hier ook staat.
 en: Back up saves
-nl: Back-ups van opslagbestanden
+nl: Automatische back-ups
 en: When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.
 nl: Als een spel start en stopt, en tijdens het spelen elke 60 minuten, komt er een kopie van elk opslagbestand dat is veranderd (elk ongeveer 100 KB; de nieuwste 10 blijven). RT op een kaart toont ze en zet er een terug.
 en: Save to desktop
@@ -1407,9 +1407,9 @@ nl: Wacht tot de update is uitgepakt.
 en: That's an Xbox 360 update for another game. Only SuperChargers and Imaginators take one here.
 nl: Dat is een Xbox 360-update voor een ander spel. Hier kun je er alleen een toevoegen aan SuperChargers en Imaginators.
 en: Take the title update out of
-nl: Haal de titelupdate uit
+nl: De titelupdate weghalen uit
 en: Take the Wii U figures out of
-nl: Haal de Wii U-figuren uit
+nl: De Wii U-figuren weghalen uit
 en: Nothing is deleted; your saves from before count again.
 nl: Er wordt niets gewist; je opslagbestanden van daarvoor tellen weer.
 en: The game's original files come back; your saves stay.
@@ -1495,13 +1495,13 @@ nl: opslagbestanden
 en: My figures too
 nl: Mijn figuren ook
 en: Whoever imports the file gets these saves instead of theirs; theirs are backed up first.
-nl: Wie het bestand importeert, krijgt deze opslagbestanden in plaats van de eigen; van die komt er eerst een back-up.
+nl: Wie het bestand importeert, krijgt deze opslagbestanden in plaats van zijn eigen; daarvan komt er eerst een back-up.
 en: Exporting ...
 nl: Exporteren ...
 en: : replace the saves?
 nl: : opslagbestanden vervangen?
 en: Saves in the file: %zu, yours here: %zu. Yours are backed up first (RT on the card puts one back), then replaced by the file's. You're asked before any of your figures is replaced.
-nl: Opslagbestanden in het bestand: %zu, die van jou hier: %zu. Van de jouwe komt er eerst een back-up (RT op de kaart zet er een terug), dan worden ze vervangen door die uit het bestand. Voordat er een figuur van je wordt vervangen, wordt het gevraagd.
+nl: Opslagbestanden in het bestand: %zu, die van jou hier: %zu. Van de jouwe komt er eerst een back-up (RT op de kaart zet er een terug), dan worden ze vervangen door die uit het bestand. Voordat er een figuur van je wordt vervangen, wordt het je gevraagd.
 en: Game files are missing
 nl: Er ontbreken spelbestanden
 en: . Add the disc again? Saves and settings stay.
@@ -1671,7 +1671,7 @@ nl: Profielen
 en: Stop
 nl: Stoppen
 en: B again: stop setting up the disc (it won't be set up then).
-nl: Nog eens B: stoppen met de disc klaarzetten (hij is dan niet klaargezet).
+nl: Nog eens B: het klaarzetten van de disc stoppen (die is dan niet klaargezet).
 en: PLATINUM TROPHY!
 nl: PLATINA TROFEE!
 en: : every achievement unlocked
@@ -1805,7 +1805,7 @@ nl: Je gegevens zoals de spellen ze bewaren
 en: %d figures, %u G
 nl: %d figuren, %u G
 en: No saves yet
-nl: Nog geen opslagbestanden
+nl: Nog niets opgeslagen
 en: Saves:
 nl: Opslagbestanden:
 en: Active
@@ -1905,7 +1905,7 @@ nl: Map openen
 en: Bring this one back
 nl: Deze terugzetten
 en: To the saves
-nl: Naar de opslagbestanden
+nl: Naar overzicht
 en: Bring back the older version?
 nl: De oudere versie terugzetten?
 en: Your save as it is now is kept first, so you can always go back.
@@ -1941,7 +1941,7 @@ nl: " aanstaat.
 en: Your games have different values here and keep them until you choose one.
 nl: Je spellen hebben hier verschillende waarden en houden die tot je er een kiest.
 en: Press the key you want. Esc: keep the old one, Delete: the default.
-nl: Druk op de toets die je wilt. Esc: de oude houden, Delete: de standaard.
+nl: Druk op de toets die je wilt. Esc: de oude laten staan, Delete: de standaard.
 en: You changed 1 setting and haven't saved it yet.
 nl: Je hebt 1 instelling veranderd en nog niet opgeslagen.
 en: You changed %zu settings and haven't saved them yet.
@@ -1961,7 +1961,7 @@ nl: Welkom
 en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
 nl: Hier speel je alle zes Skylanders-spellen van de Xbox 360 op de pc. Je kiest je discs of laat de pc ernaar zoeken. Core of Light laat zien hoeveel ruimte ze nodig hebben en zet de spellen klaar. Dat duurt een paar minuten per spel.
 en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
-nl: Je hebt je eigen discs nodig. Een pc-station kan ze niet lezen, een Xbox 360 wel: installeer het spel daar op een USB-schijf en kies het hier. Een ISO (één bestand met de hele disc) of een uitgepakte map werkt ook.
+nl: Je hebt je eigen discs nodig. Het dvd-station van een pc kan ze niet lezen, een Xbox 360 wel: installeer het spel daar op een USB-schijf en kies het hier. Een ISO (één bestand met de hele disc) of een uitgepakte map werkt ook.
 en: Game data
 nl: Spelgegevens
 en: Saves, achievements and figures of every game.
@@ -2183,7 +2183,7 @@ nl: Bestanden die sindsdien door een update zijn vervangen, blijven zoals ze zij
 
 [xiso.cpp]
 en: There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 disc. Install the game to a USB drive on the Xbox 360 and copy it from there.
-nl: Er staat geen Xbox 360-spel op. Een gewoon pc-station leest alleen het kleine videodeel van een Xbox 360-disc. Installeer het spel op de Xbox 360 op een USB-schijf en kopieer het daarvandaan.
+nl: Er staat geen Xbox 360-spel op. Een gewoon dvd-station leest alleen het kleine videodeel van een Xbox 360-disc. Installeer het spel op de Xbox 360 op een USB-schijf en kopieer het daarvandaan.
 en: That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its languages (Imaginators' card: Y > Language and figures).
 nl: Dat is een PS3-disc. De spellen hebben hun Xbox 360-disc nodig; een PS3-disc helpt alleen Imaginators, voor de talen (kaart van Imaginators: Y > Taal en figuren).
 en: The installed game isn't complete: the folder with the same name and .data at its end has to be next to it, with all its files.
