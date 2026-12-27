@@ -1,0 +1,2296 @@
+# Our texts in Dutch. How this file works: README.md in skylanders-portal/lang, words: its glossary.md
+# A first version by somebody who is not a native speaker: corrections are welcome.
+
+[achievements_ui.cpp]
+en: Profile
+nl: Profiel
+en: No list yet: the game saves its achievements and their pictures once it has run for about half a minute.
+nl: Nog geen lijst: het spel slaat zijn prestaties en hun afbeeldingen op zodra het ongeveer een halve minuut heeft gedraaid.
+en: %d of %zu achievements, %u of %u G
+nl: %d van %zu prestaties, %u van %u G
+en: PLATINUM TROPHY
+nl: PLATINA TROFEE
+en: Unlocked on
+nl: Vrijgespeeld op
+en: Next save
+nl: Volgend bestand
+en: Before it is unlocked:
+nl: Voordat je hem vrijspeelt:
+en: Unlocked
+nl: Vrijgespeeld
+en: at
+nl: om
+en: Not unlocked yet
+nl: Nog niet vrijgespeeld
+en: %d of this game's %zu achievements
+nl: %d van de %zu prestaties van dit spel
+en: No Soul Gem list yet: the game writes it when it reads its saves. Start it once with this profile.
+nl: Nog geen lijst met zieljuwelen: het spel schrijft die als het zijn opslagbestanden leest. Start het één keer met dit profiel.
+en: No save in this game yet.
+nl: Nog geen opslagbestand in dit spel.
+en: %s: %d of %zu Soul Gems
+nl: %s: %d van %zu zieljuwelen
+
+[coop_reason.h]
+en: This takes longer than usual. Keep Core of Light open on both PCs: it is still trying.
+nl: Dit duurt langer dan normaal. Laat Core of Light op beide pc's openstaan: het blijft proberen.
+en: A strict router keeps you apart. Update Core of Light on both PCs and make new codes. If that doesn't help, turn on UPnP in one of the routers.
+nl: Een strenge router houdt jullie uit elkaar. Werk Core of Light op beide pc's bij en maak nieuwe codes. Als dat niet helpt, zet dan UPnP aan in een van de routers.
+en: A strict router makes connecting harder. Keep Core of Light open on both PCs: it is still trying.
+nl: Een strenge router maakt verbinden lastiger. Laat Core of Light op beide pc's openstaan: het blijft proberen.
+en: Your two routers allow no direct connection. Turn on UPnP in one of them, or both join the same free VPN (Radmin VPN worked for one player). Then make new codes.
+nl: Jullie twee routers staan geen directe verbinding toe. Zet in een van de twee UPnP aan, of ga allebei op dezelfde gratis VPN (bij één speler werkte Radmin VPN). Maak daarna nieuwe codes.
+en: Both of your routers are strict, so this usually doesn't work. It is still trying. Better: turn on UPnP in one router and make new codes.
+nl: Jullie routers zijn allebei streng, dus meestal lukt dit niet. Het blijft proberen. Beter: zet in één router UPnP aan en maak nieuwe codes.
+en: Core of Light can't reach the internet from this PC. Check the connection, turn off a VPN or an extra firewall, and make new codes.
+nl: Core of Light kan vanaf deze pc niet op internet. Controleer de verbinding, zet een VPN of extra firewall uit en maak nieuwe codes.
+en: Core of Light can't reach the internet from your friend's PC. Check the connection there, turn off a VPN or an extra firewall, and make new codes.
+nl: Core of Light kan vanaf de pc van je vriend niet op internet. Controleer daar de verbinding, zet een VPN of extra firewall uit en maak nieuwe codes.
+en: This PC's internet goes through a VPN, which can stop the connection. Turn it off and make new codes.
+nl: Het internet van deze pc loopt via een VPN en die kan de verbinding tegenhouden. Zet hem uit en maak nieuwe codes.
+en: The code is too old: this PC's internet address has changed since. Make new codes.
+nl: De code is te oud: het internetadres van deze pc is intussen veranderd. Maak nieuwe codes.
+en: You have different versions. Update Core of Light on both PCs, then make new codes.
+nl: Jullie hebben verschillende versies. Werk Core of Light op beide pc's bij en maak dan nieuwe codes.
+en: The other PC didn't answer. Update Core of Light on both PCs, make new codes and paste the reply within a minute.
+nl: De andere pc antwoordde niet. Werk Core of Light op beide pc's bij, maak nieuwe codes en plak het antwoord binnen een minuut.
+
+[coop_ui.cpp]
+en: In the game, open the portal menu with your controller and pick one. Your friend's game saves the story.
+nl: Open in het spel het portalmenu met je controller en kies er een. Het spel van je vriend slaat het verhaal op.
+en: Your own Skylanders come along, no portal or real toys needed.
+nl: Je eigen Skylanders komen mee, een portal of echte poppetjes zijn niet nodig.
+en: You have no Skylanders here yet: just take one of your friend's in the game.
+nl: Je hebt hier nog geen Skylanders: neem in het spel gewoon een van je vriend.
+en: For "Each on their own copy" your friend needs SuperChargers and Core of Light too, both in the latest version.
+nl: Voor "Elk met een eigen spel" heeft je vriend ook SuperChargers en Core of Light nodig, allebei in de nieuwste versie.
+en: SuperChargers is already running: close it first
+nl: SuperChargers draait al: sluit het eerst af
+en: The co-op add-on is missing
+nl: De co-op-uitbreiding ontbreekt
+en: Could not start the co-op add-on
+nl: Kon de co-op-uitbreiding niet starten
+en: The game has ended
+nl: Het spel is afgelopen
+en: The game goes on
+nl: Het spel gaat door
+en: Play together (beta)
+nl: Samen spelen (bèta)
+en: Join a friend
+nl: Meespelen met een vriend
+en: Picture quality: up to
+nl: Beeldkwaliteit: tot
+en: Picture quality: automatic
+nl: Beeldkwaliteit: automatisch
+en: My name and picture: shown
+nl: Mijn naam en afbeelding: zichtbaar
+en: My name and picture: hidden
+nl: Mijn naam en afbeelding: verborgen
+en: Again: disconnect everyone
+nl: Nog eens: iedereen loskoppelen
+en: Back to the game
+nl: Terug naar het spel
+en: Sharing your own game needs Windows for now.
+nl: Je eigen spel delen kan voorlopig alleen met Windows.
+en: Save my progress
+nl: Mijn voortgang opslaan
+en: Just try it out
+nl: Gewoon uitproberen
+en: The XP, gold and hats your figures earn in your friend's game are saved to your files.
+nl: XP, goud en hoofddeksels die je figuren in het spel van je vriend verdienen, worden in jouw bestanden opgeslagen.
+en: Your figures stay as they are.
+nl: Je figuren blijven zoals ze zijn.
+en: Each on their own copy
+nl: Elk met een eigen spel
+en: Share my game
+nl: Mijn spel delen
+en: You play the story in co-op, each on your own PC with your own picture and figures. Your game saves the story.
+nl: Jullie spelen het verhaal in co-op, elk op je eigen pc met je eigen beeld en figuren. Jouw spel slaat het verhaal op.
+en: Your friend sees your game and plays along as player 2. They don't need the game.
+nl: Je vriend ziet jouw spel en speelt mee als speler 2. Zelf het spel hebben hoeft niet.
+en: Host a game
+nl: Een spel hosten
+en: The game runs here. Your friends see it and play along.
+nl: Het spel draait hier. Je vrienden zien het en spelen mee.
+en: The game runs on your friend's PC. You see it here and play along with your controller or keyboard.
+nl: Het spel draait op de pc van je vriend. Jij ziet het hier en speelt mee met je controller of toetsenbord.
+en: Your graphics card's video encoder is busy. Close OBS or any other recording, then invite again.
+nl: De video-encoder van je grafische kaart is bezet. Sluit OBS of een andere opname af en nodig dan opnieuw uit.
+en: Your friend needs SuperChargers and Core of Light in the latest version. Without them, use "Share my game".
+nl: Je vriend heeft SuperChargers en Core of Light in de nieuwste versie nodig. Gebruik anders "Mijn spel delen".
+en: Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version of the game here, or your friend can choose "Share my game".
+nl: Je vriend wil SuperChargers met je spelen, elk met een eigen spel. Daarvoor heb je hier de nieuwste versie van het spel nodig. Of je vriend kiest "Mijn spel delen".
+en: That isn't your friend's reply.
+nl: Dat is niet het antwoord van je vriend.
+en: That isn't your friend's code.
+nl: Dat is niet de code van je vriend.
+en: Different versions
+nl: Verschillende versies
+en: This Deck's video decoder didn't start. Please send a report.
+nl: De videodecoder van deze Steam Deck is niet gestart. Stuur alsjeblieft een melding.
+en: You
+nl: Jij
+en: The game runs here
+nl: Het spel draait hier
+en: You play along
+nl: Jij speelt mee
+en: , slow
+nl: , traag
+en: No controller found
+nl: Geen controller gevonden
+en: Window closed
+nl: Venster gesloten
+en: Your friend
+nl: Je vriend
+en: Friend
+nl: Vriend
+en: The game runs there
+nl: Het spel draait daar
+en: Free
+nl: Vrij
+en: Invite
+nl: Uitnodigen
+en: X again: really kick them?
+nl: Nog eens X: echt eruit zetten?
+en: Connection lost
+nl: Verbinding verbroken
+en: Ended the game
+nl: Heeft het spel beëindigd
+en: Invite again
+nl: Opnieuw uitnodigen
+en: Join again
+nl: Opnieuw meedoen
+en: Closed their game
+nl: Heeft het spel afgesloten
+en: The game is closed
+nl: Het spel is afgesloten
+en: That didn't work
+nl: Dat is niet gelukt
+en: Try again
+nl: Opnieuw proberen
+en: , step
+nl: , stap
+en: of 2
+nl: van 2
+en: Making your code ...
+nl: Je code wordt gemaakt ...
+en: Waiting for the game's window ...
+nl: Wachten op het venster van het spel ...
+en: Connecting ...
+nl: Verbinden ...
+en: Paste your friend's reply
+nl: Plak het antwoord van je vriend
+en: Send this code to your friend
+nl: Stuur deze code naar je vriend
+en: Copied
+nl: Gekopieerd
+en: Copy code
+nl: Code kopiëren
+en: Paste
+nl: Plakken
+en: Paste your friend's code
+nl: Plak de code van je vriend
+en: Making your reply ...
+nl: Je antwoord wordt gemaakt ...
+en: Waiting for your friend to paste it ...
+nl: Wachten tot je vriend het plakt ...
+en: Send this reply to your friend
+nl: Stuur dit antwoord naar je vriend
+en: Copy reply
+nl: Antwoord kopiëren
+en: Your friend isn't connected any more. The game goes on: invite them again with a new code.
+nl: Je vriend is niet meer verbonden. Het spel gaat door: nodig je vriend opnieuw uit met een nieuwe code.
+en: The connection to your friend has ended. Ask them for a new code to join again.
+nl: De verbinding met je vriend is verbroken. Vraag om een nieuwe code om weer mee te doen.
+en: Your friend ended the session. Ask them for a new code to join again.
+nl: Je vriend heeft de sessie beëindigd. Vraag om een nieuwe code om weer mee te doen.
+en: Your friend closed their game. You can invite them again.
+nl: Je vriend heeft het spel afgesloten. Je kunt opnieuw uitnodigen.
+en: The game has ended.
+nl: Het spel is afgelopen.
+en: You closed the window. Ask your friend for a new code to join again.
+nl: Je hebt het venster gesloten. Vraag je vriend om een nieuwe code om weer mee te doen.
+en: Connected: the game is in its own window.
+nl: Verbonden: het spel staat in zijn eigen venster.
+en: Invite someone else or start the game. During the game, F10 or Back + LB opens this.
+nl: Nodig nog iemand uit of start het spel. Tijdens het spel opent F10 of Back + LB dit.
+en: During the game, F10 or Back + LB opens this.
+nl: Tijdens het spel opent F10 of Back + LB dit.
+en: Invite one more friend: they play along with their own controller.
+nl: Nodig nog een vriend uit: die speelt mee met een eigen controller.
+en: Invite someone else or start the game.
+nl: Nodig nog iemand uit of start het spel.
+en: Invite your friends: each of them gets a code of their own.
+nl: Nodig je vrienden uit: elk van hen krijgt een eigen code.
+en: Make a new code and try again.
+nl: Maak een nieuwe code en probeer het opnieuw.
+en: Ask for a new code and try again.
+nl: Vraag om een nieuwe code en probeer het opnieuw.
+en: Your friend pastes it and gets a reply. Paste that here within a minute.
+nl: Je vriend plakt hem en krijgt een antwoord. Plak dat hier binnen een minuut.
+en: Any way you like: a chat, Discord, an email.
+nl: Hoe je maar wilt: een chat, Discord, een e-mail.
+en: Your friend chooses "Host a game" and sends you their code.
+nl: Je vriend kiest "Een spel hosten" en stuurt je de code.
+en: Your friend has a minute to paste it.
+nl: Je vriend heeft een minuut om hem te plakken.
+en: Invite friend again
+nl: Vriend opnieuw uitnodigen
+en: Start the game
+nl: Spel starten
+en: Start without player
+nl: Starten zonder speler
+en: Friends
+nl: Vrienden
+en: Again: really kick
+nl: Nog eens: echt eruit zetten
+en: Kick
+nl: Eruit zetten
+en: There is no code on the clipboard
+nl: Er staat geen code op het klembord
+en: That's your own code: paste your friend's
+nl: Dat is je eigen code: plak die van je vriend
+
+[data_transfer.cpp]
+en: The export didn't work (can't write to the desktop?).
+nl: Het exporteren is niet gelukt (kan er niet op het bureaublad worden geschreven?).
+en: On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings).
+nl: Op het bureaublad: %s (%zu figuren, %zu opslagbestanden en meer, instellingen van %zu spellen).
+en: has no saves yet.
+nl: heeft nog geen opslagbestanden.
+en: On the desktop: %s (%zu saves%s).
+nl: Op het bureaublad: %s (%zu opslagbestanden%s).
+en: and your figures
+nl: en je figuren
+en: Can't read the file.
+nl: Kan het bestand niet lezen.
+en: That isn't a file from "Export my data".
+nl: Dat is geen bestand van "Mijn gegevens exporteren".
+en: The file was packed again; please use the original one from the export.
+nl: Het bestand is opnieuw ingepakt; gebruik het originele bestand van de export.
+en: Set up
+nl: Klaarzetten
+en: There's no save in the file.
+nl: Er zit geen opslagbestand in het bestand.
+en: %s: the saves from the file are imported (%zu).
+nl: %s: de opslagbestanden uit het bestand zijn geïmporteerd (%zu).
+en: Yours are in the backups (%zu, RT on its card).
+nl: De jouwe staan in de back-ups (%zu, RT op de kaart).
+en: Figures: %zu new, %zu there already.
+nl: Figuren: %zu nieuw, %zu al aanwezig.
+en: Import: %zu new, %zu there already.
+nl: Import: %zu nieuw, %zu al aanwezig.
+en: One game's settings replaced.
+nl: Instellingen van één spel vervangen.
+en: %zu games' settings replaced.
+nl: Instellingen van %zu spellen vervangen.
+en: %zu figures replaced (yours are in Backups).
+nl: %zu figuren vervangen (de jouwe staan in Back-ups).
+en: The games may give them the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
+nl: De spellen geven ze misschien weer de gedeelde voortgang: shared_progress.txt in de figurenmap is beschadigd of vergrendeld.
+en: 1 file differs here, yours stays.
+nl: 1 bestand is hier anders, het jouwe blijft.
+en: %zu files differ here, yours stay.
+nl: %zu bestanden zijn hier anders, de jouwe blijven.
+en: Some games aren't set up yet: set them up, then import again for their settings.
+nl: Sommige spellen zijn nog niet klaargezet: zet ze klaar en importeer dan opnieuw voor hun instellingen.
+en: Couldn't read:
+nl: Kon niet lezen:
+en: files.
+nl: bestanden.
+en: Nothing imported: the file is damaged.
+nl: Niets geïmporteerd: het bestand is beschadigd.
+en: Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.
+nl: Niets geïmporteerd: van je opslagbestanden kon niet eerst een back-up worden gemaakt. Draait het spel? Sluit het af en probeer het opnieuw.
+en: Nothing imported: the saves couldn't be written (is the disk full?).
+nl: Niets geïmporteerd: de opslagbestanden konden niet worden geschreven (is de schijf vol?).
+en: Nothing imported: the game's saves are in use. Close the game and try again.
+nl: Niets geïmporteerd: de opslagbestanden van het spel zijn in gebruik. Sluit het spel af en probeer het opnieuw.
+
+[disc_import.cpp]
+en: Xbox 360 disc (ISO)
+nl: Xbox 360-disc (ISO)
+en: All files
+nl: Alle bestanden
+en: Choose your own Skylanders disc (Xbox 360, ISO)
+nl: Kies je eigen Skylanders-disc (Xbox 360, ISO)
+en: Choose the folder with the unpacked disc (with default.xex)
+nl: Kies de map met de uitgepakte disc (met default.xex)
+en: That folder has no default.xex (the unpacked disc is missing).
+nl: In die map staat geen default.xex (de uitgepakte disc ontbreekt).
+en: The disc has no default.xex.
+nl: Op de disc staat geen default.xex.
+en: This SuperChargers disc is another edition and can't run as it is, but you can use its languages: SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).
+nl: Deze SuperChargers-disc is een andere uitgave en draait niet zoals hij is, maar je kunt de talen ervan gebruiken: kaart van SuperChargers: Y > Taal en figuren (zet SuperChargers eerst klaar met een passende disc).
+en: Core of Light doesn't know this disc: another game or another edition (each game is made for one certain disc, usually the European one; see the game's page). "Report a problem" says which disc it is.
+nl: Core of Light kent deze disc niet: een ander spel of een andere uitgave (elk spel is voor één bepaalde disc gemaakt, meestal de Europese; zie de pagina van het spel). "Probleem melden" zegt welke disc het is.
+en: : the game isn't installed yet (the game first, then its disc).
+nl: : het spel is nog niet geïnstalleerd (eerst het spel, dan de disc).
+en: : the disc is already set up.
+nl: : de disc is al klaargezet.
+en: the drive
+nl: de schijf
+en: : copying the disc into the game's rom folder ...
+nl: : disc wordt naar de map rom van het spel gekopieerd ...
+en: : unpacking the disc into the game's rom folder ...
+nl: : disc wordt in de map rom van het spel uitgepakt ...
+en: : stopped, the disc isn't set up.
+nl: : gestopt, de disc is niet klaargezet.
+en: : the disc couldn't be set up.
+nl: : de disc kon niet worden klaargezet.
+en: : disc set up, ready to play.
+nl: : disc klaargezet, je kunt spelen.
+en: The game doesn't need the ISO file any more.
+nl: Het spel heeft het ISO-bestand niet meer nodig.
+
+[ds3_games.cpp]
+en: Europe
+nl: Europa
+en: Australia
+nl: Australië
+en: The 3DS games are Windows-only so far.
+nl: De 3DS-spellen zijn er tot nu toe alleen voor Windows.
+en: Offline: nothing downloaded.
+nl: Offline: niets gedownload.
+en: No connection to GitHub, or the game isn't there yet.
+nl: Geen verbinding met GitHub, of het spel staat er nog niet.
+en: The download didn't work.
+nl: Het downloaden is niet gelukt.
+en: The package isn't laid out as expected.
+nl: Het pakket is anders ingedeeld dan verwacht.
+en: Couldn't write:
+nl: Kon niet schrijven:
+en: The game files couldn't be moved (is the game still running?).
+nl: De spelbestanden konden niet worden verplaatst (draait het spel nog?).
+en: The old folder couldn't be replaced (is the game still running?).
+nl: De oude map kon niet worden vervangen (draait het spel nog?).
+en: The new folder couldn't be put in place.
+nl: De nieuwe map kon niet op zijn plek worden gezet.
+en: This dump isn't the European edition the game was made for.
+nl: Deze dump is niet de Europese uitgave waarvoor het spel is gemaakt.
+en: The setup couldn't be started.
+nl: Het klaarzetten kon niet beginnen.
+en: Cancelled.
+nl: Geannuleerd.
+en: is ready.
+nl: is klaar.
+en: The game isn't installed yet (Y).
+nl: Het spel is nog niet geïnstalleerd (Y).
+en: The game isn't set up yet.
+nl: Het spel is nog niet klaargezet.
+en: The game couldn't be started.
+nl: Het spel kon niet worden gestart.
+
+[ds3_settings.cpp]
+en: is installed. Your save stays.
+nl: is geïnstalleerd. Je opslagbestand blijft.
+en: Installed games are in
+nl: Geïnstalleerde spellen staan in
+en: Where the launcher looks for your cartridges' dumps (.cci or .3ds), two folders deep.
+nl: Waar de launcher de dumps van je cartridges zoekt (.cci of .3ds), tot twee mappen diep.
+en: Internal resolution
+nl: Interne resolutie
+en: How finely the game is drawn. Auto fits the window; 1x is the 3DS's own 400x240.
+nl: Hoe fijn het spel wordt getekend. Auto past zich aan het venster aan; 1x is de 400x240 van de 3DS zelf.
+en: Auto
+nl: Auto
+en: Anti-aliasing
+nl: Anti-aliasing
+en: Smooths jagged edges.
+nl: Maakt kartelige randen glad.
+en: 2x MSAA
+nl: 2x MSAA
+en: 4x MSAA
+nl: 4x MSAA
+en: 8x MSAA
+nl: 8x MSAA
+en: Texture filtering
+nl: Textuurfiltering
+en: Keeps the ground sharp into the distance.
+nl: Houdt de grond scherp tot in de verte.
+en: Standard
+nl: Standaard
+en: Upscale textures
+nl: Texturen opschalen
+en: The 3DS's small textures, drawn sharper or softer when they are shown large.
+nl: De kleine texturen van de 3DS, scherper of zachter getekend als ze groot in beeld komen.
+en: Sharp
+nl: Scherp
+en: Smooth
+nl: Vloeiend
+en: F11 switches while playing.
+nl: F11 wisselt tijdens het spelen.
+en: Screens
+nl: Schermen
+en: Screen layout
+nl: Schermindeling
+en: How the 3DS's two screens share the window. F2 switches while playing.
+nl: Hoe de twee schermen van de 3DS het venster delen. F2 wisselt tijdens het spelen.
+en: Stacked
+nl: Boven elkaar
+en: Stacked, bottom first
+nl: Boven elkaar, onderste eerst
+en: Side by side
+nl: Naast elkaar
+en: Large top, small bottom
+nl: Boven groot, onder klein
+en: Top screen only
+nl: Alleen bovenste scherm
+en: Bottom screen only
+nl: Alleen onderste scherm
+en: Separate windows
+nl: Aparte vensters
+en: A window per screen, for two monitors.
+nl: Een venster per scherm, voor twee beeldschermen.
+en: Other screen in a corner
+nl: Ander scherm in een hoek
+en: With only one screen shown, the other one small in a corner.
+nl: Als er maar één scherm te zien is, staat het andere klein in een hoek.
+en: When it changes
+nl: Als er iets verandert
+en: Corner
+nl: Hoek
+en: Where the small screen is.
+nl: Waar het kleine scherm staat.
+en: Top right
+nl: Rechtsboven
+en: Top left
+nl: Linksboven
+en: Bottom right
+nl: Rechtsonder
+en: Bottom left
+nl: Linksonder
+en: Speed & audio
+nl: Snelheid en geluid
+en: Game speed
+nl: Spelsnelheid
+en: Everything runs at this pace, music included. 100 % is the 3DS's own.
+nl: Alles loopt in dit tempo, ook de muziek. 100 % is dat van de 3DS zelf.
+en: In the corner of the picture.
+nl: In de hoek van het beeld.
+en: The language the game speaks from its next start on, if your cartridge has it.
+nl: De taal die het spel vanaf de volgende start spreekt, als je cartridge die heeft.
+en: Same as the launcher
+nl: Zelfde als de launcher
+en: Real portal (USB)
+nl: Echte portal (USB)
+en: On: the game talks to your Portal of Power.
+nl: Aan: het spel praat met je Portal of Power.
+en: Off: figures from your figure files, picked in the game (Esc > Portal).
+nl: Uit: figuren uit je figuurbestanden, die je in het spel kiest (Esc > Portal).
+en: Back up the save at each start
+nl: Back-up bij elke start
+en: The last five copies are kept.
+nl: De laatste vijf kopieën worden bewaard.
+en: Install again
+nl: Opnieuw installeren
+en: Downloads this game's package again. Your save stays.
+nl: Downloadt het pakket van dit spel opnieuw. Je opslagbestand blijft.
+en: Update
+nl: Bijwerken
+en: Folder with your dumps
+nl: Map met je dumps
+
+[ds3_setup_error.h]
+en: The setup didn't work
+nl: Het klaarzetten is niet gelukt
+en: The easiest way: decrypt the dump on your console with GodMode9 and use that file.
+nl: De makkelijkste manier: ontsleutel de dump op je console met GodMode9 en gebruik dat bestand.
+en: : the boot9.bin next to it isn't complete (it has 64 KB).
+nl: : de boot9.bin ernaast is niet compleet (hij is 64 KB).
+en: : this dump also needs your console's seeddb.bin next to it.
+nl: : voor deze dump moet ook de seeddb.bin van je console ernaast staan.
+en: : this dump needs a newer key that isn't in boot9.bin (aes_keys.txt).
+nl: : deze dump heeft een nieuwere sleutel nodig die niet in boot9.bin zit (aes_keys.txt).
+en: : the dump is encrypted, put your console's boot9.bin next to it.
+nl: : de dump is versleuteld, zet de boot9.bin van je console ernaast.
+
+[ds3_ui.cpp]
+en: Install it first, then you can change its settings.
+nl: Installeer het eerst, dan kun je de instellingen wijzigen.
+en: One moment, the game is being set up first.
+nl: Een ogenblik, het spel wordt eerst klaargezet.
+en: Only the European edition of this game runs so far.
+nl: Van dit spel draait tot nu toe alleen de Europese uitgave.
+en: The game is starting ...
+nl: Het spel start ...
+en: Not played yet
+nl: Nog niet gespeeld
+en: Played %llu h %llu min
+nl: %llu u %llu min gespeeld
+en: Played %llu min
+nl: %llu min gespeeld
+en: Played < 1 min
+nl: < 1 min gespeeld
+en: Pick the folder
+nl: Map kiezen
+en: Install
+nl: Installeren
+en: No dump yet
+nl: Nog geen dump
+en: Setting up ...
+nl: Klaarzetten ...
+en: Downloading ...
+nl: Downloaden ...
+en: Only the EU edition runs
+nl: Alleen de EU-uitgave draait
+en: Not installed
+nl: Niet geïnstalleerd
+en: Not set up yet
+nl: Nog niet klaargezet
+en: Ready  ·  update available
+nl: Klaar  ·  update beschikbaar
+en: Ready
+nl: Klaar
+en: Last saved
+nl: Laatst opgeslagen
+en: 3DS games
+nl: 3DS-spellen
+en: %d game(s) found.
+nl: %d spel(len) gevonden.
+en: %s: making the game files from your dump ...
+nl: %s: spelbestanden worden uit je dump gemaakt ...
+en: Getting %s ... %d %%
+nl: %s ophalen ... %d %%
+en: Looking for the 3DS games ...
+nl: 3DS-spellen zoeken ...
+en: Pick the folder with dumps of your own cartridges (.cci or .3ds, European edition).
+nl: Kies de map met dumps van je eigen cartridges (.cci of .3ds, Europese uitgave).
+en: Put dumps of your own cartridges (.cci or .3ds, European edition) in the folder below or pick another one.
+nl: Zet dumps van je eigen cartridges (.cci of .3ds, Europese uitgave) in de map hieronder of kies een andere.
+en: Game settings
+nl: Spelinstellingen
+en: Dumps from
+nl: Dumps uit
+
+[error_text.h]
+en: The drive is full. Free some space and try again.
+nl: De schijf is vol. Maak ruimte vrij en probeer het opnieuw.
+en: The drive is write-protected. Turn the protection off or use another one.
+nl: De schijf is tegen schrijven beveiligd. Zet de beveiliging uit of gebruik een andere.
+en: Access is blocked. Close the game and try again.
+nl: De toegang is geblokkeerd. Sluit het spel af en probeer het opnieuw.
+en: It isn't there any more. Is the drive still connected?
+nl: Het is er niet meer. Is de schijf nog aangesloten?
+en: The drive doesn't answer properly. Is it connected well?
+nl: De schijf reageert niet goed. Zit hij goed aangesloten?
+en: (error
+nl: (fout
+en: can't be read or written.
+nl: kan niet worden gelezen of geschreven.
+en: couldn't be written to its end. Is the drive full? Free some space and try again.
+nl: kon niet volledig worden geschreven. Is de schijf vol? Maak ruimte vrij en probeer het opnieuw.
+
+[figure_edit_ui.cpp]
+en: Close the game first: it could still save this figure.
+nl: Sluit het spel eerst af: het zou deze figuur nog kunnen opslaan.
+en: This is a copy of a real toy. Those can't be edited.
+nl: Dit is een kopie van een echt poppetje. Die kun je niet bewerken.
+en: The figure's file can't be read.
+nl: Het bestand van de figuur kan niet worden gelezen.
+en: Senseis and creation crystals are protected and can't be edited here.
+nl: Sensei's en creatiekristallen zijn beveiligd en kun je hier niet bewerken.
+en: Vehicles can't be edited yet.
+nl: Voertuigen kun je nog niet bewerken.
+en: This figure's save data is damaged. Editing would lose it.
+nl: De gegevens van deze figuur zijn beschadigd. Door bewerken zouden ze verloren gaan.
+en: Only Skylanders can be edited.
+nl: Je kunt alleen Skylanders bewerken.
+en: Its name and picture come once a game with this Skylander has been started.
+nl: De naam en afbeelding komen zodra er een spel met deze Skylander is gestart.
+en: Upgrade
+nl: Upgrade
+en: Path 1,
+nl: Pad 1,
+en: Path 2,
+nl: Pad 2,
+en: None yet
+nl: Nog geen
+en: The first
+nl: Het eerste
+en: The second
+nl: Het tweede
+en: No.
+nl: Nr.
+en: All 56 done
+nl: Alle 56 voltooid
+en: of 56 done
+nl: van 56 voltooid
+en: No hats yet: they come once a game has run.
+nl: Nog geen hoofddeksels: ze komen zodra er een spel heeft gedraaid.
+en: Close the game first, then save.
+nl: Sluit het spel eerst af en sla dan op.
+en: Saved. Undo brings the figure back as it was before.
+nl: Opgeslagen. Ongedaan maken zet de figuur terug zoals hij was.
+en: Not saved: the file has since changed. Open the figure again.
+nl: Niet opgeslagen: het bestand is intussen veranderd. Open de figuur opnieuw.
+en: Not saved: the backup could not be made.
+nl: Niet opgeslagen: er kon geen back-up worden gemaakt.
+en: Could not save the figure.
+nl: Kon de figuur niet opslaan.
+en: The figure is back as it was.
+nl: De figuur is weer zoals hij was.
+en: That didn't work. The backup is in Backups\\Figures, the portal menu in the game can put it back.
+nl: Dat is niet gelukt. De back-up staat in Backups\\Figures, het portalmenu in het spel kan hem terugzetten.
+en: Edit
+nl: Bewerken
+en: Basic upgrades
+nl: Basisupgrades
+en: Path
+nl: Pad
+en: Level
+nl: Level
+en: Gold
+nl: Goud
+en: Heroic Challenges
+nl: Heldenuitdagingen
+en: On / off
+nl: Aan / uit
+en: All hats
+nl: Alle hoofddeksels
+en: Type
+nl: Typen
+en: Big steps
+nl: Grote stappen
+en: Undo
+nl: Ongedaan maken
+en: Unlocked, but the other path counts
+nl: Vrijgespeeld, maar het andere pad telt
+en: Spyro's Adventure shows level 10 at most, Giants 15.
+nl: Spyro's Adventure toont hoogstens level 10, Giants 15.
+en: Spyro's Adventure shows level 10 at most.
+nl: Spyro's Adventure toont hoogstens level 10.
+en: All games together go up to level 20.
+nl: Alle spellen samen gaan tot level 20.
+en: No game lets a figure carry more than 65000.
+nl: In geen enkel spel kan een figuur meer dan 65000 dragen.
+en: Changing keeps what was bought on the other path.
+nl: Wisselen bewaart wat er op het andere pad is gekocht.
+en: A game older than the hat doesn't show it.
+nl: Een spel dat ouder is dan het hoofddeksel toont het niet.
+en: The name over the figure in the game, 15 letters at most.
+nl: De naam boven de figuur in het spel, hoogstens 15 letters.
+en: The 32 of Spyro's Adventure and the 24 of Giants, with their bonuses. Level, gold and hat stay.
+nl: De 32 van Spyro's Adventure en de 24 van Giants, met hun bonussen. Level, goud en hoofddeksel blijven.
+en: Not saved yet. The figure is backed up first.
+nl: Nog niet opgeslagen. Er komt eerst een back-up van de figuur.
+en: After that it counts as a cheat in the games.
+nl: Daarna telt hij in de spellen als cheat.
+en: Saved. The backup is there.
+nl: Opgeslagen. De back-up is er.
+en: Choose a hat
+nl: Kies een hoofddeksel
+en: No hat
+nl: Geen hoofddeksel
+en: Put on
+nl: Opzetten
+en: The game doesn't know one of these letters.
+nl: Het spel kent een van deze letters niet.
+en: Save the changes?
+nl: De wijzigingen opslaan?
+en: The figure as it is now is backed up first.
+nl: Er komt eerst een back-up van de figuur zoals hij nu is.
+en: Keep editing
+nl: Verder bewerken
+
+[figure_import.cpp]
+en: Imaginators isn't installed: the check needs the game.
+nl: Imaginators is niet geïnstalleerd: voor de controle is het spel nodig.
+en: not a figure
+nl: geen figuur
+en: damaged
+nl: beschadigd
+en: from
+nl: uit
+en: (the portal menu makes those)
+nl: (die maakt het portalmenu)
+en: unknown toy
+nl: onbekend poppetje
+en: No Imaginators figures found
+nl: Geen Imaginators-figuren gevonden
+en: skipped).
+nl: overgeslagen).
+en: This Imaginators version can't check figures yet: please update it.
+nl: Deze versie van Imaginators kan nog geen figuren controleren: werk het spel bij.
+en: Imaginators didn't check the figures ("Report a problem" has the log).
+nl: Imaginators heeft de figuren niet gecontroleerd ("Probleem melden" heeft het log).
+en: refused by the game
+nl: geweigerd door het spel
+en: couldn't write
+nl: niet geschreven
+en: new,
+nl: nieuw,
+en: already there
+nl: al aanwezig
+en: skipped (
+nl: overgeslagen (
+
+[figures_ui.cpp]
+en: %u h %u min
+nl: %u u %u min
+en: Unknown
+nl: Onbekend
+en: Could not save the favourites.
+nl: Kon de favorieten niet opslaan.
+en: is a favourite now.
+nl: is nu een favoriet.
+en: is no longer a favourite.
+nl: is geen favoriet meer.
+en: Not during a Nuzlocke run: what counts there is what you earn by playing.
+nl: Niet tijdens een Nuzlocke-run: daar telt wat je met spelen verdient.
+en: Not during a Soul Gem run: what counts there is what you earn by playing.
+nl: Niet tijdens een zieljuwelenrun: daar telt wat je met spelen verdient.
+en: Attacks
+nl: Aanvallen
+en: Not bought yet
+nl: Nog niet gekocht
+en: Only figure files can be edited. This one is a real toy, its values are on the toy itself.
+nl: Alleen figuurbestanden kun je bewerken. Dit is een echt poppetje, de waarden staan op het poppetje zelf.
+en: Every game
+nl: Elk spel
+en: Magic items
+nl: Magische voorwerpen
+en: : versions
+nl: : versies
+en: None of your favourites is among your figures (
+nl: Geen van je favorieten zit bij je figuren (
+en: : every Skylander).
+nl: : elke Skylander).
+en: No Skylanders.
+nl: Geen Skylanders.
+en: No figures yet. Start a game and pick a Skylander in the portal menu, or put a real one on your portal: then it shows up here. Figure files you already have go into Documents\\Skylanders\\Figures.
+nl: Nog geen figuren. Start een spel en kies een Skylander in het portalmenu, of zet een echte op je portal: dan verschijnt hij hier. Figuurbestanden die je al hebt, horen in Documents\\Skylanders\\Figures.
+en: There is no other profile yet. Make one under Profiles (Back on the start screen).
+nl: Er is nog geen ander profiel. Maak er een bij Profielen (Back op het startscherm).
+en: No upgrades here yet: they come once the figure has been in the game.
+nl: Hier nog geen upgrades: ze komen zodra de figuur in het spel is geweest.
+en: of them,
+nl: stuks,
+en: Soul Gem found
+nl: Zieljuweel gevonden
+en: Maybe found (one of two)
+nl: Misschien gevonden (een van de twee)
+en: Soul Gem not found yet
+nl: Zieljuweel nog niet gevonden
+en: Empty trap
+nl: Lege val
+en: Caught:
+nl: Gevangen:
+en: (evolved)
+nl: (geëvolueerd)
+en: %u / %u XP
+nl: %u / %u XP
+en: %u XP
+nl: %u XP
+en: first
+nl: eerste
+en: second
+nl: tweede
+en: Class
+nl: Klasse
+en: Played on
+nl: Gespeeld op
+en: Marked "I own it"; there is no file of it in the figures folder. Y removes the mark.
+nl: Gemarkeerd als "Heb ik"; er staat geen bestand van in de figurenmap. Y haalt de markering weg.
+en: Not played yet: the figure has no progress saved.
+nl: Nog niet gespeeld: de figuur heeft nog geen voortgang.
+en: Not in your figures folder.
+nl: Niet in je figurenmap.
+en: Not in your figures folder. Do you have it anyway? Y marks it "I own it".
+nl: Niet in je figurenmap. Heb je hem toch? Y markeert hem als "Heb ik".
+en: %d item
+nl: %d voorwerp
+en: %d items
+nl: %d voorwerpen
+en: All of them, %d of %d owned
+nl: Alles, %d van %d in bezit
+en: %d figure, %d played
+nl: %d figuur, %d gespeeld
+en: %d figures, %d played
+nl: %d figuren, %d gespeeld
+en: Versions
+nl: Versies
+en: Only mine
+nl: Alleen de mijne
+en: Every item
+nl: Elk voorwerp
+en: Every Skylander
+nl: Elke Skylander
+en: Copy to another profile
+nl: Naar ander profiel kopiëren
+en: I don't own it
+nl: Heb ik niet
+en: I own it
+nl: Heb ik
+en: Reset / delete
+nl: Resetten / wissen
+en: Mark groups
+nl: Groepen markeren
+en: Leaderboard
+nl: Ranglijst
+en: %u Gold
+nl: %u goud
+en: Level %u, %u XP
+nl: Level %u, %u XP
+en: %d Upgrades
+nl: %d upgrades
+en: %u hero points
+nl: %u heldenpunten
+en: on %d consoles
+nl: op %d consoles
+en: In all
+nl: In totaal
+en: played,
+nl: gespeeld,
+en: , favourite element
+nl: , favoriete element
+en: No figure with progress yet: play one, then it shows here.
+nl: Nog geen figuur met voortgang: speel er een, dan verschijnt hij hier.
+en: Reset or delete:
+nl: Resetten of wissen:
+en: Delete:
+nl: Wissen:
+en: Keep it
+nl: Houden
+en: Reset:
+nl: Resetten:
+en: (the old file is in Backups\\Figures)
+nl: (het oude bestand staat in Backups\\Figures)
+en: Could not reset the figure.
+nl: Kon de figuur niet resetten.
+en: Deleted:
+nl: Gewist:
+en: (in the recycle bin)
+nl: (in de Prullenbak)
+en: Could not delete the figure.
+nl: Kon de figuur niet wissen.
+en: . The games may give it the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
+nl: . De spellen geven hem misschien weer de gedeelde voortgang: shared_progress.txt in de figurenmap is beschadigd of vergrendeld.
+en: every game
+nl: elk spel
+en: I own it: whole groups,
+nl: Heb ik: hele groepen,
+en: For your collection in the launcher. It makes no figure files.
+nl: Voor je collectie in de launcher. Er worden geen figuurbestanden gemaakt.
+en: The list could not be saved.
+nl: De lijst kon niet worden opgeslagen.
+en: marked as yours.
+nl: als de jouwe gemarkeerd.
+en: marks removed.
+nl: markeringen verwijderd.
+en: I own them all (
+nl: Ik heb ze allemaal (
+en: Remove the marks (
+nl: Markeringen verwijderen (
+en: Copy:
+nl: Kopiëren:
+en: To which profile? The figure stays here too, unchanged.
+nl: Naar welk profiel? De figuur blijft ook hier, onveranderd.
+en: Copied to the profile
+nl: Gekopieerd naar het profiel
+en: Could not copy
+nl: Kon niet kopiëren
+en: Copy
+nl: Kopiëren
+en: Kaos
+nl: Kaos
+en: Variants
+nl: Varianten
+en: Chase Variants
+nl: Zeldzame varianten
+en: Items
+nl: Voorwerpen
+en: LightCores
+nl: LightCores
+en: Giants
+nl: Giants
+en: Swappers
+nl: Swappers
+en: Trap Masters
+nl: Trap Masters
+en: Minis
+nl: Mini's
+en: Vehicle Variants
+nl: Voertuigvarianten
+en: SuperChargers
+nl: SuperChargers
+en: Senseis
+nl: Sensei's
+en: Sensei Variants
+nl: Sensei-varianten
+en: Villain Senseis
+nl: Schurk-Sensei's
+en: Villain Variants
+nl: Schurkvarianten
+en: Creation Crystals
+nl: Creatiekristallen
+en: Vehicle Variant
+nl: Voertuigvariant
+en: Sensei Variant
+nl: Sensei-variant
+en: Villain Variant
+nl: Schurkvariant
+en: Creation Crystal
+nl: Creatiekristal
+en: Villain Sensei
+nl: Schurk-Sensei
+en: Best of each element
+nl: Beste van elk element
+en: Titles
+nl: Titels
+en: The Veteran
+nl: De Veteraan
+en: The Master
+nl: De Meester
+en: The Treasure Hunter
+nl: De Schatjager
+en: The Tinkerer
+nl: De Knutselaar
+en: The Hero
+nl: De Held
+en: The Globetrotter
+nl: De Wereldreiziger
+en: The Rookie
+nl: De Nieuweling
+en: Nothing changes.
+nl: Er verandert niets.
+en: Back to a new toy: level 1, no gold, upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
+nl: Weer als een nieuw poppetje: level 1, geen goud, upgrades, hoofddeksel of bijnaam. Het bestand zoals het nu is, wordt bewaard in Backups\\Figures, en het portalmenu in het spel kan het terugzetten (Back-ups).
+en: The file goes to the recycle bin (it can be restored from there).
+nl: Het bestand gaat naar de Prullenbak (daaruit kun je het terughalen).
+en: Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
+nl: Weer als een nieuw poppetje: deze zeldzame variant begint op level 5 met 2100 goud, zonder upgrades, hoofddeksel of bijnaam. Het bestand zoals het nu is, wordt bewaard in Backups\\Figures, en het portalmenu in het spel kan het terugzetten (Back-ups).
+
+[file_browser.cpp]
+en: : packed update (
+nl: : ingepakte update (
+en: (PS3 disc, for its languages)
+nl: (PS3-disc, voor de talen)
+en: Find my discs (Downloads, Desktop, Documents and the drives)
+nl: Mijn discs zoeken (Downloads, Bureaublad, Documenten en de schijven)
+en: Linux: home folder
+nl: Linux: persoonlijke map
+en: Downloads
+nl: Downloads
+en: Desktop
+nl: Bureaublad
+en: Documents
+nl: Documenten
+en: .. (one level up)
+nl: .. (een niveau omhoog)
+en: Convert this Wii U game
+nl: Dit Wii U-spel omzetten
+en: Use this folder for the 3DS games
+nl: Deze map voor de 3DS-spellen gebruiken
+en: Check and import this folder
+nl: Deze map controleren en importeren
+en: Put the Skylanders data folder here
+nl: De Skylanders-gegevensmap hier zetten
+en: Use this folder for the games
+nl: Deze map voor de spellen gebruiken
+en: No game here, only the disc's video part
+nl: Hier staat geen spel, alleen het videodeel van de disc
+en: Use this folder (an unpacked disc)
+nl: Deze map gebruiken (een uitgepakte disc)
+en: (installed Xbox 360 game)
+nl: (geïnstalleerd Xbox 360-spel)
+en: Where is your Wii U copy of the game?
+nl: Waar staat je Wii U-kopie van het spel?
+en: Where are your 3DS dumps?
+nl: Waar staan je 3DS-dumps?
+en: Which folder has the figure files?
+nl: In welke map staan de figuurbestanden?
+en: Where should saves and figures go?
+nl: Waar moeten opslagbestanden en figuren komen?
+en: Where are your games?
+nl: Waar staan je spellen?
+en: Choose the file you exported
+nl: Kies het bestand dat je hebt geëxporteerd
+en: Choose the packed update of SuperChargers
+nl: Kies de ingepakte update van SuperChargers
+en: Choose the packed update of Imaginators
+nl: Kies de ingepakte update van Imaginators
+en: Choose an Xbox 360 disc of SuperChargers that has the language
+nl: Kies een Xbox 360-disc van SuperChargers met die taal
+en: Choose your PS3 disc of Imaginators
+nl: Kies je PS3-disc van Imaginators
+en: Choose your disc (ISO or unpacked folder)
+nl: Kies je disc (ISO of uitgepakte map)
+en: This PC
+nl: Deze pc
+en: Looking for discs ... %d folders, %s and %s searched
+nl: Discs zoeken ... %d mappen, %s en %s doorzocht
+en: ISO file
+nl: ISO-bestand
+en: ISO files
+nl: ISO-bestanden
+en: unpacked disc
+nl: uitgepakte disc
+en: unpacked discs
+nl: uitgepakte discs
+en: Skylanders disc
+nl: Skylanders-disc
+en: Skylanders discs
+nl: Skylanders-discs
+en: no Skylanders disc
+nl: geen Skylanders-disc
+en: folder
+nl: map
+en: folders
+nl: mappen
+en: Done: found %s, searched %s
+nl: Klaar: %s gevonden, %s doorzocht
+en: No Skylanders disc found. B: choose a folder yourself.
+nl: Geen Skylanders-disc gevonden. B: kies zelf een map.
+en: One moment ...
+nl: Een ogenblik ...
+en: No folders here.
+nl: Hier zijn geen mappen.
+en: No update and no folders here.
+nl: Hier zijn geen update en geen mappen.
+en: No ISO files and no folders here.
+nl: Hier zijn geen ISO-bestanden en geen mappen.
+en: Open / use
+nl: Openen / gebruiken
+en: The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.
+nl: De Wii U-versie, niet die van de Xbox 360: de .wua van Cemu of de map met content\\archives.
+en: Dumps of your cartridges (.cci, .3ds) here and two folders down are found.
+nl: Dumps van je cartridges (.cci, .3ds) worden hier en tot twee mappen dieper gevonden.
+en: Subfolders count too. Imaginators checks every file itself; only real ones come in.
+nl: Submappen tellen ook. Imaginators controleert elk bestand zelf; alleen echte komen erin.
+en: A Skylanders folder with everything goes in here: saves, figures, profiles.
+nl: Hierin komt een map Skylanders met alles: opslagbestanden, figuren, profielen.
+en: Games in this folder and its subfolders are found, with their disc; new ones go here.
+nl: Spellen in deze map en de submappen worden gevonden, met hun disc; nieuwe komen hier.
+en: Open / add
+nl: Openen / toevoegen
+en: Find my discs
+nl: Mijn discs zoeken
+en: is only online. Download it first, then open this folder again.
+nl: staat alleen online. Download het eerst en open deze map dan opnieuw.
+en: The .zip from "Export my data" or "Share one game's saves".
+nl: De .zip van "Mijn gegevens exporteren" of "Opslagbestanden delen".
+en: One big file without an ending from your own console, such as tu00000006_00000000.
+nl: Eén groot bestand zonder extensie van je eigen console, zoals tu00000006_00000000.
+en: Its .iso or unpacked folder, another edition is fine too; the disc stays as it is.
+nl: De .iso of de uitgepakte map, een andere uitgave mag ook; de disc blijft zoals hij is.
+en: A decrypted .iso or its unpacked folder; the disc itself stays as it is.
+nl: Een ontsleutelde .iso of de uitgepakte map; de disc zelf blijft zoals hij is.
+en: An ISO, an unpacked disc or a game installed by an Xbox 360 (with its .data folder).
+nl: Een ISO, een uitgepakte disc of een spel dat door een Xbox 360 is geïnstalleerd (met de .data-map).
+
+[first_skylander_ui.cpp]
+en: The run couldn't be saved.
+nl: De run kon niet worden opgeslagen.
+en: joins your run.
+nl: komt bij je run.
+en: Skip
+nl: Overslaan
+
+[game_modes_ui.cpp]
+en: No run started yet.
+nl: Nog geen run begonnen.
+en: Your run:
+nl: Je run:
+en: Fallen:
+nl: Gevallen:
+en: The run couldn't be started again.
+nl: De run kon niet opnieuw worden begonnen.
+en: For the main profile
+nl: Voor het hoofdprofiel
+en: For the profile
+nl: Voor het profiel
+en: , in all six games. Another profile keeps its own mode.
+nl: , in alle zes de spellen. Een ander profiel houdt zijn eigen modus.
+en: A new run can be started here once no game is running.
+nl: Een nieuwe run kun je hier beginnen zodra er geen spel draait.
+en: Share a code
+nl: Code delen
+en: Yes, start again
+nl: Ja, opnieuw beginnen
+
+[game_settings.cpp]
+en: Graphics cache
+nl: Grafische cache
+en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
+nl: Het proberen waard als het beeld fouten toont na een update of nadat je een beeldinstelling hebt veranderd.
+en: The game keeps finished parts of its graphics from earlier starts. This deletes them, and the next start makes them again: it stutters a little at first. Your saves stay.
+nl: Het spel bewaart kant-en-klare delen van zijn graphics van eerdere starts. Dit wist ze, en bij de volgende start worden ze opnieuw gemaakt: in het begin hapert het dan een beetje. Je opslagbestanden blijven.
+en: For a picture that looks wrong. Starts the game once without everything that makes it look better than on the Xbox 360. Go back to the place: does it look right there?
+nl: Voor een beeld dat er verkeerd uitziet. Start het spel één keer zonder alles wat het mooier maakt dan op de Xbox 360. Ga terug naar de plek: ziet het er daar goed uit?
+en: Check game files
+nl: Spelbestanden controleren
+en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
+nl: Controleert of alle bestanden van het spel van je disc er zijn en compleet zijn. Als er iets ontbreekt, zie je wat, en kun je de disc opnieuw toevoegen.
+en: Clear
+nl: Wissen
+en: Check
+nl: Controleren
+
+[hub_settings.cpp]
+en: Default:
+nl: Standaard:
+en: On:
+nl: Aan:
+en: The language of the launcher's menus. Automatic follows your system. Each game's own language is on its card (Y).
+nl: De taal van de menu's van de launcher. Automatisch volgt je systeem. De taal van elk spel zelf staat op zijn kaart (Y).
+en: Music volume
+nl: Muziekvolume
+en: How loud the title music plays in the launcher. Press left / right (faster when held) or drag the bar; you hear the change right away. The games' own volume is in their settings.
+nl: Hoe hard de titelmuziek in de launcher speelt. Druk op links / rechts (sneller als je vasthoudt) of sleep de balk; je hoort de wijziging meteen. Het volume van de spellen zelf staat in hun instellingen.
+en: Font
+nl: Lettertype
+en: Names and buttons in the font of your games, read from their discs. Automatic takes the game you played last, for the start screen and the pages of all games. A game's own pages always have its own font, except with Plain.
+nl: Namen en knoppen in het lettertype van je spellen, gelezen van hun discs. Automatisch neemt het spel dat je het laatst speelde, voor het startscherm en de pagina's van alle spellen. De eigen pagina's van een spel hebben altijd het eigen lettertype, behalve bij Eenvoudig.
+en: Handheld mode
+nl: Handheldmodus
+en: For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've made stay as they are.
+nl: Voor handheld-pc's (ROG Ally, Legion Go, Steam Deck met Windows): de schermen van de launcher worden groter getekend, en een spel dat je hier klaarzet begint met een resolutie van 1x, wat de accu spaart. Automatisch: aan als het scherm klein is of de chip van een handheld is. Spelinstellingen die je zelf hebt gekozen, blijven zoals ze zijn.
+en: Games folder
+nl: Spellenmap
+en: Where your games are and where new ones go. The launcher finds the games in this folder and in its subfolders, with their disc, also ones copied there from another PC (another drive, a network drive, a Linux folder when it runs with Proton). A game installed somewhere else stays where it is.
+nl: Waar je spellen staan en waar nieuwe komen. De launcher vindt de spellen in deze map en de submappen, met hun disc, ook spellen die vanaf een andere pc zijn gekopieerd (een andere schijf, een netwerkschijf, een Linux-map als hij met Proton draait). Een spel dat ergens anders is geïnstalleerd, blijft waar het is.
+en: Data folder
+nl: Gegevensmap
+en: Where the games keep your saves, achievements and figures, and where the launcher keeps its profiles and settings: one folder for all six games. Picking another one moves everything there; the old folder is deleted only when you say so.
+nl: Waar de spellen je opslagbestanden, prestaties en figuren bewaren, en de launcher zijn profielen en instellingen: één map voor alle zes de spellen. Als je een andere kiest, verhuist alles daarheen; de oude map wordt pas gewist als jij dat zegt.
+en: Portable data (USB stick)
+nl: Draagbare gegevens (USB-stick)
+en: For a stick or a drive that goes from PC to PC: your saves, achievements, figures, profiles and settings move into a Skylanders folder next to Core of Light, and new games go into a Games folder there. Any PC, any drive letter. Games already set up somewhere else stay there: copy their folders into Games to take them along. Off moves your data back to Documents\\Skylanders.
+nl: Voor een stick of schijf die van pc naar pc gaat: je opslagbestanden, prestaties, figuren, profielen en instellingen verhuizen naar een map Skylanders naast Core of Light, en nieuwe spellen komen daar in een map Games. Op elke pc, met elke stationsletter. Spellen die al ergens anders staan, blijven daar: kopieer hun mappen naar Games om ze mee te nemen. Uit zet je gegevens terug in Documents\\Skylanders.
+en: Export my data
+nl: Mijn gegevens exporteren
+en: For a new PC: your figures, saves (with their backups), achievements, profiles, the launcher's settings and each game's settings in one file on the desktop. Not in it: the games (set them up from your discs again), the pictures (the games make them again) and HD packs.
+nl: Voor een nieuwe pc: je figuren, opslagbestanden (met hun back-ups), prestaties, profielen, de instellingen van de launcher en die van elk spel in één bestand op het bureaublad. Niet erin: de spellen (zet ze opnieuw klaar met je discs), de afbeeldingen (die maken de spellen opnieuw) en HD-pakketten.
+en: Share one game's saves
+nl: Opslagbestanden delen
+en: One game's saves in a file on the desktop, for a friend or your other PC. You pick the game next, and whether your figures come along. "Import my data" takes the file: there that game's saves are backed up first, then replaced.
+nl: De opslagbestanden van één spel in een bestand op het bureaublad, voor een vriend of je andere pc. Daarna kies je het spel en of je figuren meegaan. "Mijn gegevens importeren" leest het bestand: van de opslagbestanden van dat spel wordt daar eerst een back-up gemaakt, dan worden ze vervangen.
+en: Import my data
+nl: Mijn gegevens importeren
+en: Pick the file from "Export my data". Saves that are already here stay. When your settings or Skylanders differ from the file's, you're asked whether to replace them; Skylanders are backed up first. A file from "Share one game's saves" replaces that game's saves, once you agree; yours are backed up first.
+nl: Kies het bestand van "Mijn gegevens exporteren". Opslagbestanden die hier al zijn, blijven. Als je instellingen of Skylanders anders zijn dan die in het bestand, wordt gevraagd of je ze wilt vervangen; van Skylanders komt er eerst een back-up. Een bestand van "Opslagbestanden delen" vervangt de opslagbestanden van dat spel, als je dat goedvindt; van de jouwe komt er eerst een back-up.
+en: Check for updates
+nl: Zoeken naar updates
+en: Asks GitHub for new versions of Core of Light and of every game (by itself at most every six hours). A newer Core of Light offers to update itself; a game's update shows on its card.
+nl: Vraagt GitHub naar nieuwe versies van Core of Light en van elk spel (vanzelf hoogstens om de zes uur). Een nieuwere Core of Light biedt aan zichzelf bij te werken; de update van een spel staat op zijn kaart.
+en: Packs the latest logs and settings of every game, of their setups and of the launcher, and a few facts about this PC (Windows, processor, memory, graphics card), into one text file on the desktop. Your Windows user name, the computer's name and the names of your folders are taken out. Send it along with what happened.
+nl: Pakt de laatste logs en instellingen van elk spel, van het klaarzetten en van de launcher, en een paar gegevens over deze pc (Windows, processor, geheugen, grafische kaart) in één tekstbestand op het bureaublad. Je Windows-gebruikersnaam, de naam van de computer en de namen van je mappen worden eruit gehaald. Stuur het mee met wat er is gebeurd.
+en: How strongly this player's controller vibrates in every game (the same as F4 > Controller in a game). The controller buzzes briefly at each change, so you feel the new strength; saving writes it into all your games.
+nl: Hoe sterk de controller van deze speler in elk spel trilt (hetzelfde als F4 > Controller in een spel). De controller trilt kort bij elke wijziging, zodat je de nieuwe sterkte voelt; opslaan schrijft die in al je spellen.
+en: The key for this controller button, in all your games (F4 > Keyboard in a game changes it for that game only).
+nl: De toets voor deze controllerknop, in al je spellen (F4 > Toetsenbord in een spel wijzigt hem alleen voor dat spel).
+en: Press A (or click), then the key you want. Esc keeps the old one, Delete puts the default back. Saving writes it into every game.
+nl: Druk op A (of klik) en dan op de toets die je wilt. Esc laat de oude staan, Delete zet de standaard terug. Opslaan schrijft hem in elk spel.
+en: Import Imaginators figures
+nl: Imaginators-figuren importeren
+en: Imaginators' own toys (Senseis, creation crystals, chests) can't be made, only copied from real figures. Pick a folder with such figure files (subfolders count too): Imaginators checks each one itself, and only the ones it accepts are added to your figures (with their file names). A figure you have already stays as it is.
+nl: De eigen poppetjes van Imaginators (Sensei's, creatiekristallen, kisten) kun je niet maken, alleen kopiëren van echte figuren. Kies een map met zulke figuurbestanden (submappen tellen ook): Imaginators controleert ze stuk voor stuk zelf, en alleen wat het accepteert, komt bij je figuren (met de bestandsnaam). Een figuur die je al hebt, blijft zoals hij is.
+en: Imaginators language
+nl: Taal van Imaginators
+en: The European Xbox 360 discs of Imaginators speak two languages each: Spanish and Italian, or French and Dutch. Your PS3 disc of the game has more: pick English, German or French, then the PS3 disc (a decrypted .iso or its unpacked folder), and the launcher puts that language's texts, voices and movies into your Imaginators. About a minute; your saves stay. The disc's own languages come back here too.
+nl: De Europese Xbox 360-discs van Imaginators spreken elk twee talen: Spaans en Italiaans, of Frans en Nederlands. Je PS3-disc van het spel heeft er meer: kies Engels, Duits of Frans, daarna de PS3-disc (een ontsleutelde .iso of de uitgepakte map), en de launcher zet de teksten, stemmen en filmpjes van die taal in je Imaginators. Ongeveer een minuut; je opslagbestanden blijven. Ook de eigen talen van de disc haal je hier terug.
+en: SuperChargers language
+nl: Taal van SuperChargers
+en: Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of the game has others, even one that can't run here itself (another edition): pick the language, then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB for a copy of your disc's own movies; your saves stay. The disc's own languages come back here too.
+nl: Elke Europese disc van SuperChargers spreekt twee van zijn zes talen. Een andere Xbox 360-disc van het spel heeft er andere, zelfs een die hier zelf niet draait (een andere uitgave): kies de taal, daarna die disc (de .iso of de uitgepakte map), en de launcher zet de teksten, stemmen en filmpjes ervan in je SuperChargers, in plaats van een van de twee talen. Een paar minuten, en ongeveer 2,5 GB voor een kopie van de eigen filmpjes van je disc; je opslagbestanden blijven. Ook de eigen talen van de disc haal je hier terug.
+en: Wii U figures
+nl: Wii U-figuren
+en: Imaginators
+nl: Imaginators
+en: Title update
+nl: Titelupdate
+en: The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks.
+nl: De Xbox 360-update van SuperChargers brengt de circuits van het Racing Action Pack.
+en: The Xbox 360 update of Imaginators brings two levels, Cursed Tiki Temple and Lost Imaginite Mines.
+nl: De Xbox 360-update van Imaginators brengt twee levels, Cursed Tiki Temple en Lost Imaginite Mines.
+en: It only works with the USA disc. Pick the packed update from your own console, one big file without an ending such as tu00000006_00000000, and it is checked and unpacked. With the update the game keeps saves of its own; your saves are copied over at the first start. Pressing here again takes the update out.
+nl: Dit werkt alleen met de Amerikaanse disc. Kies de ingepakte update van je eigen console, één groot bestand zonder extensie zoals tu00000006_00000000, en hij wordt gecontroleerd en uitgepakt. Met de update heeft het spel eigen opslagbestanden; de jouwe worden bij de eerste start gekopieerd. Als je hier nog eens drukt, gaat de update er weer uit.
+en: Core of Light
+nl: Core of Light
+en: Data and backups
+nl: Gegevens en back-ups
+en: Updates and help
+nl: Updates en hulp
+en: On: the figure library opens on your figures. Off: on every Skylander, yours highlighted. X switches in the library too.
+nl: Aan: de figurencollectie opent met je eigen figuren. Uit: met elke Skylander, die van jou uitgelicht. X wisselt dit ook in de collectie.
+en: Mark figures I own
+nl: Figuren markeren die ik heb
+en: On: Y marks a Skylander you have no file of (a figure on the shelf) as yours. Off: only figure files count, and marks are left out.
+nl: Aan: Y markeert een Skylander waarvan je geen bestand hebt (een figuur op de plank) als de jouwe. Uit: alleen figuurbestanden tellen, en markeringen doen niet mee.
+en: Show collection progress
+nl: Voortgang van collectie tonen
+en: For collectors: each tab of the figure library says how many of its figures you have, e.g. 84/120, and the library shows every figure, the ones you don't have yet greyed.
+nl: Voor verzamelaars: elk tabblad van de collectie zegt hoeveel van de figuren je hebt, bijvoorbeeld 84/120, en de collectie toont elke figuur, die je nog niet hebt in grijs.
+en: Edit figures
+nl: Figuren bewerken
+en: On: on the page Collection here you can change a Skylander's level, gold, path, upgrades, hat and nickname. Press A on the figure for its upgrades, and there press X. Only figure files, not real toys. A backup is made first. Anything but a new hat or nickname counts as a cheat in the games. Not during a Soul Gem or Nuzlocke run.
+nl: Aan: op de pagina Collectie kun je hier level, goud, pad, upgrades, hoofddeksel en bijnaam van een Skylander veranderen. Druk op A op de figuur voor de upgrades, en daar op X. Alleen figuurbestanden, geen echte poppetjes. Er komt eerst een back-up. Alles behalve een nieuw hoofddeksel of een nieuwe bijnaam telt in de spellen als cheat. Niet tijdens een zieljuwelenrun of Nuzlocke-run.
+en: Title music
+nl: Titelmuziek
+en: A game's title music while its card is chosen, straight from the game's disc.
+nl: De titelmuziek van een spel zolang zijn kaart is gekozen, rechtstreeks van de disc van het spel.
+en: Animations
+nl: Animaties
+en: Screens slide and fade in; sparks of light run round the chosen game's card and the profile picture.
+nl: Schermen schuiven en vloeien in beeld; lichtvonken lopen rond de kaart van het gekozen spel en de profielafbeelding.
+en: Automatic (last played game)
+nl: Automatisch (laatst gespeelde spel)
+en: Plain
+nl: Eenvoudig
+en: Fullscreen (also at start)
+nl: Volledig scherm (ook bij de start)
+en: The launcher fills the screen and starts that way, for the TV or a handheld. F11 or Alt+Enter switch it too; --fullscreen on its command line (Steam's launch options) starts it in fullscreen whatever this says.
+nl: De launcher vult het scherm en start ook zo, voor de tv of een handheld. F11 of Alt+Enter wisselt dit ook; met --fullscreen op de opdrachtregel (de startopties van Steam) start hij altijd in volledig scherm, wat hier ook staat.
+en: Back up saves
+nl: Automatische back-ups
+en: When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.
+nl: Als een spel start en stopt, en tijdens het spelen elke 60 minuten, komt er een kopie van elk opslagbestand dat is veranderd (elk ongeveer 100 KB; de nieuwste 10 blijven). RT op een kaart toont ze en zet er een terug.
+en: Save to desktop
+nl: Op bureaublad opslaan
+en: Choose game
+nl: Spel kiezen
+en: Choose file
+nl: Bestand kiezen
+en: Update games automatically
+nl: Spellen automatisch bijwerken
+en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).
+nl: Aan: een nieuwe versie van een spel wordt geïnstalleerd zodra die is gevonden, het ene spel na het andere (een spel dat draait pas nadat je het afsluit).
+en: Off: the update waits on the game's card until you pick it.
+nl: Uit: de update wacht op de kaart van het spel tot je hem kiest.
+en: Check now
+nl: Nu zoeken
+en: Create report
+nl: Melding maken
+en: Language and figures
+nl: Taal en figuren
+en: Choose folder
+nl: Map kiezen
+en: Add
+nl: Toevoegen
+
+[language_import.cpp]
+en: movies
+nl: filmpjes
+en: restoring
+nl: herstellen
+en: Imaginators has no disc yet: set its Xbox 360 disc up first.
+nl: Imaginators heeft nog geen disc: zet eerst de Xbox 360-disc klaar.
+en: That isn't a PS3 disc of Imaginators.
+nl: Dat is geen PS3-disc van Imaginators.
+en: This PS3 disc image is still encrypted: use a decrypted one (.dec.iso) or the unpacked folder.
+nl: Deze PS3-discimage is nog versleuteld: gebruik een ontsleutelde (.dec.iso) of de uitgepakte map.
+en: Imaginators has that language already.
+nl: Imaginators heeft die taal al.
+en: This install's languages are unknown.
+nl: De talen van deze installatie zijn onbekend.
+en: undoing the previous language
+nl: vorige taal ongedaan maken
+en: Couldn't undo the previous language (is Imaginators running?).
+nl: Kon de vorige taal niet ongedaan maken (draait Imaginators nog?).
+en: looking for the texts
+nl: teksten zoeken
+en: texts
+nl: teksten
+en: voices
+nl: stemmen
+en: Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language, choose anything but Italian.
+nl: Imaginators spreekt nu %s (%d teksten, %d stemmen, %d filmpjes). Kies in het spel bij F4 > Spel > Taal iets anders dan Italiaans.
+en: Imaginators speaks %s now (%d texts, %d voices; the movies stay). In the game's F4 > Game > Language, choose %s.
+nl: Imaginators spreekt nu %s (%d teksten, %d stemmen; de filmpjes blijven). Kies in het spel bij F4 > Spel > Taal: %s.
+en: No texts found: does the disc match this Imaginators?
+nl: Geen teksten gevonden: past de disc bij deze Imaginators?
+en: Bowser and Donkey Kong get it once the Wii U figures are converted again.
+nl: Bowser en Donkey Kong krijgen die zodra je de Wii U-figuren opnieuw omzet.
+en: SuperChargers has no disc yet: set its Xbox 360 disc up first.
+nl: SuperChargers heeft nog geen disc: zet eerst de Xbox 360-disc klaar.
+en: SuperChargers has that language already.
+nl: SuperChargers heeft die taal al.
+en: That isn't an Xbox 360 disc of SuperChargers.
+nl: Dat is geen Xbox 360-disc van SuperChargers.
+en: That disc doesn't have the language.
+nl: Die disc heeft de taal niet.
+en: Couldn't undo the previous language (is SuperChargers running?).
+nl: Kon de vorige taal niet ongedaan maken (draait SuperChargers nog?).
+en: No texts found: does the disc match this SuperChargers?
+nl: Geen teksten gevonden: past de disc bij deze SuperChargers?
+en: SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language: %s.
+nl: SuperChargers spreekt nu %s (%d teksten, %d stemmen, %d filmpjes). In het spel bij F4 > Spel > Taal: %s.
+en: German
+nl: Duits
+en: French
+nl: Frans
+en: Spanish
+nl: Spaans
+en: Italian
+nl: Italiaans
+en: Dutch
+nl: Nederlands
+
+[launcher_ui.cpp]
+en: was updated (
+nl: is bijgewerkt (
+en: is installed. A: add the disc
+nl: is geïnstalleerd. A: disc toevoegen
+en: %s: installation stopped (code %lld)%s%s
+nl: %s: installatie gestopt (code %lld)%s%s
+en: Missing from the game's folder:
+nl: Ontbreekt in de map van het spel:
+en: Windows Security may have removed it: Protection history > Restore.
+nl: Misschien heeft Windows-beveiliging het verwijderd: Beveiligingsgeschiedenis > Herstellen.
+en: Windows blocked the game before it started, usually Smart App Control.
+nl: Windows blokkeerde het spel voordat het startte, meestal door Smart App Control.
+en: Windows Security > App & browser control > Smart App Control
+nl: Windows-beveiliging > App- en browserbeheer > Smart App Control
+en: The graphics driver was updated or restarted while the game ran.
+nl: Het grafische stuurprogramma werd bijgewerkt of herstart terwijl het spel draaide.
+en: Just start the game again. If it happens often, report it.
+nl: Start het spel gewoon opnieuw. Meld het als het vaak gebeurt.
+en: Often /dev/shm is full: restarting the computer empties it.
+nl: Vaak is /dev/shm vol: de computer herstarten maakt het leeg.
+en: Report a problem saves the logs as a text file, without your user name.
+nl: Probleem melden slaat de logs op als tekstbestand, zonder je gebruikersnaam.
+en: The game
+nl: Het spel
+en: ended unexpectedly
+nl: is onverwacht gestopt
+en: Error code 0x%08lX%s
+nl: Foutcode 0x%08lX%s
+en: Report a problem puts the logs on the desktop as a text file, without your user name.
+nl: Probleem melden zet de logs als tekstbestand op het bureaublad, zonder je gebruikersnaam.
+en: On the desktop:
+nl: Op het bureaublad:
+en: The game doesn't support this disc version (
+nl: Het spel ondersteunt deze discversie niet (
+en: : set up another disc)
+nl: : zet een andere disc klaar)
+en: Could not start:
+nl: Kon niet starten:
+en: Achievements %d / %zu
+nl: Prestaties %d / %zu
+en: Getting its pictures ...
+nl: Afbeeldingen ophalen ...
+en: Downloading ... %d %%
+nl: Downloaden ... %d %%
+en: Installing ...
+nl: Installeren ...
+en: Updating ...
+nl: Bijwerken ...
+en: Update waiting ...
+nl: Update wacht ...
+en: Another disc version
+nl: Andere discversie
+en: Needs its disc
+nl: Disc nodig
+en: Checking the disc ...
+nl: Disc controleren ...
+en: Add the disc
+nl: Disc toevoegen
+en: New in Core of Light
+nl: Nieuw in Core of Light
+en: Launcher settings
+nl: Launcherinstellingen
+en: isn't set up
+nl: is niet klaargezet
+en: The disc's own
+nl: Die van de disc
+en: The disc's own (
+nl: Die van de disc (
+en: (as
+nl: (als
+en: needs its Xbox 360 disc first.
+nl: heeft eerst zijn Xbox 360-disc nodig.
+en: Wait until the import or update is done.
+nl: Wacht tot het importeren of bijwerken klaar is.
+en: Wait until the update is unpacked.
+nl: Wacht tot de update is uitgepakt.
+en: That's an Xbox 360 update for another game. Only SuperChargers and Imaginators take one here.
+nl: Dat is een Xbox 360-update voor een ander spel. Hier kun je er alleen een toevoegen aan SuperChargers en Imaginators.
+en: Take the title update out of
+nl: De titelupdate weghalen uit
+en: Take the Wii U figures out of
+nl: De Wii U-figuren weghalen uit
+en: Nothing is deleted; your saves from before count again.
+nl: Er wordt niets gewist; je opslagbestanden van daarvoor tellen weer.
+en: The game's original files come back; your saves stay.
+nl: De originele bestanden van het spel komen terug; je opslagbestanden blijven.
+en: Take out
+nl: Eruit halen
+en: Keep
+nl: Houden
+en: The update couldn't be taken out. Is the game still running?
+nl: De update kon er niet uit worden gehaald. Draait het spel nog?
+en: The update is out. Its files are still beside the game, in the folder
+nl: De update is eruit. De bestanden ervan staan nog naast het spel, in de map
+en: Take the Wii U figures out first (the row below), then the language can change.
+nl: Haal eerst de Wii U-figuren eruit (de rij hieronder), dan kan de taal veranderen.
+en: SuperChargers needs its Xbox 360 disc first, then the disc with the language.
+nl: SuperChargers heeft eerst zijn Xbox 360-disc nodig, daarna de disc met de taal.
+en: Imaginators needs its Xbox 360 disc first, then the PS3 disc for the language.
+nl: Imaginators heeft eerst zijn Xbox 360-disc nodig, daarna de PS3-disc voor de taal.
+en: SuperChargers: language
+nl: SuperChargers: taal
+en: Imaginators: language
+nl: Imaginators: taal
+en: Which language should SuperChargers speak? Then you pick an Xbox 360 disc of the game that has it (.iso or unpacked folder; another edition is fine).
+nl: Welke taal moet SuperChargers spreken? Daarna kies je een Xbox 360-disc van het spel die de taal heeft (.iso of uitgepakte map; een andere uitgave mag ook).
+en: Which language should Imaginators speak? Then you pick your PS3 disc of the game (.iso or unpacked folder).
+nl: Welke taal moet Imaginators spreken? Daarna kies je je PS3-disc van het spel (.iso of uitgepakte map).
+en: Your PS3 disc of Imaginators has texts, voices and movies in more languages. Which one should Imaginators speak?
+nl: Je PS3-disc van Imaginators heeft teksten, stemmen en filmpjes in meer talen. Welke moet Imaginators spreken?
+en: (the disc's own)
+nl: (die van de disc)
+en: now
+nl: nu
+en: A few minutes; your saves stay. You can go back here any time.
+nl: Een paar minuten; je opslagbestanden blijven. Je kunt hier altijd weer terug.
+en: About a minute. Your saves stay; you can go back any time: Y on Imaginators' card > Language and figures.
+nl: Ongeveer een minuut. Je opslagbestanden blijven; je kunt altijd terug: Y op de kaart van Imaginators > Taal en figuren.
+en: Xbox 360 portal on USB (not tested yet).
+nl: Xbox 360-portal op USB (nog niet getest).
+en: Real portal on USB (PS3 / Wii / Wii U).
+nl: Echte portal op USB (PS3 / Wii / Wii U).
+en: uses it.
+nl: gebruikt hem.
+en: plays with the virtual portal. To use the real one: the game's settings (Y / Tab) > Portal > "Automatic" or "Real portal only".
+nl: speelt met de virtuele portal. Voor de echte: instellingen van het spel (Y / Tab) > Portal > "Automatisch" of "Alleen echte portal".
+en: Imaginators figures:
+nl: Imaginators-figuren:
+en: is starting ...
+nl: wordt gestart ...
+en: Quit Core of Light?
+nl: Core of Light afsluiten?
+en: Quit
+nl: Afsluiten
+en: Replace the settings?
+nl: De instellingen vervangen?
+en: These games already have settings on this PC:
+nl: Deze spellen hebben al instellingen op deze pc:
+en: . Replace them with the ones from the file? The current ones are kept as a copy next to them. Everything else is imported either way, and nothing is overwritten without asking.
+nl: . Vervangen door die uit het bestand? De huidige blijven er als kopie naast staan. Al het andere wordt hoe dan ook geïmporteerd, en niets wordt overschreven zonder te vragen.
+en: Replace
+nl: Vervangen
+en: Keep mine
+nl: De mijne houden
+en: Replace your Skylanders?
+nl: Je Skylanders vervangen?
+en: Different in the file:
+nl: Anders in het bestand:
+en: Replace them with the ones from the file, with their level, gold and upgrades? Yours are backed up first, and the portal menu in the game can put them back.
+nl: Vervangen door die uit het bestand, met hun level, goud en upgrades? Van de jouwe komt er eerst een back-up, en het portalmenu in het spel kan ze terugzetten.
+en: Close the game first.
+nl: Sluit het spel eerst af.
+en: Which game? Its saves go into a file on the desktop, without the game's settings.
+nl: Welk spel? De opslagbestanden komen in een bestand op het bureaublad, zonder de instellingen van het spel.
+en: not set up
+nl: niet klaargezet
+en: no saves
+nl: geen opslagbestanden
+en: running
+nl: draait
+en: save
+nl: opslagbestand
+en: saves
+nl: opslagbestanden
+en: My figures too
+nl: Mijn figuren ook
+en: Whoever imports the file gets these saves instead of theirs; theirs are backed up first.
+nl: Wie het bestand importeert, krijgt deze opslagbestanden in plaats van zijn eigen; daarvan komt er eerst een back-up.
+en: Exporting ...
+nl: Exporteren ...
+en: : replace the saves?
+nl: : opslagbestanden vervangen?
+en: Saves in the file: %zu, yours here: %zu. Yours are backed up first (RT on the card puts one back), then replaced by the file's. You're asked before any of your figures is replaced.
+nl: Opslagbestanden in het bestand: %zu, die van jou hier: %zu. Van de jouwe komt er eerst een back-up (RT op de kaart zet er een terug), dan worden ze vervangen door die uit het bestand. Voordat er een figuur van je wordt vervangen, wordt het je gevraagd.
+en: Game files are missing
+nl: Er ontbreken spelbestanden
+en: . Add the disc again? Saves and settings stay.
+nl: . De disc opnieuw toevoegen? Opslagbestanden en instellingen blijven.
+en: Update for
+nl: Update voor
+en: unknown (copied)
+nl: onbekend (gekopieerd)
+en: Installed:
+nl: Geïnstalleerd:
+en: ·   New:
+nl: ·   Nieuw:
+en: Saves, figures, the disc and the settings stay.
+nl: Opslagbestanden, figuren, de disc en de instellingen blijven.
+en: Play first
+nl: Eerst spelen
+en: Could not start the installer
+nl: Kon het installatieprogramma niet starten
+en: Started offline (--offline): no updates
+nl: Offline gestart (--offline): geen updates
+en: No connection to GitHub: updates can't be checked right now
+nl: Geen verbinding met GitHub: nu kan er niet naar updates worden gezocht
+en: New Core of Light version:
+nl: Nieuwe versie van Core of Light:
+en: No new update: everything is up to date (Core of Light
+nl: Geen nieuwe update: alles is bijgewerkt (Core of Light
+en: Looking for updates ...
+nl: Zoeken naar updates ...
+en: Updating %zu of %zu: %s
+nl: %zu van %zu bijwerken: %s
+en: Imaginators is checking the figures ...
+nl: Imaginators controleert de figuren ...
+en: Wii U figures:
+nl: Wii U-figuren:
+en: Imaginators language:
+nl: Taal van Imaginators:
+en: copied
+nl: gekopieerd
+en: Updates found
+nl: Updates gevonden
+en: Saves, figures, the discs and the settings stay.
+nl: Opslagbestanden, figuren, de discs en de instellingen blijven.
+en: Download
+nl: Downloaden
+en: Updating games:
+nl: Spellen bijwerken:
+en: All games are up to date
+nl: Alle spellen zijn bijgewerkt
+en: Not updated:
+nl: Niet bijgewerkt:
+en: This game isn't set up yet.
+nl: Dit spel is nog niet klaargezet.
+en: . To play together you both need the same one.
+nl: . Om samen te spelen hebben jullie allebei dezelfde nodig.
+en: Playing together online only works on Windows so far.
+nl: Samen online spelen werkt tot nu toe alleen op Windows.
+en: This game isn't set up yet (
+nl: Dit spel is nog niet klaargezet (
+en: : add the disc).
+nl: : voeg de disc toe).
+en: Update all (
+nl: Alles bijwerken (
+en: No game found in this folder
+nl: Geen spel gevonden in deze map
+en: 1 game found in this folder
+nl: 1 spel gevonden in deze map
+en: %zu games found in this folder
+nl: %zu spellen gevonden in deze map
+en: That is the data folder already
+nl: Dat is de gegevensmap al
+en: The new folder can't be inside the old one
+nl: De nieuwe map kan niet in de oude staan
+en: Not possible:
+nl: Niet mogelijk:
+en: The old folder is now called
+nl: De oude map heet nu
+en: The move failed:
+nl: Het verplaatsen is mislukt:
+en: Copied, but the games couldn't be switched to the new folder
+nl: Gekopieerd, maar de spellen konden niet op de nieuwe map worden ingesteld
+en: Game data now in
+nl: Spelgegevens staan nu in
+en: Moving the game data ...
+nl: Spelgegevens verplaatsen ...
+en: Saves, figures, profiles and settings. The old folder stays until you delete it.
+nl: Opslagbestanden, figuren, profielen en instellingen. De oude map blijft tot jij hem wist.
+en: %zu files copied
+nl: %zu bestanden gekopieerd
+en: Game data moved
+nl: Spelgegevens verplaatst
+en: Every game's saves and figures are now in
+nl: Opslagbestanden en figuren van elk spel staan nu in
+en: The old folders are still there; everything in them is in the new place too:
+nl: De oude mappen zijn er nog; alles wat erin staat, staat ook op de nieuwe plek:
+en: Documents\\
+nl: Documents\\
+en: Delete old ones
+nl: Oude wissen
+en: Keep them
+nl: Bewaren
+en: %d of %d old folders are in the recycle bin. The others hold something newer or are in use.
+nl: %d van %d oude mappen staan in de Prullenbak. In de andere zit iets nieuwers of ze zijn in gebruik.
+en: The old folder is in the recycle bin now
+nl: De oude map staat nu in de Prullenbak
+en: %d old folders are in the recycle bin now
+nl: %d oude mappen staan nu in de Prullenbak
+en: Windows didn't start the installer. Look in Windows Security > Protection history whether it was blocked there.
+nl: Windows heeft het installatieprogramma niet gestart. Kijk in Windows-beveiliging > Beveiligingsgeschiedenis of het daar is geblokkeerd.
+en: The installer couldn't be started.
+nl: Het installatieprogramma kon niet worden gestart.
+en: The download failed. Check your internet connection, then try again.
+nl: Het downloaden is mislukt. Controleer je internetverbinding en probeer het opnieuw.
+en: Installed: %s   ·   New: %s
+nl: Geïnstalleerd: %s   ·   Nieuw: %s
+en: Installed: %s   ·   Download: %.1f MB
+nl: Geïnstalleerd: %s   ·   Download: %.1f MB
+en: This AppImage doesn't update itself: download the new file from the release page.
+nl: Deze AppImage werkt zichzelf niet bij: download het nieuwe bestand van de releasepagina.
+en: The launcher downloads it, swaps its files and starts again. Games and saves stay.
+nl: De launcher downloadt hem, verwisselt zijn bestanden en start opnieuw. Spellen en opslagbestanden blijven.
+en: The launcher downloads it, installs it and starts again. Games and saves stay.
+nl: De launcher downloadt hem, installeert hem en start opnieuw. Spellen en opslagbestanden blijven.
+en: Couldn't start the new launcher; please start it yourself.
+nl: Kon de nieuwe launcher niet starten; start hem zelf.
+en: Could not start the update
+nl: Kon de update niet starten
+en: The update's download failed
+nl: Het downloaden van de update is mislukt
+en: Release page
+nl: Releasepagina
+en: Update now
+nl: Nu bijwerken
+en: That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it in Cemu (Title Manager), or pick the extracted game.
+nl: Dat is een Wii U-discimage (.wux/.wud), die kan niet worden geïmporteerd. Maak er in Cemu een .wua van (Title Manager), of kies het uitgepakte spel.
+en: That isn't an extracted Wii U game (no archives folder) or a .wua.
+nl: Dat is geen uitgepakt Wii U-spel (geen map archives) en geen .wua.
+en: The name could not be saved
+nl: De naam kon niet worden opgeslagen
+en: Everything's there (
+nl: Alles is er (
+en: files)
+nl: bestanden)
+en: The game is already running: close it first
+nl: Het spel draait al: sluit het eerst af
+en: Graphics cache cleared: the next start builds it again
+nl: Grafische cache gewist: de volgende start bouwt hem opnieuw op
+en: The graphics cache is empty already
+nl: De grafische cache is al leeg
+en: No disc set up yet
+nl: Nog geen disc klaargezet
+en: Choose an ISO or a folder
+nl: Kies een ISO of een map
+en: Documents\\Skylanders\\Figures
+nl: Documents\\Skylanders\\Figures
+en: %d figures in %s
+nl: %d figuren in %s
+en: %d figures in the profile %s
+nl: %d figuren in het profiel %s
+en: : reading its pictures from the disc. Runs in the background and ends by itself.
+nl: : afbeeldingen worden van de disc gelezen. Dat loopt op de achtergrond en stopt vanzelf.
+en: Host this game
+nl: Dit spel hosten
+en: Pick the game you host
+nl: Kies welk spel je host
+en: Profiles
+nl: Profielen
+en: Stop
+nl: Stoppen
+en: B again: stop setting up the disc (it won't be set up then).
+nl: Nog eens B: het klaarzetten van de disc stoppen (die is dan niet klaargezet).
+en: PLATINUM TROPHY!
+nl: PLATINA TROFEE!
+en: : every achievement unlocked
+nl: : alle prestaties vrijgespeeld
+en: Collection
+nl: Collectie
+en: Play together
+nl: Samen spelen
+en: This game is being updated
+nl: Dit spel wordt bijgewerkt
+en: A language is being imported
+nl: Er wordt een taal geïmporteerd
+en: The Wii U figures are being added
+nl: De Wii U-figuren worden toegevoegd
+en: The update is being unpacked
+nl: De update wordt uitgepakt
+en: The disc is still being checked
+nl: De disc wordt nog gecontroleerd
+en: A game is being installed
+nl: Er wordt een spel geïnstalleerd
+en: A game is being downloaded
+nl: Er wordt een spel gedownload
+en: Looking for its download. Press again in a moment.
+nl: De download wordt gezocht. Druk zo nog eens.
+en: No connection to GitHub. Check your internet connection and try again.
+nl: Geen verbinding met GitHub. Controleer je internetverbinding en probeer het opnieuw.
+en: This game isn't installed yet. Its installer is on its GitHub page.
+nl: Dit spel is nog niet geïnstalleerd. Het installatieprogramma staat op de GitHub-pagina.
+en: SuperChargers is already running: close it, then connect again
+nl: SuperChargers draait al: sluit het af en verbind dan opnieuw
+en: The game is already running
+nl: Het spel draait al
+en: Changed (by a tool)
+nl: Gewijzigd (door een tool)
+en: Added (press to take them out)
+nl: Toegevoegd (druk om ze eruit te halen)
+en: Add from my Wii U game
+nl: Toevoegen uit mijn Wii U-spel
+en: Added (press to take it out)
+nl: Toegevoegd (druk om hem eruit te halen)
+en: %zu file is missing
+nl: %zu bestand ontbreekt
+en: %zu files are missing
+nl: %zu bestanden ontbreken
+en: %zu file isn't complete
+nl: %zu bestand is niet compleet
+en: %zu files aren't complete
+nl: %zu bestanden zijn niet compleet
+
+[plain_errors.cpp]
+en: Something is being moved already. Wait until that is done.
+nl: Er wordt al iets verplaatst. Wacht tot dat klaar is.
+en: The new folder can't be inside the old one. Choose another one.
+nl: De nieuwe map kan niet in de oude staan. Kies een andere.
+en: Your data is still in the old place.
+nl: Je gegevens staan nog op de oude plek.
+en: couldn't be copied. Close all games, check that the drive isn't full, and try again.
+nl: kon niet worden gekopieerd. Sluit alle spellen af, controleer of de schijf niet vol is en probeer het opnieuw.
+en: didn't arrive whole. Is the drive full? Free some space and try again.
+nl: is niet compleet aangekomen. Is de schijf vol? Maak ruimte vrij en probeer het opnieuw.
+en: The new folder can't be written to. Choose another one.
+nl: In de nieuwe map kan niet worden geschreven. Kies een andere.
+en: The program flock is missing. Install the package util-linux and try again.
+nl: Het programma flock ontbreekt. Installeer het pakket util-linux en probeer het opnieuw.
+en: This game is being installed already. Wait until that is done.
+nl: Dit spel wordt al geïnstalleerd. Wacht tot dat klaar is.
+en: The game is still running. Close it and try again.
+nl: Het spel draait nog. Sluit het af en probeer het opnieuw.
+en: There is a file with the same name where the game's folder has to go. Rename it.
+nl: Waar de map van het spel moet komen, staat een bestand met dezelfde naam. Geef het een andere naam.
+en: The game's folder can't be reached. Is the drive connected?
+nl: De map van het spel is niet bereikbaar. Is de schijf aangesloten?
+en: An interrupted update couldn't be undone. Close the game and try again.
+nl: Een onderbroken update kon niet ongedaan worden gemaakt. Sluit het spel af en probeer het opnieuw.
+en: The package couldn't be unpacked. Is the drive full? Free some space and try again.
+nl: Het pakket kon niet worden uitgepakt. Is de schijf vol? Maak ruimte vrij en probeer het opnieuw.
+en: The game's files couldn't be written. Is the drive full or write-protected?
+nl: De bestanden van het spel konden niet worden geschreven. Is de schijf vol of tegen schrijven beveiligd?
+en: Something is wrong with the game's package. Please report the problem.
+nl: Er klopt iets niet met het pakket van het spel. Meld het probleem alsjeblieft.
+en: Your Wii U game is missing files. Use the complete game; the .wua as it is works best.
+nl: In je Wii U-spel ontbreken bestanden. Gebruik het volledige spel; de .wua zoals hij is werkt het best.
+en: The game's program is missing from its folder. Install the game again.
+nl: Het programma van het spel ontbreekt in de map. Installeer het spel opnieuw.
+en: The game's folder is missing files. Set up its Xbox 360 disc again.
+nl: In de map van het spel ontbreken bestanden. Zet de Xbox 360-disc opnieuw klaar.
+en: The converter doesn't know the languages of your Xbox 360 disc. Please report the problem.
+nl: De converter kent de talen van je Xbox 360-disc niet. Meld het probleem alsjeblieft.
+en: There isn't enough memory. Close other programs and try again.
+nl: Er is niet genoeg geheugen. Sluit andere programma's af en probeer het opnieuw.
+en: A file of the game is in use or locked. Close the game and try again.
+nl: Een bestand van het spel is in gebruik of vergrendeld. Sluit het spel af en probeer het opnieuw.
+
+[portable.cpp]
+en: The downloaded update is damaged.
+nl: De gedownloade update is beschadigd.
+en: The update isn't a portable Core of Light.
+nl: De update is geen draagbare Core of Light.
+en: Can't write to the launcher's folder.
+nl: Kan niet in de map van de launcher schrijven.
+en: The update is too large.
+nl: De update is te groot.
+en: The update would write outside the launcher's folder.
+nl: De update zou buiten de map van de launcher schrijven.
+en: Your antivirus program took the new version away, most likely a false alarm. You still have the one before.
+nl: Je virusscanner heeft de nieuwe versie weggehaald, waarschijnlijk een vals alarm. Je hebt de vorige nog.
+
+[problem_report.cpp]
+en: Could not write the problem report
+nl: Kon de probleemmelding niet schrijven
+
+[profiles.cpp]
+en: Main profile
+nl: Hoofdprofiel
+
+[profiles_ui.cpp]
+en: No pictures yet: each game saves its figures' pictures once it has run for a few minutes.
+nl: Nog geen afbeeldingen: elk spel slaat de afbeeldingen van zijn figuren op zodra het een paar minuten heeft gedraaid.
+en: Choose a picture
+nl: Kies een afbeelding
+en: Take it
+nl: Deze nemen
+en: No picture
+nl: Geen afbeelding
+en: New profile
+nl: Nieuw profiel
+en: Its own saves and figures; your current ones stay as they are.
+nl: Eigen opslagbestanden en figuren; je huidige blijven zoals ze zijn.
+en: Your data as the games keep it
+nl: Je gegevens zoals de spellen ze bewaren
+en: %d figures, %u G
+nl: %d figuren, %u G
+en: No saves yet
+nl: Nog niets opgeslagen
+en: Saves:
+nl: Opslagbestanden:
+en: Active
+nl: Actief
+en: Name
+nl: Naam
+en: Create
+nl: Maken
+en: Profile %zu
+nl: Profiel %zu
+en: Could not make the profile (Documents\\Skylanders\\Profiles).
+nl: Kon het profiel niet maken (Documents\\Skylanders\\Profiles).
+en: Play with this profile
+nl: Met dit profiel spelen
+en: Create it
+nl: Maken
+en: Figures for
+nl: Figuren voor
+en: From the profile
+nl: Uit het profiel
+en: Start over (as if just bought)
+nl: Opnieuw beginnen (als net gekocht)
+en: Copies as they are
+nl: Kopieën zoals ze zijn
+en: No figures
+nl: Geen figuren
+en: Cancel (no new profile)
+nl: Annuleren (geen nieuw profiel)
+en: %d figures copied as new
+nl: %d figuren als nieuw gekopieerd
+en: %d figures copied
+nl: %d figuren gekopieerd
+en: The profile's name
+nl: De naam van het profiel
+en: Delete the profile:
+nl: Profiel wissen:
+en: Its saves, achievements and figures go to the recycle bin (they can be restored from there).
+nl: De opslagbestanden, prestaties en figuren ervan gaan naar de Prullenbak (daaruit kun je ze terughalen).
+en: Profile deleted (in the recycle bin)
+nl: Profiel gewist (in de Prullenbak)
+en: Could not delete the profile (is a game running with it?)
+nl: Kon het profiel niet wissen (draait er een spel mee?)
+
+[saves_ui.cpp]
+en: today,
+nl: vandaag,
+en: yesterday,
+nl: gisteren,
+en: The game's settings
+nl: De instellingen van het spel
+en: From the game: the save before its last save
+nl: Van het spel: het bestand van voor de laatste keer opslaan
+en: Your save before an older version was brought back
+nl: Je opslagbestand voordat een oudere versie werd teruggezet
+en: Backed up by the launcher
+nl: Back-up door de launcher
+en: Backed up by you
+nl: Back-up door jou
+en: 1 older version
+nl: 1 oudere versie
+en: older versions
+nl: oudere versies
+en: Saves, profile
+nl: Opslagbestanden, profiel
+en: Back up your saves here, or bring back an older version when you need it.
+nl: Maak hier back-ups van je opslagbestanden, of zet een oudere versie terug als je die nodig hebt.
+en: The saves with the title update
+nl: De opslagbestanden met de titelupdate
+en: Your saves
+nl: Je opslagbestanden
+en: No save yet: the game makes one when it first saves.
+nl: Nog geen opslagbestand: het spel maakt er een als het voor het eerst opslaat.
+en: Gone, but its older versions are still here
+nl: Weg, maar de oudere versies zijn er nog
+en: Last saved:
+nl: Laatst opgeslagen:
+en: Older versions of
+nl: Oudere versies van
+en: Back up now
+nl: Nu back-up maken
+en: Keeps a copy of the save as it is now.
+nl: Bewaart een kopie van het opslagbestand zoals het nu is.
+en: No older versions yet. The game keeps one at its next save, or back it up now with
+nl: Nog geen oudere versies. Het spel bewaart er een als het weer opslaat, of maak nu zelf een back-up met
+en: As of
+nl: Versie van
+en: This save is gone: bring an older version back first
+nl: Dit opslagbestand is weg: zet eerst een oudere versie terug
+en: backed up
+nl: heeft nu een back-up
+en: Could not back it up:
+nl: Kon geen back-up maken:
+en: Older versions
+nl: Oudere versies
+en: Open the folder
+nl: Map openen
+en: Bring this one back
+nl: Deze terugzetten
+en: To the saves
+nl: Naar overzicht
+en: Bring back the older version?
+nl: De oudere versie terugzetten?
+en: Your save as it is now is kept first, so you can always go back.
+nl: Je opslagbestand zoals het nu is, wordt eerst bewaard, dus je kunt altijd terug.
+en: Bring it back
+nl: Terugzetten
+en: brought back
+nl: teruggezet
+en: Could not bring it back:
+nl: Kon het niet terugzetten:
+
+[settings_ui.cpp]
+en: different per game
+nl: verschilt per spel
+en: Different per game
+nl: Verschilt per spel
+en: Could not write the settings file
+nl: Kon het instellingenbestand niet schrijven
+en: 1 setting saved
+nl: 1 instelling opgeslagen
+en: %zu settings saved
+nl: %zu instellingen opgeslagen
+en: Nothing changed
+nl: Er is niets veranderd
+en: Reading the game's settings ...
+nl: Instellingen van het spel lezen ...
+en: The game didn't report its settings (an older version? An update helps).
+nl: Het spel gaf zijn instellingen niet door (een oudere versie? Een update helpt).
+en: Only with "
+nl: Alleen als "
+en: " on.
+nl: " aanstaat.
+en: Your games have different values here and keep them until you choose one.
+nl: Je spellen hebben hier verschillende waarden en houden die tot je er een kiest.
+en: Press the key you want. Esc: keep the old one, Delete: the default.
+nl: Druk op de toets die je wilt. Esc: de oude laten staan, Delete: de standaard.
+en: You changed 1 setting and haven't saved it yet.
+nl: Je hebt 1 instelling veranderd en nog niet opgeslagen.
+en: You changed %zu settings and haven't saved them yet.
+nl: Je hebt %zu instellingen veranderd en nog niet opgeslagen.
+en: Discard
+nl: Niet opslaan
+
+[setup_ui.cpp]
+en: That isn't one of the six games.
+nl: Dat is geen van de zes spellen.
+en: That is the disc of
+nl: Dat is de disc van
+en: : filled in there.
+nl: : daar ingevuld.
+en: Welcome
+nl: Welkom
+en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
+nl: Hier speel je alle zes Skylanders-spellen van de Xbox 360 op de pc. Je kiest je discs of laat de pc ernaar zoeken. Core of Light laat zien hoeveel ruimte ze nodig hebben en zet de spellen klaar. Dat duurt een paar minuten per spel.
+en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
+nl: Je hebt je eigen discs nodig. Het dvd-station van een pc kan ze niet lezen, een Xbox 360 wel: installeer het spel daar op een USB-schijf en kies het hier. Een ISO (één bestand met de hele disc) of een uitgepakte map werkt ook.
+en: Game data
+nl: Spelgegevens
+en: Saves, achievements and figures of every game.
+nl: Opslagbestanden, prestaties en figuren van elk spel.
+en: Next: your name
+nl: Volgende: je naam
+en: Next: your discs
+nl: Volgende: je discs
+en: Change language
+nl: Taal wijzigen
+en: Another folder
+nl: Andere map
+en: Your name
+nl: Je naam
+en: This is the name of your profile. Each profile has its own saves, figures and game mode.
+nl: Dit is de naam van je profiel. Elk profiel heeft eigen opslagbestanden, figuren en een eigen spelmodus.
+en: Please enter a name.
+nl: Voer een naam in.
+en: You can change the name and the picture later under Profiles.
+nl: De naam en de afbeelding kun je later wijzigen bij Profielen.
+en: Your discs
+nl: Je discs
+en: %s on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder.
+nl: %s op een spel: kies de disc (ISO of uitgepakte map). Core of Light zoekt daarna de andere in dezelfde map.
+en: Searched the same folder: %d of 6 games filled in. If one is wrong, %s on it picks another disc.
+nl: Dezelfde map doorzocht: %d van 6 spellen ingevuld. Klopt er een niet, dan kies je met %s erop een andere disc.
+en: Search done: %d ISOs, %d unpacked discs, %d of 6 games found
+nl: Klaar met zoeken: %d ISO's, %d uitgepakte discs, %d van 6 spellen gevonden
+en: Searching ...  %d folders, %d ISOs, %d unpacked discs
+nl: Zoeken ...  %d mappen, %d ISO's, %d uitgepakte discs
+en: Already set up
+nl: Al klaargezet
+en: found automatically
+nl: automatisch gevonden
+en: No disc yet
+nl: Nog geen disc
+en: No disc found
+nl: Geen disc gevonden
+en: Looking ...
+nl: Zoeken ...
+en: : choose its disc
+nl: : kies de disc
+en: free
+nl: vrij
+en: Needs
+nl: Nodig:
+en: free on
+nl: vrij op
+en: Not enough room: choose fewer games, or another drive under Games folder.
+nl: Niet genoeg ruimte: kies minder spellen, of een andere schijf bij Spellenmap.
+en: Continue without a disc
+nl: Doorgaan zonder disc
+en: Choose its disc
+nl: Kies de disc
+en: Search the whole PC
+nl: Hele pc doorzoeken
+en: The game couldn't be installed. Try again on its card.
+nl: Het spel kon niet worden geïnstalleerd. Probeer het opnieuw op zijn kaart.
+en: No connection to GitHub, so the game can't be downloaded. Check your internet connection and try again on its card.
+nl: Geen verbinding met GitHub, dus het spel kan niet worden gedownload. Controleer je internetverbinding en probeer het opnieuw op zijn kaart.
+en: Setting up
+nl: Klaarzetten
+en: Stopped
+nl: Gestopt
+en: Waiting
+nl: Wacht
+en: Setting up the disc ...  %d %%
+nl: Disc klaarzetten ...  %d %%
+en: Ready to play
+nl: Klaar om te spelen
+en: 1 game is ready
+nl: 1 spel is klaar
+en: %d games are ready
+nl: %d spellen zijn klaar
+en: No game is ready
+nl: Er is geen spel klaar
+en: %s%s. %s: to the games
+nl: %s%s. %s: naar de spellen
+en: ; the red ones failed, try again on their card
+nl: ; de rode zijn mislukt, probeer het opnieuw op hun kaart
+en: The disc file isn't needed to play any more, keep it wherever you like.
+nl: Om te spelen heb je het discbestand niet meer nodig, bewaar het waar je wilt.
+en: To the games
+nl: Naar de spellen
+en: Stopping ...
+nl: Stoppen ...
+
+[shared_graphics.cpp]
+en: For all your games, from their next start. Each game's own settings can still differ.
+nl: Voor al je spellen, vanaf hun volgende start. De instellingen van elk spel zelf kunnen nog afwijken.
+en: games
+nl: spellen
+en: (file locked?)
+nl: (bestand vergrendeld?)
+en: (updating)
+nl: (wordt bijgewerkt)
+en: Not in:
+nl: Niet in:
+en: Not saved in:
+nl: Niet opgeslagen in:
+en: Saved, but not in:
+nl: Opgeslagen, maar niet in:
+en: No game is set up yet: there is nothing to change.
+nl: Er is nog geen spel klaargezet: er valt niets te wijzigen.
+en: Saved in 1 game.
+nl: Opgeslagen in 1 spel.
+en: Some keep their own value.
+nl: Sommige houden hun eigen waarde.
+en: Set it again afterwards.
+nl: Stel het daarna opnieuw in.
+en: How finely the games draw their picture. 1x is close to the console.
+nl: Hoe fijn de spellen hun beeld tekenen. 1x komt dicht bij de console.
+en: The games fill the whole screen.
+nl: De spellen vullen het hele scherm.
+en: Off: they run in a window.
+nl: Uit: ze draaien in een venster.
+en: Automatic (recommended): in fullscreen the games take the shape of your screen.
+nl: Automatisch (aanbevolen): bij volledig scherm nemen de spellen de vorm van je scherm aan.
+en: How many pictures a second the games show at most: more looks smoother. They were made for 30 and keep their normal speed above that.
+nl: Hoeveel beelden per seconde de spellen hoogstens tonen: meer oogt vloeiender. Ze zijn gemaakt voor 30 en houden daarboven hun normale snelheid.
+en: Best: as many as your screen can show (60, 144 ...). If your PC can't reach that, the games run as fast as it can. Only Giants may then run a little slow.
+nl: Beste: zoveel als je scherm kan tonen (60, 144 ...). Als je pc dat niet haalt, draaien de spellen zo snel als het kan. Alleen Giants loopt dan misschien iets trager.
+en: Giants goes up to 165. Above that it keeps its own value.
+nl: Giants gaat tot 165. Daarboven houdt het zijn eigen waarde.
+en: Graphics, all games
+nl: Grafisch, alle spellen
+
+[title_update_import.cpp]
+en: That isn't a packed Xbox 360 update.
+nl: Dat is geen ingepakte Xbox 360-update.
+en: This update is for another game, not for
+nl: Deze update is voor een ander spel, niet voor
+en: This update is packed in another way than the ones an Xbox 360 downloads.
+nl: Deze update is anders ingepakt dan de updates die een Xbox 360 downloadt.
+en: The update only works with the USA disc, and yours is another one.
+nl: De update werkt alleen met de Amerikaanse disc, en de jouwe is een andere.
+en: There is a folder named update beside the game already, with something else in it. Rename it first.
+nl: Naast het spel staat al een map met de naam update, met iets anders erin. Geef die eerst een andere naam.
+en: The update file is damaged or not complete. Copy it from the console again.
+nl: Het updatebestand is beschadigd of niet compleet. Kopieer het opnieuw van de console.
+en: The update file has a file name in it that doesn't belong in the update folder. Nothing was unpacked.
+nl: In het updatebestand zit een bestandsnaam die niet in de updatemap hoort. Er is niets uitgepakt.
+en: There isn't enough room for the update on the drive with
+nl: Er is niet genoeg ruimte voor de update op de schijf met
+en: Stopped: the update wasn't added.
+nl: Gestopt: de update is niet toegevoegd.
+en: Looking at your disc ...
+nl: Je disc wordt bekeken ...
+en: Unpacking the update ...
+nl: De update wordt uitgepakt ...
+
+[whats_new.h]
+en: Game mode: more rules for a run, and a short code that shares them with a friend.
+nl: Spelmodus: meer regels voor een run, en een korte code om ze met een vriend te delen.
+en: Figures are called Collection now, and real toys from your portal count in the leaderboard too.
+nl: Figuren heet nu Collectie, en echte poppetjes van je portal tellen ook mee in de ranglijst.
+en: If an antivirus takes the new launcher away during an update, the version you had comes back by itself.
+nl: Als een virusscanner de nieuwe launcher tijdens een update weghaalt, komt de versie die je had vanzelf terug.
+en: SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.
+nl: SuperChargers: je Boom 5000-onderdelen gaan mee als je een opslagbestand kopieert, exporteert of importeert.
+
+[wiiu_figures.cpp]
+en: Getting the Wii U converter (
+nl: Wii U-converter ophalen (
+en: , once)
+nl: , één keer)
+en: Offline: the Wii U converter isn't downloaded.
+nl: Offline: de Wii U-converter is niet gedownload.
+en: Couldn't download the Wii U converter (internet?).
+nl: Kon de Wii U-converter niet downloaden (internet?).
+en: The Wii U converter arrived damaged.
+nl: De Wii U-converter is beschadigd aangekomen.
+en: Unpacking the Wii U converter
+nl: De Wii U-converter wordt uitgepakt
+en: Couldn't unpack the Wii U converter.
+nl: Kon de Wii U-converter niet uitpakken.
+en: Couldn't put the Wii U converter in place.
+nl: Kon de Wii U-converter niet op zijn plek zetten.
+en: The Wii U figures aren't available on this system.
+nl: De Wii U-figuren zijn op dit systeem niet beschikbaar.
+en: An old temporary folder can't be removed (
+nl: Een oude tijdelijke map kan niet worden verwijderd (
+en: can't be changed right now (is it still running?).
+nl: kan nu niet worden gewijzigd (draait het nog?).
+en: Unpacking your .wua
+nl: Je .wua wordt uitgepakt
+en: Unpacking your .wua (
+nl: Je .wua wordt uitgepakt (
+en: GB, a few minutes)
+nl: GB, een paar minuten)
+en: Couldn't unpack the .wua.
+nl: Kon de .wua niet uitpakken.
+en: Imaginators can't be changed right now (is it still running?).
+nl: Imaginators kan nu niet worden gewijzigd (draait het nog?).
+en: Converting your Wii U files (a few minutes)
+nl: Je Wii U-bestanden worden omgezet (een paar minuten)
+en: Your Wii U game seems to be missing files. Use the complete game; the .wua as it is works best. (
+nl: In je Wii U-spel lijken bestanden te ontbreken. Gebruik het volledige spel; de .wua zoals hij is werkt het best. (
+en: That didn't work:
+nl: Dat is niet gelukt:
+en: The converter was stopped (out of memory?).
+nl: De converter is gestopt (te weinig geheugen?).
+en: Python didn't start.
+nl: Python is niet gestart.
+en: The Wii U figures are in
+nl: De Wii U-figuren zitten in
+en: : in the portal menu under Nintendo.
+nl: : in het portalmenu onder Nintendo.
+en: The title update gets them the next time you start the game from here.
+nl: De titelupdate krijgt ze de volgende keer dat je het spel van hieruit start.
+en: Putting the original files back
+nl: De originele bestanden worden teruggezet
+en: Not everything could be put back:
+nl: Niet alles kon worden teruggezet:
+en: is back as it was.
+nl: is weer zoals het was.
+en: Files an update has replaced since then stay as they are (see coreoflight.log).
+nl: Bestanden die sindsdien door een update zijn vervangen, blijven zoals ze zijn (zie coreoflight.log).
+
+[xiso.cpp]
+en: There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 disc. Install the game to a USB drive on the Xbox 360 and copy it from there.
+nl: Er staat geen Xbox 360-spel op. Een gewoon dvd-station leest alleen het kleine videodeel van een Xbox 360-disc. Installeer het spel op de Xbox 360 op een USB-schijf en kopieer het daarvandaan.
+en: That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its languages (Imaginators' card: Y > Language and figures).
+nl: Dat is een PS3-disc. De spellen hebben hun Xbox 360-disc nodig; een PS3-disc helpt alleen Imaginators, voor de talen (kaart van Imaginators: Y > Taal en figuren).
+en: The installed game isn't complete: the folder with the same name and .data at its end has to be next to it, with all its files.
+nl: Het geïnstalleerde spel is niet compleet: de map met dezelfde naam en .data erachter moet ernaast staan, met alle bestanden.
+en: All files of the installed game are there, but Core of Light can't find the game in them. Please send me a problem report.
+nl: Alle bestanden van het geïnstalleerde spel zijn er, maar Core of Light kan het spel er niet in vinden. Stuur me alsjeblieft een probleemmelding.
+en: That's an Xbox 360 package, but not a game from a disc (it's an update or an add-on).
+nl: Dat is een Xbox 360-pakket, maar geen spel van een disc (het is een update of een uitbreiding).
+en: That isn't an Xbox 360 disc (ISO, unpacked folder or installed game).
+nl: Dat is geen Xbox 360-disc (ISO, uitgepakte map of geïnstalleerd spel).
+en: The game's folder is too deep for Windows: with the disc's files the path gets over 260 characters. Install the game into a folder with a shorter path.
+nl: De map van het spel zit te diep voor Windows: met de bestanden van de disc wordt het pad langer dan 260 tekens. Installeer het spel in een map met een korter pad.
+en: The disc file can't be read to its end (
+nl: Het discbestand kan niet tot het eind worden gelezen (
+en: ). It is damaged or not complete: copy it again.
+nl: ). Het is beschadigd of niet compleet: kopieer het opnieuw.
+
+# One English word, two meanings: the German line says which.
+[two meanings]
+en: None
+de: Keiner
+nl: Geen
+
+[coop_ui.cpp]
+en: This PC has no H.264 decoder for the picture. Install the package %s, then join again.
+nl: Deze pc heeft geen H.264-decoder voor het beeld. Installeer het pakket %s en doe dan opnieuw mee.
+en: Player %s comes first: play as them with a controller here, or invite friend %s.
+nl: Speler %s is eerst aan de beurt: speel die hier met een controller, of nodig vriend %s uit.
+
+[data_transfer.cpp]
+en: The export isn't complete, 1 file is missing: %s. Close all games and make it again.
+nl: De export is niet compleet, er ontbreekt 1 bestand: %s. Sluit alle spellen af en exporteer opnieuw.
+en: The export isn't complete, %s files are missing: %s. Close all games and make it again.
+nl: De export is niet compleet, er ontbreken %s bestanden: %s. Sluit alle spellen af en exporteer opnieuw.
+en: Set up %s first, then import its saves.
+nl: Zet eerst %s klaar en importeer dan de opslagbestanden.
+
+[disc_import.cpp]
+en: : this is a different edition (version %s, region %s) than the one the port is made for. The game can't run it, so the disc isn't set up. Use the disc named on the game's page.
+nl: : dit is een andere uitgave (versie %s, regio %s) dan die waarvoor de port is gemaakt. Het spel kan er niet mee draaien, dus de disc wordt niet klaargezet. Gebruik de disc die op de pagina van het spel staat.
+en: : the folder isn't a complete copy of the disc, %s is missing (* is a language folder such as eng). Some extraction tools leave out subfolders; pick the ISO instead.
+nl: : de map is geen volledige kopie van de disc, %s ontbreekt (* is een taalmap zoals eng). Sommige uitpakprogramma's laten submappen weg; kies dan de ISO.
+en: : not enough room on %s (%s free, %s needed).
+nl: : niet genoeg ruimte op %s (%s vrij, %s nodig).
+en: The game is installed there. To have it on %s: uninstall it in the Windows settings under Apps (your saves stay), then set it up here again.
+nl: Het spel is daar geïnstalleerd. Wil je het op %s: verwijder het in de Windows-instellingen onder Apps (je opslagbestanden blijven) en zet het hier opnieuw klaar.
+
+[file_browser.cpp]
+en: %s and %s in %s
+nl: %s en %s in %s
+
+[hub_settings.cpp]
+en: The Wii U version of %s has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under Nintendo). The converter is downloaded once (%s); the conversion takes a few minutes. Your game's original files are kept, and pressing here again puts them back.
+nl: De Wii U-versie van %s heeft Nintendo-figuren die op de Xbox 360 ontbreken. Kies je eigen Wii U-spel, de .wua van Cemu zoals hij is of de uitgepakte map, en de converter van SkyP4tcher zet ze in je Xbox 360-spel (het portalmenu toont ze onder Nintendo). De converter wordt één keer gedownload (%s); het omzetten duurt een paar minuten. De originele bestanden van je spel worden bewaard, en als je hier nog eens drukt, komen ze terug.
+
+[language_import.cpp]
+en: %s speaks its disc's languages again (%s archives restored).
+nl: %s spreekt weer de talen van de disc (%s archieven hersteld).
+en: Couldn't restore everything (is %s running?).
+nl: Niet alles kon worden hersteld (draait %s nog?).
+
+[launcher_ui.cpp]
+en: Close %s first.
+nl: Sluit eerst %s af.
+en: Close %s first, then try again.
+nl: Sluit eerst %s af en probeer het dan opnieuw.
+en: That's the update of %s. Set up the game and its disc first.
+nl: Dat is de update van %s. Zet eerst het spel en de disc klaar.
+en: %s speaks %s already.
+nl: %s spreekt al %s.
+en: There is no %s release yet
+nl: Er is nog geen versie voor %s
+en: %s is in %s: delete it there
+nl: %s staat in %s: verwijder het daar
+
+[plain_errors.cpp]
+en: There is something in %s already. Choose another folder.
+nl: In %s staat al iets. Kies een andere map.
+
+[saves_ui.cpp]
+en: %s is replaced with the save as of %s.
+nl: %s wordt vervangen door de versie van %s.
+
+[setup_ui.cpp]
+en: That's %s, but an edition that doesn't run here. The game's page on GitHub lists the discs that do.
+nl: Dat is %s, maar een uitgave die hier niet draait. De GitHub-pagina van het spel noemt de discs die het wel doen.
+
+[shared_graphics.cpp]
+en: Saved in all %s games.
+nl: Opgeslagen in alle %s spellen.
+en: Saved in %s of %s game.
+nl: Opgeslagen in %s van %s spel.
+en: Saved in %s of %s games.
+nl: Opgeslagen in %s van de %s spellen.
+en: %s doesn't have this value and keeps its own.
+nl: %s heeft deze waarde niet en houdt zijn eigen.
+en: %s don't have this value and keep their own.
+nl: %s hebben deze waarde niet en houden hun eigen.
+
+[title_update_import.cpp]
+en: The update is in %s. Start the game as usual.
+nl: De update zit in %s. Start het spel zoals altijd.
+en: Your %s can't take an update yet. Get the newest version of the game first.
+nl: Jouw %s kan nog geen update krijgen. Haal eerst de nieuwste versie van het spel op.
+en: This is another version of the update than the one %s runs with here.
+nl: Dit is een andere versie van de update dan die waarmee %s hier werkt.
+en: This update is in %s already.
+nl: Deze update zit al in %s.
+en: The update folder beside %s can't be written.
+nl: De updatemap naast %s kan niet worden geschreven.
