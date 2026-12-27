@@ -430,6 +430,7 @@ void LauncherUi::UpdateInstall() {
     HubWarn("install: " + std::string(AllGames()[game].name_en) + (update ? " update" : " install") +
             " stopped, code " + std::to_string(code) + (why.empty() ? std::string() : ": " + why));
     const std::string plain = GameInstallText(why, german_);
+    install_note_ = plain;
     char text[512];
     // code is an int64_t: %lld (a %d took 32 bits of it, the Linux build warned).
     std::snprintf(text, sizeof(text), german_ ? "%s: Installation abgebrochen (Code %lld)%s%s" : "%s: installation stopped (code %lld)%s%s",
@@ -693,6 +694,7 @@ void LauncherUi::GameRunning() {
 void LauncherUi::AddDisc(const std::filesystem::path& disc) {
   if (PackedUpdateTitle(disc)) return TakeUpdatePackage(disc, 0);
   // During the first-run setup a dropped disc is filled in there (its game's row) instead.
+  if (!setup_.is_open() && NoGameInstalled()) setup_.OpenDiscs();
   if (setup_.is_open()) {
     setup_.AddDisc(disc);
     return;
@@ -779,6 +781,15 @@ void LauncherUi::Start(size_t index) {
       if (!BeginInstall(index, false)) {
         say("Der Installer lie\xC3\x9F sich nicht starten", "Could not start the installer");
         error_kind_ = NoticeKind::kBad;
+      }
+      return;
+    }
+    if (!Offline() && releases_.empty()) {
+      if (LookForSetups()) {
+        say("Der Download wird gesucht. Dr\xC3\xBC" "ck gleich noch einmal.", "Looking for its download. Press again in a moment.");
+      } else {
+        say("Keine Verbindung zu GitHub. Pr\xC3\xBC" "f deine Internetverbindung und versuch es noch einmal.",
+            "No connection to GitHub. Check your internet connection and try again.");
       }
       return;
     }
@@ -2651,6 +2662,27 @@ void LauncherUi::RequestUpdateCheck(const std::string& why) {
   StartUpdateCheck(false, why);
 }
 
+bool LauncherUi::LookForSetups() {
+  if (!Offline() && releases_.empty() && !work_->checking.load() && ImGui::GetTime() - last_setups_check_ >= 20.0) {
+    last_setups_check_ = ImGui::GetTime();
+    StartUpdateCheck(false, "no game's download is known");
+  }
+  return work_->checking.load();
+}
+
+bool LauncherUi::NoGameInstalled() const {
+  return std::none_of(found_.begin(), found_.end(), [](const Found& f) { return !f.exe.empty(); });
+}
+
+void LauncherUi::ChooseDisc() {
+  // The disc goes into its game's folder: without one the setup, which installs the game first.
+  if (NoGameInstalled()) {
+    setup_.OpenDiscs();
+  } else {
+    browser_.Open();  // ISO files and unpacked discs alike, with the pad (file_browser.h)
+  }
+}
+
 void LauncherUi::StartUpdateCheck(bool manual, const std::string& why) {
   if (Offline()) {
     if (manual) ShowToast(german_ ? "Offline gestartet (--offline): keine Updates" : "Started offline (--offline): no updates");
@@ -3598,6 +3630,15 @@ void LauncherUi::StartDownload(const std::string& url, const std::filesystem::pa
   }).detach();
 }
 
+static std::string SetupDidNotStart(bool german) {
+#ifdef _WIN32
+  return german ? "Windows hat den Installer nicht gestartet. Sieh in Windows-Sicherheit > Schutzverlauf nach, ob er dort gesperrt wurde."
+                : "Windows didn't start the installer. Look in Windows Security > Protection history whether it was blocked there.";
+#else
+  return german ? "Der Installer lie\xC3\x9F sich nicht starten." : "The installer couldn't be started.";
+#endif
+}
+
 bool LauncherUi::BeginInstall(size_t game, bool update) {
   if (game >= setups_.size() || setups_[game].empty() || install_process_ || Downloading()) return false;
   std::error_code ec;
@@ -3637,8 +3678,11 @@ void LauncherUi::UpdateDownload() {
   if (state == 3 || !BeginInstall(game, work_->update)) {
     HubWarn("download: " + std::string(AllGames()[game].name_en) + (state == 3 ? ": the download failed" : ": its setup didn't start"));
     if (update_total_ && work_->update) update_failed_.push_back(name);
-    error_ = name + (german_ ? ": Der Download ist fehlgeschlagen" : ": the download failed");
-    ShowNotice(NoticeKind::kBad, 8.0);
+    install_note_ = state != 3 ? SetupDidNotStart(german_)
+                    : german_  ? "Der Download hat nicht geklappt. Pr\xC3\xBC" "f deine Internetverbindung und versuch es noch einmal."
+                               : "The download failed. Check your internet connection, then try again.";
+    error_ = name + ": " + install_note_;
+    ShowNotice(NoticeKind::kBad, 10.0);
   }
 }
 
@@ -3835,12 +3879,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
       }
       return true;
     }
-    setup_.Draw(width, height, {&found_, &setups_, InstallPending(), &import_});
+    const bool asking = LookForSetups();
+    setup_.Draw(width, height, {&found_, &setups_, InstallPending(), &import_, install_note_, asking});
     // It says what comes next; the launcher's own install and disc import do it.
     // Its disc waits while a packed update is unpacked: the job stays there until it is taken.
     const SetupScreen::Job job = title_update_.running() ? SetupScreen::Job{} : setup_.TakeJob();
     if (job.kind == SetupScreen::Job::Kind::kInstall && !install_process_ && job.game < setups_.size()) {
-      BeginInstall(job.game, false);
+      install_note_.clear();
+      if (!BeginInstall(job.game, false)) install_note_ = SetupDidNotStart(german_);
     } else if (job.kind == SetupScreen::Job::Kind::kImport && !import_.running()) {
       import_.Start(job.disc, found_, german_);
     } else if (job.kind == SetupScreen::Job::Kind::kCancel) {
@@ -4399,12 +4445,12 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // into its rom folder.
   if (!import_.running() &&
       (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_D, false))) {
-    browser_.Open();  // ISO files and unpacked discs alike, with the pad (file_browser.h)
+    ChooseDisc();
   }
   // O: the Windows dialog for a folder with an unpacked disc (dropping one on the window works too).
   if (!import_.running() && ImGui::IsKeyPressed(ImGuiKey_O, false) && !UnpackingUpdate()) {
     std::filesystem::path folder;
-    if (DiscImport::PickFolder(folder, german_)) import_.Start(folder, found_, german_);
+    if (DiscImport::PickFolder(folder, german_)) AddDisc(folder);
   }
   // The disc being set up, or what came of it, and a message (a game that didn't start, an update): DrawNotice below.
   const DiscImport::Phase phase = import_.phase();  // UpdateImport follows it
@@ -4434,7 +4480,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       Text(dl, bold_, 20 * u, {a.x + text_x, a.y + 20 * u}, kGold, title);
       Hint(dl, bold_, hs, {a.x + text_x, a.y + 51 * u}, "X", Rgba(50, 120, 220), what, "D");
       if (over) dl->AddLine({a.x + text_x, a.y + 76 * u}, {a.x + text_x + hint_w, a.y + 76 * u}, kGold, 1.5f * u);
-      if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) browser_.Open();
+      if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) ChooseDisc();
       notice_y_ = b.y + 4 * u;
     }
   }

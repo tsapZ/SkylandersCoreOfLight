@@ -265,6 +265,14 @@ class LauncherUi {
   // error): not offline, not while one runs, at most every ten minutes.
   void RequestUpdateCheck(const std::string& why);
   double last_requested_check_ = -1.0e9;
+  // The games' downloads aren't known, as after a start without internet: asked for again, at most every 20 s. True while GitHub is
+  // being asked.
+  bool LookForSetups();
+  double last_setups_check_ = -1.0e9;
+  std::string install_note_;  // why the last download or setup of a game came to nothing
+  // X and the box on the start screen: a disc, or the setup's page for them while no game is installed.
+  void ChooseDisc();
+  bool NoGameInstalled() const;
   void UpdateReleases();
   void ApplyReleases();
   // Installs (or updates) a game from setups_: at once from a file that is there, else once it is

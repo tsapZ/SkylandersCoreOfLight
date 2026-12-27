@@ -30,6 +30,7 @@ struct FoundDisc {
   uint64_t bytes = 0;
   bool unreadable = false;  // a disc chosen by hand that couldn't be read (no default.xex)
   NotADisc why = NotADisc::kOther;  // then: what it is instead
+  uint32_t title_id = 0;  // of a disc that was read
 };
 
 struct DiscSearch {

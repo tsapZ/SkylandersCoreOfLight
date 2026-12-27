@@ -158,7 +158,7 @@ std::shared_ptr<DiscSearch> StartDiscSearch(std::vector<std::pair<fs::path, int>
       const XexId id = IdentifyXex(data.data(), data.size());
       const int game = GameForDisc(id);  // exact pressing first, then the same code
       std::lock_guard lock(search->mutex);
-      search->found.push_back({game, disc, false, bytes});
+      search->found.push_back({game, disc, false, bytes, false, NotADisc::kOther, id.title_id});
       return true;
     };
     for (const fs::path& disc : discs) inspect(disc, true);

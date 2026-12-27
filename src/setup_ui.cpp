@@ -63,6 +63,19 @@ std::string FitStart(ImFont* font, float size, std::string text, float width) {
   return "..." + text;
 }
 
+// `text` wrapped to `width`, cut with "..." at its end when it is higher than `height` (a sentence keeps its beginning).
+std::string FitLines(ImFont* font, float size, std::string text, float width, float height) {
+  const auto fits = [&](const std::string& t) { return FontFor(font, t)->CalcTextSizeA(size, FLT_MAX, width, t.c_str()).y <= height; };
+  if (fits(text)) return text;
+  while (text.size() > 4) {
+    size_t end = text.size() - 1;
+    while (end > 0 && (static_cast<unsigned char>(text[end]) & 0xC0) == 0x80) --end;
+    text.resize(end);
+    if (fits(text + "...")) break;
+  }
+  return text + "...";
+}
+
 // A hint: the controller button or the keyboard key (hints.h), and what it does.
 float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* button, ImU32 col,
            const std::string& label, const char* key = nullptr) {
@@ -129,9 +142,9 @@ void SetupScreen::Open(bool ask_name, bool name_required) {
   page_ = Page::kWelcome;
   ask_name_ = ask_name;
   name_required_ = name_required;
-  only_name_ = leave_after_name_ = false;
+  only_name_ = leave_after_name_ = only_discs_ = false;
   name_.clear();
-  selected_ = 0;
+  selected_ = 2;  // "Next": the hint for A says so, and on the row above it A changed the language
   rows_.assign(AllGames().size(), Row{});
   search_.reset();
   taken_ = 0;
@@ -140,6 +153,23 @@ void SetupScreen::Open(bool ask_name, bool name_required) {
   stopping_ = false;
   job_ = {};
   FindGameFolders();
+}
+
+void SetupScreen::OpenDiscs() {
+  Open();
+  page_ = Page::kDiscs;
+  selected_ = 0;
+  only_discs_ = true;
+}
+
+bool SetupScreen::Mouse(int index, ImVec2 a, ImVec2 b) {
+  const ImGuiIO& io = ImGui::GetIO();
+  if (io.MousePos.x < a.x || io.MousePos.x >= b.x || io.MousePos.y < a.y || io.MousePos.y >= b.y) return false;
+  // Only when it moves: a resting one would hold the choice against the controller.
+  if (io.MouseDelta.x != 0 || io.MouseDelta.y != 0) selected_ = index;
+  if (!ImGui::IsMouseClicked(ImGuiMouseButton_Left)) return false;
+  selected_ = index;
+  return true;
 }
 
 void SetupScreen::OpenForName() {
@@ -235,8 +265,15 @@ void SetupScreen::TakeSearchResults() {
     // Imaginators' PS3 disc isn't one to set up (its languages come later, in the settings).
     if (d.game < 0 || d.languages || size_t(d.game) >= rows_.size()) {
       if (picked) {
-        message_ = german_ ? "Keines der Spiele unterst\xC3\xBCtzt diese Disc-Version."
-                           : "None of the games supports this disc version.";
+        if (const int other = GameForTitleId(d.title_id); other >= 0) {
+          const Game& g = AllGames()[size_t(other)];
+          message_ = german_ ? "Das ist " + std::string(g.name_de) + ", aber eine Fassung, die hier nicht l\xC3\xA4uft. Welche Discs gehen, steht auf der "
+                               "GitHub-Seite des Spiels."
+                             : "That's " + std::string(g.name_en) + ", but an edition that doesn't run here. The game's page on GitHub lists the "
+                               "discs that do.";
+        } else {
+          message_ = german_ ? "Das ist keines der sechs Spiele." : "That isn't one of the six games.";
+        }
       }
       continue;
     }
@@ -332,23 +369,25 @@ void SetupScreen::DrawWelcome(float width, float height) {
   Title(dl, bold_, u, german_ ? "Willkommen" : "Welcome");
   const float left = 48 * u, wrap = std::min(width - 2 * left, 900 * u);
   Text(dl, regular_, 24 * u, {left, 92 * u}, kWhite,
-       german_ ? "Hier spielst du alle sechs Skylanders-Spiele der Xbox 360 auf dem PC. Die Einrichtung "
-                 "dauert nur einen Moment: Core of Light sucht deine Discs (ISO-Dateien oder entpackte "
-                 "Ordner), zeigt, wie viel Platz sie brauchen, und installiert die Spiele dazu."
-               : "Here you play all six Xbox 360 Skylanders games on the PC. Setting up takes a moment: "
-                 "Core of Light looks for your discs (ISO files or unpacked folders), shows how much room "
-                 "they need and installs the games for them.",
+       german_ ? "Hier spielst du alle sechs Skylanders-Spiele der Xbox 360 auf dem PC. Du w\xC3\xA4hlst deine Discs aus oder l\xC3\xA4sst den "
+                 "PC danach durchsuchen. Core of Light zeigt, wie viel Platz sie brauchen, und richtet die Spiele ein. Das "
+                 "dauert ein paar Minuten pro Spiel."
+               : "Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for "
+                 "them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.",
        left + wrap);
   Text(dl, regular_, 20 * u, {left, 214 * u}, kDim,
-       german_ ? "Die Dateien der Discs sind nicht dabei: Du brauchst deine eigenen Discs als ISO, entpackten Ordner "
-                 "oder von der Xbox 360 installiert."
-               : "No game data comes with it: you need your own discs as ISOs, unpacked folders or games installed by an Xbox 360.",
+       german_ ? "Du brauchst deine eigenen Discs. Ein PC-Laufwerk kann sie nicht lesen, eine Xbox 360 schon: Installiere das Spiel "
+                 "dort auf einen USB-Stick und w\xC3\xA4hl es hier aus. Eine ISO (eine Datei mit der ganzen Disc) oder ein entpackter "
+                 "Ordner geht auch."
+               : "You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and "
+                 "choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.",
        left + wrap);
   // The language, left / right.
   const float y = 286 * u;
   const std::string label = german_ ? "Sprache" : "Language";
   Text(dl, bold_, 24 * u, {left, y + 9 * u}, kWhite, label);
   const float bx = left + 260 * u;
+  bool clicked = Mouse(0, {bx, y}, {bx + 200 * u, y + 46 * u});
   Button(dl, bold_, u, bx, y, 200 * u, "<  " + std::string(german_ ? "Deutsch" : "English") + "  >", selected_ == 0);
   // Where the saves and figures go (the owner's call, 2026-10-24): one folder for every game,
   // Documents\Skylanders unless another is picked here (A: the folder browser).
@@ -359,6 +398,7 @@ void SetupScreen::DrawWelcome(float width, float height) {
     DataFolderLabels(en, de);
     const std::string where = german_ ? de : en;
     const float w = std::min(width - bx - left, 760 * u);
+    clicked = Mouse(1, {bx, dy}, {bx + w, dy + 46 * u}) || clicked;
     // Shortened at the front in the font the button draws with (a long path ran past it).
     Button(dl, bold_, u, bx, dy, w, FitStart(bold_, 22 * u, where, w - 48 * u), selected_ == 1);
     Text(dl, regular_, 18 * u, {bx, dy + 58 * u}, kDim,
@@ -366,19 +406,21 @@ void SetupScreen::DrawWelcome(float width, float height) {
                  : "Saves, achievements and figures of every game. A: another folder");
   }
   const std::string next = ask_name_ ? (german_ ? "Weiter: dein Name" : "Next: your name")
-                                     : (german_ ? "Weiter: Discs suchen" : "Next: find my discs");
+                                     : (german_ ? "Weiter: deine Discs" : "Next: your discs");
+  clicked = Mouse(2, {left, y + 180 * u}, {left + 380 * u, y + 226 * u}) || clicked;
   Button(dl, bold_, u, left, y + 180 * u, 380 * u, next, selected_ == 2);
   if (Up() && selected_ > 0) --selected_;
   if (Down() && selected_ < 2) ++selected_;
-  if (selected_ == 0 && (Left() || Right() || Accept())) {
+  const bool accept = Accept() || clicked;
+  if (selected_ == 0 && (Left() || Right() || accept)) {
     german_ = !german_;
     // Back on the language the system's gives (what "auto" showed): "auto" again, so the games set
     // up from here keep following the system's language, also a French one (#239, code review
     // 2026-12-13: a toggle there and back used to leave "english" for good).
     language_ = german_ == IsGermanOsLocale() ? "auto" : (german_ ? "german" : "english");
-  } else if (selected_ == 1 && Accept()) {
+  } else if (selected_ == 1 && accept) {
     job_ = {Job::Kind::kPickDataFolder, 0, {}};
-  } else if (selected_ == 2 && Accept()) {
+  } else if (selected_ == 2 && accept) {
     if (ask_name_) {
       AskName(false);
     } else {
@@ -398,7 +440,10 @@ void SetupScreen::DrawWelcome(float width, float height) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
-  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Weiter" : "Next");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70),
+            selected_ == 0   ? (german_ ? "Sprache wechseln" : "Change language")
+            : selected_ == 1 ? (german_ ? "Anderer Ordner" : "Another folder")
+                             : (german_ ? "Weiter" : "Next"));
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "\xC3\x9C" "berspringen" : "Skip");
   hint_bar_.End(hx);
 }
@@ -446,6 +491,7 @@ void SetupScreen::DrawName(float width, float height) {
     }
   } else if (result == NameEntry::Result::kCancel && !only_name_) {
     page_ = Page::kWelcome;
+    selected_ = 2;
   }
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
@@ -498,10 +544,14 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
   const int n = int(rows_.size());
   // Six games and the folder row: a little lower than they'd like, so the button stays above the hints.
   const float row_h = 52 * u, top = 106 * u;
+  bool clicked = false, clicked_box = false;
   for (int i = 0; i < n; ++i) {
     const Row& r = rows_[size_t(i)];
     const Game& g = AllGames()[size_t(i)];
     const float y = top + i * (row_h + 4 * u);
+    const bool on_row = Mouse(i, {left, y}, {right, y + row_h});
+    clicked_box = clicked_box || (on_row && r.state == State::kFound && ImGui::GetIO().MousePos.x < left + 52 * u);
+    clicked = clicked || on_row;
     const bool chosen_row = selected_ == i;
     DrawRow(dl, {left, y}, {right, y + row_h}, chosen_row);
     // The check box: chosen to be set up.
@@ -576,6 +626,7 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
   const std::string& drive = shown.name;
   {
     const float y = top + n * (row_h + 4 * u);
+    clicked = Mouse(n, {left, y}, {right, y + row_h}) || clicked;
     const bool on = selected_ == n;
     DrawRow(dl, {left, y}, {right, y + row_h}, on);
     Text(dl, bold_, 22 * u, {left + 22 * u, y + 17 * u}, kWhite, german_ ? "Spiele-Ordner" : "Games folder");
@@ -596,8 +647,8 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     Text(dl, bold_, 22 * u, {left, sy}, room ? kGreen : kRed, text);
     if (!room) {
       Text(dl, regular_, 19 * u, {left, sy + 30 * u}, kRed,
-           german_ ? "Nicht genug Platz: weniger Spiele w\xC3\xA4hlen oder auf dem Laufwerk Platz schaffen."
-                   : "Not enough room: choose fewer games or free some space on the drive.");
+           german_ ? "Nicht genug Platz: W\xC3\xA4hle weniger Spiele oder unter Spiele-Ordner ein anderes Laufwerk."
+                   : "Not enough room: choose fewer games, or another drive under Games folder.");
     }
   }
   int chosen = 0;
@@ -610,12 +661,13 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     const float lines = regular_->CalcTextSizeA(19 * u, FLT_MAX, wrap, message_.c_str()).y;
     Text(dl, regular_, 19 * u, {mx, std::max(go_y + 26 * u - lines * 0.5f, sy + 24 * u)}, kRed, message_, wrap);
   }
+  clicked = Mouse(n + 1, {left, go_y}, {left + 320 * u, go_y + 46 * u}) || clicked;
   Button(dl, bold_, u, left, go_y, 320 * u, go, selected_ == n + 1, room);
 
   if (Up() && selected_ > 0) --selected_;
   if (Down() && selected_ < n + 1) ++selected_;
   if (selected_ == n && (Left() || Right())) ChooseGameFolder(folder_ + (Left() ? -1 : 1));
-  if (Accept()) {
+  if (Accept() || (clicked && !clicked_box)) {
     if (selected_ == n) {
       job_ = {Job::Kind::kPickFolder, 0, {}};  // any folder (left / right: the suggestions)
     } else if (selected_ < n) {
@@ -637,7 +689,7 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
       }
     }
   }
-  if ((Once(ImGuiKey_GamepadFaceLeft) || Once(ImGuiKey_X)) && selected_ < n) {  // on / off
+  if ((Once(ImGuiKey_GamepadFaceLeft) || Once(ImGuiKey_X) || clicked_box) && selected_ < n) {  // on / off
     Row& r = rows_[size_t(selected_)];
     if (r.state == State::kFound) r.chosen = !r.chosen;
   }
@@ -651,8 +703,13 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     nearby_ = false;
   }
   if (Back()) {
-    page_ = Page::kWelcome;
-    selected_ = 1;
+    if (only_discs_) {
+      if (search_) search_->stop = true;
+      open_ = false;
+    } else {
+      page_ = Page::kWelcome;
+      selected_ = 2;
+    }
   }
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
@@ -678,8 +735,11 @@ void SetupScreen::Advance(const Launcher& launcher) {
       if (launcher.installing) return;
       if (found[size_t(current_)].exe.empty()) {
         r.state = State::kFailed;
-        r.note = GameInstallError(size_t(current_));
-        if (r.note.empty()) r.note = german_ ? "Installation abgebrochen" : "Installation stopped";
+        r.note = launcher.install_note;
+        if (r.note.empty()) {
+          r.note = german_ ? "Das Spiel lie\xC3\x9F sich nicht installieren. Versuch es auf seiner Karte noch einmal."
+                           : "The game couldn't be installed. Try again on its card.";
+        }
         current_ = -1;
       } else {
         r.state = State::kImporting;
@@ -701,11 +761,15 @@ void SetupScreen::Advance(const Launcher& launcher) {
   for (size_t i = 0; i < rows_.size() && i < found.size() && !stopping_; ++i) {
     Row& r = rows_[i];
     if (r.state != State::kWaiting) continue;
+    // Its download isn't known yet, but GitHub is being asked: the row waits.
+    if (found[i].exe.empty() && launcher.checking && (!launcher.setups || i >= launcher.setups->size() || (*launcher.setups)[i].empty())) return;
     current_ = int(i);
     if (found[i].exe.empty()) {
       if (!launcher.setups || i >= launcher.setups->size() || (*launcher.setups)[i].empty()) {
         r.state = State::kFailed;
-        r.note = german_ ? "Kein Setup gefunden (keine Verbindung zu GitHub?)" : "No setup found (no connection to GitHub?)";
+        r.note = german_ ? "Keine Verbindung zu GitHub, deshalb l\xC3\xA4sst sich das Spiel nicht herunterladen. Pr\xC3\xBC" "f deine Internetverbindung und "
+                           "versuch es auf seiner Karte noch einmal."
+                         : "No connection to GitHub, so the game can't be downloaded. Check your internet connection and try again on its card.";
         current_ = -1;
         continue;
       }
@@ -767,13 +831,12 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
         col = kGreen;
         ++ok;
         break;
-      default:
-        state = r.note;
-        col = kRed;
+      default:  // a sentence or two: two lines, and its beginning says what is wrong
         ++failed;
+        Text(dl, regular_, 18 * u, {sx, y + 9 * u}, kRed, FitLines(regular_, 18 * u, r.note, right - sx - 24 * u, 46 * u), right - sx - 24 * u);
         break;
     }
-    Text(dl, regular_, 20 * u, {sx, y + 12 * u}, col, FitStart(regular_, 20 * u, state, right - sx - 24 * u));
+    if (!state.empty()) Text(dl, regular_, 20 * u, {sx, y + 12 * u}, col, FitStart(regular_, 20 * u, state, right - sx - 24 * u));
     y += row_h + 8 * u;
   }
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);

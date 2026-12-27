@@ -1611,8 +1611,10 @@ void FiguresScreen::Draw(float width, float height) {
              ? (german_ ? "Von deinen Favoriten ist keine Figur da (" + ButtonText("X", true, "A") + ": alle Skylander)."
                         : "None of your favourites is among your figures (" + ButtonText("X", false, "A") + ": every Skylander).")
          : all_ ? (german_ ? "Keine Skylander." : "No Skylanders.")
-              : (german_ ? "Hier sind noch keine Figuren (Ordner Dokumente\\Skylanders\\Figures)."
-                         : "No figures here yet (folder Documents\\Skylanders\\Figures)."),
+              : (german_ ? "Noch keine Figuren. Starte ein Spiel und w\xC3\xA4hle im Portal-Men\xC3\xBC einen Skylander, oder stell einen echten auf dein "
+                           "Portal: Dann ist er auch hier. Figurendateien, die du schon hast, kommen nach Dokumente\\Skylanders\\Figures."
+                         : "No figures yet. Start a game and pick a Skylander in the portal menu, or put a real one on your portal: then it "
+                           "shows up here. Figure files you already have go into Documents\\Skylanders\\Figures."),
          grid_w);
   }
   const auto middle = [&](int c) { return left + step * (float(c) + 0.5f); };

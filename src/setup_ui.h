@@ -28,6 +28,8 @@ class SetupScreen {
   // `name_required`: skipping the setup leads through that page too; false for a scripted start (--offline), where B on
   // the welcome page leaves as ever.
   void Open(bool ask_name = false, bool name_required = false);
+  // Only the discs' page on: the start screen's "no disc yet" while no game is installed. It installs them and adds the discs.
+  void OpenDiscs();
   // Only the page for the name: a new installation of the launcher with games there already.
   void OpenForName();
   bool is_open() const { return open_; }
@@ -38,6 +40,8 @@ class SetupScreen {
     const std::vector<std::filesystem::path>* setups;
     bool installing;
     const DiscImport* import;
+    std::string install_note;  // why the last download or setup came to nothing, in the player's words; empty when unknown
+    bool checking = false;     // asking GitHub for the games' setups just now
   };
   void Draw(float width, float height, const Launcher& launcher);
 
@@ -76,6 +80,8 @@ class SetupScreen {
     State state = State::kNoDisc;
     std::string note;
   };
+  // The mouse on a row or button: moving onto it chooses it, true for a click.
+  bool Mouse(int index, ImVec2 a, ImVec2 b);
   void TakeSearchResults();
   void Advance(const Launcher& launcher);
   void DrawWelcome(float width, float height);
@@ -107,6 +113,7 @@ class SetupScreen {
   std::string language_;
   bool ask_name_ = false, name_required_ = false;
   bool only_name_ = false;         // OpenForName: no welcome page before it
+  bool only_discs_ = false;        // OpenDiscs: the same
   bool leave_after_name_ = false;  // B on the welcome page: the name, then the setup is over
   NameEntry name_entry_;
   std::string name_;          // for TakeName
