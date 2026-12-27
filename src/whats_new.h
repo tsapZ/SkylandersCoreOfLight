@@ -12,14 +12,14 @@ struct WhatsNewLine {
 };
 
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Edit figures (off by default): change the level, gold, upgrades, hat and nickname of your figure files, with a backup first.",
-     "Figuren bearbeiten (standardmäßig aus): Ändere Level, Gold, Verbesserungen, Hut und Spitznamen deiner Figurendateien. Vorher wird gesichert."},
-    {"A 3DS game that can't be set up says what is really missing.",
-     "Lässt sich ein 3DS-Spiel nicht einrichten, steht jetzt da, was wirklich fehlt."},
-    {"Nuzlocke: new Skylanders come from finished levels or from Soul Gems, you choose.",
-     "Nuzlocke: Neue Skylander kommen durch geschaffte Level oder durch Seelensteine, du entscheidest."},
-    {"Play together: a friend who joins sees that their own Skylanders come along.",
-     "Zusammen spielen: Wer mitspielt, sieht gleich, dass die eigenen Skylander mitkommen."},
+    {"Game mode: more rules for a run, and a short code that shares them with a friend.",
+     "Spielmodus: mehr Regeln für einen Durchlauf und ein kurzer Code, mit dem du sie teilst."},
+    {"Figures are called Collection now, and real toys from your portal count in the leaderboard too.",
+     "Die Figuren heißen jetzt Sammlung, und echte Figuren vom Portal zählen auch in der Bestenliste."},
+    {"If an antivirus takes the new launcher away during an update, the version you had comes back by itself.",
+     "Nimmt ein Virenschutz den neuen Launcher beim Update weg, kommt deine alte Version von selbst zurück."},
+    {"SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.",
+     "SuperChargers: Deine Boom-5000-Teile kommen mit, wenn du einen Spielstand kopierst, exportierst oder importierst."},
 };
 
 }  // namespace coreoflight
