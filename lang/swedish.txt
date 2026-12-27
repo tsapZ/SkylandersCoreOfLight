@@ -1,0 +1,2277 @@
+# Our texts in Swedish. How this file works: README.md in skylanders-portal/lang, words: its glossary.md
+# A first version by somebody who is not a native speaker: corrections are welcome.
+
+[achievements_ui.cpp]
+en: Profile
+sv: Profil
+en: No list yet: the game saves its achievements and their pictures once it has run for about half a minute.
+sv: Ingen lista än: spelet sparar sina prestationer och bilderna till dem när det har varit igång i ungefär en halv minut.
+en: %d of %zu achievements, %u of %u G
+sv: %d av %zu prestationer, %u av %u G
+en: PLATINUM TROPHY
+sv: PLATINATROFÉ
+en: Unlocked on
+sv: Upplåst
+en: Next save
+sv: Nästa sparfil
+en: Before it is unlocked:
+sv: Innan den låses upp:
+en: Unlocked
+sv: Upplåst
+en: at
+sv: kl.
+en: Not unlocked yet
+sv: Inte upplåst än
+en: %d of this game's %zu achievements
+sv: %d av spelets %zu prestationer
+en: No Soul Gem list yet: the game writes it when it reads its saves. Start it once with this profile.
+sv: Ingen lista över själsjuveler än: spelet skriver den när det läser sina sparfiler. Starta det en gång med den här profilen.
+en: No save in this game yet.
+sv: Ingen sparfil i det här spelet än.
+en: %s: %d of %zu Soul Gems
+sv: %s: %d av %zu själsjuveler
+
+[coop_reason.h]
+en: This takes longer than usual. Keep Core of Light open on both PCs: it is still trying.
+sv: Det här tar längre tid än vanligt. Låt Core of Light vara öppet på båda datorerna: det försöker fortfarande.
+en: A strict router keeps you apart. Update Core of Light on both PCs and make new codes. If that doesn't help, turn on UPnP in one of the routers.
+sv: En strikt router håller er isär. Uppdatera Core of Light på båda datorerna och gör nya koder. Om det inte hjälper, slå på UPnP i en av routrarna.
+en: A strict router makes connecting harder. Keep Core of Light open on both PCs: it is still trying.
+sv: En strikt router gör det svårare att ansluta. Låt Core of Light vara öppet på båda datorerna: det försöker fortfarande.
+en: Your two routers allow no direct connection. Turn on UPnP in one of them, or both join the same free VPN (Radmin VPN worked for one player). Then make new codes.
+sv: Era två routrar tillåter ingen direkt anslutning. Slå på UPnP i en av dem, eller gå båda med i samma gratis-VPN (Radmin VPN fungerade för en spelare). Gör sedan nya koder.
+en: Both of your routers are strict, so this usually doesn't work. It is still trying. Better: turn on UPnP in one router and make new codes.
+sv: Båda era routrar är strikta, så det brukar inte fungera. Försöket pågår fortfarande. Bättre: slå på UPnP i en av routrarna och gör nya koder.
+en: Core of Light can't reach the internet from this PC. Check the connection, turn off a VPN or an extra firewall, and make new codes.
+sv: Core of Light når inte internet från den här datorn. Kontrollera anslutningen, stäng av VPN eller en extra brandvägg och gör nya koder.
+en: Core of Light can't reach the internet from your friend's PC. Check the connection there, turn off a VPN or an extra firewall, and make new codes.
+sv: Core of Light når inte internet från din väns dator. Kontrollera anslutningen där, stäng av VPN eller en extra brandvägg och gör nya koder.
+en: This PC's internet goes through a VPN, which can stop the connection. Turn it off and make new codes.
+sv: Den här datorns internet går via ett VPN, vilket kan stoppa anslutningen. Stäng av det och gör nya koder.
+en: The code is too old: this PC's internet address has changed since. Make new codes.
+sv: Koden är för gammal: datorns internetadress har ändrats sedan dess. Gör nya koder.
+en: You have different versions. Update Core of Light on both PCs, then make new codes.
+sv: Ni har olika versioner. Uppdatera Core of Light på båda datorerna och gör sedan nya koder.
+en: The other PC didn't answer. Update Core of Light on both PCs, make new codes and paste the reply within a minute.
+sv: Den andra datorn svarade inte. Uppdatera Core of Light på båda datorerna, gör nya koder och klistra in svaret inom en minut.
+
+[coop_ui.cpp]
+en: In the game, open the portal menu with your controller and pick one. Your friend's game saves the story.
+sv: Öppna portalmenyn i spelet med din handkontroll och välj en. Din väns spel sparar storyn.
+en: Your own Skylanders come along, no portal or real toys needed.
+sv: Dina egna Skylanders följer med, utan portal eller riktiga leksaker.
+en: You have no Skylanders here yet: just take one of your friend's in the game.
+sv: Du har inga Skylanders här än: ta bara en av din väns i spelet.
+en: For "Each on their own copy" your friend needs SuperChargers and Core of Light too, both in the latest version.
+sv: För "Var sitt eget spel" behöver din vän också SuperChargers och Core of Light, båda i senaste versionen.
+en: SuperChargers is already running: close it first
+sv: SuperChargers är redan igång: stäng det först
+en: The co-op add-on is missing
+sv: Co-op-tillägget saknas
+en: Could not start the co-op add-on
+sv: Co-op-tillägget kunde inte startas
+en: The game has ended
+sv: Spelet har avslutats
+en: The game goes on
+sv: Spelet fortsätter
+en: Play together (beta)
+sv: Spela ihop (beta)
+en: Join a friend
+sv: Gå med hos en vän
+en: Picture quality: up to
+sv: Bildkvalitet: upp till
+en: Picture quality: automatic
+sv: Bildkvalitet: automatisk
+en: My name and picture: shown
+sv: Mitt namn och min bild: visas
+en: My name and picture: hidden
+sv: Mitt namn och min bild: dolda
+en: Again: disconnect everyone
+sv: En gång till: koppla från alla
+en: Back to the game
+sv: Tillbaka till spelet
+en: Sharing your own game needs Windows for now.
+sv: Att dela ditt eget spel kräver Windows än så länge.
+en: This PC has no H.264 decoder for the picture. Install the package %s, then join again.
+sv: Den här datorn har ingen H.264-avkodare för bilden. Installera paketet %s och gå sedan med igen.
+en: Player %s comes first: play as them with a controller here, or invite friend %s.
+sv: Spelare %s kommer först: ta den platsen med en handkontroll här, eller bjud in vän %s.
+en: Save my progress
+sv: Spara mina framsteg
+en: Just try it out
+sv: Bara prova
+en: The XP, gold and hats your figures earn in your friend's game are saved to your files.
+sv: XP, guld och hattar som dina figurer tjänar i din väns spel sparas i dina filer.
+en: Your figures stay as they are.
+sv: Dina figurer förblir som de är.
+en: Each on their own copy
+sv: Var sitt eget spel
+en: Share my game
+sv: Dela mitt spel
+en: You play the story in co-op, each on your own PC with your own picture and figures. Your game saves the story.
+sv: Ni spelar storyn i co-op, var och en på sin dator med egen bild och egna figurer. Ditt spel sparar storyn.
+en: Your friend sees your game and plays along as player 2. They don't need the game.
+sv: Din vän ser ditt spel och spelar med som spelare 2. Din vän behöver inte ha spelet.
+en: Host a game
+sv: Var värd för ett spel
+en: The game runs here. Your friends see it and play along.
+sv: Spelet körs här. Dina vänner ser det och spelar med.
+en: The game runs on your friend's PC. You see it here and play along with your controller or keyboard.
+sv: Spelet körs på din väns dator. Du ser det här och spelar med via handkontroll eller tangentbord.
+en: Your graphics card's video encoder is busy. Close OBS or any other recording, then invite again.
+sv: Grafikkortets videokodare är upptagen. Stäng OBS eller annan inspelning och bjud sedan in igen.
+en: Your friend needs SuperChargers and Core of Light in the latest version. Without them, use "Share my game".
+sv: Din vän behöver SuperChargers och Core of Light i senaste versionen. Annars finns "Dela mitt spel".
+en: Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version of the game here, or your friend can choose "Share my game".
+sv: Din vän vill spela SuperChargers med dig, var och en i sitt eget spel. Då behöver du den senaste versionen av spelet här, eller så kan din vän välja "Dela mitt spel".
+en: That isn't your friend's reply.
+sv: Det där är inte din väns svar.
+en: That isn't your friend's code.
+sv: Det där är inte din väns kod.
+en: Different versions
+sv: Olika versioner
+en: This Deck's video decoder didn't start. Please send a report.
+sv: Videoavkodaren i den här Decken startade inte. Skicka gärna en rapport.
+en: You
+sv: Du
+en: The game runs here
+sv: Spelet körs här
+en: You play along
+sv: Du spelar med
+en: , slow
+sv: , långsamt
+en: No controller found
+sv: Ingen handkontroll hittades
+en: Window closed
+sv: Fönstret stängt
+en: Your friend
+sv: Din vän
+en: Friend
+sv: Vän
+en: The game runs there
+sv: Spelet körs där
+en: Free
+sv: Ledig
+en: Invite
+sv: Bjud in
+en: X again: really kick them?
+sv: X igen: verkligen kasta ut?
+en: Connection lost
+sv: Anslutningen bröts
+en: Ended the game
+sv: Avslutade spelet
+en: Invite again
+sv: Bjud in igen
+en: Join again
+sv: Gå med igen
+en: Closed their game
+sv: Stängde sitt spel
+en: The game is closed
+sv: Spelet är stängt
+en: That didn't work
+sv: Det gick inte
+en: Try again
+sv: Försök igen
+en: , step
+sv: , steg
+en: of 2
+sv: av 2
+en: Making your code ...
+sv: Gör din kod ...
+en: Waiting for the game's window ...
+sv: Väntar på spelets fönster ...
+en: Connecting ...
+sv: Ansluter ...
+en: Paste your friend's reply
+sv: Klistra in din väns svar
+en: Send this code to your friend
+sv: Skicka den här koden till din vän
+en: Copied
+sv: Kopierat
+en: Copy code
+sv: Kopiera koden
+en: Paste
+sv: Klistra in
+en: Paste your friend's code
+sv: Klistra in din väns kod
+en: Making your reply ...
+sv: Gör ditt svar ...
+en: Waiting for your friend to paste it ...
+sv: Väntar på att din vän ska klistra in det ...
+en: Send this reply to your friend
+sv: Skicka det här svaret till din vän
+en: Copy reply
+sv: Kopiera svaret
+en: Your friend isn't connected any more. The game goes on: invite them again with a new code.
+sv: Din vän är inte ansluten längre. Spelet fortsätter: bjud in igen med en ny kod.
+en: The connection to your friend has ended. Ask them for a new code to join again.
+sv: Anslutningen till din vän har avslutats. Be om en ny kod för att gå med igen.
+en: Your friend ended the session. Ask them for a new code to join again.
+sv: Din vän avslutade. Be om en ny kod för att gå med igen.
+en: Your friend closed their game. You can invite them again.
+sv: Din vän stängde sitt spel. Du kan bjuda in igen.
+en: The game has ended.
+sv: Spelet har avslutats.
+en: You closed the window. Ask your friend for a new code to join again.
+sv: Du stängde fönstret. Be din vän om en ny kod för att gå med igen.
+en: Connected: the game is in its own window.
+sv: Ansluten: spelet är i ett eget fönster.
+en: Invite someone else or start the game. During the game, F10 or Back + LB opens this.
+sv: Bjud in någon mer eller starta spelet. Under spelet öppnar F10 eller Back + LB det här.
+en: During the game, F10 or Back + LB opens this.
+sv: Under spelet öppnar F10 eller Back + LB det här.
+en: Invite one more friend: they play along with their own controller.
+sv: Bjud in en vän till, som spelar med sin egen handkontroll.
+en: Invite someone else or start the game.
+sv: Bjud in någon mer eller starta spelet.
+en: Invite your friends: each of them gets a code of their own.
+sv: Bjud in dina vänner: var och en får en egen kod.
+en: Make a new code and try again.
+sv: Gör en ny kod och försök igen.
+en: Ask for a new code and try again.
+sv: Be om en ny kod och försök igen.
+en: Your friend pastes it and gets a reply. Paste that here within a minute.
+sv: Din vän klistrar in den och får ett svar. Klistra in det här inom en minut.
+en: Any way you like: a chat, Discord, an email.
+sv: Hur du vill: chatt, Discord eller mejl.
+en: Your friend chooses "Host a game" and sends you their code.
+sv: Din vän väljer "Var värd för ett spel" och skickar sin kod till dig.
+en: Your friend has a minute to paste it.
+sv: Din vän har en minut på sig att klistra in det.
+en: Invite friend again
+sv: Bjud in vännen igen
+en: Start the game
+sv: Starta spelet
+en: Start without player
+sv: Starta utan spelare
+en: Friends
+sv: Vänner
+en: Again: really kick
+sv: En gång till: kasta ut
+en: Kick
+sv: Kasta ut
+en: There is no code on the clipboard
+sv: Det finns ingen kod i urklipp
+en: That's your own code: paste your friend's
+sv: Det där är din egen kod: klistra in din väns
+
+[data_transfer.cpp]
+en: The export didn't work (can't write to the desktop?).
+sv: Exporten gick inte (går det inte att skriva till skrivbordet?).
+en: The export isn't complete, 1 file is missing: %s. Close all games and make it again.
+sv: Exporten är inte komplett, 1 fil saknas: %s. Stäng alla spel och gör den igen.
+en: The export isn't complete, %s files are missing: %s. Close all games and make it again.
+sv: Exporten är inte komplett, %s filer saknas: %s. Stäng alla spel och gör den igen.
+en: On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings).
+sv: På skrivbordet: %s (%zu figurer, %zu sparfiler med mera, inställningar för %zu spel).
+en: has no saves yet.
+sv: har inga sparfiler än.
+en: On the desktop: %s (%zu saves%s).
+sv: På skrivbordet: %s (%zu sparfiler%s).
+en: and your figures
+sv: och dina figurer
+en: Can't read the file.
+sv: Filen kan inte läsas.
+en: That isn't a file from "Export my data".
+sv: Det är ingen fil från "Exportera mina data".
+en: The file was packed again; please use the original one from the export.
+sv: Filen har packats om; använd originalet från exporten.
+en: Set up %s first, then import its saves.
+sv: Installera %s först och importera sedan dess sparfiler.
+en: There's no save in the file.
+sv: Det finns ingen sparfil i filen.
+en: %s: the saves from the file are imported (%zu).
+sv: %s: sparfilerna från filen är importerade (%zu).
+en: Yours are in the backups (%zu, RT on its card).
+sv: Dina finns bland säkerhetskopiorna (%zu, RT på spelets kort).
+en: Figures: %zu new, %zu there already.
+sv: Figurer: %zu nya, %zu fanns redan.
+en: Import: %zu new, %zu there already.
+sv: Import: %zu nya, %zu fanns redan.
+en: One game's settings replaced.
+sv: Inställningarna för ett spel ersatta.
+en: %zu games' settings replaced.
+sv: Inställningarna för %zu spel ersatta.
+en: %zu figures replaced (yours are in Backups).
+sv: %zu figurer ersatta (dina finns i Backups).
+en: The games may give them the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
+sv: Spelen kan ge dem de delade framstegen igen: shared_progress.txt i figurmappen är skadad eller låst.
+en: 1 file differs here, yours stays.
+sv: 1 fil är annorlunda här, din behålls.
+en: %zu files differ here, yours stay.
+sv: %zu filer är annorlunda här, dina behålls.
+en: Some games aren't set up yet: set them up, then import again for their settings.
+sv: Några spel är inte installerade än: installera dem och importera sedan igen för deras inställningar.
+en: Couldn't read:
+sv: Kunde inte läsa:
+en: files.
+sv: filer.
+en: Nothing imported: the file is damaged.
+sv: Inget importerades: filen är skadad.
+en: Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.
+sv: Inget importerades: dina sparfiler kunde inte kopieras först. Är spelet igång? Stäng det och försök igen.
+en: Nothing imported: the saves couldn't be written (is the disk full?).
+sv: Inget importerades: sparfilerna kunde inte skrivas (är disken full?).
+en: Nothing imported: the game's saves are in use. Close the game and try again.
+sv: Inget importerades: spelets sparfiler används. Stäng spelet och försök igen.
+
+[disc_import.cpp]
+en: Xbox 360 disc (ISO)
+sv: Xbox 360-skiva (ISO)
+en: All files
+sv: Alla filer
+en: Choose your own Skylanders disc (Xbox 360, ISO)
+sv: Välj din egen Skylanders-skiva (Xbox 360, ISO)
+en: Choose the folder with the unpacked disc (with default.xex)
+sv: Välj mappen med den uppackade skivan (med default.xex)
+en: That folder has no default.xex (the unpacked disc is missing).
+sv: Mappen har ingen default.xex (den uppackade skivan saknas).
+en: The disc has no default.xex.
+sv: Skivan har ingen default.xex.
+en: This SuperChargers disc is another edition and can't run as it is, but you can use its languages: SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).
+sv: Den här skivan av SuperChargers är en annan utgåva och kan inte köras som den är, men du kan använda dess språk: SuperChargers kort: Y > Språk och figurer (installera först SuperChargers från en skiva som passar).
+en: : this is a different edition (version %s, region %s) than the one the port is made for. The game can't run it, so the disc isn't set up. Use the disc named on the game's page.
+sv: : det här är en annan utgåva (version %s, region %s) än den som den här versionen är gjord för. Spelet kan inte köra den, så skivan läggs inte till. Använd skivan som nämns på spelets sida.
+en: Core of Light doesn't know this disc: another game or another edition (each game is made for one certain disc, usually the European one; see the game's page). "Report a problem" says which disc it is.
+sv: Core of Light känner inte till den här skivan: ett annat spel eller en annan utgåva (varje spel är gjort för en viss skiva, oftast den europeiska; se spelets sida). "Rapportera ett problem" säger vilken skiva det är.
+en: : the game isn't installed yet (the game first, then its disc).
+sv: : spelet är inte installerat än (först spelet, sedan skivan).
+en: : the folder isn't a complete copy of the disc, %s is missing (* is a language folder such as eng). Some extraction tools leave out subfolders; pick the ISO instead.
+sv: : mappen är ingen komplett kopia av skivan, %s saknas (* är en språkmapp som eng). Vissa uppackningsprogram hoppar över undermappar; välj ISO-filen i stället.
+en: : the disc is already set up.
+sv: : skivan är redan tillagd.
+en: : not enough room on %s (%s free, %s needed).
+sv: : för lite plats på %s (%s ledigt, %s behövs).
+en: the drive
+sv: disken
+en: The game is installed there. To have it on %s: uninstall it in the Windows settings under Apps (your saves stay), then set it up here again.
+sv: Spelet är installerat där. För att ha det på %s: avinstallera det i Windows inställningar under Appar (dina sparfiler blir kvar) och installera det sedan här igen.
+en: : copying the disc into the game's rom folder ...
+sv: : kopierar skivan till spelets mapp rom ...
+en: : unpacking the disc into the game's rom folder ...
+sv: : packar upp skivan i spelets mapp rom ...
+en: : stopped, the disc isn't set up.
+sv: : stoppat, skivan är inte tillagd.
+en: : the disc couldn't be set up.
+sv: : skivan kunde inte läggas till.
+en: : disc set up, ready to play.
+sv: : skivan är tillagd, klar att spela.
+en: The game doesn't need the ISO file any more.
+sv: Spelet behöver inte ISO-filen längre.
+
+[ds3_games.cpp]
+en: Europe
+sv: Europa
+en: Australia
+sv: Australien
+en: The 3DS games are Windows-only so far.
+sv: 3DS-spelen finns bara för Windows än så länge.
+en: Offline: nothing downloaded.
+sv: Offline: inget laddades ner.
+en: No connection to GitHub, or the game isn't there yet.
+sv: Ingen anslutning till GitHub, eller så finns spelet inte där än.
+en: The download didn't work.
+sv: Nedladdningen gick inte.
+en: The package isn't laid out as expected.
+sv: Paketet ser inte ut som väntat.
+en: Couldn't write:
+sv: Kunde inte skriva:
+en: The game files couldn't be moved (is the game still running?).
+sv: Spelfilerna kunde inte flyttas (är spelet fortfarande igång?).
+en: The old folder couldn't be replaced (is the game still running?).
+sv: Den gamla mappen kunde inte ersättas (är spelet fortfarande igång?).
+en: The new folder couldn't be put in place.
+sv: Den nya mappen kunde inte läggas på plats.
+en: This dump isn't the European edition the game was made for.
+sv: Den här dumpen är inte den europeiska utgåvan som spelet är gjort för.
+en: The setup couldn't be started.
+sv: Installationen kunde inte startas.
+en: Cancelled.
+sv: Avbrutet.
+en: is ready.
+sv: är klart.
+en: The game isn't installed yet (Y).
+sv: Spelet är inte installerat än (Y).
+en: The game isn't set up yet.
+sv: Spelet är inte förberett än.
+en: The game couldn't be started.
+sv: Spelet kunde inte startas.
+
+[ds3_settings.cpp]
+en: is installed. Your save stays.
+sv: är installerat. Din sparfil blir kvar.
+en: Installed games are in
+sv: Installerade spel finns i
+en: Where the launcher looks for your cartridges' dumps (.cci or .3ds), two folders deep.
+sv: Var launchern letar efter dumpar av dina kassetter (.cci eller .3ds), två mappar djupt.
+en: Internal resolution
+sv: Intern upplösning
+en: How finely the game is drawn. Auto fits the window; 1x is the 3DS's own 400x240.
+sv: Hur fint spelet ritas. Auto passar fönstret; 1x är 3DS egen, 400x240.
+en: Auto
+sv: Auto
+en: Anti-aliasing
+sv: Kantutjämning
+en: Smooths jagged edges.
+sv: Jämnar ut taggiga kanter.
+en: 2x MSAA
+sv: 2x MSAA
+en: 4x MSAA
+sv: 4x MSAA
+en: 8x MSAA
+sv: 8x MSAA
+en: Texture filtering
+sv: Texturfiltrering
+en: Keeps the ground sharp into the distance.
+sv: Håller marken skarp även på avstånd.
+en: Standard
+sv: Standard
+en: Upscale textures
+sv: Förstora texturer
+en: The 3DS's small textures, drawn sharper or softer when they are shown large.
+sv: 3DS små texturer, ritade skarpare eller mjukare när de visas stort.
+en: Sharp
+sv: Skarp
+en: Smooth
+sv: Mjuk
+en: F11 switches while playing.
+sv: F11 växlar medan du spelar.
+en: Screens
+sv: Skärmar
+en: Screen layout
+sv: Skärmlayout
+en: How the 3DS's two screens share the window. F2 switches while playing.
+sv: Hur de två skärmarna på 3DS delar fönstret. F2 växlar medan du spelar.
+en: Stacked
+sv: Över varandra
+en: Stacked, bottom first
+sv: Över varandra, nedre överst
+en: Side by side
+sv: Sida vid sida
+en: Large top, small bottom
+sv: Stor övre, liten nedre
+en: Top screen only
+sv: Bara övre skärmen
+en: Bottom screen only
+sv: Bara nedre skärmen
+en: Separate windows
+sv: Separata fönster
+en: A window per screen, for two monitors.
+sv: Ett fönster per skärm, för två bildskärmar.
+en: Other screen in a corner
+sv: Andra skärmen i ett hörn
+en: With only one screen shown, the other one small in a corner.
+sv: När bara en skärm visas ligger den andra liten i ett hörn.
+en: When it changes
+sv: När den ändras
+en: Corner
+sv: Hörn
+en: Where the small screen is.
+sv: Var den lilla skärmen är.
+en: Top right
+sv: Uppe till höger
+en: Top left
+sv: Uppe till vänster
+en: Bottom right
+sv: Nere till höger
+en: Bottom left
+sv: Nere till vänster
+en: Speed & audio
+sv: Fart och ljud
+en: Game speed
+sv: Spelets fart
+en: Everything runs at this pace, music included. 100 % is the 3DS's own.
+sv: Allt går i den här takten, även musiken. 100 % är som på 3DS.
+en: In the corner of the picture.
+sv: I bildens hörn.
+en: The language the game speaks from its next start on, if your cartridge has it.
+sv: Språket som spelet talar från nästa start, om din kassett har det.
+en: Same as the launcher
+sv: Samma som launchern
+en: Real portal (USB)
+sv: Riktig portal (USB)
+en: On: the game talks to your Portal of Power.
+sv: På: spelet pratar med din Portal of Power.
+en: Off: figures from your figure files, picked in the game (Esc > Portal).
+sv: Av: figurer från dina figurfiler, valda i spelet (Esc > Portal).
+en: Back up the save at each start
+sv: Säkerhetskopiera vid varje start
+en: The last five copies are kept.
+sv: De fem senaste kopiorna behålls.
+en: Install again
+sv: Installera igen
+en: Downloads this game's package again. Your save stays.
+sv: Laddar ner spelets paket igen. Din sparfil blir kvar.
+en: Update
+sv: Uppdatera
+en: Folder with your dumps
+sv: Mapp med dina dumpar
+
+[ds3_setup_error.h]
+en: The setup didn't work
+sv: Installationen gick inte
+en: The easiest way: decrypt the dump on your console with GodMode9 and use that file.
+sv: Enklast: dekryptera dumpen på din konsol med GodMode9 och använd den filen.
+en: : the boot9.bin next to it isn't complete (it has 64 KB).
+sv: : boot9.bin bredvid är inte komplett (den ska vara 64 KB).
+en: : this dump also needs your console's seeddb.bin next to it.
+sv: : den här dumpen behöver också din konsols seeddb.bin bredvid sig.
+en: : this dump needs a newer key that isn't in boot9.bin (aes_keys.txt).
+sv: : den här dumpen behöver en nyare nyckel som inte finns i boot9.bin (aes_keys.txt).
+en: : the dump is encrypted, put your console's boot9.bin next to it.
+sv: : dumpen är krypterad, lägg din konsols boot9.bin bredvid.
+
+[ds3_ui.cpp]
+en: Install it first, then you can change its settings.
+sv: Installera det först, sedan kan du ändra inställningarna.
+en: One moment, the game is being set up first.
+sv: Ett ögonblick, spelet förbereds först.
+en: Only the European edition of this game runs so far.
+sv: Bara den europeiska utgåvan av spelet fungerar än så länge.
+en: The game is starting ...
+sv: Spelet startar ...
+en: Not played yet
+sv: Inte spelat än
+en: Played %llu h %llu min
+sv: Spelat %llu tim %llu min
+en: Played %llu min
+sv: Spelat %llu min
+en: Played < 1 min
+sv: Spelat < 1 min
+en: Pick the folder
+sv: Välj mappen
+en: Install
+sv: Installera
+en: Set up
+sv: Förbered
+en: No dump yet
+sv: Ingen dump än
+en: Setting up ...
+sv: Förbereder ...
+en: Downloading ...
+sv: Laddar ner ...
+en: Only the EU edition runs
+sv: Bara EU-utgåvan fungerar
+en: Not installed
+sv: Inte installerat
+en: Not set up yet
+sv: Inte förberett än
+en: Ready  ·  update available
+sv: Klart  ·  uppdatering finns
+en: Ready
+sv: Klart
+en: Last saved
+sv: Senast sparat
+en: 3DS games
+sv: 3DS-spel
+en: %d game(s) found.
+sv: %d spel hittade.
+en: %s: making the game files from your dump ...
+sv: %s: gör spelfilerna från din dump ...
+en: Getting %s ... %d %%
+sv: Hämtar %s ... %d %%
+en: Looking for the 3DS games ...
+sv: Letar efter 3DS-spelen ...
+en: Pick the folder with dumps of your own cartridges (.cci or .3ds, European edition).
+sv: Välj mappen med dumpar av dina egna kassetter (.cci eller .3ds, europeisk utgåva).
+en: Put dumps of your own cartridges (.cci or .3ds, European edition) in the folder below or pick another one.
+sv: Lägg dumpar av dina egna kassetter (.cci eller .3ds, europeisk utgåva) i mappen nedan eller välj en annan.
+en: Game settings
+sv: Spelets inställningar
+en: Dumps from
+sv: Dumpar från
+
+[error_text.h]
+en: The drive is full. Free some space and try again.
+sv: Disken är full. Frigör lite plats och försök igen.
+en: The drive is write-protected. Turn the protection off or use another one.
+sv: Disken är skrivskyddad. Ta bort skyddet eller använd en annan.
+en: Access is blocked. Close the game and try again.
+sv: Åtkomsten är blockerad. Stäng spelet och försök igen.
+en: It isn't there any more. Is the drive still connected?
+sv: Den finns inte där längre. Är disken fortfarande ansluten?
+en: The drive doesn't answer properly. Is it connected well?
+sv: Disken svarar inte som den ska. Är den ordentligt ansluten?
+en: (error
+sv: (fel
+en: can't be read or written.
+sv: kan inte läsas eller skrivas.
+en: couldn't be written to its end. Is the drive full? Free some space and try again.
+sv: kunde inte skrivas klart. Är disken full? Frigör lite plats och försök igen.
+
+[figure_edit_ui.cpp]
+en: Close the game first: it could still save this figure.
+sv: Stäng spelet först: det kan fortfarande spara den här figuren.
+en: This is a copy of a real toy. Those can't be edited.
+sv: Det här är en kopia av en riktig leksak. Sådana kan inte redigeras.
+en: The figure's file can't be read.
+sv: Figurens fil kan inte läsas.
+en: Senseis and creation crystals are protected and can't be edited here.
+sv: Senseis och skapelsekristaller är skyddade och kan inte redigeras här.
+en: Vehicles can't be edited yet.
+sv: Farkoster kan inte redigeras än.
+en: This figure's save data is damaged. Editing would lose it.
+sv: Figurens sparade data är skadade. De skulle gå förlorade om du redigerade.
+en: Only Skylanders can be edited.
+sv: Bara Skylanders kan redigeras.
+en: Its name and picture come once a game with this Skylander has been started.
+sv: Namnet och bilden kommer när ett spel med den här Skylandern har startats.
+en: Upgrade
+sv: Uppgradering
+en: Path 1,
+sv: Väg 1,
+en: Path 2,
+sv: Väg 2,
+en: None yet
+sv: Ingen än
+en: The first
+sv: Den första
+en: The second
+sv: Den andra
+en: No.
+sv: Nr
+en: All 56 done
+sv: Alla 56 klara
+en: of 56 done
+sv: av 56 klara
+en: No hats yet: they come once a game has run.
+sv: Inga hattar än: de kommer när ett spel har körts.
+en: Close the game first, then save.
+sv: Stäng spelet först och spara sedan.
+en: Saved. Undo brings the figure back as it was before.
+sv: Sparat. Ångra gör figuren som den var innan.
+en: Not saved: the file has since changed. Open the figure again.
+sv: Inte sparat: filen har ändrats under tiden. Öppna figuren igen.
+en: Not saved: the backup could not be made.
+sv: Inte sparat: säkerhetskopian kunde inte göras.
+en: Could not save the figure.
+sv: Figuren kunde inte sparas.
+en: The figure is back as it was.
+sv: Figuren är som den var igen.
+en: That didn't work. The backup is in Backups\\Figures, the portal menu in the game can put it back.
+sv: Det gick inte. Säkerhetskopian finns i Backups\\Figures, portalmenyn i spelet kan återställa den.
+en: Edit
+sv: Redigera
+en: Basic upgrades
+sv: Grunduppgraderingar
+en: Path
+sv: Väg
+en: Level
+sv: Nivå
+en: Gold
+sv: Guld
+en: Heroic Challenges
+sv: Hjälteutmaningar
+en: On / off
+sv: På / av
+en: All hats
+sv: Alla hattar
+en: Type
+sv: Skriv
+en: Big steps
+sv: Stora steg
+en: Undo
+sv: Ångra
+en: Unlocked, but the other path counts
+sv: Upplåst, men den andra vägen räknas
+en: Spyro's Adventure shows level 10 at most, Giants 15.
+sv: Spyro's Adventure visar högst nivå 10, Giants 15.
+en: Spyro's Adventure shows level 10 at most.
+sv: Spyro's Adventure visar högst nivå 10.
+en: All games together go up to level 20.
+sv: Alla spel tillsammans går upp till nivå 20.
+en: No game lets a figure carry more than 65000.
+sv: Inget spel låter en figur bära mer än 65000.
+en: Changing keeps what was bought on the other path.
+sv: Vid byte behålls det som köptes på den andra vägen.
+en: A game older than the hat doesn't show it.
+sv: Ett spel som är äldre än hatten visar den inte.
+en: The name over the figure in the game, 15 letters at most.
+sv: Namnet över figuren i spelet, högst 15 bokstäver.
+en: The 32 of Spyro's Adventure and the 24 of Giants, with their bonuses. Level, gold and hat stay.
+sv: De 32 i Spyro's Adventure och de 24 i Giants, med sina bonusar. Nivå, guld och hatt ändras inte.
+en: Not saved yet. The figure is backed up first.
+sv: Inte sparat än. Figuren säkerhetskopieras först.
+en: After that it counts as a cheat in the games.
+sv: Efter det räknas den som fusk i spelen.
+en: Saved. The backup is there.
+sv: Sparat. Säkerhetskopian finns.
+en: Choose a hat
+sv: Välj en hatt
+en: No hat
+sv: Ingen hatt
+en: Put on
+sv: Ta på
+en: The game doesn't know one of these letters.
+sv: Spelet kan inte någon av de här bokstäverna.
+en: Save the changes?
+sv: Spara ändringarna?
+en: The figure as it is now is backed up first.
+sv: Figuren som den är nu säkerhetskopieras först.
+en: Keep editing
+sv: Fortsätt redigera
+
+[figure_import.cpp]
+en: Imaginators isn't installed: the check needs the game.
+sv: Imaginators är inte installerat: kontrollen behöver spelet.
+en: not a figure
+sv: ingen figur
+en: damaged
+sv: skadad
+en: from
+sv: från
+en: (the portal menu makes those)
+sv: (dem skapar portalmenyn)
+en: unknown toy
+sv: okänd leksak
+en: No Imaginators figures found
+sv: Inga Imaginators-figurer hittades
+en: skipped).
+sv: överhoppade).
+en: This Imaginators version can't check figures yet: please update it.
+sv: Den här versionen av Imaginators kan inte kontrollera figurer än: uppdatera den.
+en: Imaginators didn't check the figures ("Report a problem" has the log).
+sv: Imaginators kontrollerade inte figurerna ("Rapportera ett problem" har loggen).
+en: refused by the game
+sv: nekade av spelet
+en: couldn't write
+sv: kunde inte skriva
+en: new,
+sv: nya,
+en: already there
+sv: fanns redan
+en: skipped (
+sv: överhoppade (
+
+[figures_ui.cpp]
+en: %u h %u min
+sv: %u tim %u min
+en: Unknown
+sv: Okänd
+en: Could not save the favourites.
+sv: Favoriterna kunde inte sparas.
+en: is a favourite now.
+sv: är en favorit nu.
+en: is no longer a favourite.
+sv: är inte längre en favorit.
+en: Not during a Nuzlocke run: what counts there is what you earn by playing.
+sv: Inte under en Nuzlocke-runda: där räknas det du tjänar genom att spela.
+en: Not during a Soul Gem run: what counts there is what you earn by playing.
+sv: Inte under en själsjuvelsrunda: där räknas det du tjänar genom att spela.
+en: Attacks
+sv: Attacker
+en: Not bought yet
+sv: Inte köpt än
+en: Only figure files can be edited. This one is a real toy, its values are on the toy itself.
+sv: Bara figurfiler kan redigeras. Det här är en riktig leksak, dess värden finns på själva leksaken.
+en: Every game
+sv: Alla spel
+en: Magic items
+sv: Magiska föremål
+en: : versions
+sv: : versioner
+en: None of your favourites is among your figures (
+sv: Ingen av dina favoriter finns bland dina figurer (
+en: : every Skylander).
+sv: : alla Skylanders).
+en: No Skylanders.
+sv: Inga Skylanders.
+en: No figures yet. Start a game and pick a Skylander in the portal menu, or put a real one on your portal: then it shows up here. Figure files you already have go into Documents\\Skylanders\\Figures.
+sv: Inga figurer än. Starta ett spel och välj en Skylander i portalmenyn, eller ställ en riktig på portalen: då visas den här. Figurfiler du redan har läggs i Dokument\\Skylanders\\Figures.
+en: There is no other profile yet. Make one under Profiles (Back on the start screen).
+sv: Det finns ingen annan profil än. Skapa en under Profiler (Back på startskärmen).
+en: No upgrades here yet: they come once the figure has been in the game.
+sv: Inga uppgraderingar här än: de kommer när figuren har varit i spelet.
+en: of them,
+sv: av dem,
+en: Soul Gem found
+sv: Själsjuvel hittad
+en: Maybe found (one of two)
+sv: Kanske hittad (en av två)
+en: Soul Gem not found yet
+sv: Själsjuvel inte hittad än
+en: Empty trap
+sv: Tom fälla
+en: Caught:
+sv: Fångad:
+en: (evolved)
+sv: (utvecklad)
+en: %u / %u XP
+sv: %u / %u XP
+en: %u XP
+sv: %u XP
+en: first
+sv: första
+en: second
+sv: andra
+en: Class
+sv: Klass
+en: Played on
+sv: Spelad på
+en: Marked "I own it"; there is no file of it in the figures folder. Y removes the mark.
+sv: Markerad "Jag har den"; det finns ingen fil av den i figurmappen. Y tar bort markeringen.
+en: Not played yet: the figure has no progress saved.
+sv: Inte spelad än: figuren har inga sparade framsteg.
+en: Not in your figures folder.
+sv: Finns inte i din figurmapp.
+en: Not in your figures folder. Do you have it anyway? Y marks it "I own it".
+sv: Finns inte i din figurmapp. Har du den ändå? Y markerar den "Jag har den".
+en: %d item
+sv: %d föremål
+en: %d items
+sv: %d föremål
+en: All of them, %d of %d owned
+sv: Alla, %d av %d i samlingen
+en: %d figure, %d played
+sv: %d figur, %d spelad
+en: %d figures, %d played
+sv: %d figurer, %d spelade
+en: Versions
+sv: Versioner
+en: Only mine
+sv: Bara mina
+en: Every item
+sv: Alla föremål
+en: Every Skylander
+sv: Alla Skylanders
+en: Copy to another profile
+sv: Kopiera till en annan profil
+en: I don't own it
+sv: Jag har den inte
+en: I own it
+sv: Jag har den
+en: Reset / delete
+sv: Nollställ / radera
+en: Mark groups
+sv: Markera grupper
+en: Leaderboard
+sv: Topplista
+en: Level %u, %u XP
+sv: Nivå %u, %u XP
+en: %d Upgrades
+sv: %d uppgraderingar
+en: %u hero points
+sv: %u hjältepoäng
+en: on %d consoles
+sv: på %d konsoler
+en: In all
+sv: Totalt
+en: played,
+sv: spelade,
+en: , favourite element
+sv: , favoritelement
+en: No figure with progress yet: play one, then it shows here.
+sv: Ingen figur med framsteg än: spela med en, så visas den här.
+en: Reset or delete:
+sv: Nollställ eller radera:
+en: Delete:
+sv: Radera:
+en: Keep it
+sv: Behåll den
+en: Reset:
+sv: Nollställd:
+en: (the old file is in Backups\\Figures)
+sv: (den gamla filen finns i Backups\\Figures)
+en: Could not reset the figure.
+sv: Figuren kunde inte nollställas.
+en: Deleted:
+sv: Raderad:
+en: (in the recycle bin)
+sv: (i Papperskorgen)
+en: Could not delete the figure.
+sv: Figuren kunde inte raderas.
+en: . The games may give it the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
+sv: . Spelen kan ge den de delade framstegen igen: shared_progress.txt i figurmappen är skadad eller låst.
+en: every game
+sv: alla spel
+en: I own it: whole groups,
+sv: Jag har dem: hela grupper,
+en: For your collection in the launcher. It makes no figure files.
+sv: För din samling i launchern. Det skapar inga figurfiler.
+en: The list could not be saved.
+sv: Listan kunde inte sparas.
+en: marked as yours.
+sv: markerade som dina.
+en: marks removed.
+sv: markeringar borttagna.
+en: I own them all (
+sv: Jag har alla (
+en: Remove the marks (
+sv: Ta bort markeringarna (
+en: Copy:
+sv: Kopiera:
+en: To which profile? The figure stays here too, unchanged.
+sv: Till vilken profil? Figuren finns också kvar här, oförändrad.
+en: Copied to the profile
+sv: Kopierad till profilen
+en: Could not copy
+sv: Kunde inte kopiera
+en: Copy
+sv: Kopiera
+en: Kaos
+sv: Kaos
+en: Variants
+sv: Varianter
+en: Chase Variants
+sv: Sällsynta varianter
+en: Items
+sv: Föremål
+en: LightCores
+sv: LightCores
+en: Giants
+sv: Jättar
+en: Swappers
+sv: Swappers
+en: Trap Masters
+sv: Trap Masters
+en: Minis
+sv: Minis
+en: Vehicle Variants
+sv: Farkostvarianter
+en: SuperChargers
+sv: SuperChargers
+en: Senseis
+sv: Senseis
+en: Sensei Variants
+sv: Sensei-varianter
+en: Villain Senseis
+sv: Skurk-Senseis
+en: Villain Variants
+sv: Skurkvarianter
+en: Creation Crystals
+sv: Skapelsekristaller
+en: Vehicle Variant
+sv: Farkostvariant
+en: Sensei Variant
+sv: Sensei-variant
+en: Villain Variant
+sv: Skurkvariant
+en: Creation Crystal
+sv: Skapelsekristall
+en: Villain Sensei
+sv: Skurk-Sensei
+en: Best of each element
+sv: Bäst i varje element
+en: Titles
+sv: Titlar
+en: The Veteran
+sv: Veteranen
+en: The Master
+sv: Mästaren
+en: The Treasure Hunter
+sv: Skattjägaren
+en: The Tinkerer
+sv: Mekanikern
+en: The Hero
+sv: Hjälten
+en: The Globetrotter
+sv: Världsresenären
+en: The Rookie
+sv: Nybörjaren
+en: Nothing changes.
+sv: Inget ändras.
+en: Back to a new toy: level 1, no gold, upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
+sv: Tillbaka till en ny leksak: nivå 1, inget guld, inga uppgraderingar, ingen hatt och inget smeknamn. Filen som den är nu sparas i Backups\\Figures, och portalmenyn i spelet kan återställa den (Säkerhetskopior).
+en: The file goes to the recycle bin (it can be restored from there).
+sv: Filen hamnar i Papperskorgen (den kan återställas därifrån).
+en: Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
+sv: Tillbaka till en ny leksak: den här sällsynta varianten börjar på nivå 5 med 2100 guld, utan uppgraderingar, hatt och smeknamn. Filen som den är nu sparas i Backups\\Figures, och portalmenyn i spelet kan återställa den (Säkerhetskopior).
+
+[file_browser.cpp]
+en: : packed update (
+sv: : packad uppdatering (
+en: (PS3 disc, for its languages)
+sv: (PS3-skiva, för dess språk)
+en: Find my discs (Downloads, Desktop, Documents and the drives)
+sv: Hitta mina skivor (Hämtade filer, Skrivbord, Dokument och diskarna)
+en: Linux: home folder
+sv: Linux: hemmapp
+en: Downloads
+sv: Hämtade filer
+en: Desktop
+sv: Skrivbord
+en: Documents
+sv: Dokument
+en: .. (one level up)
+sv: .. (en nivå upp)
+en: Convert this Wii U game
+sv: Konvertera det här Wii U-spelet
+en: Use this folder for the 3DS games
+sv: Använd den här mappen för 3DS-spelen
+en: Check and import this folder
+sv: Kontrollera och importera den här mappen
+en: Put the Skylanders data folder here
+sv: Lägg Skylanders datamapp här
+en: Use this folder for the games
+sv: Använd den här mappen för spelen
+en: No game here, only the disc's video part
+sv: Inget spel här, bara skivans videodel
+en: Use this folder (an unpacked disc)
+sv: Använd den här mappen (en uppackad skiva)
+en: (installed Xbox 360 game)
+sv: (installerat Xbox 360-spel)
+en: Where is your Wii U copy of the game?
+sv: Välj din Wii U-kopia av spelet
+en: Where are your 3DS dumps?
+sv: Välj mappen med dina 3DS-dumpar
+en: Which folder has the figure files?
+sv: Välj mappen med figurfilerna
+en: Where should saves and figures go?
+sv: Välj plats för sparfiler och figurer
+en: Where are your games?
+sv: Välj mappen med dina spel
+en: Choose the file you exported
+sv: Välj filen du exporterade
+en: Choose the packed update of SuperChargers
+sv: Välj den packade uppdateringen av SuperChargers
+en: Choose the packed update of Imaginators
+sv: Välj den packade uppdateringen av Imaginators
+en: Choose an Xbox 360 disc of SuperChargers that has the language
+sv: Välj en Xbox 360-skiva av SuperChargers som har språket
+en: Choose your PS3 disc of Imaginators
+sv: Välj din PS3-skiva av Imaginators
+en: Choose your disc (ISO or unpacked folder)
+sv: Välj din skiva (ISO eller uppackad mapp)
+en: This PC
+sv: Den här datorn
+en: Looking for discs ... %d folders, %s and %s searched
+sv: Letar efter skivor ... %d mappar, %s och %s genomsökta
+en: ISO file
+sv: ISO-fil
+en: ISO files
+sv: ISO-filer
+en: unpacked disc
+sv: uppackad skiva
+en: unpacked discs
+sv: uppackade skivor
+en: Skylanders disc
+sv: Skylanders-skiva
+en: Skylanders discs
+sv: Skylanders-skivor
+en: no Skylanders disc
+sv: ingen Skylanders-skiva
+en: %s and %s in %s
+sv: %s och %s i %s
+en: folder
+sv: mapp
+en: folders
+sv: mappar
+en: Done: found %s, searched %s
+sv: Klart. Hittat: %s. Genomsökt: %s
+en: No Skylanders disc found. B: choose a folder yourself.
+sv: Ingen Skylanders-skiva hittades. B: välj en mapp själv.
+en: One moment ...
+sv: Ett ögonblick ...
+en: No folders here.
+sv: Inga mappar här.
+en: No update and no folders here.
+sv: Ingen uppdatering och inga mappar här.
+en: No ISO files and no folders here.
+sv: Inga ISO-filer och inga mappar här.
+en: Open / use
+sv: Öppna / använd
+en: The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.
+sv: Wii U-versionen, inte den för Xbox 360: .wua från Cemu eller mappen med content\\archives.
+en: Dumps of your cartridges (.cci, .3ds) here and two folders down are found.
+sv: Dumpar av dina kassetter (.cci, .3ds) hittas här och två mappar ner.
+en: Subfolders count too. Imaginators checks every file itself; only real ones come in.
+sv: Undermappar räknas också. Imaginators kontrollerar själv varje fil; bara äkta kommer in.
+en: A Skylanders folder with everything goes in here: saves, figures, profiles.
+sv: En Skylanders-mapp med allt hamnar här: sparfiler, figurer, profiler.
+en: Games in this folder and its subfolders are found, with their disc; new ones go here.
+sv: Spel i den här mappen och dess undermappar hittas, med sin skiva; nya hamnar här.
+en: Open / add
+sv: Öppna / lägg till
+en: Find my discs
+sv: Hitta mina skivor
+en: is only online. Download it first, then open this folder again.
+sv: finns bara online. Ladda ner den först och öppna sedan mappen igen.
+en: The .zip from "Export my data" or "Share one game's saves".
+sv: Zip-filen från "Exportera mina data" eller "Dela sparfiler för ett spel".
+en: One big file without an ending from your own console, such as tu00000006_00000000.
+sv: En stor fil utan filändelse från din egen konsol, som tu00000006_00000000.
+en: Its .iso or unpacked folder, another edition is fine too; the disc stays as it is.
+sv: Dess .iso eller uppackade mapp, en annan utgåva går också bra; skivan ändras inte.
+en: A decrypted .iso or its unpacked folder; the disc itself stays as it is.
+sv: En dekrypterad .iso eller dess uppackade mapp; själva skivan ändras inte.
+en: An ISO, an unpacked disc or a game installed by an Xbox 360 (with its .data folder).
+sv: En ISO, en uppackad skiva eller ett spel som installerats av en Xbox 360 (med sin .data-mapp).
+
+[first_skylander_ui.cpp]
+en: The run couldn't be saved.
+sv: Rundan kunde inte sparas.
+en: joins your run.
+sv: går med i din runda.
+en: Skip
+sv: Hoppa över
+
+[game_modes_ui.cpp]
+en: No run started yet.
+sv: Ingen runda startad än.
+en: Your run:
+sv: Din runda:
+en: Fallen:
+sv: Fallna:
+en: The run couldn't be started again.
+sv: Rundan kunde inte startas om.
+en: For the main profile
+sv: För huvudprofilen
+en: For the profile
+sv: För profilen
+en: , in all six games. Another profile keeps its own mode.
+sv: , i alla sex spelen. En annan profil har sitt eget läge.
+en: A new run can be started here once no game is running.
+sv: En ny runda kan startas här när inget spel är igång.
+en: Share a code
+sv: Dela en kod
+en: Yes, start again
+sv: Ja, börja om
+
+[game_settings.cpp]
+en: Graphics cache
+sv: Grafikcache
+en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
+sv: Värt att prova när bilden har fel efter en uppdatering eller efter att du ändrat en grafikinställning.
+en: The game keeps finished parts of its graphics from earlier starts. This deletes them, and the next start makes them again: it stutters a little at first. Your saves stay.
+sv: Spelet sparar färdiga delar av grafiken från tidigare starter. Det här raderar dem, och nästa start gör dem på nytt: det hackar lite i början. Dina sparfiler blir kvar.
+en: For a picture that looks wrong. Starts the game once without everything that makes it look better than on the Xbox 360. Go back to the place: does it look right there?
+sv: För en bild som ser fel ut. Startar spelet en gång utan allt som gör det snyggare än på Xbox 360. Gå tillbaka till platsen: ser det rätt ut där?
+en: Check game files
+sv: Kontrollera spelfilerna
+en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
+sv: Kontrollerar att alla spelets filer från din skiva finns och är hela. Om något saknas ser du vad, och du kan lägga till skivan igen.
+en: Clear
+sv: Rensa
+en: Check
+sv: Kontrollera
+
+[hub_settings.cpp]
+en: Default:
+sv: Standard:
+en: On:
+sv: På:
+en: The language of the launcher's menus. Automatic follows your system. Each game's own language is on its card (Y).
+sv: Språket i launcherns menyer. Automatiskt följer datorns språk. Varje spels eget språk finns på dess kort (Y).
+en: Music volume
+sv: Musikvolym
+en: How loud the title music plays in the launcher. Press left / right (faster when held) or drag the bar; you hear the change right away. The games' own volume is in their settings.
+sv: Hur högt titelmusiken spelas i launchern. Tryck vänster / höger (snabbare om du håller in) eller dra i reglaget; du hör ändringen direkt. Spelens egen volym finns i deras inställningar.
+en: Font
+sv: Typsnitt
+en: Names and buttons in the font of your games, read from their discs. Automatic takes the game you played last, for the start screen and the pages of all games. A game's own pages always have its own font, except with Plain.
+sv: Namn och knappar i typsnittet från dina spel, läst från skivorna. Automatiskt tar det spel du spelade senast, för startskärmen och sidorna om alla spel. Ett spels egna sidor har alltid spelets eget typsnitt, utom med Enkelt.
+en: Handheld mode
+sv: Handhållet läge
+en: For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've made stay as they are.
+sv: För handhållna datorer (ROG Ally, Legion Go, Steam Deck med Windows): launcherns skärmar ritas större, och ett spel som installeras här börjar med upplösningen 1x, vilket är snällare mot batteriet. Automatiskt: på när skärmen är liten eller chippet är gjort för handhållna. Spelinställningar du har gjort ändras inte.
+en: Games folder
+sv: Spelmapp
+en: Where your games are and where new ones go. The launcher finds the games in this folder and in its subfolders, with their disc, also ones copied there from another PC (another drive, a network drive, a Linux folder when it runs with Proton). A game installed somewhere else stays where it is.
+sv: Var dina spel finns och var nya hamnar. Launchern hittar spelen i den här mappen och dess undermappar, med sina skivor, även sådana som kopierats dit från en annan dator (en annan disk, en nätverksdisk, en Linux-mapp när den körs med Proton). Ett spel som är installerat någon annanstans ligger kvar där.
+en: Data folder
+sv: Datamapp
+en: Where the games keep your saves, achievements and figures, and where the launcher keeps its profiles and settings: one folder for all six games. Picking another one moves everything there; the old folder is deleted only when you say so.
+sv: Var spelen har dina sparfiler, prestationer och figurer, och var launchern har sina profiler och inställningar: en mapp för alla sex spelen. Väljer du en annan flyttas allt dit; den gamla mappen raderas bara när du säger till.
+en: Portable data (USB stick)
+sv: Portabla data (USB-minne)
+en: For a stick or a drive that goes from PC to PC: your saves, achievements, figures, profiles and settings move into a Skylanders folder next to Core of Light, and new games go into a Games folder there. Any PC, any drive letter. Games already set up somewhere else stay there: copy their folders into Games to take them along. Off moves your data back to Documents\\Skylanders.
+sv: För ett USB-minne eller en disk som går från dator till dator: dina sparfiler, prestationer, figurer, profiler och inställningar flyttas till en Skylanders-mapp bredvid Core of Light, och nya spel hamnar i en Games-mapp där. Vilken dator och enhetsbokstav som helst. Spel som redan är installerade någon annanstans ligger kvar: kopiera deras mappar till Games för att ta med dem. Stänger du av det flyttas dina data tillbaka till Dokument\\Skylanders.
+en: Export my data
+sv: Exportera mina data
+en: For a new PC: your figures, saves (with their backups), achievements, profiles, the launcher's settings and each game's settings in one file on the desktop. Not in it: the games (set them up from your discs again), the pictures (the games make them again) and HD packs.
+sv: För en ny dator: dina figurer, sparfiler (med säkerhetskopior), prestationer, profiler, launcherns inställningar och varje spels inställningar i en fil på skrivbordet. Inte med: spelen (installera dem igen från dina skivor), bilderna (spelen gör dem igen) och HD-paket.
+en: Share one game's saves
+sv: Dela sparfiler för ett spel
+en: One game's saves in a file on the desktop, for a friend or your other PC. You pick the game next, and whether your figures come along. "Import my data" takes the file: there that game's saves are backed up first, then replaced.
+sv: Ett spels sparfiler i en fil på skrivbordet, till en vän eller din andra dator. Därefter väljer du spelet och om dina figurer ska följa med. "Importera mina data" tar emot filen: där säkerhetskopieras spelets sparfiler först och ersätts sedan.
+en: Import my data
+sv: Importera mina data
+en: Pick the file from "Export my data". Saves that are already here stay. When your settings or Skylanders differ from the file's, you're asked whether to replace them; Skylanders are backed up first. A file from "Share one game's saves" replaces that game's saves, once you agree; yours are backed up first.
+sv: Välj filen från "Exportera mina data". Sparfiler som redan finns här blir kvar. Om dina inställningar eller Skylanders skiljer sig från filens får du frågan om de ska ersättas; Skylanders säkerhetskopieras först. En fil från "Dela sparfiler för ett spel" ersätter det spelets sparfiler när du har godkänt det; dina säkerhetskopieras först.
+en: Check for updates
+sv: Sök efter uppdateringar
+en: Asks GitHub for new versions of Core of Light and of every game (by itself at most every six hours). A newer Core of Light offers to update itself; a game's update shows on its card.
+sv: Frågar GitHub efter nya versioner av Core of Light och alla spelen (av sig själv högst var sjätte timme). Ett nyare Core of Light erbjuder sig att uppdatera sig självt; ett spels uppdatering visas på dess kort.
+en: Packs the latest logs and settings of every game, of their setups and of the launcher, and a few facts about this PC (Windows, processor, memory, graphics card), into one text file on the desktop. Your Windows user name, the computer's name and the names of your folders are taken out. Send it along with what happened.
+sv: Samlar de senaste loggarna och inställningarna för alla spel, deras installationer och launchern, och några uppgifter om datorn (Windows, processor, minne, grafikkort), i en textfil på skrivbordet. Ditt användarnamn i Windows, datorns namn och namnen på dina mappar tas bort. Skicka med den tillsammans med vad som hände.
+en: How strongly this player's controller vibrates in every game (the same as F4 > Controller in a game). The controller buzzes briefly at each change, so you feel the new strength; saving writes it into all your games.
+sv: Hur starkt den här spelarens handkontroll vibrerar i alla spel (samma som F4 > Handkontroll i ett spel). Den surrar kort vid varje ändring, så att du känner den nya styrkan; när du sparar skrivs det till alla dina spel.
+en: The key for this controller button, in all your games (F4 > Keyboard in a game changes it for that game only).
+sv: Tangenten för den här knappen på handkontrollen, i alla dina spel (F4 > Tangentbord i ett spel ändrar den bara för det spelet).
+en: Press A (or click), then the key you want. Esc keeps the old one, Delete puts the default back. Saving writes it into every game.
+sv: Tryck på A (eller klicka) och sedan på tangenten du vill ha. Esc behåller den gamla, Delete återställer standardvalet. När du sparar skrivs det till alla spel.
+en: Import Imaginators figures
+sv: Importera Imaginators-figurer
+en: Imaginators' own toys (Senseis, creation crystals, chests) can't be made, only copied from real figures. Pick a folder with such figure files (subfolders count too): Imaginators checks each one itself, and only the ones it accepts are added to your figures (with their file names). A figure you have already stays as it is.
+sv: De egna leksakerna till Imaginators (Senseis, skapelsekristaller, kistor) kan inte skapas, bara kopieras från riktiga figurer. Välj en mapp med sådana figurfiler (undermappar räknas också): Imaginators kontrollerar själv varje fil, och bara de som godkänns läggs till bland dina figurer (med sina filnamn). En figur du redan har ändras inte.
+en: Imaginators language
+sv: Språk i Imaginators
+en: The European Xbox 360 discs of Imaginators speak two languages each: Spanish and Italian, or French and Dutch. Your PS3 disc of the game has more: pick English, German or French, then the PS3 disc (a decrypted .iso or its unpacked folder), and the launcher puts that language's texts, voices and movies into your Imaginators. About a minute; your saves stay. The disc's own languages come back here too.
+sv: De europeiska Xbox 360-skivorna av Imaginators talar två språk var: spanska och italienska, eller franska och nederländska. Din PS3-skiva av spelet har fler: välj engelska, tyska eller franska och sedan PS3-skivan (en dekrypterad .iso eller dess uppackade mapp), så lägger launchern in det språkets texter, röster och filmer i ditt Imaginators. Ungefär en minut; dina sparfiler blir kvar. Här kan du också få tillbaka skivans egna språk.
+en: SuperChargers language
+sv: Språk i SuperChargers
+en: Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of the game has others, even one that can't run here itself (another edition): pick the language, then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB for a copy of your disc's own movies; your saves stay. The disc's own languages come back here too.
+sv: Varje europeisk skiva av SuperChargers talar två av spelets sex språk. En annan Xbox 360-skiva av spelet har andra, även en som inte kan köras här själv (en annan utgåva): välj språket och sedan skivan (dess .iso eller uppackade mapp), så lägger launchern in dess texter, röster och filmer i ditt SuperChargers, i stället för ett av de två språken. Några minuter, och ungefär 2,5 GB för en kopia av skivans egna filmer; dina sparfiler blir kvar. Här kan du också få tillbaka skivans egna språk.
+en: Wii U figures
+sv: Wii U-figurer
+en: The Wii U version of %s has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under Nintendo). The converter is downloaded once (%s); the conversion takes a few minutes. Your game's original files are kept, and pressing here again puts them back.
+sv: Wii U-versionen av %s har Nintendo-figurer som saknas på Xbox 360. Välj ditt eget Wii U-spel, .wua från Cemu som den är eller den uppackade mappen, så lägger konverteraren från SkyP4tcher in dem i ditt Xbox 360-spel (portalmenyn visar dem under Nintendo). Konverteraren laddas ner en gång (%s); konverteringen tar några minuter. Spelets originalfiler sparas, och trycker du här igen läggs de tillbaka.
+en: Imaginators
+sv: Imaginators
+en: Title update
+sv: Officiell uppdatering
+en: The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks.
+sv: Xbox 360-uppdateringen till SuperChargers ger banorna från Racing Action Pack.
+en: The Xbox 360 update of Imaginators brings two levels, Cursed Tiki Temple and Lost Imaginite Mines.
+sv: Xbox 360-uppdateringen till Imaginators ger två banor, Cursed Tiki Temple och Lost Imaginite Mines.
+en: It only works with the USA disc. Pick the packed update from your own console, one big file without an ending such as tu00000006_00000000, and it is checked and unpacked. With the update the game keeps saves of its own; your saves are copied over at the first start. Pressing here again takes the update out.
+sv: Den fungerar bara med USA-skivan. Välj den packade uppdateringen från din egen konsol, en stor fil utan filändelse som tu00000006_00000000, så kontrolleras och packas den upp. Med uppdateringen har spelet egna sparfiler; dina kopieras över vid första starten. Trycker du här igen tas uppdateringen bort.
+en: Core of Light
+sv: Core of Light
+en: Data and backups
+sv: Data och kopior
+en: Updates and help
+sv: Uppdateringar och hjälp
+en: On: the figure library opens on your figures. Off: on every Skylander, yours highlighted. X switches in the library too.
+sv: På: figurbiblioteket öppnas med dina figurer. Av: med alla Skylanders, dina markerade. X växlar även i biblioteket.
+en: Mark figures I own
+sv: Markera figurer jag har
+en: On: Y marks a Skylander you have no file of (a figure on the shelf) as yours. Off: only figure files count, and marks are left out.
+sv: På: Y markerar en Skylander som du inte har någon fil av (en figur på hyllan) som din. Av: bara figurfiler räknas, och markeringar visas inte.
+en: Show collection progress
+sv: Visa samlingens framsteg
+en: For collectors: each tab of the figure library says how many of its figures you have, e.g. 84/120, and the library shows every figure, the ones you don't have yet greyed.
+sv: För samlare: varje flik i figurbiblioteket visar hur många av dess figurer du har, t.ex. 84/120, och biblioteket visar alla figurer, de du inte har än i grått.
+en: Edit figures
+sv: Redigera figurer
+en: On: on the page Collection here you can change a Skylander's level, gold, path, upgrades, hat and nickname. Press A on the figure for its upgrades, and there press X. Only figure files, not real toys. A backup is made first. Anything but a new hat or nickname counts as a cheat in the games. Not during a Soul Gem or Nuzlocke run.
+sv: På: på sidan Samling här kan du ändra en Skylanders nivå, guld, väg, uppgraderingar, hatt och smeknamn. Tryck på A på figuren för dess uppgraderingar och sedan på X. Bara figurfiler, inte riktiga leksaker. En säkerhetskopia görs först. Allt utom ny hatt eller nytt smeknamn räknas som fusk i spelen. Inte under en själsjuvelsrunda eller Nuzlocke.
+en: Title music
+sv: Titelmusik
+en: A game's title music while its card is chosen, straight from the game's disc.
+sv: Ett spels titelmusik när dess kort är valt, direkt från spelets skiva.
+en: Animations
+sv: Animationer
+en: Screens slide and fade in; sparks of light run round the chosen game's card and the profile picture.
+sv: Skärmar glider och tonas in; ljusgnistor löper runt det valda spelets kort och profilbilden.
+en: Automatic (last played game)
+sv: Automatiskt (senast spelade)
+en: Plain
+sv: Enkelt
+en: Fullscreen (also at start)
+sv: Helskärm (även vid start)
+en: The launcher fills the screen and starts that way, for the TV or a handheld. F11 or Alt+Enter switch it too; --fullscreen on its command line (Steam's launch options) starts it in fullscreen whatever this says.
+sv: Launchern fyller skärmen och startar så, för TV:n eller en handhållen dator. F11 eller Alt+Enter växlar också; --fullscreen på kommandoraden (startalternativen i Steam) startar den i helskärm vad det än står här.
+en: Back up saves
+sv: Säkerhetskopiera sparfiler
+en: When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.
+sv: När ett spel startar och avslutas och var 60:e minut medan det körs görs en kopia av varje sparfil som ändrats (ungefär 100 KB styck; de 10 nyaste behålls). RT på ett kort visar dem och återställer en.
+en: Save to desktop
+sv: Spara på skrivbordet
+en: Choose game
+sv: Välj spel
+en: Choose file
+sv: Välj fil
+en: Update games automatically
+sv: Uppdatera spel automatiskt
+en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).
+sv: På: en ny version av ett spel installeras så snart en sökning hittar den, ett spel i taget (ett som är igång efter att du stängt det).
+en: Off: the update waits on the game's card until you pick it.
+sv: Av: uppdateringen väntar på spelets kort tills du väljer den.
+en: Check now
+sv: Sök nu
+en: Create report
+sv: Skapa rapport
+en: Language and figures
+sv: Språk och figurer
+en: Choose folder
+sv: Välj mapp
+en: Add
+sv: Lägg till
+
+[language_import.cpp]
+en: movies
+sv: filmer
+en: restoring
+sv: återställer
+en: %s speaks its disc's languages again (%s archives restored).
+sv: %s talar skivans språk igen (%s arkiv återställda).
+en: Couldn't restore everything (is %s running?).
+sv: Allt kunde inte återställas (är %s igång?).
+en: Imaginators has no disc yet: set its Xbox 360 disc up first.
+sv: Imaginators har ingen skiva än: lägg först till dess Xbox 360-skiva.
+en: That isn't a PS3 disc of Imaginators.
+sv: Det där är ingen PS3-skiva av Imaginators.
+en: This PS3 disc image is still encrypted: use a decrypted one (.dec.iso) or the unpacked folder.
+sv: Den här avbildningen av PS3-skivan är fortfarande krypterad: använd en dekrypterad (.dec.iso) eller den uppackade mappen.
+en: Imaginators has that language already.
+sv: Imaginators har redan det språket.
+en: This install's languages are unknown.
+sv: Språken i den här installationen är okända.
+en: undoing the previous language
+sv: tar bort det förra språket
+en: Couldn't undo the previous language (is Imaginators running?).
+sv: Det förra språket kunde inte tas bort (är Imaginators igång?).
+en: looking for the texts
+sv: letar efter texterna
+en: texts
+sv: texter
+en: voices
+sv: röster
+en: Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language, choose anything but Italian.
+sv: Imaginators talar %s nu (%d texter, %d röster, %d filmer). Välj något annat än italienska i spelets F4 > Spel > Språk.
+en: Imaginators speaks %s now (%d texts, %d voices; the movies stay). In the game's F4 > Game > Language, choose %s.
+sv: Imaginators talar %s nu (%d texter, %d röster; filmerna är som förut). I spelets F4 > Spel > Språk väljer du %s.
+en: No texts found: does the disc match this Imaginators?
+sv: Inga texter hittades: passar skivan till det här Imaginators?
+en: Bowser and Donkey Kong get it once the Wii U figures are converted again.
+sv: Bowser och Donkey Kong får det när Wii U-figurerna konverteras igen.
+en: SuperChargers has no disc yet: set its Xbox 360 disc up first.
+sv: SuperChargers har ingen skiva än: lägg först till dess Xbox 360-skiva.
+en: SuperChargers has that language already.
+sv: SuperChargers har redan det språket.
+en: That isn't an Xbox 360 disc of SuperChargers.
+sv: Det där är ingen Xbox 360-skiva av SuperChargers.
+en: That disc doesn't have the language.
+sv: Skivan har inte språket.
+en: Couldn't undo the previous language (is SuperChargers running?).
+sv: Det förra språket kunde inte tas bort (är SuperChargers igång?).
+en: No texts found: does the disc match this SuperChargers?
+sv: Inga texter hittades: passar skivan till det här SuperChargers?
+en: SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language: %s.
+sv: SuperChargers talar %s nu (%d texter, %d röster, %d filmer). I spelets F4 > Spel > Språk: %s.
+en: German
+sv: tyska
+en: French
+sv: franska
+en: Spanish
+sv: spanska
+en: Italian
+sv: italienska
+en: Dutch
+sv: nederländska
+
+[launcher_texts.h]
+en: %u Gold
+sv: %u guld
+
+[launcher_ui.cpp]
+en: was updated (
+sv: har uppdaterats (
+en: is installed. A: add the disc
+sv: är installerat. A: lägg till skivan
+en: %s: installation stopped (code %lld)%s%s
+sv: %s: installationen stoppades (kod %lld)%s%s
+en: Missing from the game's folder:
+sv: Saknas i spelets mapp:
+en: Windows Security may have removed it: Protection history > Restore.
+sv: Windows-säkerhet kan ha tagit bort det: Skyddshistorik > Återställ.
+en: Windows blocked the game before it started, usually Smart App Control.
+sv: Windows blockerade spelet innan det startade, oftast Smart appkontroll.
+en: Windows Security > App & browser control > Smart App Control
+sv: Windows-säkerhet > App- och webbläsarkontroll > Smart appkontroll
+en: The graphics driver was updated or restarted while the game ran.
+sv: Grafikdrivrutinen uppdaterades eller startades om medan spelet kördes.
+en: Just start the game again. If it happens often, report it.
+sv: Starta bara spelet igen. Om det händer ofta, rapportera det.
+en: Often /dev/shm is full: restarting the computer empties it.
+sv: Ofta är /dev/shm full: en omstart av datorn tömmer den.
+en: Report a problem saves the logs as a text file, without your user name.
+sv: Rapportera ett problem sparar loggarna som en textfil, utan ditt användarnamn.
+en: The game
+sv: Spelet
+en: ended unexpectedly
+sv: avslutades oväntat
+en: Error code 0x%08lX%s
+sv: Felkod 0x%08lX%s
+en: Report a problem puts the logs on the desktop as a text file, without your user name.
+sv: Rapportera ett problem lägger loggarna på skrivbordet som en textfil, utan ditt användarnamn.
+en: On the desktop:
+sv: På skrivbordet:
+en: The game doesn't support this disc version (
+sv: Spelet stöder inte den här versionen av skivan (
+en: : set up another disc)
+sv: : lägg till en annan skiva)
+en: Could not start:
+sv: Kunde inte starta:
+en: Achievements %d / %zu
+sv: Prestationer %d / %zu
+en: Getting its pictures ...
+sv: Hämtar dess bilder ...
+en: Downloading ... %d %%
+sv: Laddar ner ... %d %%
+en: Installing ...
+sv: Installerar ...
+en: Updating ...
+sv: Uppdaterar ...
+en: Update waiting ...
+sv: Uppdatering väntar ...
+en: Another disc version
+sv: Annan version av skivan
+en: Needs its disc
+sv: Behöver sin skiva
+en: Checking the disc ...
+sv: Kontrollerar skivan ...
+en: Add the disc
+sv: Lägg till skivan
+en: New in Core of Light
+sv: Nytt i Core of Light
+en: Launcher settings
+sv: Launcherns inställningar
+en: isn't set up
+sv: är inte installerat
+en: The disc's own
+sv: Skivans eget
+en: The disc's own (
+sv: Skivans eget (
+en: (as
+sv: (som
+en: needs its Xbox 360 disc first.
+sv: behöver sin Xbox 360-skiva först.
+en: Wait until the import or update is done.
+sv: Vänta tills importen eller uppdateringen är klar.
+en: Close %s first.
+sv: Stäng %s först.
+en: Close %s first, then try again.
+sv: Stäng %s först och försök sedan igen.
+en: Wait until the update is unpacked.
+sv: Vänta tills uppdateringen är uppackad.
+en: That's an Xbox 360 update for another game. Only SuperChargers and Imaginators take one here.
+sv: Det är en Xbox 360-uppdatering till ett annat spel. Bara SuperChargers och Imaginators tar emot en här.
+en: That's the update of %s. Set up the game and its disc first.
+sv: Det är uppdateringen till %s. Installera spelet och dess skiva först.
+en: Take the title update out of
+sv: Ta bort den officiella uppdateringen från
+en: Take the Wii U figures out of
+sv: Ta bort Wii U-figurerna från
+en: Nothing is deleted; your saves from before count again.
+sv: Inget raderas; dina tidigare sparfiler gäller igen.
+en: The game's original files come back; your saves stay.
+sv: Spelets originalfiler kommer tillbaka; dina sparfiler blir kvar.
+en: Take out
+sv: Ta bort
+en: Keep
+sv: Behåll
+en: The update couldn't be taken out. Is the game still running?
+sv: Uppdateringen kunde inte tas bort. Är spelet fortfarande igång?
+en: The update is out. Its files are still beside the game, in the folder
+sv: Uppdateringen är borttagen. Dess filer ligger kvar bredvid spelet, i mappen
+en: Take the Wii U figures out first (the row below), then the language can change.
+sv: Ta bort Wii U-figurerna först (raden nedanför), sedan kan språket ändras.
+en: SuperChargers needs its Xbox 360 disc first, then the disc with the language.
+sv: SuperChargers behöver sin Xbox 360-skiva först, sedan skivan med språket.
+en: Imaginators needs its Xbox 360 disc first, then the PS3 disc for the language.
+sv: Imaginators behöver sin Xbox 360-skiva först, sedan PS3-skivan för språket.
+en: SuperChargers: language
+sv: SuperChargers: språk
+en: Imaginators: language
+sv: Imaginators: språk
+en: Which language should SuperChargers speak? Then you pick an Xbox 360 disc of the game that has it (.iso or unpacked folder; another edition is fine).
+sv: Vilket språk ska SuperChargers tala? Sedan väljer du en Xbox 360-skiva av spelet som har det (.iso eller uppackad mapp; en annan utgåva går bra).
+en: Which language should Imaginators speak? Then you pick your PS3 disc of the game (.iso or unpacked folder).
+sv: Vilket språk ska Imaginators tala? Sedan väljer du din PS3-skiva av spelet (.iso eller uppackad mapp).
+en: Your PS3 disc of Imaginators has texts, voices and movies in more languages. Which one should Imaginators speak?
+sv: Din PS3-skiva av Imaginators har texter, röster och filmer på fler språk. Vilket ska Imaginators tala?
+en: (the disc's own)
+sv: (skivans eget)
+en: now
+sv: nu
+en: A few minutes; your saves stay. You can go back here any time.
+sv: Några minuter; dina sparfiler blir kvar. Du kan gå tillbaka här när som helst.
+en: About a minute. Your saves stay; you can go back any time: Y on Imaginators' card > Language and figures.
+sv: Ungefär en minut. Dina sparfiler blir kvar; du kan gå tillbaka när som helst: Y på Imaginators kort > Språk och figurer.
+en: %s speaks %s already.
+sv: %s talar redan %s.
+en: Xbox 360 portal on USB (not tested yet).
+sv: Xbox 360-portal via USB (inte testad än).
+en: Real portal on USB (PS3 / Wii / Wii U).
+sv: Riktig portal via USB (PS3 / Wii / Wii U).
+en: uses it.
+sv: använder den.
+en: plays with the virtual portal. To use the real one: the game's settings (Y / Tab) > Portal > "Automatic" or "Real portal only".
+sv: spelar med den virtuella portalen. För att använda den riktiga: spelets inställningar (Y / Tabb) > Portal > "Automatiskt" eller "Bara riktig portal".
+en: Imaginators figures:
+sv: Imaginators-figurer:
+en: is starting ...
+sv: startar ...
+en: Quit Core of Light?
+sv: Avsluta Core of Light?
+en: Quit
+sv: Avsluta
+en: Replace the settings?
+sv: Ersätta inställningarna?
+en: These games already have settings on this PC:
+sv: De här spelen har redan inställningar på den här datorn:
+en: . Replace them with the ones from the file? The current ones are kept as a copy next to them. Everything else is imported either way, and nothing is overwritten without asking.
+sv: . Ersätta dem med dem från filen? De nuvarande sparas som en kopia bredvid. Allt annat importeras i vilket fall, och inget skrivs över utan att du får frågan.
+en: Replace
+sv: Ersätt
+en: Keep mine
+sv: Behåll mina
+en: Replace your Skylanders?
+sv: Ersätta dina Skylanders?
+en: Different in the file:
+sv: Annorlunda i filen:
+en: Replace them with the ones from the file, with their level, gold and upgrades? Yours are backed up first, and the portal menu in the game can put them back.
+sv: Ersätta dem med dem från filen, med nivå, guld och uppgraderingar? Dina säkerhetskopieras först, och portalmenyn i spelet kan återställa dem.
+en: Close the game first.
+sv: Stäng spelet först.
+en: Which game? Its saves go into a file on the desktop, without the game's settings.
+sv: Vilket spel? Dess sparfiler hamnar i en fil på skrivbordet, utan spelets inställningar.
+en: not set up
+sv: inte installerat
+en: no saves
+sv: inga sparfiler
+en: running
+sv: igång
+en: save
+sv: sparfil
+en: saves
+sv: sparfiler
+en: My figures too
+sv: Mina figurer också
+en: Whoever imports the file gets these saves instead of theirs; theirs are backed up first.
+sv: Den som importerar filen får de här sparfilerna i stället för sina egna, som säkerhetskopieras först.
+en: Exporting ...
+sv: Exporterar ...
+en: : replace the saves?
+sv: : ersätta sparfilerna?
+en: Saves in the file: %zu, yours here: %zu. Yours are backed up first (RT on the card puts one back), then replaced by the file's. You're asked before any of your figures is replaced.
+sv: Sparfiler i filen: %zu, dina här: %zu. Dina säkerhetskopieras först (RT på kortet återställer en) och ersätts sedan med filens. Du får frågan innan någon av dina figurer ersätts.
+en: Game files are missing
+sv: Spelfiler saknas
+en: . Add the disc again? Saves and settings stay.
+sv: . Lägga till skivan igen? Sparfiler och inställningar blir kvar.
+en: Update for
+sv: Uppdatering till
+en: unknown (copied)
+sv: okänd (kopierad)
+en: Installed:
+sv: Installerad:
+en: ·   New:
+sv: ·   Ny:
+en: Saves, figures, the disc and the settings stay.
+sv: Sparfiler, figurer, skivan och inställningarna blir kvar.
+en: Play first
+sv: Spela först
+en: Could not start the installer
+sv: Installationsprogrammet kunde inte startas
+en: Started offline (--offline): no updates
+sv: Startad offline (--offline): inga uppdateringar
+en: No connection to GitHub: updates can't be checked right now
+sv: Ingen anslutning till GitHub: det går inte att söka efter uppdateringar just nu
+en: There is no %s release yet
+sv: Det finns ingen version för %s än
+en: New Core of Light version:
+sv: Ny version av Core of Light:
+en: No new update: everything is up to date (Core of Light
+sv: Ingen ny uppdatering: allt är aktuellt (Core of Light
+en: Looking for updates ...
+sv: Söker efter uppdateringar ...
+en: Updating %zu of %zu: %s
+sv: Uppdaterar %zu av %zu: %s
+en: Imaginators is checking the figures ...
+sv: Imaginators kontrollerar figurerna ...
+en: Wii U figures:
+sv: Wii U-figurer:
+en: Imaginators language:
+sv: Språk i Imaginators:
+en: copied
+sv: kopierat
+en: Updates found
+sv: Uppdateringar hittade
+en: Saves, figures, the discs and the settings stay.
+sv: Sparfiler, figurer, skivorna och inställningarna blir kvar.
+en: Download
+sv: Ladda ner
+en: Updating games:
+sv: Uppdaterar spel:
+en: All games are up to date
+sv: Alla spel är aktuella
+en: Not updated:
+sv: Inte uppdaterade:
+en: This game isn't set up yet.
+sv: Spelet är inte installerat än.
+en: . To play together you both need the same one.
+sv: . För att spela ihop behöver ni båda samma.
+en: Playing together online only works on Windows so far.
+sv: Att spela ihop online fungerar bara i Windows än så länge.
+en: This game isn't set up yet (
+sv: Spelet är inte installerat än (
+en: : add the disc).
+sv: : lägg till skivan).
+en: Update all (
+sv: Uppdatera alla (
+en: No game found in this folder
+sv: Inget spel hittades i mappen
+en: 1 game found in this folder
+sv: 1 spel hittades i mappen
+en: %zu games found in this folder
+sv: %zu spel hittades i mappen
+en: That is the data folder already
+sv: Det är redan datamappen
+en: The new folder can't be inside the old one
+sv: Den nya mappen kan inte ligga i den gamla
+en: Not possible:
+sv: Går inte:
+en: %s is in %s: delete it there
+sv: %s finns i %s: radera det där
+en: The old folder is now called
+sv: Den gamla mappen heter nu
+en: The move failed:
+sv: Flytten gick inte:
+en: Copied, but the games couldn't be switched to the new folder
+sv: Kopierat, men spelen kunde inte ställas om till den nya mappen
+en: Game data now in
+sv: Speldata finns nu i
+en: Moving the game data ...
+sv: Flyttar speldata ...
+en: Saves, figures, profiles and settings. The old folder stays until you delete it.
+sv: Sparfiler, figurer, profiler och inställningar. Den gamla mappen finns kvar tills du raderar den.
+en: %zu files copied
+sv: %zu filer kopierade
+en: Game data moved
+sv: Speldata flyttade
+en: Every game's saves and figures are now in
+sv: Alla spels sparfiler och figurer finns nu i
+en: The old folders are still there; everything in them is in the new place too:
+sv: De gamla mapparna finns kvar; allt i dem finns på den nya platsen också:
+en: Documents\\
+sv: Dokument\\
+en: Delete old ones
+sv: Radera de gamla
+en: Keep them
+sv: Behåll dem
+en: %d of %d old folders are in the recycle bin. The others hold something newer or are in use.
+sv: %d av %d gamla mappar ligger i Papperskorgen. De andra innehåller något nyare eller används.
+en: The old folder is in the recycle bin now
+sv: Den gamla mappen ligger nu i Papperskorgen
+en: %d old folders are in the recycle bin now
+sv: %d gamla mappar ligger nu i Papperskorgen
+en: Windows didn't start the installer. Look in Windows Security > Protection history whether it was blocked there.
+sv: Windows startade inte installationsprogrammet. Titta i Windows-säkerhet > Skyddshistorik om det blockerades där.
+en: The installer couldn't be started.
+sv: Installationsprogrammet kunde inte startas.
+en: The download failed. Check your internet connection, then try again.
+sv: Nedladdningen gick inte. Kontrollera internetanslutningen och försök igen.
+en: Installed: %s   ·   New: %s
+sv: Installerad: %s   ·   Ny: %s
+en: Installed: %s   ·   Download: %.1f MB
+sv: Installerad: %s   ·   Nedladdning: %.1f MB
+en: This AppImage doesn't update itself: download the new file from the release page.
+sv: Den här AppImage-filen uppdaterar inte sig själv: ladda ner den nya filen från versionssidan.
+en: The launcher downloads it, swaps its files and starts again. Games and saves stay.
+sv: Launchern laddar ner den, byter ut sina filer och startar igen. Spel och sparfiler blir kvar.
+en: The launcher downloads it, installs it and starts again. Games and saves stay.
+sv: Launchern laddar ner den, installerar den och startar igen. Spel och sparfiler blir kvar.
+en: Couldn't start the new launcher; please start it yourself.
+sv: Den nya launchern kunde inte startas; starta den själv.
+en: Could not start the update
+sv: Uppdateringen kunde inte startas
+en: The update's download failed
+sv: Uppdateringen kunde inte laddas ner
+en: Release page
+sv: Versionssida
+en: Update now
+sv: Uppdatera nu
+en: That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it in Cemu (Title Manager), or pick the extracted game.
+sv: Det är en skivavbildning för Wii U (.wux/.wud), och den kan importen inte läsa. Gör en .wua av den i Cemu (Title Manager) eller välj det uppackade spelet.
+en: That isn't an extracted Wii U game (no archives folder) or a .wua.
+sv: Det är inget uppackat Wii U-spel (ingen archives-mapp) och ingen .wua.
+en: The name could not be saved
+sv: Namnet kunde inte sparas
+en: Everything's there (
+sv: Allt finns där (
+en: files)
+sv: filer)
+en: The game is already running: close it first
+sv: Spelet är redan igång: stäng det först
+en: Graphics cache cleared: the next start builds it again
+sv: Grafikcachen är rensad: nästa start bygger upp den igen
+en: The graphics cache is empty already
+sv: Grafikcachen är redan tom
+en: No disc set up yet
+sv: Ingen skiva tillagd än
+en: Choose an ISO or a folder
+sv: Välj en ISO eller en mapp
+en: Documents\\Skylanders\\Figures
+sv: Dokument\\Skylanders\\Figures
+en: %d figures in %s
+sv: %d figurer i %s
+en: %d figures in the profile %s
+sv: %d figurer i profilen %s
+en: : reading its pictures from the disc. Runs in the background and ends by itself.
+sv: : läser dess bilder från skivan. Körs i bakgrunden och slutar av sig självt.
+en: Host this game
+sv: Var värd för det här spelet
+en: Pick the game you host
+sv: Välj spelet du är värd för
+en: Profiles
+sv: Profiler
+en: Stop
+sv: Stoppa
+en: B again: stop setting up the disc (it won't be set up then).
+sv: B igen: sluta lägga till skivan (den blir då inte tillagd).
+en: PLATINUM TROPHY!
+sv: PLATINATROFÉ!
+en: : every achievement unlocked
+sv: : alla prestationer upplåsta
+en: Collection
+sv: Samling
+en: Play together
+sv: Spela ihop
+en: This game is being updated
+sv: Spelet uppdateras
+en: A language is being imported
+sv: Ett språk importeras
+en: The Wii U figures are being added
+sv: Wii U-figurerna läggs till
+en: The update is being unpacked
+sv: Uppdateringen packas upp
+en: The disc is still being checked
+sv: Skivan kontrolleras fortfarande
+en: A game is being installed
+sv: Ett spel installeras
+en: A game is being downloaded
+sv: Ett spel laddas ner
+en: Looking for its download. Press again in a moment.
+sv: Letar efter nedladdningen. Tryck igen om en stund.
+en: No connection to GitHub. Check your internet connection and try again.
+sv: Ingen anslutning till GitHub. Kontrollera internetanslutningen och försök igen.
+en: This game isn't installed yet. Its installer is on its GitHub page.
+sv: Spelet är inte installerat än. Installationsfilen finns på dess GitHub-sida.
+en: SuperChargers is already running: close it, then connect again
+sv: SuperChargers är redan igång: stäng det och anslut sedan igen
+en: The game is already running
+sv: Spelet är redan igång
+en: Changed (by a tool)
+sv: Ändrat (av ett verktyg)
+en: Added (press to take them out)
+sv: Tillagda (tryck för att ta bort dem)
+en: Add from my Wii U game
+sv: Lägg till från mitt Wii U-spel
+en: Added (press to take it out)
+sv: Tillagd (tryck för att ta bort den)
+en: %zu file is missing
+sv: %zu fil saknas
+en: %zu files are missing
+sv: %zu filer saknas
+en: %zu file isn't complete
+sv: %zu fil är inte komplett
+en: %zu files aren't complete
+sv: %zu filer är inte kompletta
+
+[plain_errors.cpp]
+en: Something is being moved already. Wait until that is done.
+sv: Något flyttas redan. Vänta tills det är klart.
+en: There is something in %s already. Choose another folder.
+sv: Det finns redan något i %s. Välj en annan mapp.
+en: The new folder can't be inside the old one. Choose another one.
+sv: Den nya mappen kan inte ligga i den gamla. Välj en annan.
+en: Your data is still in the old place.
+sv: Dina data finns kvar på den gamla platsen.
+en: couldn't be copied. Close all games, check that the drive isn't full, and try again.
+sv: kunde inte kopieras. Stäng alla spel, kontrollera att disken inte är full och försök igen.
+en: didn't arrive whole. Is the drive full? Free some space and try again.
+sv: kom inte fram hel. Är disken full? Frigör lite plats och försök igen.
+en: The new folder can't be written to. Choose another one.
+sv: Det går inte att skriva i den nya mappen. Välj en annan.
+en: The program flock is missing. Install the package util-linux and try again.
+sv: Programmet flock saknas. Installera paketet util-linux och försök igen.
+en: This game is being installed already. Wait until that is done.
+sv: Spelet installeras redan. Vänta tills det är klart.
+en: The game is still running. Close it and try again.
+sv: Spelet är fortfarande igång. Stäng det och försök igen.
+en: There is a file with the same name where the game's folder has to go. Rename it.
+sv: Det finns en fil med samma namn där spelets mapp ska ligga. Byt namn på den.
+en: The game's folder can't be reached. Is the drive connected?
+sv: Spelets mapp går inte att nå. Är disken ansluten?
+en: An interrupted update couldn't be undone. Close the game and try again.
+sv: En avbruten uppdatering kunde inte ångras. Stäng spelet och försök igen.
+en: The package couldn't be unpacked. Is the drive full? Free some space and try again.
+sv: Paketet kunde inte packas upp. Är disken full? Frigör lite plats och försök igen.
+en: The game's files couldn't be written. Is the drive full or write-protected?
+sv: Spelets filer kunde inte skrivas. Är disken full eller skrivskyddad?
+en: Something is wrong with the game's package. Please report the problem.
+sv: Något är fel med spelets paket. Rapportera gärna problemet.
+en: Your Wii U game is missing files. Use the complete game; the .wua as it is works best.
+sv: Det saknas filer i ditt Wii U-spel. Använd det kompletta spelet; .wua-filen som den är fungerar bäst.
+en: The game's program is missing from its folder. Install the game again.
+sv: Spelets program saknas i mappen. Installera spelet igen.
+en: The game's folder is missing files. Set up its Xbox 360 disc again.
+sv: Det saknas filer i spelets mapp. Lägg till dess Xbox 360-skiva igen.
+en: The converter doesn't know the languages of your Xbox 360 disc. Please report the problem.
+sv: Konverteraren känner inte till språken på din Xbox 360-skiva. Rapportera gärna problemet.
+en: There isn't enough memory. Close other programs and try again.
+sv: Det finns inte tillräckligt med minne. Stäng andra program och försök igen.
+en: A file of the game is in use or locked. Close the game and try again.
+sv: En av spelets filer används eller är låst. Stäng spelet och försök igen.
+
+[portable.cpp]
+en: The downloaded update is damaged.
+sv: Den nedladdade uppdateringen är skadad.
+en: The update isn't a portable Core of Light.
+sv: Uppdateringen är ingen portabel version av Core of Light.
+en: Can't write to the launcher's folder.
+sv: Det går inte att skriva i launcherns mapp.
+en: The update is too large.
+sv: Uppdateringen är för stor.
+en: The update would write outside the launcher's folder.
+sv: Uppdateringen skulle skriva utanför launcherns mapp.
+en: Your antivirus program took the new version away, most likely a false alarm. You still have the one before.
+sv: Ditt antivirusprogram tog bort den nya versionen, troligen ett falskt larm. Du har kvar den tidigare.
+
+[problem_report.cpp]
+en: Could not write the problem report
+sv: Problemrapporten kunde inte skrivas
+
+[profiles.cpp]
+en: Main profile
+sv: Huvudprofil
+
+[profiles_ui.cpp]
+en: No pictures yet: each game saves its figures' pictures once it has run for a few minutes.
+sv: Inga bilder än: varje spel sparar bilderna av sina figurer när det har varit igång i några minuter.
+en: Choose a picture
+sv: Välj en bild
+en: Take it
+sv: Ta den
+en: No picture
+sv: Ingen bild
+en: New profile
+sv: Ny profil
+en: Its own saves and figures; your current ones stay as they are.
+sv: Egna sparfiler och figurer; dina nuvarande förblir som de är.
+en: Your data as the games keep it
+sv: Dina data som spelen har dem
+en: %d figures, %u G
+sv: %d figurer, %u G
+en: No saves yet
+sv: Inga sparfiler än
+en: Saves:
+sv: Sparfiler:
+en: Active
+sv: Aktiv
+en: Name
+sv: Namn
+en: Create
+sv: Skapa
+en: Profile %zu
+sv: Profil %zu
+en: Could not make the profile (Documents\\Skylanders\\Profiles).
+sv: Profilen kunde inte skapas (Dokument\\Skylanders\\Profiles).
+en: Play with this profile
+sv: Spela med den här profilen
+en: Create it
+sv: Skapa den
+en: Figures for
+sv: Figurer till
+en: From the profile
+sv: Från profilen
+en: Start over (as if just bought)
+sv: Börja om (som nyköpta)
+en: Copies as they are
+sv: Kopior som de är
+en: No figures
+sv: Inga figurer
+en: Cancel (no new profile)
+sv: Avbryt (ingen ny profil)
+en: %d figures copied as new
+sv: %d figurer kopierade som nya
+en: %d figures copied
+sv: %d figurer kopierade
+en: The profile's name
+sv: Profilens namn
+en: Delete the profile:
+sv: Radera profilen:
+en: Its saves, achievements and figures go to the recycle bin (they can be restored from there).
+sv: Dess sparfiler, prestationer och figurer hamnar i Papperskorgen (de kan återställas därifrån).
+en: Profile deleted (in the recycle bin)
+sv: Profilen raderad (i Papperskorgen)
+en: Could not delete the profile (is a game running with it?)
+sv: Profilen kunde inte raderas (körs ett spel med den?)
+
+[saves_ui.cpp]
+en: today,
+sv: i dag,
+en: yesterday,
+sv: i går,
+en: The game's settings
+sv: Spelets inställningar
+en: From the game: the save before its last save
+sv: Från spelet: läget före dess senaste sparning
+en: Your save before an older version was brought back
+sv: Din sparfil innan en äldre version återställdes
+en: Backed up by the launcher
+sv: Säkerhetskopierad av launchern
+en: Backed up by you
+sv: Säkerhetskopierad av dig
+en: 1 older version
+sv: 1 äldre version
+en: older versions
+sv: äldre versioner
+en: Saves, profile
+sv: Sparfiler, profil
+en: Back up your saves here, or bring back an older version when you need it.
+sv: Säkerhetskopiera dina sparfiler här, eller återställ en äldre version när du behöver den.
+en: The saves with the title update
+sv: Sparfilerna med den officiella uppdateringen
+en: Your saves
+sv: Dina sparfiler
+en: No save yet: the game makes one when it first saves.
+sv: Ingen sparfil än: spelet skapar en när det sparar första gången.
+en: Gone, but its older versions are still here
+sv: Borta, men de äldre versionerna finns kvar här
+en: Last saved:
+sv: Senast sparad:
+en: Older versions of
+sv: Äldre versioner av
+en: Back up now
+sv: Säkerhetskopiera nu
+en: Keeps a copy of the save as it is now.
+sv: Sparar en kopia av sparfilen som den är nu.
+en: No older versions yet. The game keeps one at its next save, or back it up now with
+sv: Inga äldre versioner än. Spelet behåller en nästa gång det sparar, eller säkerhetskopiera nu med
+en: As of
+sv: Version:
+en: This save is gone: bring an older version back first
+sv: Sparfilen är borta: återställ en äldre version först
+en: backed up
+sv: säkerhetskopierad
+en: Could not back it up:
+sv: Kunde inte säkerhetskopieras:
+en: Older versions
+sv: Äldre versioner
+en: Open the folder
+sv: Öppna mappen
+en: Bring this one back
+sv: Återställ den här
+en: To the saves
+sv: Till sparfilerna
+en: Bring back the older version?
+sv: Återställa den äldre versionen?
+en: %s is replaced with the save as of %s.
+sv: %s ersätts med sparfilen från %s.
+en: Your save as it is now is kept first, so you can always go back.
+sv: Din sparfil som den är nu kopieras först, så du kan alltid gå tillbaka.
+en: Bring it back
+sv: Återställ
+en: brought back
+sv: återställd
+en: Could not bring it back:
+sv: Kunde inte återställas:
+
+[settings_ui.cpp]
+en: different per game
+sv: olika i spelen
+en: Different per game
+sv: Olika i spelen
+en: Could not write the settings file
+sv: Inställningsfilen kunde inte skrivas
+en: 1 setting saved
+sv: 1 inställning sparad
+en: %zu settings saved
+sv: %zu inställningar sparade
+en: Nothing changed
+sv: Inget ändrat
+en: Reading the game's settings ...
+sv: Läser spelets inställningar ...
+en: The game didn't report its settings (an older version? An update helps).
+sv: Spelet lämnade inga uppgifter om sina inställningar (en äldre version? En uppdatering hjälper).
+en: Only with "
+sv: Bara med "
+en: " on.
+sv: " på.
+en: Your games have different values here and keep them until you choose one.
+sv: Dina spel har olika värden här och behåller dem tills du väljer ett.
+en: Press the key you want. Esc: keep the old one, Delete: the default.
+sv: Tryck på tangenten du vill ha. Esc: behåll den gamla, Delete: standard.
+en: You changed 1 setting and haven't saved it yet.
+sv: Du har ändrat 1 inställning och inte sparat den än.
+en: You changed %zu settings and haven't saved them yet.
+sv: Du har ändrat %zu inställningar och inte sparat dem än.
+en: Discard
+sv: Spara inte
+
+[setup_ui.cpp]
+en: That's %s, but an edition that doesn't run here. The game's page on GitHub lists the discs that do.
+sv: Det är %s, men en utgåva som inte fungerar här. Spelets sida på GitHub listar skivorna som gör det.
+en: That isn't one of the six games.
+sv: Det är inget av de sex spelen.
+en: That is the disc of
+sv: Det är skivan till
+en: : filled in there.
+sv: : ifylld där.
+en: Welcome
+sv: Välkommen
+en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
+sv: Här spelar du alla sex Skylanders-spelen till Xbox 360 på datorn. Du väljer dina skivor eller låter datorn söka efter dem. Core of Light visar hur mycket plats de behöver och installerar spelen. Det tar några minuter för varje.
+en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
+sv: Du behöver dina egna skivor. En datorenhet kan inte läsa dem, men en Xbox 360 kan: installera spelet där på en USB-disk och välj det här. En ISO (en fil med hela skivan) eller en uppackad mapp fungerar också.
+en: Game data
+sv: Speldata
+en: Saves, achievements and figures of every game.
+sv: Sparfiler, prestationer och figurer från alla spel.
+en: Next: your name
+sv: Nästa: ditt namn
+en: Next: your discs
+sv: Nästa: dina skivor
+en: Change language
+sv: Byt språk
+en: Another folder
+sv: En annan mapp
+en: Your name
+sv: Ditt namn
+en: This is the name of your profile. Each profile has its own saves, figures and game mode.
+sv: Det här är namnet på din profil. Varje profil har egna sparfiler, figurer och eget spelläge.
+en: Please enter a name.
+sv: Skriv ett namn.
+en: You can change the name and the picture later under Profiles.
+sv: Du kan ändra namnet och bilden senare under Profiler.
+en: Your discs
+sv: Dina skivor
+en: %s on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder.
+sv: %s på ett spel: välj dess skiva (ISO eller uppackad mapp). Core of Light letar sedan efter de andra i samma mapp.
+en: Searched the same folder: %d of 6 games filled in. If one is wrong, %s on it picks another disc.
+sv: Samma mapp genomsökt: %d av 6 spel ifyllda. Om något är fel väljer %s på det en annan skiva.
+en: Search done: %d ISOs, %d unpacked discs, %d of 6 games found
+sv: Sökningen klar: %d ISO-filer, %d uppackade skivor, %d av 6 spel hittade
+en: Searching ...  %d folders, %d ISOs, %d unpacked discs
+sv: Söker ...  %d mappar, %d ISO-filer, %d uppackade skivor
+en: Already set up
+sv: Redan installerat
+en: found automatically
+sv: hittad automatiskt
+en: No disc yet
+sv: Ingen skiva än
+en: No disc found
+sv: Ingen skiva hittades
+en: Looking ...
+sv: Letar ...
+en: : choose its disc
+sv: : välj dess skiva
+en: free
+sv: ledigt
+en: Needs
+sv: Behöver
+en: free on
+sv: ledigt på
+en: Not enough room: choose fewer games, or another drive under Games folder.
+sv: För lite plats: välj färre spel, eller en annan disk under Spelmapp.
+en: Continue without a disc
+sv: Fortsätt utan skiva
+en: Choose its disc
+sv: Välj dess skiva
+en: Search the whole PC
+sv: Sök igenom hela datorn
+en: The game couldn't be installed. Try again on its card.
+sv: Spelet kunde inte installeras. Försök igen på dess kort.
+en: No connection to GitHub, so the game can't be downloaded. Check your internet connection and try again on its card.
+sv: Ingen anslutning till GitHub, så spelet kan inte laddas ner. Kontrollera internetanslutningen och försök igen på dess kort.
+en: Setting up
+sv: Installerar
+en: Stopped
+sv: Stoppat
+en: Waiting
+sv: Väntar
+en: Setting up the disc ...  %d %%
+sv: Lägger till skivan ...  %d %%
+en: Ready to play
+sv: Klart att spela
+en: 1 game is ready
+sv: 1 spel är klart
+en: %d games are ready
+sv: %d spel är klara
+en: No game is ready
+sv: Inget spel är klart
+en: %s%s. %s: to the games
+sv: %s%s. %s: till spelen
+en: ; the red ones failed, try again on their card
+sv: ; de röda gick inte, försök igen på deras kort
+en: The disc file isn't needed to play any more, keep it wherever you like.
+sv: Skivfilen behövs inte längre för att spela, ha den var du vill.
+en: To the games
+sv: Till spelen
+en: Stopping ...
+sv: Stoppar ...
+
+[shared_graphics.cpp]
+en: For all your games, from their next start. Each game's own settings can still differ.
+sv: För alla dina spel, från deras nästa start. Varje spels egna inställningar kan fortfarande skilja sig.
+en: games
+sv: spel
+en: (file locked?)
+sv: (är filen låst?)
+en: (updating)
+sv: (uppdateras)
+en: Not in:
+sv: Inte i:
+en: Not saved in:
+sv: Inte sparat i:
+en: Saved, but not in:
+sv: Sparat, men inte i:
+en: No game is set up yet: there is nothing to change.
+sv: Inget spel är installerat än: det finns inget att ändra.
+en: Saved in 1 game.
+sv: Sparat i 1 spel.
+en: Saved in all %s games.
+sv: Sparat i alla %s spel.
+en: Saved in %s of %s game.
+sv: Sparat i %s av %s spel.
+en: Saved in %s of %s games.
+sv: Sparat i %s av %s spel.
+en: %s doesn't have this value and keeps its own.
+sv: %s har inte det här värdet och behåller sitt eget.
+en: %s don't have this value and keep their own.
+sv: %s har inte det här värdet och behåller sina egna.
+en: Some keep their own value.
+sv: Några behåller sitt eget värde.
+en: Set it again afterwards.
+sv: Ställ in det igen efteråt.
+en: How finely the games draw their picture. 1x is close to the console.
+sv: Hur fint spelen ritar sin bild. 1x är nära konsolen.
+en: The games fill the whole screen.
+sv: Spelen fyller hela skärmen.
+en: Off: they run in a window.
+sv: Av: de körs i ett fönster.
+en: Automatic (recommended): in fullscreen the games take the shape of your screen.
+sv: Automatiskt (rekommenderas): i helskärm får spelen samma form som din skärm.
+en: How many pictures a second the games show at most: more looks smoother. They were made for 30 and keep their normal speed above that.
+sv: Hur många bilder i sekunden spelen visar som mest: fler ser jämnare ut. De gjordes för 30 och behåller sin vanliga fart även över det.
+en: Best: as many as your screen can show (60, 144 ...). If your PC can't reach that, the games run as fast as it can. Only Giants may then run a little slow.
+sv: Bäst: så många som din skärm kan visa (60, 144 ...). Om datorn inte når dit går spelen så snabbt de kan. Bara Giants kan då gå lite långsamt.
+en: Giants goes up to 165. Above that it keeps its own value.
+sv: Giants går upp till 165. Över det behåller det sitt eget värde.
+en: Graphics, all games
+sv: Grafik, alla spel
+
+[title_update_import.cpp]
+en: The update is in %s. Start the game as usual.
+sv: Uppdateringen finns i %s. Starta spelet som vanligt.
+en: That isn't a packed Xbox 360 update.
+sv: Det är ingen packad Xbox 360-uppdatering.
+en: This update is for another game, not for
+sv: Uppdateringen är till ett annat spel, inte till
+en: This update is packed in another way than the ones an Xbox 360 downloads.
+sv: Uppdateringen är packad på ett annat sätt än de som en Xbox 360 laddar ner.
+en: Your %s can't take an update yet. Get the newest version of the game first.
+sv: Ditt %s kan inte ta emot en uppdatering än. Hämta den nyaste versionen av spelet först.
+en: The update only works with the USA disc, and yours is another one.
+sv: Uppdateringen fungerar bara med USA-skivan, och din är en annan.
+en: This is another version of the update than the one %s runs with here.
+sv: Det här är en annan version av uppdateringen än den som %s körs med här.
+en: This update is in %s already.
+sv: Uppdateringen finns redan i %s.
+en: There is a folder named update beside the game already, with something else in it. Rename it first.
+sv: Det finns redan en mapp som heter update bredvid spelet, med något annat i. Byt namn på den först.
+en: The update file is damaged or not complete. Copy it from the console again.
+sv: Uppdateringsfilen är skadad eller inte komplett. Kopiera den från konsolen igen.
+en: The update file has a file name in it that doesn't belong in the update folder. Nothing was unpacked.
+sv: Uppdateringsfilen innehåller ett filnamn som inte hör hemma i uppdateringsmappen. Inget packades upp.
+en: There isn't enough room for the update on the drive with
+sv: Det finns inte plats för uppdateringen på disken med
+en: The update folder beside %s can't be written.
+sv: Uppdateringsmappen bredvid %s kan inte skrivas.
+en: Stopped: the update wasn't added.
+sv: Stoppat: uppdateringen lades inte till.
+en: Looking at your disc ...
+sv: Tittar på din skiva ...
+en: Unpacking the update ...
+sv: Packar upp uppdateringen ...
+
+[whats_new.h]
+en: Game mode: more rules for a run, and a short code that shares them with a friend.
+sv: Spelläge: fler regler för en runda, och en kort kod som delar dem med en vän.
+en: Figures are called Collection now, and real toys from your portal count in the leaderboard too.
+sv: Figurer heter nu Samling, och riktiga leksaker från din portal räknas också i topplistan.
+en: If an antivirus takes the new launcher away during an update, the version you had comes back by itself.
+sv: Om ett antivirusprogram tar bort den nya launchern under en uppdatering kommer versionen du hade tillbaka av sig själv.
+en: SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.
+sv: SuperChargers: dina Boom 5000-delar följer med när du kopierar, exporterar eller importerar en sparfil.
+
+[wiiu_figures.cpp]
+en: Getting the Wii U converter (
+sv: Hämtar Wii U-konverteraren (
+en: , once)
+sv: , en gång)
+en: Offline: the Wii U converter isn't downloaded.
+sv: Offline: Wii U-konverteraren laddas inte ner.
+en: Couldn't download the Wii U converter (internet?).
+sv: Wii U-konverteraren kunde inte laddas ner (internet?).
+en: The Wii U converter arrived damaged.
+sv: Wii U-konverteraren kom fram skadad.
+en: Unpacking the Wii U converter
+sv: Packar upp Wii U-konverteraren
+en: Couldn't unpack the Wii U converter.
+sv: Wii U-konverteraren kunde inte packas upp.
+en: Couldn't put the Wii U converter in place.
+sv: Wii U-konverteraren kunde inte läggas på plats.
+en: The Wii U figures aren't available on this system.
+sv: Wii U-figurerna finns inte för det här systemet.
+en: An old temporary folder can't be removed (
+sv: En gammal tillfällig mapp kan inte tas bort (
+en: can't be changed right now (is it still running?).
+sv: kan inte ändras just nu (är det fortfarande igång?).
+en: Unpacking your .wua
+sv: Packar upp din .wua
+en: Unpacking your .wua (
+sv: Packar upp din .wua (
+en: GB, a few minutes)
+sv: GB, några minuter)
+en: Couldn't unpack the .wua.
+sv: .wua-filen kunde inte packas upp.
+en: Imaginators can't be changed right now (is it still running?).
+sv: Imaginators kan inte ändras just nu (är det fortfarande igång?).
+en: Converting your Wii U files (a few minutes)
+sv: Konverterar dina Wii U-filer (några minuter)
+en: Your Wii U game seems to be missing files. Use the complete game; the .wua as it is works best. (
+sv: Det verkar saknas filer i ditt Wii U-spel. Använd det kompletta spelet; .wua-filen som den är fungerar bäst. (
+en: That didn't work:
+sv: Det gick inte:
+en: The converter was stopped (out of memory?).
+sv: Konverteraren stoppades (slut på minne?).
+en: Python didn't start.
+sv: Python startade inte.
+en: The Wii U figures are in
+sv: Wii U-figurerna finns nu i
+en: : in the portal menu under Nintendo.
+sv: : i portalmenyn under Nintendo.
+en: The title update gets them the next time you start the game from here.
+sv: Den officiella uppdateringen får dem nästa gång du startar spelet härifrån.
+en: Putting the original files back
+sv: Lägger tillbaka originalfilerna
+en: Not everything could be put back:
+sv: Allt kunde inte läggas tillbaka:
+en: is back as it was.
+sv: är som det var igen.
+en: Files an update has replaced since then stay as they are (see coreoflight.log).
+sv: Filer som en uppdatering har ersatt sedan dess förblir som de är (se coreoflight.log).
+
+[xiso.cpp]
+en: There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 disc. Install the game to a USB drive on the Xbox 360 and copy it from there.
+sv: Det finns inget Xbox 360-spel på den. En vanlig datorenhet läser bara den lilla videodelen av en Xbox 360-skiva. Installera spelet på en USB-disk med din Xbox 360 och kopiera det därifrån.
+en: That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its languages (Imaginators' card: Y > Language and figures).
+sv: Det är en PS3-skiva. Spelen behöver sin Xbox 360-skiva; en PS3-skiva hjälper bara Imaginators, för dess språk (Imaginators kort: Y > Språk och figurer).
+en: The installed game isn't complete: the folder with the same name and .data at its end has to be next to it, with all its files.
+sv: Det installerade spelet är inte komplett: mappen med samma namn och .data på slutet måste ligga bredvid, med alla sina filer.
+en: All files of the installed game are there, but Core of Light can't find the game in them. Please send me a problem report.
+sv: Alla filer i det installerade spelet finns, men Core of Light hittar inte spelet i dem. Skicka mig gärna en problemrapport.
+en: That's an Xbox 360 package, but not a game from a disc (it's an update or an add-on).
+sv: Det är ett Xbox 360-paket, men inget spel från en skiva (det är en uppdatering eller ett tillägg).
+en: That isn't an Xbox 360 disc (ISO, unpacked folder or installed game).
+sv: Det är ingen Xbox 360-skiva (ISO, uppackad mapp eller installerat spel).
+en: The game's folder is too deep for Windows: with the disc's files the path gets over 260 characters. Install the game into a folder with a shorter path.
+sv: Spelets mapp ligger för djupt för Windows: med skivans filer blir sökvägen längre än 260 tecken. Installera spelet i en mapp med kortare sökväg.
+en: The disc file can't be read to its end (
+sv: Skivfilen kan inte läsas till slutet (
+en: ). It is damaged or not complete: copy it again.
+sv: ). Den är skadad eller inte komplett: kopiera den igen.
+
+# One English word, two meanings: the German line says which.
+[two meanings]
+en: Delete
+de: Löschen
+sv: Radera
+en: Caps
+de: Groß / klein
+sv: Stora / små
