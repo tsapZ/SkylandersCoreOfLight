@@ -1215,7 +1215,7 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
   y += 32 * u;
   const bool owned = Owned(tree_figure_, *path, *up);
   std::string status = owned ? (german_ ? "Gekauft" : T("Bought")) : (german_ ? "Noch nicht gekauft" : T("Not bought yet"));
-  if (up->cost) status += "  \xC2\xB7  " + std::to_string(up->cost) + (german_ ? " Gold" : T(" Gold"));
+  if (up->cost) status += "  \xC2\xB7  " + GoldAmount(up->cost, german_);
   Text(dl, regular_, 17 * u, {x, y}, owned ? Rgba(110, 220, 110) : kGold, status, w);
   y += 30 * u;
   Text(dl, regular_, 17 * u, {x, y}, kDim, up->description, w);
@@ -2134,7 +2134,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         if (s.play_seconds) entries.push_back({f, double(s.play_seconds), PlayTime(s.play_seconds, german_), {}});
         break;
       case 1:
-        std::snprintf(text, sizeof(text), german_ ? "%u Gold" : T("%u Gold"), unsigned(s.gold));
+        std::snprintf(text, sizeof(text), "%s", GoldAmount(s.gold, german_).c_str());
         if (s.gold) entries.push_back({f, double(s.gold), text, {}});
         break;
       case 2:
@@ -2218,7 +2218,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
           std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : T("Level %u, %u XP"),
                         unsigned(s.level), unsigned(s.xp));
           break;
-        case 2: std::snprintf(text, sizeof(text), german_ ? "%u Gold" : T("%u Gold"), unsigned(s.gold)); break;
+        case 2: std::snprintf(text, sizeof(text), "%s", GoldAmount(s.gold, german_).c_str()); break;
         case 3: std::snprintf(text, sizeof(text), german_ ? "%d Verbesserungen" : T("%d Upgrades"), sp::UpgradeCount(s)); break;
         case 4: std::snprintf(text, sizeof(text), german_ ? "%u Heldenpunkte" : T("%u hero points"), unsigned(s.hero_points)); break;
         default:
@@ -2248,7 +2248,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
       }
     }
     std::string line = (german_ ? "Zusammen " : T("In all ")) + PlayTime(uint32_t(std::min<uint64_t>(seconds, UINT32_MAX)), german_) +
-                       (german_ ? " gespielt, " : T(" played, ")) + std::to_string(gold) + (german_ ? " Gold" : T(" Gold"));
+                       (german_ ? " gespielt, " : T(" played, ")) + GoldAmount(gold, german_);
     if (!favourite.empty()) line += (german_ ? ", Lieblingselement " : T(", favourite element ")) + favourite;
     DrawPageTitle(dl, bold_, regular_, u, german_ ? "Rangliste" : T("Leaderboard"), line);
   }
