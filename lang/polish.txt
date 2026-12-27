@@ -681,7 +681,7 @@ pl: Spyro's Adventure pokazuje najwyżej poziom 10.
 en: All games together go up to level 20.
 pl: Wszystkie gry razem dochodzą do poziomu 20.
 en: No game lets a figure carry more than 65000.
-pl: W żadnej grze figurka nie ma więcej niż 65000.
+pl: W żadnej grze figurka nie może mieć więcej niż 65000.
 en: Changing keeps what was bought on the other path.
 pl: Po zmianie to, co kupiono na drugiej ścieżce, zostaje.
 en: A game older than the hat doesn't show it.
@@ -727,7 +727,7 @@ pl: nieznana zabawka
 en: No Imaginators figures found
 pl: Nie znaleziono figurek Imaginators
 en: skipped).
-pl: pominięto).
+pl: × pominięto).
 en: This Imaginators version can't check figures yet: please update it.
 pl: Ta wersja Imaginators nie umie jeszcze sprawdzać figurek: zaktualizuj ją.
 en: Imaginators didn't check the figures ("Report a problem" has the log).
@@ -765,7 +765,7 @@ pl: Jeszcze nie kupiono
 en: Only figure files can be edited. This one is a real toy, its values are on the toy itself.
 pl: Edytować można tylko pliki figurek. To prawdziwa zabawka, jej dane są na niej samej.
 en: Every game
-pl: Każda gra
+pl: Wszystkie gry
 en: Magic items
 pl: Magiczne przedmioty
 en: : versions
@@ -847,7 +847,7 @@ pl: Oznacz grupy
 en: Leaderboard
 pl: Ranking
 en: %u Gold
-pl: Złoto: %u
+pl: %u złota
 en: Level %u, %u XP
 pl: Poziom %u, %u XP
 en: %d Upgrades
@@ -885,7 +885,7 @@ pl: Nie udało się usunąć figurki.
 en: . The games may give it the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
 pl: . Gry mogą dać jej znów wspólne postępy: plik shared_progress.txt w folderze figurek jest uszkodzony albo zablokowany.
 en: every game
-pl: każda gra
+pl: wszystkie gry
 en: I own it: whole groups,
 pl: Mam to: całe grupy,
 en: For your collection in the launcher. It makes no figure files.
@@ -1267,7 +1267,7 @@ pl: Launcher wypełnia ekran i tak się uruchamia, na telewizor albo handhelda. 
 en: Back up saves
 pl: Kopie zapasowe zapisów
 en: When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.
-pl: Gdy gra się zaczyna i kończy oraz co 60 minut w czasie gry powstaje kopia każdego zapisu, który się zmienił (około 100 KB każda; zostaje 10 najnowszych). RT na karcie pokazuje je i przywraca wybraną.
+pl: Gdy gra się zaczyna i kończy, a w czasie gry co 60 minut, powstaje kopia każdego zapisu, który się zmienił (około 100 KB każda; zostaje 10 najnowszych). RT na karcie pokazuje je i przywraca wybraną.
 en: Save to desktop
 pl: Zapisz na pulpicie
 en: Choose game
@@ -1509,7 +1509,7 @@ pl: Zostaw moje
 en: Replace your Skylanders?
 pl: Zastąpić twoich Skylanderów?
 en: Different in the file:
-pl: Inaczej w pliku:
+pl: Różnią się w pliku:
 en: Replace them with the ones from the file, with their level, gold and upgrades? Yours are backed up first, and the portal menu in the game can put them back.
 pl: Zastąpić ich tymi z pliku, z ich poziomem, złotem i ulepszeniami? Najpierw powstanie kopia twoich, a menu portalu w grze może ich przywrócić.
 en: Close the game first.
@@ -1961,9 +1961,9 @@ pl: Nie udało się przywrócić:
 
 [settings_ui.cpp]
 en: different per game
-pl: różne w grach
+pl: zależnie od gry
 en: Different per game
-pl: Różne w grach
+pl: Zależnie od gry
 en: Could not write the settings file
 pl: Nie udało się zapisać pliku ustawień
 en: 1 setting saved
