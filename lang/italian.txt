@@ -83,9 +83,9 @@ it: Qualità dell'immagine: fino a
 en: Picture quality: automatic
 it: Qualità dell'immagine: automatica
 en: My name and picture: shown
-it: Il mio nome e la mia immagine: visibili
+it: Nome e immagine: visibili
 en: My name and picture: hidden
-it: Il mio nome e la mia immagine: nascosti
+it: Nome e immagine: nascosti
 en: Again: disconnect everyone
 it: Ancora una volta: scollega tutti
 en: Back to the game
@@ -463,13 +463,13 @@ it: F11 cambia mentre giochi.
 en: Screens
 it: Schermi
 en: Screen layout
-it: Disposizione degli schermi
+it: Posizione degli schermi
 en: How the 3DS's two screens share the window. F2 switches while playing.
 it: Come i due schermi del 3DS si dividono la finestra. F2 cambia mentre giochi.
 en: Stacked
-it: Uno sopra l'altro
+it: Sovrapposti
 en: Stacked, bottom first
-it: Uno sopra l'altro, prima quello inferiore
+it: Sovrapposti, inferiore sopra
 en: Side by side
 it: Affiancati
 en: Large top, small bottom
@@ -1703,9 +1703,9 @@ it: Il launcher lo scarica, lo installa e si riavvia. Giochi e salvataggi restan
 en: Couldn't start the new launcher; please start it yourself.
 it: Non è stato possibile avviare il nuovo launcher; avvialo tu.
 en: Could not start the update
-it: Non è stato possibile avviare l'aggiornamento
+it: Impossibile avviare l'aggiornamento
 en: The update's download failed
-it: Il download dell'aggiornamento non è riuscito
+it: Download dell'aggiornamento non riuscito
 en: Release page
 it: Pagina delle versioni
 en: Update now
@@ -1783,7 +1783,7 @@ it: SuperChargers è già aperto: chiudilo, poi collegati di nuovo
 en: The game is already running
 it: Il gioco è già aperto
 en: Changed (by a tool)
-it: Modificato (da un altro programma)
+it: Modificato (altro programma)
 en: Added (press to take them out)
 it: Aggiunte (premi per toglierle)
 en: Add from my Wii U game
