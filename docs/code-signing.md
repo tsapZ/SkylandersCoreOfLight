@@ -1,9 +1,12 @@
 # Code signing policy
 
+Not signed yet, the application is on its way. Once it is accepted:
+
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-- What gets signed: the Windows launcher, its setup and its portable ZIP, built on GitHub's own machines from this repository
-  ([the workflow](../.github/workflows/windows-build.yml)).
+- What gets signed: the Windows launcher, its setup and its portable ZIP, built on GitHub's own machines
+  ([the workflow](../.github/workflows/windows-build.yml)) from this repository and
+  [the program behind Play together](https://github.com/tsapZ/CoreOfLight-PlayTogether).
 - What doesn't: the setups of the six games. They are separate downloads with code converted from the original games, so they are
   not open source as a whole. The launcher downloads them from their own GitHub releases when you ask for it.
 - Committers, reviewers and approvers: [tsapZ](https://github.com/tsapZ). Pull requests by others are read and tested before they go in,

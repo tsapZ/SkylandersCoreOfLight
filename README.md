@@ -465,6 +465,13 @@ The pictures at the top of this page are drawn by `tools/make_banner.ps1`, the i
 - Reading the Xbox discs follows the XDVDFS format as [extract-xiso](https://github.com/XboxDev/extract-xiso)
   and [Xenia](https://xenia.jp) read it.
 
+## Code signing policy
+
+The Windows files are not signed yet, an application is on its way. Once it is accepted: free code signing provided by
+[SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). It covers the launcher, its setup and
+its portable ZIP, not the games. Who approves it, and what the launcher sends over the internet:
+[code signing and privacy](docs/code-signing.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Skylanders is a trademark of Activision; this project is not
