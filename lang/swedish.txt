@@ -703,7 +703,7 @@ sv: Ingen hatt
 en: Put on
 sv: Ta på
 en: The game doesn't know one of these letters.
-sv: Spelet kan inte någon av de här bokstäverna.
+sv: Spelet känner inte till en av bokstäverna.
 en: Save the changes?
 sv: Spara ändringarna?
 en: The figure as it is now is backed up first.
@@ -1077,7 +1077,7 @@ sv: Dumpar av dina kassetter (.cci, .3ds) hittas här och två mappar ner.
 en: Subfolders count too. Imaginators checks every file itself; only real ones come in.
 sv: Undermappar räknas också. Imaginators kontrollerar själv varje fil; bara äkta kommer in.
 en: A Skylanders folder with everything goes in here: saves, figures, profiles.
-sv: En Skylanders-mapp med allt hamnar här: sparfiler, figurer, profiler.
+sv: Lägg en Skylanders-mapp med allt här: sparfiler, figurer, profiler.
 en: Games in this folder and its subfolders are found, with their disc; new ones go here.
 sv: Spel i den här mappen och dess undermappar hittas, med sin skiva; nya hamnar här.
 en: Open / add
@@ -2007,7 +2007,7 @@ sv: Välkommen
 en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
 sv: Här spelar du alla sex Skylanders-spelen till Xbox 360 på datorn. Du väljer dina skivor eller låter datorn söka efter dem. Core of Light visar hur mycket plats de behöver och installerar spelen. Det tar några minuter för varje.
 en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
-sv: Du behöver dina egna skivor. En datorenhet kan inte läsa dem, men en Xbox 360 kan: installera spelet där på en USB-disk och välj det här. En ISO (en fil med hela skivan) eller en uppackad mapp fungerar också.
+sv: Du behöver dina egna skivor. En skivläsare i datorn kan inte läsa dem, men en Xbox 360 kan: installera spelet där på en USB-disk och välj det här. En ISO (en fil med hela skivan) eller en uppackad mapp fungerar också.
 en: Game data
 sv: Speldata
 en: Saves, achievements and figures of every game.
@@ -2249,7 +2249,7 @@ sv: Filer som en uppdatering har ersatt sedan dess förblir som de är (se coreo
 
 [xiso.cpp]
 en: There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 disc. Install the game to a USB drive on the Xbox 360 and copy it from there.
-sv: Det finns inget Xbox 360-spel på den. En vanlig datorenhet läser bara den lilla videodelen av en Xbox 360-skiva. Installera spelet på en USB-disk med din Xbox 360 och kopiera det därifrån.
+sv: Det finns inget Xbox 360-spel på den. En vanlig skivläsare i datorn läser bara den lilla videodelen av en Xbox 360-skiva. Installera spelet på en USB-disk med din Xbox 360 och kopiera det därifrån.
 en: That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its languages (Imaginators' card: Y > Language and figures).
 sv: Det är en PS3-skiva. Spelen behöver sin Xbox 360-skiva; en PS3-skiva hjälper bara Imaginators, för dess språk (Imaginators kort: Y > Språk och figurer).
 en: The installed game isn't complete: the folder with the same name and .data at its end has to be next to it, with all its files.
