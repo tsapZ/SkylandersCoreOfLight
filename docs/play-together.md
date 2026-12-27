@@ -37,8 +37,8 @@ choose that before you join.
 
 The friend who joins has the games' usual keys while the game's window is in front: WASD to walk, Space is A,
 Backspace B, L X, P Y, Q and E the triggers, 1 and 3 the shoulder buttons, the arrow keys the right stick (with Shift
-the D-pad), Tab is Back and Enter Start. The host's keyboard has to be turned on in the game: *F4 > Controls >
-Keyboard and mouse*.
+the D-pad), Tab is Back and Enter Start. The host's keyboard works as long as *F4 > Controls > Keyboard and mouse* is
+on, which it is by default.
 
 ## Picture quality
 

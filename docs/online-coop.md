@@ -1,6 +1,7 @@
 # Online co-op, PC to PC (proposal)
 
-Status: proposal, nothing built (Phase 4, #1 #2 #3). Building it is a separate decision.
+Status: the first plan, from before it was built. Online co-op is out as a beta since December 2026:
+[play-together.md](play-together.md) says how it works now.
 Written for SwapForceRecomp and moved here (its #28, #29, #30): every recompiled game has the
 same software portal from `skylanders-portal`, so the design applies to all of them.
 

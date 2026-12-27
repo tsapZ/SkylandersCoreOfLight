@@ -77,7 +77,7 @@ Click a card for the game's own page. *Played by hand* is how far I or players w
 | **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | by players up to the final level, with the arenas; real 5.1 sound |
 | **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | by a player up to the final level; swappers, real USB portals |
 | **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | by players up to Chapter 17 of 18, with traps and villains; Chapter 1 on a real Traptanium portal |
-| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first levels and the Academy; all three European discs |
+| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first levels and the Academy; four European discs and the USA one |
 | **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | finished by a player; English, German or French from your PS3 disc |
 
 The story run is a script: after every bigger change it loads each story level from a copy of a real
@@ -102,6 +102,7 @@ All six share one portal and one settings menu. What every setting does, and whi
 - **figure backups:** a figure file is backed up before a game first saves over it, and the portal
   menu puts an older version back
 - **quick swap** back to the Skylander you played before, with one button
+- **game modes:** a Soul Gem run, Nuzlocke, or a Challenge with your own rules, for all six games
 - **Extras:** no health loss and full gold, off by default, and *Show cheats* hides them all
 - **Discord status:** the game and the Skylander you play, on by default, F4 > Game turns it off
 
@@ -180,8 +181,11 @@ game's logo and background, and every figure, hat and achievement its picture.</
 
 ## Getting started
 
+**Before you start:** the games have to get from your discs onto the PC. A PC drive can't read them, an Xbox 360 can:
+[how it works](#help). An ISO is one file with everything on the disc in it.
+
 1. Download `CoreOfLightSetup-<version>.exe` from the [Releases](https://github.com/tsapZ/SkylandersCoreOfLight/releases)
-   page and run it. It's about 6 MB and needs no admin rights.
+   page and run it. It's about 7 MB and needs no admin rights.
 2. Start Core of Light. On the first start it asks for your language, a name for your profile and your discs, as ISO
    files or unpacked folders (one per game; it finds the others in the same folder by itself). It
    says how much room each game needs, then downloads and installs them one after the other.
@@ -192,10 +196,16 @@ What you need:
 - Windows 10 or 11 (64-bit) and a graphics card with DirectX 12
 - your own Xbox 360 discs of the games, as ISOs, extracted folders or installed games (see
   [Help](#help)); each game's page says which disc it runs
+- about 8 GB of free space for each game (10 GB for SuperChargers). A game runs from its own copy, you don't need the ISO
+  for playing afterwards
 - a controller (Xbox or compatible); keyboard and mouse work too. A real Portal of Power is optional.
 
 The setup isn't signed, so Windows may say "Windows protected your PC": click **More info**, then
 **Run anyway**.
+
+No **Run anyway** there? Then it is Windows 11's Smart App Control. It blocks every program without a paid
+signature, this one too. The launcher and the games only run with it turned off (Windows Security > App & browser control), and Windows
+may only let you turn it on again after a reset, so that is your call.
 
 **No setup wanted?** Each release also has `CoreOfLightPortable-<version>.zip`: unzip it anywhere
 and run `coreoflight.exe`. It updates itself from the next release's ZIP (keep `portable.txt` next
@@ -274,10 +284,10 @@ codes and the PCs connect directly, no account and no server of mine. How it wor
   set up at 1x resolution instead of 2x; the game's settings still offer every resolution.
 - **Each game's settings** before you start it, the same pages as the game's own menu.
 - **The title music** of the chosen game, straight from its disc.
-- **Imaginators in English, German or French** from your PS3 disc (the European 360 disc only has
-  Spanish and Italian).
-- **SuperChargers in any of its six languages** from another Xbox 360 disc of the game that has it
-  (each European disc has two), even one of a build that can't run here itself.
+- **Imaginators in English, German or French** from your PS3 disc (the European 360 discs have
+  Spanish and Italian, or French and Dutch; the USA one has English and French).
+- **SuperChargers in English, German, French, Spanish, Italian or Dutch** from another Xbox 360 disc of the
+  game that has it.
 - **Wii U figures:** the Nintendo figures of the Wii U SuperChargers and Imaginators, from your own
   Wii U game (extracted, or Cemu's compressed .wua as it is), with SkyP4tcher's converters (Y on
   the game's card > *Language and figures*). Your game's own files are kept, and the same button puts them back.
@@ -288,7 +298,7 @@ codes and the PCs connect directly, no account and no server of mine. How it wor
 - **Controller, keyboard or mouse:** the button hints at the bottom follow what you use, and can be
   clicked.
 
-Everything in detail: [docs/launcher.md](docs/launcher.md).
+How it works inside, for developers: [docs/launcher.md](docs/launcher.md).
 
 <br>
 
@@ -299,7 +309,7 @@ Everything in detail: [docs/launcher.md](docs/launcher.md).
 | Play the chosen game | A | Enter |
 | Play together (beta) | L3 | C |
 | The game's settings | Y | Tab |
-| Set up a disc | X | D |
+| Add a disc | X | D |
 | Saves and backups | RT | S |
 | Achievements | RB | E |
 | Figure library | Start | F |
@@ -328,7 +338,7 @@ problem* writes one text file to your desktop with the latest logs and settings 
 and the names of your folders taken out. Open an [issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose) and
 drag that file in. After a crash the launcher offers it by itself.
 
-**Can I use my real portal and figures?** Yes. Plug it in: the games find it by themselves (Portal is *Automatic* in each game's settings and F4 menu), read your figures and save their progress on them, and the portal menu still has the figures you don't own. Every figure you put on gets a backup file. *Real portal only* leaves the menu out. The PS3, Wii and PC portals work as they are, the wireless Spyro's Adventure portal too (plug in its USB receiver; a player tested it in all six); an Xbox 360 portal needs the WinUSB driver (Zadig), as for Xenia. Xbox One portals don't work yet.
+**Can I use my real portal and figures?** Yes. Plug it in: the games find it by themselves (Portal is *Automatic* in each game's settings and F4 menu), read your figures and save their progress on them, and the portal menu still has the figures you don't own. Every figure you put on gets a backup file. *Real portal only* leaves the menu out. The PS3, Wii and PC portals work as they are, the wireless Spyro's Adventure portal too (plug in its USB receiver; a player tested it in all six); an Xbox 360 portal needs another driver first: open [Zadig](https://zadig.akeo.ie), *Options* > *List All Devices*, pick *Spyro Portal* (check the name, another device would stop working), choose WinUSB and press *Install Driver*. Xbox One portals don't work yet.
 
 **How do I get my disc onto the PC?** Not with the PC's own drive: that only reads the small video part of an Xbox 360 disc, so an ISO made with it has no game in it. An Xbox 360 can do it, even an unmodified one: install the game from the disc to a USB drive there, then copy it from the USB drive to the PC with a tool that reads Xbox 360 drives. You get a file with a long name and a folder of the same name ending in `.data`; keep them side by side and choose the file. A full ISO or a folder with the disc's files (`default.xex` in it) works too.
 
@@ -336,10 +346,9 @@ drag that file in. After a crash the launcher offers it by itself.
 
 **Does my Wii or PS3 copy work?** No: these are the Xbox 360 games, set up from your own Xbox 360 discs (each game's page says which disc).
 
-**Does it run on Linux?** Yes: the launcher is native (a tarball that carries its SDL3, or an
-AppImage) for x86-64 and ARM64, and the six games build and run natively with clang 19 or newer on
-both. ARM64 (a Steam Frame, for example) is the newest path, built and tested there, and less tested
-than x86-64. The games need a graphics driver with Vulkan and, on x86-64, a processor with SSE4.1
+**Does it run on Linux?** Yes. For x86-64 (a Steam Deck, for example) each release has a tarball and an
+AppImage of the launcher, and it downloads the games' own Linux versions. ARM64 (a Steam Frame, for
+example) works too, but you have to build it from source, and it is less tested. The games need a graphics driver with Vulkan and, on x86-64, a processor with SSE4.1
 (most from 2011 on); without them they stop at the start.
 The tarball updates itself from the launcher; the AppImage doesn't, the launcher shows the release page
 when there is a new one. If you'd rather have that done for you: Quiver Launcher and the AppImage manager
@@ -350,6 +359,9 @@ new version can take a while to show there.
 pictures here leave it out. The banner at the top is our own drawing.
 
 ### Antivirus warnings
+
+Windows took a file away? New programs without a signature get such false alarms now and then. Windows Security >
+*Protection history* > the entry > *Actions* > *Restore*.
 
 Check for the detection and any steps to resolve it in [Known issues](https://github.com/tsapZ/SkylandersCoreOfLight/issues/81).
 
@@ -362,7 +374,7 @@ Add the SHA-256 or VirusTotal report link if you have it. [Open an issue](https:
 
 - **Another disc:** if your Xbox 360 disc is another pressing (other languages or another region), open an issue with
   a list of its folders and files with their sizes and the SHA-256 of its `default.xex` (no game files themselves).
-  That tells me whether it works or what is missing. Wanted most: Imaginators with English or German, and the
+  That tells me whether it works or what is missing. Wanted most: Imaginators with German, and the
   title updates a console downloaded (SuperChargers 1.06, Imaginators 1.1.0).
 - **A Traptanium portal:** how its speaker and trap light behave in Trap Team (I don't have one to test with).
 - **Problems:** a report from *Report a problem* in an issue, as above. Ideas are welcome there too. A report has
@@ -376,7 +388,7 @@ Add the SHA-256 or VirusTotal report link if you have it. [Open an issue](https:
 
 | Part | Issues |
 |---|---|
-| Online co-op out of its beta: more players in more games, more kinds of connections, Linux | #1, [docs/play-together.md](docs/play-together.md) |
+| Online co-op out of its beta: more players in more games, more kinds of connections, Linux | [docs/play-together.md](docs/play-together.md) |
 
 The order and what is next: [docs/roadmap.md](docs/roadmap.md).
 
@@ -447,6 +459,7 @@ The pictures at the top of this page are drawn by `tools/make_banner.ps1`, the i
   LGPL-2.1-or-later).
 - **[mitch030504](https://github.com/mitch030504)**: the Linux port of the launcher and the games, and the
   search for unpacked discs.
+- **[CassetteMan897](https://github.com/CassetteMan897)**: help with the title updates.
 - Figure save-data decoding builds on public reverse-engineering of the Skylanders NFC format,
   among others **[SkyReader](https://github.com/reedstrm/SkyReader)**.
 - Reading the Xbox discs follows the XDVDFS format as [extract-xiso](https://github.com/XboxDev/extract-xiso)
