@@ -54,6 +54,7 @@ Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile:
 Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"; InfoBeforeFile: "disclaimer_nl.txt"
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile: "disclaimer_es.txt"
 Name: "portuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; InfoBeforeFile: "disclaimer_pt.txt"
+Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"; InfoBeforeFile: "disclaimer_pl.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -112,6 +113,14 @@ portuguese.UninstallFigures=As figuras (Skylanders\Figures: níveis, ouro, chap�
 portuguese.UninstallData=Imagens, texturas HD, backups dos saves e configurações do launcher
 portuguese.UninstallKeep=O que não estiver marcado fica.
 portuguese.AntivirusTookIt=Seu antivírus removeu a versão nova do Core of Light, muito provavelmente por um alarme falso. A versão que você tinha está de volta, e seus saves e suas figuras não foram alterados.%n%nPara ter a nova: na Segurança do Windows, abra Proteção contra vírus e ameaças > Histórico de proteção, escolha o item e depois Ações > Restaurar, e atualize de novo.
+polish.UninstallTitle=Odinstaluj Core of Light
+polish.UninstallIntro=Core of Light zostanie usunięty. Co jeszcze usunąć?
+polish.UninstallGames=Także gry (wszystkie sześć gier Recompiled i przygotowane dla nich płyty)
+polish.UninstallSaves=Zapisy, osiągnięcia i profile
+polish.UninstallFigures=Figurki (Skylanders\Figures: poziomy, złoto, kapelusze)
+polish.UninstallData=Obrazki, tekstury HD, kopie zapasowe zapisów i ustawienia launchera
+polish.UninstallKeep=To, co nie jest zaznaczone, zostaje.
+polish.AntivirusTookIt=Twój antywirus usunął nową wersję Core of Light, najpewniej to fałszywy alarm. Poprzednia wersja jest z powrotem, a twoje zapisy i figurki są nietknięte.%n%nAby mieć nową: w Zabezpieczeniach Windows otwórz Ochrona przed wirusami i zagrożeniami > Historia ochrony, wybierz ten wpis, potem Akcje > Przywróć, i zaktualizuj jeszcze raz.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher

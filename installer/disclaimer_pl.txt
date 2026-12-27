@@ -1,0 +1,15 @@
+﻿Core of Light to launcher do zrekompilowanych gier Skylanders (Spyro's Adventure, Giants,
+Swap Force, Trap Team, SuperChargers, Imaginators).
+
+Nie zawiera żadnej z gier ani ich danych. Potrzebujesz własnych płyt Xbox 360: jako plików ISO,
+rozpakowanych folderów albo gier zainstalowanych na dysku USB przez Xbox 360. Launcher pyta
+o nie przy pierwszym uruchomieniu i sprawdza każdą.
+
+Twoje figurki, zapisy i ustawienia są w folderze Dokumenty\Skylanders. Przy odinstalowaniu
+wybierasz, czy usunąć także je i gry.
+
+To jest wersja testowa i może zawierać błędy.
+
+To nieoficjalny projekt fanów. Nie jest powiązany z Activision, Toys for Bob ani właścicielami
+marki Skylanders i nie ma ich poparcia ani zgody. Skylanders i powiązane nazwy są znakami
+towarowymi ich właścicieli.
