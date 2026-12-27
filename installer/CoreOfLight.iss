@@ -55,7 +55,7 @@ german.UninstallIntro=Core of Light selbst wird entfernt. Was soll mit weg?
 german.UninstallGames=Auch die Spiele (alle sechs Recompiled-Spiele und ihre eingelesenen Discs)
 german.UninstallSaves=Spielstände, Erfolge und Profile
 german.UninstallFigures=Die Figuren (Skylanders\Figures: Level, Gold, Hüte)
-german.UninstallData=Bilder, HD-Texturen, Sicherungen der Spielstände und die Hub-Einstellungen
+german.UninstallData=Bilder, HD-Texturen, Sicherungen der Spielstände und die Einstellungen von Core of Light
 german.UninstallKeep=Was nicht angehakt ist, bleibt.
 
 [Files]
@@ -232,9 +232,10 @@ begin
   end;
 end;
 
-// A game's own uninstaller, silently, then its folder with the disc it was given (its
-// uninstaller keeps rom\ in a silent run). Inno's uninstaller hands over to a copy of itself, so
-// the uninstall entry going away is what says it is done.
+// A game's own uninstaller, silently, then what it leaves in its folder: the disc it was given (its
+// uninstaller keeps rom\ in a silent run), its logs and its settings file. The folder itself goes only
+// when nothing else is in it: somebody can have typed D:\Games in the game's own setup.
+// Inno's uninstaller hands over to a copy of itself, so the uninstall entry going away is what says it is done.
 procedure UninstallGame(I: Integer);
 var
   Key, Command, Folder: String;
@@ -250,7 +251,12 @@ begin
       Waited := Waited + 1;
     end;
   end;
-  if Folder <> '' then DelTree(RemoveBackslashUnlessRoot(Folder), True, True, True);
+  if Folder = '' then Exit;
+  Folder := RemoveBackslashUnlessRoot(Folder);
+  DelTree(Folder + '\rom', True, True, True);
+  DelTree(Folder + '\logs', True, True, True);
+  DelTree(Folder + '\*recomp.toml', False, True, False);
+  RemoveDir(Folder);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

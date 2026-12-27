@@ -1,12 +1,12 @@
 ﻿Core of Light startet die recompilierten Skylanders-Spiele (Spyro's Adventure, Giants,
 Swap Force, Trap Team, SuperChargers, Imaginators).
 
-Es enthält keins der Spiele und keine ihrer Daten. Du brauchst deine eigenen Xbox-360-Discs
-als ISO-Dateien; die Einrichtung beim ersten Start fragt danach und prüft jede.
+Es enthält keins der Spiele und keine ihrer Daten. Du brauchst deine eigenen Xbox-360-Discs,
+als ISO-Dateien, entpackte Ordner oder von einer Xbox 360 auf einen USB-Stick installiert.
+Beim ersten Start wird danach gefragt und jede geprüft.
 
-Deine Figuren, Spielstände und Einstellungen liegen in Dokumente\Skylanders und bleiben dort,
-auch beim Deinstallieren. Die Spiele sind eigene Apps: deinstallieren über
-Windows-Einstellungen > Apps.
+Deine Figuren, Spielstände und Einstellungen liegen in Dokumente\Skylanders. Beim
+Deinstallieren wählst du, ob sie und die Spiele mit wegsollen.
 
 Das ist eine Testversion und kann Fehler enthalten.
 
