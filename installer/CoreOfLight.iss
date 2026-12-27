@@ -50,6 +50,7 @@ CloseApplications=yes
 Name: "english"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "disclaimer.txt"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "disclaimer_de.txt"
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "disclaimer_fr.txt"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "disclaimer_it.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -76,6 +77,14 @@ french.UninstallFigures=Les figurines (Skylanders\Figures : niveaux, or, chapea
 french.UninstallData=Images, textures HD, copies de secours et paramètres du lanceur
 french.UninstallKeep=Ce qui n'est pas coché reste.
 french.AntivirusTookIt=Ton antivirus a retiré la nouvelle version de Core of Light, sans doute une fausse alerte. La version que tu avais est de retour, et tes sauvegardes et figurines n'ont pas été touchées.%n%nPour avoir la nouvelle : ouvre dans Sécurité Windows Protection contre les virus et menaces > Historique de protection, choisis l'entrée puis Actions > Restaurer, et refais la mise à jour.
+italian.UninstallTitle=Disinstalla Core of Light
+italian.UninstallIntro=Core of Light viene rimosso. Cosa va eliminato insieme?
+italian.UninstallGames=Anche i giochi (i sei giochi Recompiled e i loro dischi configurati)
+italian.UninstallSaves=Salvataggi, obiettivi e profili
+italian.UninstallFigures=Le statuine (Skylanders\Figures: livelli, oro, cappelli)
+italian.UninstallData=Immagini, texture HD, backup dei salvataggi e impostazioni del launcher
+italian.UninstallKeep=Quello che non è selezionato resta.
+italian.AntivirusTookIt=Il tuo antivirus ha tolto la nuova versione di Core of Light, molto probabilmente per un falso allarme. È tornata la versione che avevi, e i tuoi salvataggi e le tue statuine non sono stati toccati.%n%nPer avere quella nuova: in Sicurezza di Windows apri Protezione da virus e minacce > Cronologia protezione, scegli la voce e poi Azioni > Ripristina, e ripeti l'aggiornamento.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher
