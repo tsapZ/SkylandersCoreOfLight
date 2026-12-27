@@ -57,7 +57,7 @@ it: L'altro PC non ha risposto. Aggiorna Core of Light su tutti e due i PC, crea
 
 [coop_ui.cpp]
 en: In the game, open the portal menu with your controller and pick one. Your friend's game saves the story.
-it: Nel gioco, apri il menu del portale con il controller e scegline uno. La storia la salva il gioco del tuo amico.
+it: Nel gioco, apri il menu del portale con il controller e scegli uno Skylander. La storia la salva il gioco del tuo amico.
 en: Your own Skylanders come along, no portal or real toys needed.
 it: I tuoi Skylander vengono con te, senza portale né giocattoli veri.
 en: You have no Skylanders here yet: just take one of your friend's in the game.
@@ -67,9 +67,9 @@ it: Per "Ognuno con il suo gioco" anche il tuo amico ha bisogno di SuperChargers
 en: SuperChargers is already running: close it first
 it: SuperChargers è già aperto: prima chiudilo
 en: The co-op add-on is missing
-it: Manca il componente aggiuntivo per la co-op
+it: Manca il componente co-op
 en: Could not start the co-op add-on
-it: Il componente aggiuntivo per la co-op non si avvia
+it: Il componente co-op non si avvia
 en: The game has ended
 it: Il gioco è terminato
 en: The game goes on
@@ -157,7 +157,7 @@ it: Libero
 en: Invite
 it: Invita
 en: X again: really kick them?
-it: Ancora X: mandare via davvero?
+it: Ancora X: espellere davvero?
 en: Connection lost
 it: Collegamento perso
 en: Ended the game
@@ -223,7 +223,7 @@ it: Invita qualcun altro o avvia il gioco. Durante il gioco, F10 o Back + LB apr
 en: During the game, F10 or Back + LB opens this.
 it: Durante il gioco, F10 o Back + LB apre questa pagina.
 en: Invite one more friend: they play along with their own controller.
-it: Invita un altro amico: gioca con il suo controller.
+it: Invita un altro amico: giocherà con il suo controller.
 en: Invite someone else or start the game.
 it: Invita qualcun altro o avvia il gioco.
 en: Invite your friends: each of them gets a code of their own.
@@ -249,9 +249,9 @@ it: Avvia senza il giocatore
 en: Friends
 it: Amici
 en: Again: really kick
-it: Ancora: manda via davvero
+it: Ancora: espelli davvero
 en: Kick
-it: Manda via
+it: Espelli
 en: There is no code on the clipboard
 it: Negli appunti non c'è nessun codice
 en: That's your own code: paste your friend's
@@ -359,7 +359,7 @@ it: : il disco è già configurato.
 en: : not enough room on
 it: : non c'è abbastanza spazio su
 en: the drive
-it: l'unità
+it: questa unità
 en: free,
 it: liberi,
 en: needed).
@@ -811,7 +811,7 @@ it: Gemma dell'anima trovata
 en: Maybe found (one of two)
 it: Forse trovata (una di due)
 en: Soul Gem not found yet
-it: Gemma dell'anima non ancora trovata
+it: Gemma dell'anima da trovare
 en: Empty trap
 it: Trappola vuota
 en: Caught:
@@ -995,7 +995,7 @@ it: La Recluta
 en: Nothing changes.
 it: Non cambia niente.
 en: Back to a new toy: level 1, no gold, upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
-it: Torna come un giocattolo nuovo: livello 1, niente oro, potenziamenti, cappello o soprannome. Il file com'è adesso resta in Backups\\Figures, e il menu del portale nel gioco può ripristinarlo (Backup).
+it: Torna come un giocattolo nuovo: livello 1, senza oro, potenziamenti, cappello o soprannome. Il file com'è adesso resta in Backups\\Figures, e il menu del portale nel gioco può ripristinarlo (Backup).
 en: The file goes to the recycle bin (it can be restored from there).
 it: Il file va nel Cestino (da lì si può ripristinare).
 en: Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
@@ -1097,13 +1097,13 @@ it: Apri / usa
 en: The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.
 it: La versione Wii U, non quella Xbox 360: il .wua di Cemu o la cartella con content\\archives.
 en: Dumps of your cartridges (.cci, .3ds) here and two folders down are found.
-it: Trova i dump delle tue cartucce (.cci, .3ds) qui e fino a due cartelle più in basso.
+it: I dump delle tue cartucce (.cci, .3ds) vengono trovati qui e fino a due cartelle più in basso.
 en: Subfolders count too. Imaginators checks every file itself; only real ones come in.
 it: Contano anche le sottocartelle. Imaginators controlla da solo ogni file; entrano solo quelli veri.
 en: A Skylanders folder with everything goes in here: saves, figures, profiles.
 it: Qui va una cartella Skylanders con tutto: salvataggi, statuine, profili.
 en: Games in this folder and its subfolders are found, with their disc; new ones go here.
-it: Trova i giochi in questa cartella e nelle sue sottocartelle, con il loro disco; quelli nuovi vanno qui.
+it: I giochi in questa cartella e nelle sue sottocartelle vengono trovati, con il loro disco; quelli nuovi vanno qui.
 en: Open / add
 it: Apri / aggiungi
 en: Find my discs
@@ -1187,7 +1187,7 @@ it: Nomi e pulsanti con il carattere dei tuoi giochi, letto dai loro dischi. Aut
 en: Handheld mode
 it: Modalità portatile
 en: For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've made stay as they are.
-it: Per i PC portatili da gioco (ROG Ally, Legion Go, Steam Deck con Windows): le schermate del launcher sono più grandi, e un gioco configurato qui parte con risoluzione 1x, più leggera per la batteria. Automatico: attiva se lo schermo è piccolo o il chip è da portatile. Le impostazioni dei giochi che hai scelto tu restano come sono.
+it: Per i PC portatili da gioco (ROG Ally, Legion Go, Steam Deck con Windows): le schermate del launcher sono più grandi, e un gioco configurato qui parte con risoluzione 1x, più leggera per la batteria. Automatico: si attiva se lo schermo è piccolo o il chip è da portatile. Le impostazioni dei giochi che hai scelto tu restano come sono.
 en: Games folder
 it: Cartella dei giochi
 en: Where your games are and where new ones go. The launcher finds the games in this folder and in its subfolders, with their disc, also ones copied there from another PC (another drive, a network drive, a Linux folder when it runs with Proton). A game installed somewhere else stays where it is.
@@ -1301,7 +1301,7 @@ it: Scegli il gioco
 en: Choose file
 it: Scegli il file
 en: Update games automatically
-it: Aggiorna i giochi da solo
+it: Aggiorna giochi automaticamente
 en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).
 it: Sì: la nuova versione di un gioco viene installata appena un controllo la trova, un gioco dopo l'altro (uno aperto, dopo che lo chiudi).
 en: Off: the update waits on the game's card until you pick it.
@@ -1373,15 +1373,15 @@ it: Nessun testo trovato: il disco va bene per questo SuperChargers?
 en: SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language: %s.
 it: Ora SuperChargers parla %s (%d testi, %d voci, %d filmati). Nel gioco, in F4 > Gioco > Lingua: %s.
 en: German
-it: Tedesco
+it: tedesco
 en: French
-it: Francese
+it: francese
 en: Spanish
-it: Spagnolo
+it: spagnolo
 en: Italian
-it: Italiano
+it: italiano
 en: Dutch
-it: Olandese
+it: olandese
 
 [launcher_ui.cpp]
 en: was updated (
@@ -1513,7 +1513,7 @@ it: Circa un minuto. I tuoi salvataggi restano; puoi tornare indietro quando vuo
 en: speaks
 it: parla
 en: already.
-it: già.
+it: già da prima.
 en: Xbox 360 portal on USB (not tested yet).
 it: Portale Xbox 360 su USB (non ancora provato).
 en: Real portal on USB (PS3 / Wii / Wii U).
@@ -1761,17 +1761,17 @@ it: Salvataggi
 en: This game is being updated
 it: Questo gioco si sta aggiornando
 en: A language is being imported
-it: È in corso l'importazione di una lingua
+it: Sto importando una lingua
 en: The Wii U figures are being added
-it: È in corso l'aggiunta delle statuine Wii U
+it: Sto aggiungendo le statuine Wii U
 en: The update is being unpacked
-it: È in corso l'estrazione dell'aggiornamento
+it: Sto estraendo l'aggiornamento
 en: The disc is still being checked
-it: Il controllo del disco è ancora in corso
+it: Sto ancora controllando il disco
 en: A game is being installed
-it: È in corso l'installazione di un gioco
+it: Sto installando un gioco
 en: A game is being downloaded
-it: È in corso il download di un gioco
+it: Sto scaricando un gioco
 en: Looking for its download. Press again in a moment.
 it: Cerco il suo download. Premi di nuovo tra un momento.
 en: No connection to GitHub. Check your internet connection and try again.
@@ -1973,7 +1973,7 @@ it: Tiene una copia del salvataggio com'è adesso.
 en: No older versions yet. The game keeps one at its next save, or back it up now with
 it: Ancora nessuna versione precedente. Il gioco ne tiene una al prossimo salvataggio, oppure fai un backup ora con
 en: As of
-it: Del
+it: Versione:
 en: This save is gone: bring an older version back first
 it: Questo salvataggio non c'è più: prima ripristina una versione precedente
 en: backed up
@@ -1991,7 +1991,7 @@ it: Ai salvataggi
 en: Bring back the older version?
 it: Ripristinare la versione precedente?
 en: is replaced with the save as of
-it: viene sostituito dal salvataggio del
+it: viene sostituito dalla versione:
 en: Your save as it is now is kept first, so you can always go back.
 it: Il tuo salvataggio com'è adesso viene prima conservato, così puoi sempre tornare indietro.
 en: Bring it back
@@ -2185,11 +2185,11 @@ it: Con quanta precisione i giochi disegnano la loro immagine. 1x è vicino alla
 en: The games fill the whole screen.
 it: I giochi riempiono tutto lo schermo.
 en: Off: they run in a window.
-it: No: restano in una finestra.
+it: No: girano in una finestra.
 en: Automatic (recommended): in fullscreen the games take the shape of your screen.
 it: Automatico (consigliato): a schermo intero i giochi prendono la forma del tuo schermo.
 en: How many pictures a second the games show at most: more looks smoother. They were made for 30 and keep their normal speed above that.
-it: Quante immagini al secondo mostrano al massimo i giochi: più sono, più è fluido. Sono fatti per 30, e sopra tengono la loro velocità normale.
+it: Quante immagini al secondo mostrano al massimo i giochi: più sono, più è fluido. Sono fatti per 30, ma anche oltre mantengono la loro velocità normale.
 en: Best: as many as your screen can show (60, 144 ...). If your PC can't reach that, the games run as fast as it can. Only Giants may then run a little slow.
 it: Massimo: quante ne può mostrare il tuo schermo (60, 144 ...). Se il tuo PC non ci arriva, i giochi vanno più veloce che può. Solo Giants può allora andare un po' lento.
 en: Giants goes up to 165. Above that it keeps its own value.
@@ -2243,7 +2243,7 @@ it: Estraggo l'aggiornamento ...
 en: Game mode: more rules for a run, and a short code that shares them with a friend.
 it: Modalità di gioco: più regole per una partita, e un breve codice per condividerle con un amico.
 en: Figures are called Collection now, and real toys from your portal count in the leaderboard too.
-it: Le statuine ora si chiamano Collezione, e nella classifica contano anche i giocattoli veri del tuo portale.
+it: La pagina Statuine ora si chiama Collezione, e nella classifica contano anche i giocattoli veri del tuo portale.
 en: If an antivirus takes the new launcher away during an update, the version you had comes back by itself.
 it: Se durante un aggiornamento un antivirus toglie il nuovo launcher, la versione che avevi torna da sola.
 en: SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.
