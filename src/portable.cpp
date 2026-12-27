@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
+#include <thread>
 #include <vector>
 
 #ifndef _WIN32
@@ -427,6 +429,21 @@ bool ApplyPortableUpdate(const fs::path& archive, const fs::path& launcher_dir, 
       MakeExecutable(target);
     }
   }
+#ifdef _WIN32
+  // An antivirus program can take the new program away right after it was written (a false alarm, #225), and the player
+  // would be left with none: look for three seconds, and take everything back if it is gone.
+  for (int i = 0; i < 12; ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    std::ifstream there(launcher_dir / exe_name, std::ios::binary);
+    if (there && there.peek() != std::ifstream::traits_type::eof()) continue;
+    there.close();
+    HubWarn("portable update: the new " + Utf8(exe_name) + " is gone again, the version before is put back");
+    roll_back();
+    error = german ? "Dein Virenschutz hat die neue Version entfernt, sehr wahrscheinlich ein Fehlalarm. Du hast weiter die vorherige."
+                   : "Your antivirus program took the new version away, most likely a false alarm. You still have the one before.";
+    return false;
+  }
+#endif
 #ifndef _WIN32
   // Linux lets a running program's file go at once, so the old ones don't wait for the next start as on Windows. A file
   // that was not the launcher's stays as <name>.old.

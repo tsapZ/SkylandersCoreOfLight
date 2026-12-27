@@ -4,11 +4,13 @@
 // new files in, the player's own left alone, nothing changed by a broken package (#253). Nothing here
 // needs a real release asset.
 
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -262,6 +264,27 @@ int main() {
     CHECK(error.empty());
     CheckUpdated(dir, "coreoflight.exe", "new exe");
   }
+
+#ifdef _WIN32
+  // An antivirus program takes the new exe away right after it is in place: everything from before is back (#225).
+  {
+    const fs::path zip = base / "taken.zip";
+    Write(zip, StoredZip({{"portable.txt", ""}, {"coreoflight.exe", "new exe"}, {"fonts/NotoSans-Regular.ttf", "font bytes"}}));
+    const fs::path dir = OldLauncher(base / "taken_launcher", "coreoflight.exe");
+    std::thread antivirus([exe = dir / "coreoflight.exe"] {
+      for (int i = 0; i < 500; ++i) {
+        std::error_code ec;
+        if (ReadBack(exe) == "new exe" && fs::remove(exe, ec)) return;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      }
+    });
+    std::string error;
+    CHECK(!ApplyPortableUpdate(zip, dir, "coreoflight.exe", false, error));
+    antivirus.join();
+    CHECK(!error.empty());
+    CheckUntouched(dir, "coreoflight.exe");
+  }
+#endif
 
 #ifndef _WIN32
   // The same from the Linux tarball (#253: every one was refused as damaged). An exe larger than any read buffer, an
