@@ -58,6 +58,7 @@ Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"; InfoBeforeFile: "
 Name: "swedish"; MessagesFile: "compiler:Languages\Swedish.isl"; InfoBeforeFile: "disclaimer_sv.txt"
 Name: "danish"; MessagesFile: "compiler:Languages\Danish.isl"; InfoBeforeFile: "disclaimer_da.txt"
 Name: "norwegian"; MessagesFile: "compiler:Languages\Norwegian.isl"; InfoBeforeFile: "disclaimer_no.txt"
+Name: "finnish"; MessagesFile: "compiler:Languages\Finnish.isl"; InfoBeforeFile: "disclaimer_fi.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -148,6 +149,14 @@ norwegian.UninstallFigures=Figurene (Skylanders\Figures: nivåer, gull, hatter)
 norwegian.UninstallData=Bilder, HD-teksturer, sikkerhetskopier av lagringer og innstillingene til launcheren
 norwegian.UninstallKeep=Det som ikke er krysset av, blir liggende.
 norwegian.AntivirusTookIt=Antivirusprogrammet ditt fjernet den nye versjonen av Core of Light, mest sannsynlig en falsk alarm. Versjonen du hadde før, er tilbake, og lagringene og figurene dine er ikke rørt.%n%nSlik får du den nye: åpne Virus- og trusselbeskyttelse > Beskyttelseslogg i Windows Sikkerhet, velg oppføringen og så Handlinger > Gjenopprett, og oppdater på nytt.
+finnish.UninstallTitle=Poista Core of Lightin asennus
+finnish.UninstallIntro=Core of Light poistetaan. Mitä muuta poistetaan?
+finnish.UninstallGames=Myös pelit (kaikki kuusi Recompiled-peliä ja niihin lisätyt levyt)
+finnish.UninstallSaves=Tallennukset, saavutukset ja profiilit
+finnish.UninstallFigures=Figuurit (Skylanders\Figures: tasot, kulta, hatut)
+finnish.UninstallData=Kuvat, HD-tekstuurit, tallennusten varmuuskopiot ja launcherin asetukset
+finnish.UninstallKeep=Valitsematta jätetyt säilyvät.
+finnish.AntivirusTookIt=Virustorjuntaohjelmasi poisti Core of Lightin uuden version, todennäköisesti väärä hälytys. Aiempi versiosi on palautettu, eikä tallennuksiisi ja figuureihisi ole koskettu.%n%nNäin saat uuden: avaa Windowsin suojauksessa Virusten ja uhkien torjunta > Suojaushistoria, valitse kohta ja sitten Toiminnot > Palauta, ja päivitä uudelleen.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher
