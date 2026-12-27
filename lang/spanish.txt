@@ -43,9 +43,9 @@ es: Vuestros dos routers no permiten una conexión directa. Activad UPnP en uno 
 en: Both of your routers are strict, so this usually doesn't work. It is still trying. Better: turn on UPnP in one router and make new codes.
 es: Vuestros dos routers son estrictos, así que normalmente no funciona. Aún lo está intentando. Mejor: activad UPnP en uno de los routers y cread códigos nuevos.
 en: Core of Light can't reach the internet from this PC. Check the connection, turn off a VPN or an extra firewall, and make new codes.
-es: Core of Light no llega a Internet desde este PC. Comprueba la conexión, desactiva la VPN o un cortafuegos adicional y cread códigos nuevos.
+es: Core of Light no puede conectarse a Internet desde este PC. Comprueba la conexión, desactiva la VPN o un cortafuegos adicional y cread códigos nuevos.
 en: Core of Light can't reach the internet from your friend's PC. Check the connection there, turn off a VPN or an extra firewall, and make new codes.
-es: Core of Light no llega a Internet desde el PC de tu amigo. Comprobad allí la conexión, desactivad la VPN o un cortafuegos adicional y cread códigos nuevos.
+es: Core of Light no puede conectarse a Internet desde el PC de tu amigo. Comprobad allí la conexión, desactivad la VPN o un cortafuegos adicional y cread códigos nuevos.
 en: This PC's internet goes through a VPN, which can stop the connection. Turn it off and make new codes.
 es: Este PC se conecta a Internet a través de una VPN, y eso puede impedir la conexión. Desactívala y cread códigos nuevos.
 en: The code is too old: this PC's internet address has changed since. Make new codes.
@@ -159,7 +159,7 @@ es: Otra vez X: ¿expulsar de verdad?
 en: Connection lost
 es: Conexión perdida
 en: Ended the game
-es: Ha terminado el juego
+es: Ha salido del juego
 en: Invite again
 es: Volver a invitar
 en: Join again
@@ -301,7 +301,7 @@ es: Aquí hay 1 archivo distinto, se queda el tuyo.
 en: %zu files differ here, yours stay.
 es: Aquí hay %zu archivos distintos, se quedan los tuyos.
 en: Some games aren't set up yet: set them up, then import again for their settings.
-es: Algunos juegos aún no están configurados: configúralos y vuelve a importar para sus ajustes.
+es: Algunos juegos aún no están configurados: configúralos y vuelve a importar para recibir también sus ajustes.
 en: Couldn't read:
 es: No se han podido leer:
 en: files.
@@ -309,7 +309,7 @@ es: archivos.
 en: Nothing imported: the file is damaged.
 es: No se ha importado nada: el archivo está dañado.
 en: Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.
-es: No se ha importado nada: antes no se ha podido hacer la copia de tus guardados. ¿Está abierto el juego? Ciérralo y vuelve a intentarlo.
+es: No se ha importado nada: no se ha podido hacer primero la copia de seguridad de tus guardados. ¿Está abierto el juego? Ciérralo y vuelve a intentarlo.
 en: Nothing imported: the saves couldn't be written (is the disk full?).
 es: No se ha importado nada: no se han podido escribir los guardados (¿está lleno el disco?).
 en: Nothing imported: the game's saves are in use. Close the game and try again.
@@ -329,7 +329,7 @@ es: Esa carpeta no tiene default.xex (falta el disco descomprimido).
 en: The disc has no default.xex.
 es: El disco no tiene default.xex.
 en: This SuperChargers disc is another edition and can't run as it is, but you can use its languages: SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).
-es: Este disco de SuperChargers es de otra edición y no funciona tal cual, pero puedes usar sus idiomas: tarjeta de SuperChargers: Y > Idioma y figuras (primero configura SuperChargers con un disco compatible).
+es: Este disco de SuperChargers es de otra edición y no funciona tal cual, pero puedes usar sus idiomas en la tarjeta de SuperChargers: Y > Idioma y figuras (primero configura SuperChargers con un disco compatible).
 en: : this is a different edition (version %s, region %s) than the one the port is made for. The game can't run it, so the disc isn't set up. Use the disc named on the game's page.
 es: : esta edición es distinta (versión %s, región %s) de aquella para la que está hecho el port. El juego no funciona con ella, así que el disco no se configura. Usa el disco que se indica en la página del juego.
 en: Core of Light doesn't know this disc: another game or another edition (each game is made for one certain disc, usually the European one; see the game's page). "Report a problem" says which disc it is.
@@ -515,7 +515,7 @@ es: Lo más fácil: descifra el volcado en tu consola con GodMode9 y usa ese arc
 en: : the boot9.bin next to it isn't complete (it has 64 KB).
 es: : el boot9.bin que está al lado no está completo (tiene 64 KB).
 en: : this dump also needs your console's seeddb.bin next to it.
-es: : este volcado necesita además al lado el seeddb.bin de tu consola.
+es: : este volcado también necesita el seeddb.bin de tu consola al lado.
 en: : this dump needs a newer key that isn't in boot9.bin (aes_keys.txt).
 es: : este volcado necesita una clave más nueva que no está en boot9.bin (aes_keys.txt).
 en: : the dump is encrypted, put your console's boot9.bin next to it.
@@ -715,15 +715,15 @@ es: Seguir editando
 en: Imaginators isn't installed: the check needs the game.
 es: Imaginators no está instalado: la comprobación necesita el juego.
 en: not a figure
-es: no es una figura
+es: que no son figuras
 en: damaged
-es: archivo dañado
+es: dañadas
 en: from
 es: de
 en: (the portal menu makes those)
 es: (esas las crea el menú del Portal)
 en: unknown toy
-es: juguete desconocido
+es: de un juguete desconocido
 en: No Imaginators figures found
 es: No se han encontrado figuras de Imaginators
 en: skipped).
@@ -797,9 +797,9 @@ es: Dentro:
 en: (evolved)
 es: (evolucionado)
 en: %u / %u XP
-es: %u / %u XP
+es: %u / %u PX
 en: %u XP
-es: %u XP
+es: %u PX
 en: first
 es: primera
 en: second
@@ -923,7 +923,7 @@ es: LightCores
 en: Giants
 es: Gigantes
 en: Swappers
-es: Swappers
+es: Swap Force
 en: Trap Masters
 es: Trap Masters
 en: Minis
@@ -1177,7 +1177,7 @@ es: Donde los juegos guardan tus guardados, logros y figuras, y donde el launche
 en: Portable data (USB stick)
 es: Datos portátiles (memoria USB)
 en: For a stick or a drive that goes from PC to PC: your saves, achievements, figures, profiles and settings move into a Skylanders folder next to Core of Light, and new games go into a Games folder there. Any PC, any drive letter. Games already set up somewhere else stay there: copy their folders into Games to take them along. Off moves your data back to Documents\\Skylanders.
-es: Para una memoria USB o una unidad que va de un PC a otro: tus guardados, logros, figuras, perfiles y ajustes pasan a una carpeta Skylanders junto a Core of Light, y los juegos nuevos van allí a una carpeta Games. En cualquier PC, con cualquier letra de unidad. Los juegos ya configurados en otro sitio se quedan allí: para llevártelos, copia sus carpetas en Games. No devuelve tus datos a Documents\\Skylanders.
+es: Para una memoria USB o una unidad que va de un PC a otro: tus guardados, logros, figuras, perfiles y ajustes pasan a una carpeta Skylanders junto a Core of Light, y los juegos nuevos van allí a una carpeta Games. En cualquier PC, con cualquier letra de unidad. Los juegos ya configurados en otro sitio se quedan allí: para llevártelos, copia sus carpetas en Games. Al desactivarlo, tus datos vuelven a Documents\\Skylanders.
 en: Export my data
 es: Exportar mis datos
 en: For a new PC: your figures, saves (with their backups), achievements, profiles, the launcher's settings and each game's settings in one file on the desktop. Not in it: the games (set them up from your discs again), the pictures (the games make them again) and HD packs.
@@ -1375,7 +1375,7 @@ es: Vuelve a iniciar el juego. Si pasa a menudo, informa del problema.
 en: Often /dev/shm is full: restarting the computer empties it.
 es: A menudo /dev/shm está lleno: al reiniciar el equipo se vacía.
 en: Report a problem saves the logs as a text file, without your user name.
-es: Informar de un problema guarda los registros en un archivo de texto, sin tu nombre de usuario.
+es: "Informar de un problema" guarda los registros en un archivo de texto, sin tu nombre de usuario.
 en: The game
 es: El juego
 en: ended unexpectedly
@@ -1383,7 +1383,7 @@ es: se ha cerrado de forma inesperada
 en: Error code 0x%08lX%s
 es: Código de error 0x%08lX%s
 en: Report a problem puts the logs on the desktop as a text file, without your user name.
-es: Informar de un problema deja los registros en el escritorio en un archivo de texto, sin tu nombre de usuario.
+es: "Informar de un problema" deja los registros en el escritorio en un archivo de texto, sin tu nombre de usuario.
 en: On the desktop:
 es: En el escritorio:
 en: The game doesn't support this disc version (
@@ -1703,7 +1703,7 @@ es: : leyendo sus imágenes del disco. Se hace en segundo plano y termina solo.
 en: Host this game
 es: Ser anfitrión
 en: Pick the game you host
-es: Elige el juego del que eres anfitrión
+es: Elige el juego del que serás anfitrión
 en: Profiles
 es: Perfiles
 en: Stop
@@ -2003,7 +2003,7 @@ es: : se ha puesto en su sitio.
 en: Welcome
 es: Hola
 en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
-es: Aquí juegas en el PC a los seis juegos de Skylanders de Xbox 360. Tú eliges tus discos o dejas que el PC los busque. Core of Light muestra cuánto espacio necesitan y configura los juegos. Tarda unos minutos con cada uno.
+es: Aquí juegas en el PC a los seis juegos de Skylanders de Xbox 360. Elige tú tus discos o deja que Core of Light los busque en el PC. Te muestra cuánto espacio necesitan y configura los juegos. Tarda unos minutos con cada uno.
 en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
 es: Necesitas tus propios discos. Una unidad de PC no puede leerlos, una Xbox 360 sí: instala allí el juego en una memoria USB y elígelo aquí. También vale una ISO (un solo archivo con todo el disco) o una carpeta descomprimida.
 en: Game data
