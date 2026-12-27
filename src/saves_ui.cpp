@@ -379,7 +379,9 @@ void SavesScreen::Draw(float width, float height) {
     bx = Hint(dl, bold_, 22 * u, {bx, b.y - 52 * u}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
     if (Pressed(ImGuiKey_GamepadFaceDown, ImGuiKey_Enter)) {
       confirm_ = false;
-      if (running_game_ == int(game_)) {
+      Found found;
+      found.exe = exe_;
+      if (running_game_ == int(game_) || GameRuns(found)) {  // the second: started from its own shortcut
         Message(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : "Close ") + (german_ ? game.name_de : game.name_en) +
                 (german_ ? "." : " first."), NoticeKind::kInfo);
       } else {

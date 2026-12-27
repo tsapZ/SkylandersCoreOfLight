@@ -307,6 +307,12 @@ void FiguresScreen::LoadGems() {
   }
 }
 
+bool FiguresScreen::AnyGameRuns() const {
+  if (game_running_) return true;
+  if (!games_) return false;
+  return std::any_of(games_->begin(), games_->end(), [](const Found& g) { return !g.exe.empty() && GameRuns(g); });
+}
+
 bool FiguresScreen::GemFound(const Figure& f) const {
   const auto it = f.character.empty() ? gems_.end() : gems_.find(f.character);
   return it != gems_.end() && std::any_of(it->second.begin(), it->second.end(),
@@ -1024,10 +1030,7 @@ void FiguresScreen::OpenEdit(const Figure& f) {
     dl->AddCircleFilled(c, r + 5, Rgba(14, 20, 48), 64);
     DrawFace(dl, c, r, f, 255, 255);
   };
-  // Also a game that wasn't started from here (GameRuns: who holds its data folder).
-  subject.locked = [this] {
-    return game_running_ || (games_ && std::any_of(games_->begin(), games_->end(), [](const Found& g) { return !g.exe.empty() && GameRuns(g); }));
-  };
+  subject.locked = [this] { return AnyGameRuns(); };
   if (const std::string why = edit_page_.Open(std::move(subject)); !why.empty()) {
     say(why);
     return;
@@ -1749,7 +1752,7 @@ void FiguresScreen::Draw(float width, float height) {
   // Start / Del: reset or delete the chosen figure of the owner's (#75), asked first.
   if (n && !shown[selected_]->file.empty() &&
       (ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false) || ImGui::IsKeyPressed(ImGuiKey_Delete, false))) {
-    if (game_running_) {
+    if (AnyGameRuns()) {
       message_ = german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch speichern."
                          : "Close the game first: it could still save this figure.";
       message_until_ = ImGui::GetTime() + 5.0;

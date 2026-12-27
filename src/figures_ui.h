@@ -235,6 +235,8 @@ class FiguresScreen {
   int manage_choice_ = 0;  // 0 Behalten, 1 Zurücksetzen, 2 Löschen
   Figure manage_figure_;
   bool game_running_ = false;
+  // Also a game that wasn't started from here (GameRuns: who holds its data folder). Looks at files: not every frame.
+  bool AnyGameRuns() const;
 
   // Y on a figure without a file: "I own it" (#8), for figures the owner has on the shelf but
   // not as a file. Kept per profile next to its figure folder, Skylanders\owned.txt, one

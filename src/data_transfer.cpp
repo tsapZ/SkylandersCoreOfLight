@@ -249,6 +249,7 @@ void DataTransfer::StartExport(const std::vector<Found>& games, bool german) {
     const fs::path file = desktop / (std::string("Skylanders data ") + date + ".zip");
     const fs::path temp = fs::path(file) += ".part";
     size_t figures = 0, saves = 0;
+    std::vector<std::string> unread;  // there, but another program holds it or it isn't on this PC (OneDrive)
     bool ok = !desktop.empty();
     {
       ZipWriter zip(temp);
@@ -261,26 +262,40 @@ void DataTransfer::StartExport(const std::vector<Found>& games, bool german) {
       for (const std::string_view top : kDataFiles) {
         const fs::path f = data / fs::path(top);
         std::error_code ec;
-        if (ok && fs::is_regular_file(f, ec) && ReadAll(f, bytes)) ok = zip.Add("Skylanders/" + std::string(top), bytes);
+        if (!ok || !fs::is_regular_file(f, ec)) continue;
+        if (ReadAll(f, bytes)) {
+          ok = zip.Add("Skylanders/" + std::string(top), bytes);
+        } else {
+          unread.push_back(std::string(top));
+        }
       }
       for (const std::string_view top : kDataFolders) {
         const fs::path dir = data / FromUtf8(std::string(top));
-        std::error_code ec;
-        for (fs::recursive_directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec), end;
-             ok && it != end; it.increment(ec)) {
-          if (ec) break;
+        std::error_code ec, walk;
+        for (fs::recursive_directory_iterator it(dir, fs::directory_options::skip_permission_denied, walk), end;
+             ok && it != end; it.increment(walk)) {
           const fs::path relative = it->path().lexically_relative(data);
           if (it->is_directory(ec)) {
             if (LeftOut(relative)) it.disable_recursion_pending();
             continue;
           }
-          if (!it->is_regular_file(ec) || LeftOut(relative) || !ReadAll(it->path(), bytes)) continue;
+          if (!it->is_regular_file(ec) || LeftOut(relative)) continue;
+          if (!ReadAll(it->path(), bytes)) {
+            unread.push_back(Utf8(relative.filename()));
+            continue;
+          }
           ok = zip.Add("Skylanders/" + Utf8(relative), bytes);
           (top == "Figures" ? figures : saves) += 1;
         }
+        if (walk && fs::exists(dir, ec)) unread.push_back(std::string(top));  // the listing stopped halfway
       }
       for (const auto& [name, f] : settings) {
-        if (ok && ReadAll(f, bytes)) ok = zip.Add("Settings/" + name, bytes);
+        if (!ok) break;
+        if (ReadAll(f, bytes)) {
+          ok = zip.Add("Settings/" + name, bytes);
+        } else {
+          unread.push_back(name);
+        }
       }
       ok = ok && zip.Finish();
       if (ok) {
@@ -288,6 +303,7 @@ void DataTransfer::StartExport(const std::vector<Found>& games, bool german) {
         std::snprintf(line, sizeof(line), "data export: %zu files (%zu figures, %zu other, %zu game settings)",
                       zip.count(), figures, saves, settings.size());
         HubLog(line);
+        if (!unread.empty()) HubWarn("data export: " + std::to_string(unread.size()) + " files couldn't be read and are missing in it");
       }
     }
     std::error_code ec;
@@ -297,6 +313,13 @@ void DataTransfer::StartExport(const std::vector<Found>& games, bool german) {
       summary = german ? "Der Export hat nicht geklappt (Desktop nicht beschreibbar?)."
                        : "The export didn't work (can't write to the desktop?).";
       HubWarn("data export: failed");
+    } else if (!unread.empty()) {
+      written = file;
+      const std::string some = unread.front() + (unread.size() > 1 ? ", ..." : "");
+      summary = german ? "Der Export ist nicht vollst\xC3\xA4ndig, " + std::to_string(unread.size()) + (unread.size() == 1 ? " Datei fehlt" : " Dateien fehlen") + ": " +
+                             some + ". Beende alle Spiele und mach ihn noch einmal."
+                       : "The export isn't complete, " + std::to_string(unread.size()) + (unread.size() == 1 ? " file is" : " files are") + " missing: " + some +
+                             ". Close all games and make it again.";
     } else {
       written = file;
       char line[300];
@@ -820,7 +843,9 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
         {
           std::ofstream out(temp, std::ios::binary | std::ios::trunc);
           out.write(data.data(), std::streamsize(data.size()));
+          out.close();  // writes what the stream still holds: a full disk shows only here
           if (!out) {
+            fs::remove(temp, ec);
             broken.push_back(item.name);
             continue;
           }

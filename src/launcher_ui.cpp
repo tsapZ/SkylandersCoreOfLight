@@ -1437,6 +1437,10 @@ bool LauncherUi::StillRuns(size_t index) {
   return true;
 }
 
+static std::string CloseFirst(const std::string& game, bool german) {
+  return german ? "Beende erst " + game + ", dann geht es." : "Close " + game + " first, then try again.";
+}
+
 std::string LauncherUi::RunningGame() {
   const std::vector<Profile> profiles = LoadProfiles(german_);
   for (size_t i = 0; i < found_.size(); ++i) {
@@ -2259,6 +2263,14 @@ bool LauncherUi::DrawImportQuestion(float width, float height) {
 void LauncherUi::StartDataImport(bool replace_settings) {
   import_replace_settings_ = replace_settings;
   ask_import_figures_ = !data_transfer_.figures_differ().empty();
+  // A running game writes its settings and the figures it has on the portal over the file's.
+  if (ask_import_figures_ || replace_settings) {
+    if (const std::string game = RunningGame(); !game.empty()) {
+      ask_import_figures_ = false;
+      ShowToast(CloseFirst(game, german_), 8.0);
+      return;
+    }
+  }
   if (!ask_import_figures_) data_transfer_.StartImport(replace_settings, false);
 }
 
@@ -2460,7 +2472,8 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   if (replace || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     ask_one_game_import_ = false;
     // Not while that game runs: it would write its saves over the file's, or read half-replaced ones.
-    if (!running_key_.empty() && running_game_ == size_t(data_transfer_.one_game())) {
+    if ((!running_key_.empty() && running_game_ == size_t(data_transfer_.one_game())) ||
+        GameRuns(found_[size_t(data_transfer_.one_game())])) {
       ShowToast(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : "Close ") + (german_ ? g.name_de : g.name_en) +
                     (german_ ? "." : " first."),
                 8.0);
@@ -3319,10 +3332,6 @@ void LauncherUi::ApplyGamesFolder(const std::filesystem::path& chosen) {
     error_ = line;
     ShowNotice(found ? NoticeKind::kGood : NoticeKind::kInfo, 8.0);
   }
-}
-
-static std::string CloseFirst(const std::string& game, bool german) {
-  return german ? "Beende erst " + game + ", dann geht es." : "Close " + game + " first, then try again.";
 }
 
 // The data folder picked in the folder browser: everything in the old one copied there in the
