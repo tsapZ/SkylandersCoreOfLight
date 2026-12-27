@@ -58,6 +58,7 @@ english.UninstallSaves=Saves, achievements and profiles
 english.UninstallFigures=The figures (Skylanders\Figures: levels, gold, hats)
 english.UninstallData=Pictures, HD textures, save backups and the launcher's settings
 english.UninstallKeep=Whatever isn't ticked stays.
+english.AntivirusTookIt=Your antivirus program took the new version of Core of Light away, most likely a false alarm. The version you had before is back, and your saves and figures were not touched.%n%nTo get the new one: in Windows Security open Virus & threat protection > Protection history, choose the entry and then Actions > Restore, and update again.
 german.UninstallTitle=Core of Light deinstallieren
 german.UninstallIntro=Core of Light selbst wird entfernt. Was soll mit weg?
 german.UninstallGames=Auch die Spiele (alle sechs Recompiled-Spiele und ihre eingelesenen Discs)
@@ -65,9 +66,10 @@ german.UninstallSaves=Spielstände, Erfolge und Profile
 german.UninstallFigures=Die Figuren (Skylanders\Figures: Level, Gold, Hüte)
 german.UninstallData=Bilder, HD-Texturen, Sicherungen der Spielstände und die Einstellungen von Core of Light
 german.UninstallKeep=Was nicht angehakt ist, bleibt.
+german.AntivirusTookIt=Dein Virenschutz hat die neue Version von Core of Light entfernt, sehr wahrscheinlich ein Fehlalarm. Deine vorherige Version ist wieder da, Spielstände und Figuren wurden nicht angefasst.%n%nSo bekommst du die neue: Öffne in der Windows-Sicherheit Viren- & Bedrohungsschutz > Schutzverlauf, wähle den Eintrag und dann Aktionen > Wiederherstellen, und starte das Update noch einmal.
 
 [Files]
-Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher
 ; The Visual C++ runtime next to the exe (copied from the maintainer's Visual Studio install by
 ; the packaging script, redistributable under Microsoft's VC++ Redistributable license).
 Source: "staging\*.dll"; DestDir: "{app}"; Flags: ignoreversion
@@ -95,20 +97,17 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
-; An update the launcher started (/SILENT /RELAUNCH=1): it quit for it, so it comes back.
-Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: Relaunch
+; An update the launcher started comes back by itself: keep_old.iss.
 
 [UninstallDelete]
+Type: files; Name: "{app}\{#MyAppExeName}.old"
 Type: dirifempty; Name: "{app}\games"
 ; The launcher's own caches: the releases it knew, the setups it downloaded, the exports' scratch.
 Type: filesandordirs; Name: "{localappdata}\CoreOfLight"
 Type: filesandordirs; Name: "{%TEMP}\CoreOfLight"
 
 [Code]
-function Relaunch: Boolean;
-begin
-  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
-end;
+#include "keep_old.iss"
 
 // --- Uninstall: what goes along (the owner's wish, 2026-10-23) -----------------------------------
 
