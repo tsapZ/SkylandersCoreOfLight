@@ -1220,6 +1220,13 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
   if (CanEdit(tree_figure_)) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Bearbeiten" : "Edit");
     if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false)) OpenEdit(tree_figure_);
+  } else if (edit_enabled_ && tree_figure_.file.empty() && KindOf(tree_figure_) == 0 &&
+             (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false))) {
+    // A real toy: its values come from a game's copy of it, there is no figure file to change.
+    message_ = german_ ? "Nur Figurendateien lassen sich bearbeiten. Das hier ist eine echte Figur, ihre Werte liegen auf ihr selbst."
+                       : "Only figure files can be edited. This one is a real toy, its values are on the toy itself.";
+    message_until_ = ImGui::GetTime() + 5.0;
+    message_kind_ = NoticeKind::kInfo;
   }
   DrawMessage(width, u);
   hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
