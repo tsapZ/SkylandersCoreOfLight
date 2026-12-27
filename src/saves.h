@@ -15,9 +15,14 @@
 // launcher, which kept each photo's copies like a save's own, in ...\<photo>\<date>.
 // While a save is being written its old version is in <user data>\save-backup\pending\... instead, in the same layout;
 // a game that stopped then puts it back at its next start.
+// SuperChargers with its title update keeps what a slot won from the Boom 5000 in a small file of ours beside the saves,
+// <user data>\boom5000\slot_<n>.txt for SUPERCHARGERS_<n>, the version before it as .bak (SuperChargersRecomp's
+// src/game/boom_packs.h). The save doesn't know them, so they go with it here: a copy has them in boom5000\. The game says what a
+// damaged one is worth; here they are only bytes.
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -59,6 +64,14 @@ std::vector<SaveSlot> PhotosOf(const SaveSlot& slot);
 // The photos there whose slot is gone: an import moves them out of the way of the new saves.
 std::vector<SaveSlot> PhotosWithoutSlot(const Profile& p, const std::filesystem::path& exe);
 
+// Where a save's Boom 5000 parts are, from the user data on: "boom5000/slot_0.txt" and "boom5000/slot_0.txt.bak" for
+// "SUPERCHARGERS_0", nothing for any other save.
+std::vector<std::string> BoomFileNames(const std::string& save);
+// Puts what is there of them aside, as <file>.old (.old.2 and so on when there is one): the parts of a game that is gone, before
+// another one comes into its slot. `move` does the moving (false when it failed), so that an import can undo it.
+bool SetBoomFilesAside(const std::filesystem::path& user_data, const std::string& save,
+                       const std::function<bool(const std::filesystem::path& from, const std::filesystem::path& to)>& move);
+
 // The profile's saves of the game (exe: which game), games first by number, then the options; photos are left out.
 std::vector<SaveSlot> ListSaves(const Profile& p, const std::filesystem::path& exe);
 // The same, with the saves that are gone but have a copy to bring back (`written` is 0): for the Saves screen.
@@ -66,7 +79,7 @@ std::vector<SaveSlot> ListSavesWithCopies(const Profile& p, const Game& game, co
 // The copies of a save: the SDK's versions first, then the launcher's, newest first.
 std::vector<SaveCopy> ListCopies(const Profile& p, const Game& game, const std::filesystem::path& exe,
                                  const SaveSlot& slot);
-// Copies the save, its photos with it, into the launcher's backups; `mark` names a marker file in the copy
+// Copies the save, its photos and its Boom 5000 parts with it, into the launcher's backups; `mark` names a marker file in the copy
 // ("before-restore", "auto") that says how it was made.
 bool BackupSave(const Profile& p, const Game& game, const SaveSlot& slot, const char* mark = nullptr);
 // Puts the last whole version of every save the game crashed writing back in its place, as the game's next start does:
@@ -75,7 +88,8 @@ bool BackupSave(const Profile& p, const Game& game, const SaveSlot& slot, const 
 bool PutBackUnfinishedSaves(const Profile& p, const std::filesystem::path& exe);
 // Puts the copy back as the save; the save as it is now is backed up first (before_restore). Not while the game runs.
 // Its photos come back with it, over those of the same number; every other photo that is there stays. A photo the
-// save lists that is neither there nor in the copy is looked for in the other copies.
+// save lists that is neither there nor in the copy is looked for in the other copies. The Boom 5000 parts become the copy's;
+// a copy without any (the SDK's, an older launcher's, or of a slot without parts) leaves those that are there.
 bool RestoreSave(const Profile& p, const Game& game, const SaveSlot& slot, const SaveCopy& copy);
 // The automatic copies (the owner's wish, 2026-10-23: in case a save breaks): each save that changed
 // since its last automatic copy is copied (marked "auto"), and only the newest `keep` automatic

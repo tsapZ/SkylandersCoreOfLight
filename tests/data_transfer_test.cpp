@@ -1,6 +1,7 @@
 // data_transfer.cpp with one game's saves (#161), here Imaginators with its photos: each photo is a save folder of its
 // own beside its slot's. The export takes them with the slot, the import counts saves only, and the photos of the saves
-// it replaces go into the backups with them, never to the new save. The figures it replaces stay out of the games' Shared
+// it replaces go into the backups with them, never to the new save. SuperChargers' Boom 5000 parts, a file beside the saves, go the
+// same way. The figures it replaces stay out of the games' Shared
 // progress (skylanders-portal shared_files.h). Every folder is made here in the temporary folder;
 // no real save, picture or desktop is touched.
 
@@ -282,6 +283,117 @@ int main() {
   }
 
   g_shares = false;
+
+  // SuperChargers' Boom 5000 parts (saves.h): out and in with their save. The test's one game takes any save's name.
+  const auto boom = [](const char* name) { return g_profile.root / "Imaginators" / "boom5000" / name; };
+  const auto put = [&](const char* name, const char* text) {
+    fs::create_directories(boom(name).parent_path());
+    std::ofstream(boom(name), std::ios::binary | std::ios::trunc) << text;
+  };
+  pc("boom out");
+  Save("SUPERCHARGERS_0", "A");
+  Save("SUPERCHARGERS_1", "B");
+  put("slot_0.txt", "parts A2");
+  put("slot_0.txt.bak", "parts A1");
+  put("slot_2.txt", "no save");     // of a deleted game: stays here
+  put("slot_0.txt.old", "older");  // the game's own leftovers, too
+  DataTransfer boom_out;
+  boom_out.StartExportGame(0, found, false, false);
+  Wait(boom_out);
+  const fs::path with_boom = boom_out.TakeExported();
+  const std::string packed = Read(with_boom);
+  CHECK(packed.find("Save/boom5000/slot_0.txt.bak") != std::string::npos);
+  CHECK(packed.find("no save") == std::string::npos && packed.find("older") == std::string::npos);
+
+  // Onto a PC with other saves and parts: slot 0 gets the file's, slot 1 comes without any, slot 2 is replaced away with its own.
+  pc("boom in");
+  Save("SUPERCHARGERS_0", "C");
+  Save("SUPERCHARGERS_2", "D");
+  put("slot_0.txt", "parts C");
+  put("slot_1.txt", "parts of a deleted game");
+  put("slot_2.txt", "parts D");
+  DataTransfer boom_in;
+  CHECK(boom_in.PlanImport(with_boom, {found}, false, error));
+  CHECK(boom_in.one_game_saves() == 2 && boom_in.one_game_saves_here() == 2);
+  boom_in.StartImport(false, false);
+  Wait(boom_in);
+  CHECK(Is("SUPERCHARGERS_0") == 'A' && Is("SUPERCHARGERS_1") == 'B' && Is("SUPERCHARGERS_2") == '-');
+  CHECK(Read(boom("slot_0.txt")) == "parts A2" && Read(boom("slot_0.txt.bak")) == "parts A1");
+  CHECK(!fs::exists(boom("slot_1.txt"), ec) && Read(boom("slot_1.txt.old")) == "parts of a deleted game");
+  CHECK(!fs::exists(boom("slot_2.txt"), ec));
+  CHECK(!fs::exists(g_profile.root / "Imaginators" / "import-old", ec) && !fs::exists(g_profile.root / "Imaginators" / "import-new", ec));
+  // Both saves that were here come back from their copies with their parts.
+  int brought = 0;
+  for (const SaveSlot& slot : ListSavesWithCopies(g_profile, game, found.exe)) {
+    if (slot.name == "SUPERCHARGERS_1") continue;
+    const auto copies = ListCopies(g_profile, game, found.exe, slot);
+    CHECK(copies.size() == 1);
+    brought += !copies.empty() && RestoreSave(g_profile, game, slot, copies[0]);
+  }
+  CHECK(brought == 2 && Is("SUPERCHARGERS_0") == 'C' && Is("SUPERCHARGERS_2") == 'D');
+  CHECK(Read(boom("slot_0.txt")) == "parts C" && !fs::exists(boom("slot_0.txt.bak"), ec) && Read(boom("slot_2.txt")) == "parts D");
+
+  // A file changed on the way: other names below boom5000 are not taken, damaged parts change nothing.
+  for (const std::string how : {"boom name", "boom broken"}) {
+    std::string changed = packed;
+    if (how == "boom name") {
+      const std::string from = "boom5000/slot_0.txt.bak", to = "boom5000/../../../abcde";
+      CHECK(from.size() == to.size());
+      for (size_t at = 0; (at = changed.find(from, at)) != std::string::npos; ++at) changed.replace(at, from.size(), to);
+    } else {
+      changed[changed.find("parts A2")] = 'q';
+    }
+    pc(how.c_str());
+    Save("SUPERCHARGERS_0", "E");
+    put("slot_0.txt", "parts E");
+    const fs::path other = g_documents / "changed.zip";
+    std::ofstream(other, std::ios::binary | std::ios::trunc) << changed;
+    DataTransfer t;
+    CHECK(t.PlanImport(other, {found}, false, error));
+    t.StartImport(false, false);
+    Wait(t);
+    const bool taken = how == "boom name";
+    CHECK(Is("SUPERCHARGERS_0") == (taken ? 'A' : 'E') && Read(boom("slot_0.txt")) == (taken ? "parts A2" : "parts E"));
+    CHECK(!fs::exists(boom("slot_0.txt.bak"), ec));
+    size_t strange = 0;
+    for (fs::recursive_directory_iterator it(g_documents, ec), end; !ec && it != end; it.increment(ec)) {
+      strange += it->path().filename() == "abcde";
+    }
+    CHECK(strange == 0);
+  }
+
+  // A file without parts: the saves here are replaced with theirs, and the new save doesn't get the old one's parts.
+  pc("boom plain out");
+  Save("SUPERCHARGERS_0", "F");
+  DataTransfer plain_out;
+  plain_out.StartExportGame(0, found, false, false);
+  Wait(plain_out);
+  const fs::path plain = plain_out.TakeExported();
+  CHECK(Read(plain).find("boom5000") == std::string::npos);
+  pc("boom plain in");
+  Save("SUPERCHARGERS_0", "G");
+  put("slot_0.txt", "parts G");
+  DataTransfer plain_in;
+  CHECK(plain_in.PlanImport(plain, {found}, false, error));
+  plain_in.StartImport(false, false);
+  Wait(plain_in);
+  CHECK(Is("SUPERCHARGERS_0") == 'F' && !fs::exists(boom("slot_0.txt"), ec));
+
+  // "Export my data" has the title update's whole folder, so the parts as well.
+  pc("boom all out");
+  const auto all_parts = [] { return SkylandersDir() / "SuperChargers Update" / "boom5000" / "slot_3.txt"; };
+  fs::create_directories(all_parts().parent_path());
+  std::ofstream(all_parts(), std::ios::binary) << "parts H";
+  DataTransfer all_out;
+  all_out.StartExport({found}, false);
+  Wait(all_out);
+  const fs::path everything = all_out.TakeExported();
+  pc("boom all in");
+  DataTransfer all_in;
+  CHECK(all_in.PlanImport(everything, {found}, false, error));
+  all_in.StartImport(false, false);
+  Wait(all_in);
+  CHECK(Read(all_parts()) == "parts H");
 
   // The notes and the lock file of a PC that shares: the lock never goes along, the notes only into a folder without
   // figures, old ones there or not. Next to figures the folder stays without notes, or keeps its own.

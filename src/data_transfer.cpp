@@ -388,6 +388,11 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
         for (const SaveSlot& photo : PhotosOf(slot)) {
           if (ok) add(photo);
         }
+        for (const std::string& name : BoomFileNames(slot.name)) {
+          std::error_code look;
+          const fs::path boom = user_data / FromUtf8(name);
+          if (ok && fs::is_regular_file(boom, look)) ok = ReadAll(boom, bytes) && zip.Add("Save/" + name, bytes);
+        }
         ++saves;
       }
       if (ok && saves && !figures_dir.empty()) {
@@ -545,6 +550,10 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
       item.options = IsOptionsFolder(Utf8(relative.parent_path().filename())) || IsOptionsFolder(Utf8(relative.stem()));
       item.save = true;
       item.target = relative;
+    } else if (name.starts_with("Save/boom5000/")) {
+      // SuperChargers' Boom 5000 parts (saves.h): only the files a save in this ZIP has, which is known further down.
+      item.save = item.boom = true;
+      item.target = FromUtf8(name.substr(5));
     } else if (name.starts_with("Figures/") && SafeRelative(name.substr(8), relative)) {
       item.target = ProfileFiguresDir(ActiveProfile()) / relative;
       if (sp::IsFigureFileName(relative)) item.figures_dir = ProfileFiguresDir(ActiveProfile());
@@ -583,6 +592,16 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     const Profile profile = ActiveProfile();
     const fs::path user_data = GameDataFolder(profile, one_game_exe_);
     std::vector<std::string> in_file;  // the save folders in the file: <title id>/00000001/<save>, photos not counted
+    std::vector<std::string> boom;     // what may come with them (BoomFileNames)
+    for (const Item& item : items_) {
+      if (!item.save || item.boom) continue;
+      for (const fs::path& part : item.target) {
+        for (std::string& name : BoomFileNames(Utf8(part))) boom.push_back(std::move(name));
+      }
+    }
+    std::erase_if(items_, [&](const Item& item) {
+      return item.boom && std::find(boom.begin(), boom.end(), item.name.substr(5)) == boom.end();
+    });
     for (Item& item : items_) {
       if (!item.save) continue;
       std::vector<std::string> parts;
@@ -764,6 +783,16 @@ void DataTransfer::StartImport(bool replace_settings, bool replace_figures) {
       };
       for (const SaveSlot& slot : slots) move_out(slot);
       for (const SaveSlot& photo : photos) move_out(photo);
+      // The Boom 5000 parts go with their save; those of a game that is gone go aside, or the new save would get them.
+      for (const SaveSlot& slot : slots) {
+        for (const std::string& name : BoomFileNames(slot.name)) {
+          const fs::path boom = user_data / FromUtf8(name);
+          if (swapped && fs::exists(Long(boom), ec)) swapped = move(boom, holding / FromUtf8(name));
+        }
+      }
+      for (const fs::path& unit : units) {
+        if (swapped) swapped = SetBoomFilesAside(user_data, Utf8(unit.filename()), move);
+      }
       for (const fs::path& unit : units) {
         if (!swapped) break;
         swapped = move(stage / unit, user_data / unit);
