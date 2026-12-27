@@ -270,8 +270,8 @@ void SetupScreen::TakeSearchResults() {
           const Game& g = AllGames()[size_t(other)];
           message_ = german_ ? "Das ist " + std::string(g.name_de) + ", aber eine Fassung, die hier nicht l\xC3\xA4uft. Welche Discs gehen, steht auf der "
                                "GitHub-Seite des Spiels."
-                             : T("That's ") + std::string(g.name_en) + T(", but an edition that doesn't run here. The game's page on GitHub lists the "
-                               "discs that do.");
+                             : texts::Fill(T("That's %s, but an edition that doesn't run here. The game's page on GitHub lists the discs that do."),
+                                           {g.name_en});
         } else {
           message_ = german_ ? "Das ist keines der sechs Spiele." : T("That isn't one of the six games.");
         }

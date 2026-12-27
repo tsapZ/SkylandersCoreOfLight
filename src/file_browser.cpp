@@ -434,9 +434,9 @@ void FileBrowser::Draw(float width, float height) {
       const std::string seen = german_ ? count(isos, "ISO-Datei", "ISO-Dateien") + " und " +
                                             count(unpacked, "entpackte Disc", "entpackte Discs") + " in " +
                                             count(folders, "Ordner", "Ordnern")
-                                      : count(isos, T("ISO file"), T("ISO files")) + T(" and ") +
-                                            count(unpacked, T("unpacked disc"), T("unpacked discs")) + T(" in ") +
-                                            count(folders, T("folder"), T("folders"));
+                                      : texts::Fill(T("%s and %s in %s"), {count(isos, T("ISO file"), T("ISO files")),
+                                                                         count(unpacked, T("unpacked disc"), T("unpacked discs")),
+                                                                         count(folders, T("folder"), T("folders"))});
       std::snprintf(status, sizeof(status), german_ ? "Fertig: %s gefunden, %s durchsucht" : T("Done: found %s, searched %s"),
                     found.c_str(), seen.c_str());
     }

@@ -5,6 +5,8 @@
 // chosen one beside it. The mode belongs to the profile and counts for all six
 // games (the owner, 2026-12-22): game_mode.txt next to the profile's figures, which the games' portal menu reads and
 // writes too (portal/run_logic.h ParseModeFile). Another profile keeps its own mode.
+// The rules of a run that goes are fixed (portal/run_logic.h RunGoes; the owner, 2026-12-27): they stand in the run's file and are
+// only to be looked at here. A new run asks first, then shows its rules, as they are now or a friend's code's, and counts with Start.
 
 #include <filesystem>
 #include <map>
@@ -68,6 +70,7 @@ class GameModesScreen {
     std::string value;
     std::string help;  // what it does, below the list while the row is chosen
     bool idle;         // does nothing with the other switches as they are
+    bool fixed;        // a rule of the run that goes
   };
   // The first page, or the group that is open.
   std::vector<Row> Rows() const;
@@ -76,10 +79,17 @@ class GameModesScreen {
   void ChooseRow(const Row& row);
   // Out of the open group, to its row. False on the first page.
   bool LeaveGroup();
+  // Stored at once, but in a new run that is being prepared.
   void Set(const std::string& name, const std::string& value);
+  // The mode file with every setting as it is here; false when it can't be written. `what`: for the log.
+  bool Store(const std::string& what);
   void ChooseKind(RunKind kind);
   void ChangeRow(const Row& row, int step);
   void ReadRun();
+  // The rules of a new run, with `luck` as in NewRun; CancelSetup goes back to the run there is, StartRun begins the new one.
+  void Setup(uint32_t luck);
+  void CancelSetup();
+  void StartRun();
   // `luck`: from a friend's code (portal/run_logic.h RunState::luck); 0: the run draws its own.
   void NewRun(uint32_t luck = 0);
   // The run's code (portal/run_code.h): X shows it; the clipboard's is told in words before it counts.
@@ -98,6 +108,9 @@ class GameModesScreen {
   std::filesystem::path figures_;  // the active profile's figure folder
   std::string profile_;            // its name, "" for the main one
   std::map<std::string, std::string> values_;
+  bool setup_ = false;  // the page shows a new run's rules, not stored yet
+  uint32_t setup_luck_ = 0;
+  std::map<std::string, std::string> values_before_;  // the mode's while it does
   RunKind kind_ = RunKind::kNormal;
   int kind_row_ = 0;
   std::optional<skylanders::run_way_text::PageRow> group_;  // the group of rules that is open

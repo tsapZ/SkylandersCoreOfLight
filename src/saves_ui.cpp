@@ -367,7 +367,7 @@ void SavesScreen::Draw(float width, float height) {
     Text(dl, bold_, 28 * u, {a.x + 28 * u, a.y + 22 * u}, kGold,
          german_ ? "\xC3\x84ltere Version zur\xC3\xBC" "ckholen?" : T("Bring back the older version?"));
     const std::string what = german_ ? SlotName(s, true) + " wird durch den Stand von " + When(c.written, true) + " ersetzt."
-                                     : SlotName(s, false) + T(" is replaced with the save as of ") + When(c.written, false) + ".";
+                                     : texts::Fill(T("%s is replaced with the save as of %s."), {SlotName(s, false), When(c.written, false)});
     Text(dl, regular_, 21 * u, {a.x + 28 * u, a.y + 70 * u}, kWhite, what, pw - 56 * u);
     if (s.written) {
       Text(dl, regular_, 19 * u, {a.x + 28 * u, a.y + 110 * u}, kDim,
@@ -383,8 +383,8 @@ void SavesScreen::Draw(float width, float height) {
       Found found;
       found.exe = exe_;
       if (running_game_ == int(game_) || GameRuns(found)) {  // the second: started from its own shortcut
-        Message(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : T("Close ", "Schlie\xC3\x9F" "e zuerst ")) + (german_ ? game.name_de : game.name_en) +
-                (german_ ? "." : T(" first.")), NoticeKind::kInfo);
+        Message(german_ ? "Schlie\xC3\x9F" "e zuerst " + std::string(game.name_de) + "." : texts::Fill(T("Close %s first."), {game.name_en}),
+                NoticeKind::kInfo);
       } else {
         const std::string name = SlotName(s, german_);  // before Load() makes the list anew
         const bool ok = RestoreSave(ActiveProfile(), game, s, c);

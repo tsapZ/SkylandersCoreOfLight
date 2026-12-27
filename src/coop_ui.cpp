@@ -1228,7 +1228,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       const std::string package = error.substr(start.size());
       return german_ ? "Diesem PC fehlt der H.264-Decoder f\xC3\xBCr das Bild. Installiere das Paket " + package +
                            " und tritt dann noch mal bei."
-                     : T("This PC has no H.264 decoder for the picture. Install the package ") + package + T(", then join again.");
+                     : texts::Fill(T("This PC has no H.264 decoder for the picture. Install the package %s, then join again."), {package});
     }
     return error;
   };
@@ -1411,8 +1411,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     const std::string missing = std::to_string(gap + 2), mate = std::to_string(gap + 1);
     status = german_ ? "Erst kommt Spieler " + missing + ": Spiel ihn mit einem Controller hier oder lad Freund " + mate +
                            " ein."
-                     : T("Player ") + missing + T(" comes first: play as them with a controller here, or invite friend ") + mate +
-                           ".";
+                     : texts::Fill(T("Player %s comes first: play as them with a controller here, or invite friend %s."), {missing, mate});
     status_col = kGold;
   } else if (s.in()) {
     status = !host ? text("Verbunden: Das Spiel l\xC3\xA4uft im eigenen Fenster.", "Connected: the game is in its own window.")

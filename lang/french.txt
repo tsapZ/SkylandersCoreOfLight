@@ -91,12 +91,6 @@ en: Back to the game
 fr: Retour au jeu
 en: Sharing your own game needs Windows for now.
 fr: Pour l'instant, partager ton propre jeu n'est possible que sous Windows.
-en: This PC has no H.264 decoder for the picture. Install the package
-fr: Il manque à ce PC un décodeur H.264 pour l'image. Installe le paquet
-en: , then join again.
-fr: , puis rejoins à nouveau.
-en: comes first: play as them with a controller here, or invite friend
-fr: passe d'abord : joue-le avec une manette ici, ou invite l'ami
 en: Save my progress
 fr: Garder ma progression
 en: Just try it out
@@ -259,16 +253,6 @@ fr: C'est ton propre code : colle celui de ton ami
 [data_transfer.cpp]
 en: The export didn't work (can't write to the desktop?).
 fr: L'exportation n'a pas marché (impossible d'écrire sur le bureau ?).
-en: The export isn't complete,
-fr: L'exportation n'est pas complète :
-en: file is
-fr: fichier manque
-en: files are
-fr: fichiers manquent
-en: missing:
-fr: :
-en: . Close all games and make it again.
-fr: . Ferme tous les jeux et recommence.
 en: On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings).
 fr: Sur le bureau : %s (%zu figurines, %zu sauvegardes et autres, paramètres de %zu jeux).
 en: has no saves yet.
@@ -285,8 +269,6 @@ en: The file was packed again; please use the original one from the export.
 fr: Le fichier a été recompressé ; prends le fichier d'origine de l'exportation.
 en: Set up
 fr: Installer
-en: first, then import its saves.
-fr: , puis importe ses sauvegardes.
 en: There's no save in the file.
 fr: Il n'y a pas de sauvegarde dans le fichier.
 en: %s: the saves from the file are imported (%zu).
@@ -339,36 +321,14 @@ en: The disc has no default.xex.
 fr: Le disque n'a pas de default.xex.
 en: This SuperChargers disc is another edition and can't run as it is, but you can use its languages: SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).
 fr: Ce disque de SuperChargers est une autre édition et ne peut pas tourner tel quel, mais tu peux utiliser ses langues : carte de SuperChargers : Y > Langue et figurines (installe d'abord SuperChargers avec un disque qui convient).
-en: : this is a different edition (version
-fr:  : c'est une autre édition (version
-en: , region
-fr: , région
-en: ) than the one the port is made for. The game can't run it, so the disc isn't set up. Use the disc named on the game's page.
-fr: ) que celle pour laquelle le jeu est fait. Il ne peut pas la lancer, donc le disque n'est pas installé. Prends le disque indiqué sur la page du jeu.
 en: Core of Light doesn't know this disc: another game or another edition (each game is made for one certain disc, usually the European one; see the game's page). "Report a problem" says which disc it is.
 fr: Core of Light ne connaît pas ce disque : un autre jeu ou une autre édition (chaque jeu est fait pour un disque précis, en général l'européen ; voir la page du jeu). « Signaler un problème » dit de quel disque il s'agit.
 en: : the game isn't installed yet (the game first, then its disc).
 fr:  : le jeu n'est pas encore installé (d'abord le jeu, ensuite son disque).
-en: : the folder isn't a complete copy of the disc,
-fr:  : le dossier n'est pas une copie complète du disque,
-en: is missing (* is a language folder such as eng). Some extraction tools leave out subfolders; pick the ISO instead.
-fr: manque (* est un dossier de langue comme eng). Certains outils d'extraction oublient des sous-dossiers ; prends plutôt l'ISO.
 en: : the disc is already set up.
 fr:  : le disque est déjà installé.
-en: : not enough room on
-fr:  : pas assez de place sur
 en: the drive
 fr: le disque dur
-en: free,
-fr: libres,
-en: needed).
-fr: nécessaires).
-en: The game is installed there. To have it on
-fr: Le jeu est installé là. Pour l'avoir sur
-en: : uninstall it in the Windows settings
-fr:  : désinstalle-le dans les paramètres de Windows,
-en: under Apps (your saves stay), then set it up here again.
-fr: sous Applications (tes sauvegardes restent), puis réinstalle-le ici.
 en: : copying the disc into the game's rom folder ...
 fr:  : copie du disque dans le dossier rom du jeu ...
 en: : unpacking the disc into the game's rom folder ...
@@ -1073,8 +1033,6 @@ en: Skylanders discs
 fr: disques Skylanders
 en: no Skylanders disc
 fr: aucun disque Skylanders
-en: in
-fr: dans
 en: folder
 fr: dossier
 en: folders
@@ -1215,14 +1173,8 @@ en: Each European disc of SuperChargers speaks two of its six languages. Another
 fr: Chaque disque européen de SuperChargers parle deux de ses six langues. Un autre disque Xbox 360 du jeu en a d'autres, même un qui ne peut pas tourner ici (une autre édition) : choisis la langue, puis ce disque (son .iso ou son dossier extrait), et le lanceur met ses textes, ses voix et ses films dans ton SuperChargers, à la place d'une de ses deux langues. Quelques minutes, et environ 2,5 Go pour une copie des films de ton disque ; tes sauvegardes restent. Les langues du disque se remettent aussi ici.
 en: Wii U figures
 fr: Figurines Wii U
-en: The Wii U version of
-fr: La version Wii U de
 en: Imaginators
 fr: Imaginators
-en: has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under Nintendo). The converter is downloaded once (
-fr: a des figurines Nintendo que celle de la Xbox 360 n'a pas. Choisis ton propre jeu Wii U, le .wua de Cemu tel quel ou le dossier extrait, et le convertisseur de SkyP4tcher les met dans ton jeu Xbox 360 (le menu du portail les montre sous Nintendo). Le convertisseur est téléchargé une fois (
-en: ); the conversion takes a few minutes. Your game's original files are kept, and pressing here again puts them back.
-fr: ) ; la conversion dure quelques minutes. Les fichiers d'origine de ton jeu sont gardés, et appuyer encore ici les remet.
 en: Title update
 fr: Mise à jour du jeu
 en: The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks.
@@ -1299,14 +1251,6 @@ en: movies
 fr: films
 en: restoring
 fr: restauration
-en: speaks its disc's languages again (
-fr: parle à nouveau les langues de son disque (
-en: archives restored).
-fr: archives restaurées).
-en: Couldn't restore everything (is
-fr: Impossible de tout restaurer (
-en: running?).
-fr: est lancé ?).
 en: Imaginators has no disc yet: set its Xbox 360 disc up first.
 fr: Imaginators n'a pas encore de disque : installe d'abord son disque Xbox 360.
 en: That isn't a PS3 disc of Imaginators.
@@ -1435,18 +1379,10 @@ en: needs its Xbox 360 disc first.
 fr: a d'abord besoin de son disque Xbox 360.
 en: Wait until the import or update is done.
 fr: Attends la fin de l'importation ou de la mise à jour.
-en: first.
-fr: .
-en: first, then try again.
-fr: , puis réessaie.
 en: Wait until the update is unpacked.
 fr: Attends que la mise à jour soit extraite.
 en: That's an Xbox 360 update for another game. Only SuperChargers and Imaginators take one here.
 fr: C'est la mise à jour Xbox 360 d'un autre jeu. Seuls SuperChargers et Imaginators en prennent une ici.
-en: That's the update of
-fr: C'est la mise à jour de
-en: . Set up the game and its disc first.
-fr: . Installe d'abord le jeu et son disque.
 en: Take the title update out of
 fr: Retirer la mise à jour de
 en: Take the Wii U figures out of
@@ -1487,10 +1423,6 @@ en: A few minutes; your saves stay. You can go back here any time.
 fr: Quelques minutes ; tes sauvegardes restent. Tu peux revenir en arrière ici à tout moment.
 en: About a minute. Your saves stay; you can go back any time: Y on Imaginators' card > Language and figures.
 fr: Une minute environ. Tes sauvegardes restent ; tu peux revenir en arrière à tout moment : Y sur la carte d'Imaginators > Langue et figurines.
-en: speaks
-fr: parle déjà
-en: already.
-fr: .
 en: Xbox 360 portal on USB (not tested yet).
 fr: Portail Xbox 360 en USB (pas encore testé).
 en: Real portal on USB (PS3 / Wii / Wii U).
@@ -1569,10 +1501,6 @@ en: Started offline (--offline): no updates
 fr: Démarré hors ligne (--offline) : pas de mises à jour
 en: No connection to GitHub: updates can't be checked right now
 fr: Pas de connexion à GitHub : impossible de chercher des mises à jour pour l'instant
-en: There is no
-fr: Il n'y a pas encore de version pour
-en: release yet
-fr: .
 en: New Core of Light version:
 fr: Nouvelle version de Core of Light :
 en: No new update: everything is up to date (Core of Light
@@ -1625,10 +1553,6 @@ en: The new folder can't be inside the old one
 fr: Le nouveau dossier ne peut pas être dans l'ancien
 en: Not possible:
 fr: Impossible :
-en: is in
-fr: est dans
-en: : delete it there
-fr:  : supprime-le là-bas
 en: The old folder is now called
 fr: L'ancien dossier s'appelle maintenant
 en: The move failed:
@@ -1733,8 +1657,6 @@ en: Collection
 fr: Collection
 en: Play together
 fr: Jouer ensemble
-en: Saves
-fr: Sauvegardes
 en: This game is being updated
 fr: Ce jeu est en cours de mise à jour
 en: A language is being imported
@@ -1779,10 +1701,6 @@ fr: %zu fichiers ne sont pas complets
 [plain_errors.cpp]
 en: Something is being moved already. Wait until that is done.
 fr: Un déplacement est déjà en cours. Attends qu'il soit terminé.
-en: There is something in
-fr: Il y a déjà quelque chose dans
-en: already. Choose another folder.
-fr: . Choisis un autre dossier.
 en: The new folder can't be inside the old one. Choose another one.
 fr: Le nouveau dossier ne peut pas être dans l'ancien. Choisis-en un autre.
 en: Your data is still in the old place.
@@ -1967,8 +1885,6 @@ en: To the saves
 fr: Vers les sauvegardes
 en: Bring back the older version?
 fr: Remettre l'ancienne version ?
-en: is replaced with the save as of
-fr: est remplacé par la sauvegarde :
 en: Your save as it is now is kept first, so you can always go back.
 fr: Ta sauvegarde actuelle est gardée d'abord, tu peux donc toujours revenir en arrière.
 en: Bring it back
@@ -2011,10 +1927,6 @@ en: Discard
 fr: Abandonner
 
 [setup_ui.cpp]
-en: That's
-fr: C'est
-en: , but an edition that doesn't run here. The game's page on GitHub lists the discs that do.
-fr: , mais une édition qui ne marche pas ici. La page du jeu sur GitHub liste les disques qui marchent.
 en: That isn't one of the six games.
 fr: Ce n'est pas un des six jeux.
 en: That is the disc of
@@ -2133,26 +2045,6 @@ en: No game is set up yet: there is nothing to change.
 fr: Aucun jeu n'est encore installé : il n'y a rien à changer.
 en: Saved in 1 game.
 fr: Enregistré dans 1 jeu.
-en: Saved in all
-fr: Enregistré dans les
-en: games.
-fr: jeux.
-en: Saved in
-fr: Enregistré dans
-en: of
-fr: sur
-en: game.
-fr: jeu.
-en: doesn't
-fr: n'a
-en: don't
-fr: n'ont
-en: have this value and
-fr: pas cette valeur et
-en: keeps its own.
-fr: garde la sienne.
-en: keep their own.
-fr: gardent la leur.
 en: Some keep their own value.
 fr: Certains gardent leur propre valeur.
 en: Set it again afterwards.
@@ -2175,28 +2067,14 @@ en: Graphics, all games
 fr: Graphismes, tous les jeux
 
 [title_update_import.cpp]
-en: The update is in
-fr: La mise à jour est dans
-en: . Start the game as usual.
-fr: . Lance le jeu comme d'habitude.
 en: That isn't a packed Xbox 360 update.
 fr: Ce n'est pas une mise à jour Xbox 360 compressée.
 en: This update is for another game, not for
 fr: Cette mise à jour est pour un autre jeu, pas pour
 en: This update is packed in another way than the ones an Xbox 360 downloads.
 fr: Cette mise à jour est compressée autrement que celles qu'une Xbox 360 télécharge.
-en: Your
-fr: Ton
-en: can't take an update yet. Get the newest version of the game first.
-fr: ne peut pas encore prendre de mise à jour. Installe d'abord la dernière version du jeu.
 en: The update only works with the USA disc, and yours is another one.
 fr: La mise à jour ne marche qu'avec le disque américain, et le tien est un autre.
-en: This is another version of the update than the one
-fr: C'est une autre version de la mise à jour que celle avec laquelle
-en: runs with here.
-fr: marche ici.
-en: This update is in
-fr: Cette mise à jour est déjà dans
 en: There is a folder named update beside the game already, with something else in it. Rename it first.
 fr: Il y a déjà un dossier nommé update à côté du jeu, avec autre chose dedans. Renomme-le d'abord.
 en: The update file is damaged or not complete. Copy it from the console again.
@@ -2205,10 +2083,6 @@ en: The update file has a file name in it that doesn't belong in the update fold
 fr: Le fichier de mise à jour contient un nom de fichier qui n'a rien à faire dans le dossier update. Rien n'a été extrait.
 en: There isn't enough room for the update on the drive with
 fr: Il n'y a pas assez de place pour la mise à jour sur le lecteur avec
-en: The update folder beside
-fr: Le dossier update à côté de
-en: can't be written.
-fr: n'est pas accessible en écriture.
 en: Stopped: the update wasn't added.
 fr: Arrêté : la mise à jour n'a pas été ajoutée.
 en: Looking at your disc ...
@@ -2306,16 +2180,7 @@ fr: ). Il est abîmé ou incomplet : copie-le à nouveau.
 
 # One English word, two meanings: the German line says which.
 [Close <a game> first.]
-en: Close
-de: Schließe zuerst
-fr: Ferme d'abord
-en: Close
-de: Beende erst
-fr: Ferme d'abord
 [Set up <a game> first, then import its saves.]
-en: Set up
-de: Richte zuerst
-fr: Installe d'abord
 [No hat, no nickname]
 en: None
 de: Keiner
@@ -2342,3 +2207,91 @@ en: Share a code
 fr: Partager un code
 en: Yes, start again
 fr: Oui, recommencer
+
+[coop_ui.cpp]
+en: This PC has no H.264 decoder for the picture. Install the package %s, then join again.
+fr: Il manque à ce PC un décodeur H.264 pour l'image. Installe le paquet %s, puis rejoins à nouveau.
+en: Player %s comes first: play as them with a controller here, or invite friend %s.
+fr: Le joueur %s passe d'abord : joue-le avec une manette ici, ou invite l'ami %s.
+
+[data_transfer.cpp]
+en: The export isn't complete, 1 file is missing: %s. Close all games and make it again.
+fr: L'exportation n'est pas complète, il manque 1 fichier : %s. Ferme tous les jeux et refais-la.
+en: The export isn't complete, %s files are missing: %s. Close all games and make it again.
+fr: L'exportation n'est pas complète, il manque %s fichiers : %s. Ferme tous les jeux et refais-la.
+en: Set up %s first, then import its saves.
+fr: Installe d'abord %s, puis importe ses sauvegardes.
+
+[disc_import.cpp]
+en: : this is a different edition (version %s, region %s) than the one the port is made for. The game can't run it, so the disc isn't set up. Use the disc named on the game's page.
+fr:  : c'est une autre édition (version %s, région %s) que celle pour laquelle le jeu est fait. Il ne peut pas la lancer, donc le disque n'est pas installé. Prends le disque indiqué sur la page du jeu.
+en: : the folder isn't a complete copy of the disc, %s is missing (* is a language folder such as eng). Some extraction tools leave out subfolders; pick the ISO instead.
+fr:  : le dossier n'est pas une copie complète du disque, il manque %s (* est un dossier de langue comme eng). Certains outils d'extraction oublient des sous-dossiers ; prends plutôt l'ISO.
+en: : not enough room on %s (%s free, %s needed).
+fr:  : pas assez de place sur %s (%s libres, %s nécessaires).
+en: The game is installed there. To have it on %s: uninstall it in the Windows settings under Apps (your saves stay), then set it up here again.
+fr: Le jeu est installé là. Pour l'avoir sur %s : désinstalle-le dans les paramètres de Windows, sous Applications (tes sauvegardes restent), puis réinstalle-le ici.
+
+[file_browser.cpp]
+en: %s and %s in %s
+fr: %s et %s dans %s
+
+[hub_settings.cpp]
+en: The Wii U version of %s has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under Nintendo). The converter is downloaded once (%s); the conversion takes a few minutes. Your game's original files are kept, and pressing here again puts them back.
+fr: La version Wii U de %s a des figurines Nintendo que celle de la Xbox 360 n'a pas. Choisis ton propre jeu Wii U, le .wua de Cemu tel quel ou le dossier extrait, et le convertisseur de SkyP4tcher les met dans ton jeu Xbox 360 (le menu du portail les montre sous Nintendo). Le convertisseur est téléchargé une fois (%s) ; la conversion dure quelques minutes. Les fichiers d'origine de ton jeu sont gardés, et appuyer encore ici les remet.
+
+[language_import.cpp]
+en: %s speaks its disc's languages again (%s archives restored).
+fr: %s parle à nouveau les langues de son disque (%s archives restaurées).
+en: Couldn't restore everything (is %s running?).
+fr: Impossible de tout restaurer (%s est lancé ?).
+
+[launcher_ui.cpp]
+en: Close %s first.
+fr: Ferme d'abord %s.
+en: Close %s first, then try again.
+fr: Ferme d'abord %s, puis réessaie.
+en: That's the update of %s. Set up the game and its disc first.
+fr: C'est la mise à jour de %s. Installe d'abord le jeu et son disque.
+en: %s speaks %s already.
+fr: %s parle déjà %s.
+en: There is no %s release yet
+fr: Il n'y a pas encore de version pour %s
+en: %s is in %s: delete it there
+fr: %s est dans %s : supprime-le là-bas
+
+[plain_errors.cpp]
+en: There is something in %s already. Choose another folder.
+fr: Il y a déjà quelque chose dans %s. Choisis un autre dossier.
+
+[saves_ui.cpp]
+en: %s is replaced with the save as of %s.
+fr: %s est remplacé par la sauvegarde : %s.
+
+[setup_ui.cpp]
+en: That's %s, but an edition that doesn't run here. The game's page on GitHub lists the discs that do.
+fr: C'est %s, mais une édition qui ne marche pas ici. La page du jeu sur GitHub indique les disques qui marchent.
+
+[shared_graphics.cpp]
+en: Saved in all %s games.
+fr: Enregistré dans les %s jeux.
+en: Saved in %s of %s game.
+fr: Enregistré dans %s jeu sur %s.
+en: Saved in %s of %s games.
+fr: Enregistré dans %s jeux sur %s.
+en: %s doesn't have this value and keeps its own.
+fr: %s n'a pas cette valeur et garde la sienne.
+en: %s don't have this value and keep their own.
+fr: %s n'ont pas cette valeur et gardent la leur.
+
+[title_update_import.cpp]
+en: The update is in %s. Start the game as usual.
+fr: La mise à jour est dans %s. Lance le jeu comme d'habitude.
+en: Your %s can't take an update yet. Get the newest version of the game first.
+fr: Ton %s ne peut pas encore prendre de mise à jour. Installe d'abord la dernière version du jeu.
+en: This is another version of the update than the one %s runs with here.
+fr: C'est une autre version de la mise à jour que celle avec laquelle %s marche ici.
+en: This update is in %s already.
+fr: Cette mise à jour est déjà dans %s.
+en: The update folder beside %s can't be written.
+fr: Le dossier update à côté de %s n'est pas accessible en écriture.
