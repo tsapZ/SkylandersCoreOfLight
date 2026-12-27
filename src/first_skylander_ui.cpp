@@ -15,6 +15,7 @@
 #include "hints.h"
 #include "hub_log.h"
 #include "imgui.h"
+#include "launcher_texts.h"
 #include "nxe_art.h"
 #include "portal/figure_catalog.h"
 #include "portal/run_way_text.h"
@@ -234,7 +235,7 @@ void FirstSkylanderScreen::Choose(int index) {
   const std::string name = logic::OpenPack(run_, 0, size_t(index));
   if (name.empty() || !Save()) {
     run_ = std::move(before);
-    error_ = german_ ? "Der Durchlauf konnte nicht gespeichert werden." : "The run couldn't be saved.";
+    error_ = german_ ? "Der Durchlauf konnte nicht gespeichert werden." : T("The run couldn't be saved.");
     return;
   }
   error_.clear();
@@ -306,7 +307,7 @@ void FirstSkylanderScreen::DrawChoice(ImDrawList* dl, int index, float width, fl
   skylanders::menu_draw::DrawStonePortal(dl, c, r, look.light, true, lit, !animations_);
   if (chosen_ < 0) {
     Centred(dl, bold_, 27 * u, {c.x, c.y + r * skylanders::menu_draw::kStonePortalBelow + 12 * u}, on ? kGold : kWhite,
-            german_ ? look.de : look.en);
+            german_ ? look.de : T(look.en, look.de));
   }
 }
 
@@ -371,7 +372,7 @@ void FirstSkylanderScreen::Draw(float width, float height) {
   }
 
   if (chosen_ < 0) {
-    const char* title = german_ ? "Dein erster Skylander" : "Your first Skylander";
+    const char* title = german_ ? "Dein erster Skylander" : T("Your first Skylander");
     if (!DrawHeading(dl, {width * 0.5f, 34 * u}, 58 * u, title, kHeadingLight, 1.0f, 0.28f)) {
       Centred(dl, bold_, 46 * u, {width * 0.5f, 48 * u}, kGold, title);
     }
@@ -388,7 +389,7 @@ void FirstSkylanderScreen::Draw(float width, float height) {
     const float y = height * 0.60f + std::min(150 * u, width * 0.116f) * 1.35f * skylanders::menu_draw::kStonePortalBelow + 8 * u;
     Centred(dl, bold_, 42 * u, {width * 0.5f, y}, WithAlpha(kGold, in), name);
     Centred(dl, regular_, 22 * u, {width * 0.5f, y + 50 * u}, WithAlpha(kDim, in),
-            german_ ? "ist jetzt dabei." : "joins your run.");
+            german_ ? "ist jetzt dabei." : T("joins your run."));
   }
   if (!error_.empty()) Centred(dl, bold_, 20 * u, {width * 0.5f, PageBottom(height, u) - 26 * u}, kRed, error_);
 
@@ -396,15 +397,15 @@ void FirstSkylanderScreen::Draw(float width, float height) {
   float hx = foot.x;
   const float hs = hint_bar_.Size();
   if (chosen_ < 0) {
-    hx = Hint(dl, bold_, hs, {hx, foot.y}, "A", Rgba(70, 160, 70), german_ ? "\xC3\x96" "ffnen" : "Open");
+    hx = Hint(dl, bold_, hs, {hx, foot.y}, "A", Rgba(70, 160, 70), german_ ? "\xC3\x96" "ffnen" : T("Open"));
     if (left) {
       const std::string again = skylanders::run_way_text::With(skylanders::run_way_text::kDrawAgain, german_, {std::to_string(left)});
       hx = Hint(dl, bold_, hs, {hx, foot.y}, "X", Rgba(50, 120, 220), again, "X");
     }
-    hx = Hint(dl, bold_, hs, {hx, foot.y}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    hx = Hint(dl, bold_, hs, {hx, foot.y}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   } else {
-    hx = Hint(dl, bold_, hs, {hx, foot.y}, "A", Rgba(70, 160, 70), done ? (german_ ? "Spielen" : "Play") : (german_ ? "Weiter" : "Skip"));
-    if (done) hx = Hint(dl, bold_, hs, {hx, foot.y}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    hx = Hint(dl, bold_, hs, {hx, foot.y}, "A", Rgba(70, 160, 70), done ? (german_ ? "Spielen" : T("Play")) : (german_ ? "Weiter" : T("Skip")));
+    if (done) hx = Hint(dl, bold_, hs, {hx, foot.y}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   }
   hint_bar_.End(hx);
   ImGui::End();

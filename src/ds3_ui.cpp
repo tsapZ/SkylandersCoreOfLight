@@ -17,6 +17,7 @@
 #include "hints.h"
 #include "hub_settings.h"
 #include "imgui.h"
+#include "launcher_texts.h"
 #include "nxe_art.h"
 #include "platform.h"
 #include "portal/data_folder.h"
@@ -204,7 +205,7 @@ void Ds3Screen::MakeCards() {
 void Ds3Screen::OpenSettings() {
   const Ds3Dump* d = DumpOf(selected_);
   if (!d || installed_[d->game].empty()) {
-    Say(german_ ? "Erst installieren, dann gibt es hier etwas einzustellen." : "Install it first, then you can change its settings.", true);
+    Say(german_ ? "Erst installieren, dann gibt es hier etwas einzustellen." : T("Install it first, then you can change its settings."), true);
     return;
   }
   const Ds3Game& g = Ds3Games()[d->game];
@@ -260,14 +261,14 @@ void Ds3Screen::StartSelected() {
     return;
   }
   if (install_.running()) {
-    Say(german_ ? "Einen Moment, erst wird das Spiel fertig eingerichtet." : "One moment, the game is being set up first.", true);
+    Say(german_ ? "Einen Moment, erst wird das Spiel fertig eingerichtet." : T("One moment, the game is being set up first."), true);
     return;
   }
   const Ds3Dump& d = *DumpOf(selected_);
   switch (NeedOf(d)) {
     case Need::kOtherRegion:
       Say(german_ ? "Bisher l\xC3\xA4uft nur die europ\xC3\xA4ische Fassung dieses Spiels."
-                  : "Only the European edition of this game runs so far.",
+                  : T("Only the European edition of this game runs so far."),
           true);
       return;
     case Need::kPackage:
@@ -284,7 +285,7 @@ void Ds3Screen::StartSelected() {
   if (void* p = StartDs3Game(d, german_, error)) {
     started_ = p;
     started_key_ = PlayKey(Ds3Games()[d.game]);
-    Say(german_ ? "Das Spiel startet ..." : "The game is starting ...", false);
+    Say(german_ ? "Das Spiel startet ..." : T("The game is starting ..."), false);
   } else {
     Say(error, true);
   }
@@ -295,7 +296,7 @@ void Ds3Screen::UpdateSelected() {
   const Ds3Dump& d = *DumpOf(selected_);
   if (NeedOf(d) == Need::kOtherRegion) {
     Say(german_ ? "Bisher l\xC3\xA4uft nur die europ\xC3\xA4ische Fassung dieses Spiels."
-                : "Only the European edition of this game runs so far.",
+                : T("Only the European edition of this game runs so far."),
         true);
     return;
   }
@@ -369,14 +370,14 @@ void Ds3Screen::DrawCard(ImDrawList* dl, const Card& card, ImVec2 a, ImVec2 b, b
     const uint64_t minutes = play_seconds_[card.game] / 60, hours = minutes / 60;
     char line[64];
     if (!play_seconds_[card.game]) {
-      std::snprintf(line, sizeof(line), "%s", german_ ? "Noch nicht gespielt" : "Not played yet");
+      std::snprintf(line, sizeof(line), "%s", german_ ? "Noch nicht gespielt" : T("Not played yet"));
     } else if (hours) {
-      std::snprintf(line, sizeof(line), german_ ? "Gespielt %llu Std. %llu Min." : "Played %llu h %llu min", (unsigned long long)hours,
+      std::snprintf(line, sizeof(line), german_ ? "Gespielt %llu Std. %llu Min." : T("Played %llu h %llu min"), (unsigned long long)hours,
                     (unsigned long long)(minutes % 60));
     } else if (minutes) {
-      std::snprintf(line, sizeof(line), german_ ? "Gespielt %llu Min." : "Played %llu min", (unsigned long long)minutes);
+      std::snprintf(line, sizeof(line), german_ ? "Gespielt %llu Min." : T("Played %llu min"), (unsigned long long)minutes);
     } else {
-      std::snprintf(line, sizeof(line), "%s", german_ ? "Gespielt < 1 Min." : "Played < 1 min");
+      std::snprintf(line, sizeof(line), "%s", german_ ? "Gespielt < 1 Min." : T("Played < 1 min"));
     }
     lines.push_back(line);
   }
@@ -385,9 +386,9 @@ void Ds3Screen::DrawCard(ImDrawList* dl, const Card& card, ImVec2 a, ImVec2 b, b
   const bool this_one = d && install_.running() && install_dump_.game == d->game;
   const char* go = nullptr;
   if (on && !this_one) {
-    go = !d                         ? (german_ ? "Ordner w\xC3\xA4hlen" : "Pick the folder")
-         : need == Need::kPackage   ? (german_ ? "Installieren" : "Install")
-         : need == Need::kSetup     ? (german_ ? "Einrichten" : "Set up")
+    go = !d                         ? (german_ ? "Ordner w\xC3\xA4hlen" : T("Pick the folder"))
+         : need == Need::kPackage   ? (german_ ? "Installieren" : T("Install"))
+         : need == Need::kSetup     ? (german_ ? "Einrichten" : T("Set up"))
                                     : nullptr;
   }
   const float lines_end = b.y - (go ? 146 : 96) * s;
@@ -400,18 +401,18 @@ void Ds3Screen::DrawCard(ImDrawList* dl, const Card& card, ImVec2 a, ImVec2 b, b
   const std::string newest = Ds3NewestVersion();
   const bool newer = !installed.empty() && installed != "?" && !newest.empty() && VersionLess(installed, newest);
   const std::string state =
-      !d                             ? (german_ ? "Dump fehlt" : "No dump yet")
-      : this_one                     ? (install_.setting_up() ? (german_ ? "Wird eingerichtet ..." : "Setting up ...")
-                                                              : (german_ ? "Wird geladen ..." : "Downloading ..."))
-      : need == Need::kOtherRegion   ? (german_ ? "Nur die EU-Fassung l\xC3\xA4uft" : "Only the EU edition runs")
-      : need == Need::kPackage       ? (german_ ? "Nicht installiert" : "Not installed")
-      : need == Need::kSetup         ? (german_ ? "Noch nicht eingerichtet" : "Not set up yet")
-      : newer                        ? (german_ ? "Bereit  \xC2\xB7  Update verf\xC3\xBC" "gbar" : "Ready  \xC2\xB7  update available")
-                                     : (german_ ? "Bereit" : "Ready");
+      !d                             ? (german_ ? "Dump fehlt" : T("No dump yet"))
+      : this_one                     ? (install_.setting_up() ? (german_ ? "Wird eingerichtet ..." : T("Setting up ..."))
+                                                              : (german_ ? "Wird geladen ..." : T("Downloading ...")))
+      : need == Need::kOtherRegion   ? (german_ ? "Nur die EU-Fassung l\xC3\xA4uft" : T("Only the EU edition runs"))
+      : need == Need::kPackage       ? (german_ ? "Nicht installiert" : T("Not installed"))
+      : need == Need::kSetup         ? (german_ ? "Noch nicht eingerichtet" : T("Not set up yet"))
+      : newer                        ? (german_ ? "Bereit  \xC2\xB7  Update verf\xC3\xBC" "gbar" : T("Ready  \xC2\xB7  update available"))
+                                     : (german_ ? "Bereit" : T("Ready"));
   const ImU32 state_col = need == Need::kOtherRegion && d ? kRed : need == Need::kNothing ? (newer ? kGold : kGreen) : this_one ? kWhite : kDim;
   Text(dl, regular_, 16.5f * s, {a.x + 30 * s, b.y - 88 * s}, state_col, Fit(regular_, 16.5f * s, state, w - 48 * s));
   if (d && last_saved_[card.game]) {
-    const std::string when = (german_ ? "Zuletzt gespeichert " : "Last saved ") + FileTimeDate(last_saved_[card.game], german_);
+    const std::string when = (german_ ? "Zuletzt gespeichert " : T("Last saved ")) + FileTimeDate(last_saved_[card.game], german_);
     Text(dl, regular_, 13.5f * s, {a.x + 30 * s, b.y - 66 * s}, kLine, Fit(regular_, 13.5f * s, when, w - 48 * s));
   }
   if (go) DrawCardButton(dl, bold_, {mid, b.y - 142 * s}, b.x - a.x, s, go);
@@ -432,7 +433,7 @@ void Ds3Screen::Draw(float width, float height) {
         if (void* p = StartDs3Game(install_dump_, german_, error)) {
           started_ = p;
           started_key_ = PlayKey(Ds3Games()[install_dump_.game]);
-          Say(german_ ? "Das Spiel startet ..." : "The game is starting ...", false);
+          Say(german_ ? "Das Spiel startet ..." : T("The game is starting ..."), false);
         } else {
           Say(error, true);
         }
@@ -465,7 +466,7 @@ void Ds3Screen::Draw(float width, float height) {
     if (action == kDs3Folder) browser_.Open(folder_);
     if (action == kDs3Update) {
       UpdateSelected();
-      settings_.ShowMessage(install_.running() ? (german_ ? "Wird geladen ..." : "Downloading ...") : message_);
+      settings_.ShowMessage(install_.running() ? (german_ ? "Wird geladen ..." : T("Downloading ...")) : message_);
     }
     return;
   }
@@ -479,7 +480,7 @@ void Ds3Screen::Draw(float width, float height) {
   const ImGuiIO& io = ImGui::GetIO();
   const float u = UiScale(width, height);
   if (!DrawSky(dl, width, height)) DrawBackdrop(dl, width, height, {});
-  const char* title = german_ ? "3DS-Spiele" : "3DS games";
+  const char* title = german_ ? "3DS-Spiele" : T("3DS games");
   if (!DrawHeading(dl, {width * 0.5f, 34 * u}, 62 * u, title, kHeadingLight, 1.0f, 0.24f)) DrawPageTitle(dl, bold_, regular_, u, title);
 
   // The search, when it's done (for the folder still chosen).
@@ -489,7 +490,7 @@ void Ds3Screen::Draw(float width, float height) {
       MakeCards();
       if (report_count_) {
         char line[96];
-        std::snprintf(line, sizeof(line), german_ ? "%d Spiel(e) gefunden." : "%d game(s) found.", int(dumps_.size()));
+        std::snprintf(line, sizeof(line), german_ ? "%d Spiel(e) gefunden." : T("%d game(s) found."), int(dumps_.size()));
         Say(line, dumps_.empty());
       }
     }
@@ -545,10 +546,10 @@ void Ds3Screen::Draw(float width, float height) {
     char line[160];
     if (install_.setting_up()) {
       std::snprintf(line, sizeof(line),
-                    german_ ? "%s: Die Spieldateien werden aus deinem Dump gemacht ..." : "%s: making the game files from your dump ...",
+                    german_ ? "%s: Die Spieldateien werden aus deinem Dump gemacht ..." : T("%s: making the game files from your dump ..."),
                     name.c_str());
     } else {
-      std::snprintf(line, sizeof(line), german_ ? "%s wird geladen ... %d %%" : "Getting %s ... %d %%", name.c_str(), int(p * 100));
+      std::snprintf(line, sizeof(line), german_ ? "%s wird geladen ... %d %%" : T("Getting %s ... %d %%"), name.c_str(), int(p * 100));
     }
     Text(dl, bold_, 19 * u, {(width - TextWidth(bold_, 19 * u, line)) * 0.5f, a.y - 28 * u}, kWhite, line);
     dl->AddRectFilled(a, {a.x + bw, a.y + 12 * u}, Rgba(20, 30, 70, 220), 6 * u);
@@ -560,13 +561,13 @@ void Ds3Screen::Draw(float width, float height) {
     }
     const std::string line =
         !dumps_.empty()   ? std::string()
-        : searching         ? (german_ ? "Suche die 3DS-Spiele ..." : "Looking for the 3DS games ...")
+        : searching         ? (german_ ? "Suche die 3DS-Spiele ..." : T("Looking for the 3DS games ..."))
                             : folder_.empty()
             ? (german_ ? "W\xC3\xA4hle den Ordner mit Dumps deiner eigenen Module (.cci oder .3ds, europ\xC3\xA4ische Fassung)."
-                       : "Pick the folder with dumps of your own cartridges (.cci or .3ds, European edition).")
+                       : T("Pick the folder with dumps of your own cartridges (.cci or .3ds, European edition)."))
             : (german_ ? "Lege Dumps deiner eigenen Module (.cci oder .3ds, europ\xC3\xA4ische Fassung) in den Ordner unten "
                          "oder w\xC3\xA4hle einen anderen."
-                       : "Put dumps of your own cartridges (.cci or .3ds, European edition) in the folder below or pick another one.");
+                       : T("Put dumps of your own cartridges (.cci or .3ds, European edition) in the folder below or pick another one."));
     if (!line.empty()) {
       const float size = std::min(19 * u, 19 * u * (width - 130 * u) / std::max(1.0f, TextWidth(bold_, 19 * u, line)));
       const float w = TextWidth(bold_, size, line), y = bar_top - 42 * u;
@@ -580,20 +581,20 @@ void Ds3Screen::Draw(float width, float height) {
   const float hy = foot.y, hs = hint_bar_.Size();
   const Need need = chosen ? NeedOf(*chosen) : Need::kOtherRegion;
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
-            !chosen                  ? (german_ ? "Ordner w\xC3\xA4hlen" : "Pick the folder")
-            : need == Need::kPackage ? (german_ ? "Installieren" : "Install")
-            : need == Need::kSetup   ? (german_ ? "Einrichten" : "Set up")
-                                     : (german_ ? "Starten" : "Play"));
-  if (!installed.empty()) hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Spiel einstellen" : "Game settings", "Tab");
-  if (newer) hx = Hint(dl, bold_, hs, {hx, hy}, "LB", Rgba(80, 90, 140), german_ ? "Aktualisieren" : "Update", "U");
-  if (chosen) hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Ordner w\xC3\xA4hlen" : "Pick the folder", "X");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+            !chosen                  ? (german_ ? "Ordner w\xC3\xA4hlen" : T("Pick the folder"))
+            : need == Need::kPackage ? (german_ ? "Installieren" : T("Install"))
+            : need == Need::kSetup   ? (german_ ? "Einrichten" : T("Set up"))
+                                     : (german_ ? "Starten" : T("Play")));
+  if (!installed.empty()) hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Spiel einstellen" : T("Game settings"), "Tab");
+  if (newer) hx = Hint(dl, bold_, hs, {hx, hy}, "LB", Rgba(80, 90, 140), german_ ? "Aktualisieren" : T("Update"), "U");
+  if (chosen) hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Ordner w\xC3\xA4hlen" : T("Pick the folder"), "X");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
   // Where the dumps are looked for (#213), small under the bar as the launcher's version on the start screen; where the games
   // go is in their settings.
   if (!folder_.empty()) {
     const std::string where = FitStart(regular_, 12.5f * u, PathUtf8(std::filesystem::path(folder_).make_preferred()), width * 0.6f);
-    const std::string corner = (german_ ? "Dumps aus " : "Dumps from ") + where;
+    const std::string corner = (german_ ? "Dumps aus " : T("Dumps from ")) + where;
     Text(dl, regular_, 12.5f * u, {width - 52 * u - TextWidth(regular_, 12.5f * u, corner), height - 26 * u}, Rgba(170, 190, 225, 190), corner);
   }
   ImGui::End();

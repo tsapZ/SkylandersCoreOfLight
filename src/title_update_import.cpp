@@ -14,6 +14,7 @@
 #include <utility>
 
 #include "hub_log.h"
+#include "launcher_texts.h"
 #include "platform.h"
 #include "stfs.h"
 #include "xiso.h"  // Sha256Hex, MakeDirs
@@ -112,43 +113,43 @@ std::string TitleUpdateText(TitleUpdateResult result, const std::string& game, b
   switch (result) {
     case TitleUpdateResult::kDone:
       return german ? "Das Update ist in " + game + ". Starte das Spiel wie immer."
-                    : "The update is in " + game + ". Start the game as usual.";
+                    : T("The update is in ") + game + T(". Start the game as usual.");
     case TitleUpdateResult::kNotAPackage:
-      return german ? "Das ist kein gepacktes Xbox-360-Update." : "That isn't a packed Xbox 360 update.";
+      return german ? "Das ist kein gepacktes Xbox-360-Update." : T("That isn't a packed Xbox 360 update.");
     case TitleUpdateResult::kOtherGame:
       return german ? "Dieses Update geh\xC3\xB6rt zu einem anderen Spiel, nicht zu " + game + "."
-                    : "This update is for another game, not for " + game + ".";
+                    : T("This update is for another game, not for ") + game + ".";
     case TitleUpdateResult::kOtherLayout:
       return german ? "Dieses Update ist anders gepackt als die, die eine Xbox 360 herunterl\xC3\xA4" "dt."
-                    : "This update is packed in another way than the ones an Xbox 360 downloads.";
+                    : T("This update is packed in another way than the ones an Xbox 360 downloads.");
     case TitleUpdateResult::kNoProgram:
       return german ? "Dein " + game + " kann noch kein Update nehmen. Bring erst das Spiel auf den neuesten Stand."
-                    : "Your " + game + " can't take an update yet. Get the newest version of the game first.";
+                    : T("Your ") + game + T(" can't take an update yet. Get the newest version of the game first.");
     case TitleUpdateResult::kOtherDisc:
       return german ? "Das Update l\xC3\xA4uft nur mit der USA-Disc, und deine ist eine andere."
-                    : "The update only works with the USA disc, and yours is another one.";
+                    : T("The update only works with the USA disc, and yours is another one.");
     case TitleUpdateResult::kOtherUpdate:
       return german ? "Das ist eine andere Version des Updates als die, mit der " + game + " hier l\xC3\xA4uft."
-                    : "This is another version of the update than the one " + game + " runs with here.";
+                    : T("This is another version of the update than the one ") + game + T(" runs with here.");
     case TitleUpdateResult::kAlreadyThere:
-      return german ? "Dieses Update ist schon in " + game + "." : "This update is in " + game + " already.";
+      return german ? "Dieses Update ist schon in " + game + "." : T("This update is in ") + game + T(" already.");
     case TitleUpdateResult::kFolderThere:
       return german ? "Neben dem Spiel liegt schon ein Ordner update mit etwas anderem darin. Benenne ihn erst um."
-                    : "There is a folder named update beside the game already, with something else in it. Rename it first.";
+                    : T("There is a folder named update beside the game already, with something else in it. Rename it first.");
     case TitleUpdateResult::kDamaged:
       return german ? "Die Update-Datei ist besch\xC3\xA4" "digt oder nicht vollst\xC3\xA4ndig. Kopiere sie noch einmal von der Konsole."
-                    : "The update file is damaged or not complete. Copy it from the console again.";
+                    : T("The update file is damaged or not complete. Copy it from the console again.");
     case TitleUpdateResult::kBadName:
       return german ? "In der Update-Datei steht ein Dateiname, der nicht in den Update-Ordner geh\xC3\xB6rt. Es wurde nichts entpackt."
-                    : "The update file has a file name in it that doesn't belong in the update folder. Nothing was unpacked.";
+                    : T("The update file has a file name in it that doesn't belong in the update folder. Nothing was unpacked.");
     case TitleUpdateResult::kNoRoom:
       return german ? "Auf dem Laufwerk von " + game + " ist nicht genug Platz f\xC3\xBCr das Update."
-                    : "There isn't enough room for the update on the drive with " + game + ".";
+                    : T("There isn't enough room for the update on the drive with ") + game + ".";
     case TitleUpdateResult::kCannotWrite:
       return german ? "Der Update-Ordner neben " + game + " l\xC3\xA4sst sich nicht schreiben."
-                    : "The update folder beside " + game + " can't be written.";
+                    : T("The update folder beside ") + game + T(" can't be written.");
     case TitleUpdateResult::kStopped:
-      return german ? "Abgebrochen: Das Update ist nicht drin." : "Stopped: the update wasn't added.";
+      return german ? "Abgebrochen: Das Update ist nicht drin." : T("Stopped: the update wasn't added.");
   }
   return {};
 }
@@ -311,7 +312,7 @@ TitleUpdateResult UnpackTitleUpdate(const fs::path& package, const TitleUpdateGa
 void TitleUpdateImport::StartCheck(const TitleUpdateGame& game, bool german) {
   if (running()) return;
   shared_ = std::make_shared<Shared>();
-  shared_->step = german ? "Sehe nach deiner Disc ..." : "Looking at your disc ...";
+  shared_->step = german ? "Sehe nach deiner Disc ..." : T("Looking at your disc ...");
   std::thread([s = shared_, game, german] {
     const TitleUpdateResult result = CheckTitleUpdateGame(game);
     {
@@ -326,7 +327,7 @@ void TitleUpdateImport::StartCheck(const TitleUpdateGame& game, bool german) {
 void TitleUpdateImport::Start(const fs::path& package, const TitleUpdateGame& game, bool german) {
   if (running()) return;
   shared_ = std::make_shared<Shared>();
-  shared_->step = german ? "Entpacke das Update ..." : "Unpacking the update ...";
+  shared_->step = german ? "Entpacke das Update ..." : T("Unpacking the update ...");
   std::thread([s = shared_, package, game, german] {
     TitleUpdateHooks hooks;
     hooks.progress = [&](uint64_t done, uint64_t total) {

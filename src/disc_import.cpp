@@ -23,6 +23,7 @@
 #include "game_files.h"
 #include "hub_log.h"
 #include "language_import.h"
+#include "launcher_texts.h"
 #include "platform.h"
 #include "xiso.h"
 
@@ -139,15 +140,16 @@ bool WaitDialogResult(DialogResult& state, fs::path& out) {
 
 bool DiscImport::PickIso(fs::path& iso, bool german) {
 #ifdef _WIN32
+  const std::wstring kind = PathFromUtf8(T("Xbox 360 disc (ISO)")).wstring(), all = PathFromUtf8(T("All files")).wstring();
   const HRESULT init = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
   bool picked = false;
   IFileOpenDialog* dialog = nullptr;
   if (SUCCEEDED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&dialog)))) {
-    const COMDLG_FILTERSPEC filters[] = {{german ? L"Xbox-360-Disc (ISO)" : L"Xbox 360 disc (ISO)", L"*.iso"},
-                                         {german ? L"Alle Dateien" : L"All files", L"*.*"}};
+    const COMDLG_FILTERSPEC filters[] = {{german ? L"Xbox-360-Disc (ISO)" : kind.c_str(), L"*.iso"},
+                                         {german ? L"Alle Dateien" : all.c_str(), L"*.*"}};
     dialog->SetFileTypes(2, filters);
     dialog->SetTitle(german ? L"Eigene Skylanders-Disc (Xbox 360, ISO) wählen"
-                            : L"Choose your own Skylanders disc (Xbox 360, ISO)");
+                            : PathFromUtf8(T("Choose your own Skylanders disc (Xbox 360, ISO)")).wstring().c_str());
     // Windows' dialog runs other programs' shell extensions inside the launcher: a crash in there
     // then follows this line.
     HubLog("disc import: choosing a disc (Windows file dialog)");
@@ -167,8 +169,8 @@ bool DiscImport::PickIso(fs::path& iso, bool german) {
   return picked;
 #else
   const SDL_DialogFileFilter filters[] = {
-      {german ? "Xbox-360-Disc (ISO)" : "Xbox 360 disc (ISO)", "iso"},
-      {german ? "Alle Dateien" : "All files", "*"},
+      {german ? "Xbox-360-Disc (ISO)" : T("Xbox 360 disc (ISO)"), "iso"},
+      {german ? "Alle Dateien" : T("All files"), "*"},
   };
   DialogResult state;
   HubLog("disc import: choosing a disc (SDL file dialog)");
@@ -187,7 +189,7 @@ bool DiscImport::PickFolder(fs::path& folder, bool german) {
     dialog->GetOptions(&options);
     dialog->SetOptions(options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
     dialog->SetTitle(german ? L"Ordner mit der entpackten Disc (mit default.xex) w\u00e4hlen"
-                            : L"Choose the folder with the unpacked disc (with default.xex)");
+                            : PathFromUtf8(T("Choose the folder with the unpacked disc (with default.xex)")).wstring().c_str());
     HubLog("disc import: choosing a folder (Windows file dialog)");
     IShellItem* item = nullptr;
     if (SUCCEEDED(dialog->Show(GetActiveWindow())) && SUCCEEDED(dialog->GetResult(&item))) {
@@ -267,7 +269,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       xex.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
       if (xex.empty()) {
         say(german ? "In dem Ordner ist kein default.xex (die entpackte Disc fehlt)."
-                   : "That folder has no default.xex (the unpacked disc is missing).",
+                   : T("That folder has no default.xex (the unpacked disc is missing)."),
             Phase::kFailed);
         return;
       }
@@ -279,7 +281,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       }
       const XisoImage::Entry* entry = image->Find("default.xex");
       if (!entry || !image->Read(*entry, xex)) {
-        say(german ? "Auf der Disc ist kein default.xex." : "The disc has no default.xex.", Phase::kFailed);
+        say(german ? "Auf der Disc ist kein default.xex." : T("The disc has no default.xex."), Phase::kFailed);
         return;
       }
     }
@@ -298,8 +300,8 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
         say(german ? "Diese SuperChargers-Disc ist eine andere Fassung und l\xC3\xA4uft so nicht. Ihre Sprachen gehen aber: "
                      "Karte von SuperChargers: Y > Sprache und Figuren (SuperChargers zuerst von einer "
                      "passenden Disc einrichten)."
-                   : "This SuperChargers disc is another edition and can't run as it is, but you can use its languages: "
-                     "SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).",
+                   : T("This SuperChargers disc is another edition and can't run as it is, but you can use its languages: "
+                     "SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first)."),
             Phase::kFailed);
         return;
       }
@@ -317,18 +319,18 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
                               ") als die, f\xC3\xBCr die der Port gemacht ist. Das Spiel l\xC3\xA4uft damit nicht, deshalb "
                               "wird die Disc nicht eingerichtet. "
                               "Nimm die Disc, die auf der Seite des Spiels steht."
-                        : ": this is a different edition (version " + std::string(version) + ", region " + region +
-                              ") than the one the port is made for. The game can't run it, so the disc isn't set up. Use "
-                              "the disc named on the game's page."),
+                        : T(": this is a different edition (version ") + std::string(version) + T(", region ") + region +
+                              T(") than the one the port is made for. The game can't run it, so the disc isn't set up. Use "
+                              "the disc named on the game's page.")),
             Phase::kFailed);
         return;
       }
       say(german ? "Diese Disc kennt Core of Light nicht: ein anderes Spiel oder eine andere Fassung (jedes Spiel ist "
                    "f\xC3\xBCr eine bestimmte Disc gemacht, meist die europ\xC3\xA4ische; siehe die "
                    "Seite des Spiels). \xE2\x80\x9EProblem melden\xE2\x80\x9C sagt, welche Disc es ist."
-                 : "Core of Light doesn't know this disc: another game or another edition (each game is made for one "
+                 : T("Core of Light doesn't know this disc: another game or another edition (each game is made for one "
                    "certain disc, usually the European one; see the game's page). \"Report a problem\" "
-                   "says which disc it is.",
+                   "says which disc it is."),
           Phase::kFailed);
       return;
     }
@@ -336,7 +338,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     const std::string name = german ? games[game].name_de : games[game].name_en;
     if (!targets[game].installed) {
       say(name + (german ? ": Das Spiel ist noch nicht installiert (erst das Spiel, dann die Disc)."
-                         : ": the game isn't installed yet (the game first, then its disc)."),
+                         : T(": the game isn't installed yet (the game first, then its disc).")),
           Phase::kFailed);
       return;
     }
@@ -348,9 +350,9 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
         say(name + (german ? ": Der Ordner ist keine vollst\xC3\xA4ndige Kopie der Disc, es fehlt " + missing +
                                " (* ist ein Sprachordner wie eng). Manche Entpack-Programme lassen Unterordner weg; "
                                "nimm stattdessen die ISO."
-                           : ": the folder isn't a complete copy of the disc, " + missing +
-                               " is missing (* is a language folder such as eng). Some extraction tools leave "
-                               "out subfolders; pick the ISO instead."),
+                           : T(": the folder isn't a complete copy of the disc, ") + missing +
+                               T(" is missing (* is a language folder such as eng). Some extraction tools leave "
+                               "out subfolders; pick the ISO instead.")),
             Phase::kFailed);
         return;
       }
@@ -362,7 +364,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       const std::vector<char> have((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
       if (!repair && !have.empty() && Sha256Hex(have.data(), have.size()) == hash &&
           MissingDiscFile(rom, games[game].rom_required).empty()) {
-        say(name + (german ? ": Die Disc ist schon eingerichtet." : ": the disc is already set up."), Phase::kDone);
+        say(name + (german ? ": Die Disc ist schon eingerichtet." : T(": the disc is already set up.")), Phase::kDone);
         return;
       }
     }
@@ -393,14 +395,14 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       const std::string drive = rom.root_name().string();
       std::string text = name + (german ? ": nicht genug Platz auf " + (drive.empty() ? "dem Laufwerk" : drive) + " (" +
                                               Gigabytes(*free, true) + " frei, " + Gigabytes(needed, true) + " n\xC3\xB6tig)."
-                                        : ": not enough room on " + (drive.empty() ? "the drive" : drive) + " (" +
-                                              Gigabytes(*free, false) + " free, " + Gigabytes(needed, false) + " needed).");
+                                        : T(": not enough room on ") + (drive.empty() ? T("the drive") : drive) + " (" +
+                                              Gigabytes(*free, false) + T(" free, ") + Gigabytes(needed, false) + T(" needed)."));
       if (!drive.empty() && GamesFolderChosen() && GamesFolder().root_name() != rom.root_name()) {
         const std::string other = GamesFolder().root_name().string();
         text += german ? " Das Spiel ist dort installiert. F\xC3\xBCr " + other + ": in den Windows-Einstellungen unter Apps " +
                              "deinstallieren (deine Spielst\xC3\xA4nde bleiben), dann hier neu einrichten."
-                       : " The game is installed there. To have it on " + other + ": uninstall it in the Windows settings " +
-                             "under Apps (your saves stay), then set it up here again.";
+                       : T(" The game is installed there. To have it on ") + other + T(": uninstall it in the Windows settings ") +
+                             T("under Apps (your saves stay), then set it up here again.");
       }
       say(text, Phase::kFailed);
       return;
@@ -414,7 +416,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     uint64_t written = 0;
     if (folder) {
       say(name + (german ? ": Die Disc wird in den rom-Ordner des Spiels kopiert ..."
-                         : ": copying the disc into the game's rom folder ..."),
+                         : T(": copying the disc into the game's rom folder ...")),
           Phase::kUnpacking);
       ok = true;
       for (const auto& [relative, size] : files) {
@@ -434,7 +436,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       }
     } else {
       say(name + (german ? ": Die Disc wird in den rom-Ordner des Spiels entpackt ..."
-                         : ": unpacking the disc into the game's rom folder ..."),
+                         : T(": unpacking the disc into the game's rom folder ...")),
           Phase::kUnpacking);
       ok = image->Extract(rom, [&](uint64_t done, uint64_t) {
         shared->done = written = done;
@@ -447,11 +449,11 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       if (written) fs::remove(rom / "default.xex", ec);
       if (shared->cancel) {
         say(name + (german ? ": Einlesen abgebrochen, die Disc ist nicht eingerichtet."
-                           : ": stopped, the disc isn't set up."),
+                           : T(": stopped, the disc isn't set up.")),
             Phase::kFailed);
       } else {
         HubWarn("disc import: " + error.log);  // the exact words; the player's come next
-        say(name + (german ? ": Die Disc lie\xC3\x9F sich nicht einrichten. " : ": the disc couldn't be set up. ") +
+        say(name + (german ? ": Die Disc lie\xC3\x9F sich nicht einrichten. " : T(": the disc couldn't be set up. ")) +
                 error.In(german),
             Phase::kFailed);
       }
@@ -471,9 +473,9 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     }
     WriteDiscFileList(rom, list);
     // Players kept the ISO or asked where to put it (#322): the game runs from its own folder.
-    std::string done = german ? ": Disc eingerichtet, bereit zum Spielen." : ": disc set up, ready to play.";
+    std::string done = german ? ": Disc eingerichtet, bereit zum Spielen." : T(": disc set up, ready to play.");
     if (!folder) {
-      done += german ? " Die ISO-Datei braucht das Spiel jetzt nicht mehr." : " The game doesn't need the ISO file any more.";
+      done += german ? " Die ISO-Datei braucht das Spiel jetzt nicht mehr." : T(" The game doesn't need the ISO file any more.");
     }
     say(name + done, Phase::kDone);
   }).detach();

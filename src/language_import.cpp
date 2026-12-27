@@ -17,6 +17,7 @@
 #include "alchemy/lzma_decoder.h"
 #include "hub_log.h"
 #include "inflate.h"
+#include "launcher_texts.h"
 #include "package_list.h"
 #include "wiiu_figures.h"
 #include "xiso.h"
@@ -74,6 +75,7 @@ constexpr LanguageInfo kInfo[] = {
     {"de", "_de", "/german/", "_de.wav", 8},
     {"fr", "_fr", "/french/", "_fr.wav", 6},
 };
+// texts: 2 with 3
 constexpr LanguageImport::Language kLanguages[] = {
     {"en", "English", "English", "Englisch"},
     {"de", "Deutsch", "German", "Deutsch"},
@@ -102,6 +104,7 @@ constexpr LanguageInfo kSuperChargersInfo[] = {
     {"es", "_es", "/spanish/", "_gen_es.wav", 5}, {"it", "_it", "/italian/", "_gen_it.wav", 6},
     {"fr", "_fr", "/french/", "_gen_fr.wav", 5},  {"nl", "_nl", "/dutch/", "_gen_nl.wav", 6},
 };
+// texts: 2 with 3
 constexpr LanguageImport::Language kSuperChargersLanguages[] = {
     {"en", "English", "English", "Englisch"},
     {"de", "Deutsch", "German", "Deutsch"},
@@ -1042,7 +1045,7 @@ int Movies(Job& job, std::vector<std::string>& skipped) {
   const std::vector<std::string> names = SpokenMovies(job.archives);
   for (size_t k = 0; k < names.size(); ++k) {
     const std::string& name = names[k];
-    job.report((job.german ? "Filme " : "movies ") + std::to_string(k + 1) + " / " + std::to_string(names.size()), 0.85f + 0.15f * float(k) / float(names.size()));
+    job.report((job.german ? "Filme " : T("movies ")) + std::to_string(k + 1) + " / " + std::to_string(names.size()), 0.85f + 0.15f * float(k) / float(names.size()));
     const fs::path target = job.archives / Path(name);
     if (fs::exists(store / Path(name), ec)) continue;  // done in an earlier run
     const std::string lower = Lower(name);
@@ -1144,7 +1147,7 @@ int SuperChargersMovies(Job& job, std::vector<std::string>& skipped) {
   const std::vector<std::string> names = ArchiveNames(job.archives, ".bk2");
   for (size_t k = 0; k < names.size(); ++k) {
     const std::string& name = names[k];
-    job.report((job.german ? "Filme " : "movies ") + std::to_string(k + 1) + " / " + std::to_string(names.size()),
+    job.report((job.german ? "Filme " : T("movies ")) + std::to_string(k + 1) + " / " + std::to_string(names.size()),
                0.85f + 0.15f * float(k) / float(std::max<size_t>(1, names.size())));
     const fs::path target = job.archives / Path(name);
     if (fs::exists(store / Path(name), ec)) continue;  // done in an earlier run
@@ -1349,7 +1352,7 @@ std::vector<std::string> InstallLanguages(const fs::path& archives) {
 
 std::string LanguageName(const std::string& code, bool german) {
   for (const LanguageImport::Language& l : kLanguages) {
-    if (code == l.code) return german ? l.name_de : l.name_en;
+    if (code == l.code) return german ? l.name_de : T(l.name_en, l.name_de);
   }
   return code;
 }
@@ -1357,7 +1360,7 @@ std::string LanguageName(const std::string& code, bool german) {
 // A place's name: the six-language list has the Imaginators places too (Spanish, Italian, Dutch).
 std::string PlaceName(const std::string& code, bool german) {
   for (const LanguageImport::Language& l : kSuperChargersLanguages) {
-    if (code == l.code) return german ? l.name_de : l.name_en;
+    if (code == l.code) return german ? l.name_de : T(l.name_en, l.name_de);
   }
   return code;
 }
@@ -1576,17 +1579,17 @@ std::string LanguageImport::TakeSummary() {
 void LanguageImport::StartRestore(const fs::path& rom, bool german, const char* game) {
   if (running()) return;
   shared_ = std::make_shared<Shared>();
-  shared_->step = german ? "zur\xC3\xBC" "cksetzen" : "restoring";
+  shared_->step = german ? "zur\xC3\xBC" "cksetzen" : T("restoring");
   std::thread([shared = shared_, archives = rom / "archives", german, name = std::string(game)] {
     int restored = 0;
     const bool ok = Restore(archives, &restored);
     std::lock_guard lock(shared->mutex);
     shared->summary = ok ? (german ? name + " spricht wieder die Sprachen der Disc (" + std::to_string(restored) +
                                          " Archive zur\xC3\xBC" "ckgesetzt)."
-                                   : name + " speaks its disc's languages again (" + std::to_string(restored) +
-                                         " archives restored).")
+                                   : name + T(" speaks its disc's languages again (") + std::to_string(restored) +
+                                         T(" archives restored)."))
                          : (german ? "Zur\xC3\xBC" "cksetzen ging nicht ganz (l\xC3\xA4uft " + name + "?)."
-                                   : "Couldn't restore everything (is " + name + " running?).");
+                                   : T("Couldn't restore everything (is ") + name + T(" running?)."));
     HubLog("language import: " + shared->summary);
     shared->done = true;
   }).detach();
@@ -1615,10 +1618,10 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
     std::error_code ec;
     if (!job->lang || !fs::is_directory(job->archives, ec)) {
       return finish(german ? "Imaginators hat noch keine Disc: zuerst die Xbox-360-Disc einlesen."
-                           : "Imaginators has no disc yet: set its Xbox 360 disc up first.");
+                           : T("Imaginators has no disc yet: set its Xbox 360 disc up first."));
     }
     if (!job->disc.Open(source) || !job->disc.Has("permanent_ps3.pak")) {
-      return finish(german ? "Das ist keine PS3-Disc von Imaginators." : "That isn't a PS3 disc of Imaginators.");
+      return finish(german ? "Das ist keine PS3-Disc von Imaginators." : T("That isn't a PS3 disc of Imaginators."));
     }
     // A dump straight off the disc (redump's .iso) keeps the PS3's encryption: its directory reads,
     // its files don't. A decrypted image (.dec.iso, from PS3 Disc Dumper or ps3dec) or the unpacked
@@ -1628,8 +1631,8 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
       if (!probe.Open(DiscReader(job->disc, "permanent_ps3.pak"))) {
         return finish(german ? "Diese PS3-Disc ist noch verschl\xC3\xBCsselt: Nimm ein entschl\xC3\xBCsseltes Abbild "
                                "(.dec.iso) oder den entpackten Ordner."
-                             : "This PS3 disc image is still encrypted: use a decrypted one (.dec.iso) or the "
-                               "unpacked folder.");
+                             : T("This PS3 disc image is still encrypted: use a decrypted one (.dec.iso) or the "
+                               "unpacked folder."));
       }
     }
     // The place: one of the install's two languages, by its voice banks (Spanish on the Spanish /
@@ -1639,7 +1642,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
     };
     for (const LanguageInfo& info : kImaginatorsPlaces) {
       if (language == info.code && install_has(info)) {
-        return finish(german ? "Imaginators hat diese Sprache schon." : "Imaginators has that language already.");
+        return finish(german ? "Imaginators hat diese Sprache schon." : T("Imaginators has that language already."));
       }
     }
     job->place = nullptr;
@@ -1647,16 +1650,16 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
       if (!job->place && language != info.code && install_has(info)) job->place = &info;
     }
     if (!job->place) {
-      return finish(german ? "Die Sprachen dieser Installation sind unbekannt." : "This install's languages are unknown.");
+      return finish(german ? "Die Sprachen dieser Installation sind unbekannt." : T("This install's languages are unknown."));
     }
     // Another language before: undone first (an entry is pointed at one twin only).
     const std::string before = ImportedLanguage(rom);
     if (!before.empty() && before != language) {
-      job->report(german ? "die vorige Sprache wird zur\xC3\xBC" "ckgesetzt" : "undoing the previous language", 0.01f);
+      job->report(german ? "die vorige Sprache wird zur\xC3\xBC" "ckgesetzt" : T("undoing the previous language"), 0.01f);
       int restored = 0;
       if (!Restore(job->archives, &restored)) {
         return finish(german ? "Die vorige Sprache lie\xC3\x9F sich nicht zur\xC3\xBC" "cksetzen (l\xC3\xA4uft Imaginators?)."
-                             : "Couldn't undo the previous language (is Imaginators running?).");
+                             : T("Couldn't undo the previous language (is Imaginators running?)."));
       }
     }
     fs::create_directories(job->backup, ec);
@@ -1664,7 +1667,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
     std::vector<std::string> text_archives;
     const std::vector<std::string> paks = ArchiveNames(job->archives, ".pak");
     for (size_t k = 0; k < paks.size(); ++k) {
-      if (k % 200 == 0) job->report(german ? "Texte werden gesucht" : "looking for the texts", 0.05f * float(k) / float(paks.size()));
+      if (k % 200 == 0) job->report(german ? "Texte werden gesucht" : T("looking for the texts"), 0.05f * float(k) / float(paks.size()));
       if (EndsWith(Lower(paks[k]), PlaceVoices(*job))) continue;
       Iga x;
       if (!x.Open(FileReader(job->archives / Path(paks[k])))) continue;
@@ -1676,7 +1679,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
       }
     }
     for (size_t k = 0; k < text_archives.size(); ++k) {
-      job->report((german ? "Texte " : "texts ") + std::to_string(k + 1) + " / " + std::to_string(text_archives.size()),
+      job->report((german ? "Texte " : T("texts ")) + std::to_string(k + 1) + " / " + std::to_string(text_archives.size()),
                   0.05f + 0.45f * float(k) / float(std::max<size_t>(1, text_archives.size())));
       const std::string twin = Replace(Lower(text_archives[k]), "xenon", "ps3");
       if (!job->disc.Has(twin)) continue;
@@ -1689,7 +1692,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
     // Voices: every voice bank in the place's language.
     const std::vector<std::string> voice_paks = ArchiveNames(job->archives, PlaceVoices(*job).c_str());
     for (size_t k = 0; k < voice_paks.size(); ++k) {
-      job->report((german ? "Stimmen " : "voices ") + std::to_string(k + 1) + " / " + std::to_string(voice_paks.size()),
+      job->report((german ? "Stimmen " : T("voices ")) + std::to_string(k + 1) + " / " + std::to_string(voice_paks.size()),
                   0.5f + 0.35f * float(k) / float(std::max<size_t>(1, voice_paks.size())));
       const std::string lower = Lower(voice_paks[k]);
       const std::string twin = lower.substr(0, lower.size() - PlaceVoices(*job).size()) + job->lang->suffix + ".pak";
@@ -1720,8 +1723,8 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
       std::snprintf(text, sizeof(text),
                     german ? "Imaginators spricht jetzt %s (%d Texte, %d Stimmen, %d Filme). Im Spiel unter F4 > Spiel > "
                              "Sprache alles au\xC3\x9F" "er Italienisch w\xC3\xA4hlen."
-                           : "Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > "
-                             "Language, choose anything but Italian.",
+                           : T("Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > "
+                             "Language, choose anything but Italian."),
                     name.c_str(), job->texts, job->voices, job->movies);
     } else {
       // In place of the disc's other language (French on the French / Dutch disc): the game shows it
@@ -1730,8 +1733,8 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
       std::snprintf(text, sizeof(text),
                     german ? "Imaginators spricht jetzt %s (%d Texte, %d Stimmen; die Filme bleiben). Im Spiel unter "
                              "F4 > Spiel > Sprache %s w\xC3\xA4hlen."
-                           : "Imaginators speaks %s now (%d texts, %d voices; the movies stay). In the game's F4 > "
-                             "Game > Language, choose %s.",
+                           : T("Imaginators speaks %s now (%d texts, %d voices; the movies stay). In the game's F4 > "
+                             "Game > Language, choose %s."),
                     name.c_str(), job->texts, job->voices, place_name.c_str());
       HubLog("language import: the movies stay as they are (their spoken tracks are known for the Spanish / "
              "Italian disc only)");
@@ -1743,12 +1746,12 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
     if (platform_missing > 0) HubLog("language import: " + std::to_string(platform_missing) + " platform texts stay in the disc's language");
     if (!job->texts) {
       return finish(german ? "Keine Texte gefunden: Passt die Disc zu diesem Imaginators?"
-                           : "No texts found: does the disc match this Imaginators?");
+                           : T("No texts found: does the disc match this Imaginators?"));
     }
     if (wiiu_without) {
       finish(std::string(text) +
              (german ? " Bowser und Donkey Kong bekommen sie, wenn die Wii-U-Figuren noch einmal umgewandelt werden."
-                     : " Bowser and Donkey Kong get it once the Wii U figures are converted again."));
+                     : T(" Bowser and Donkey Kong get it once the Wii U figures are converted again.")));
       return;
     }
     finish(text);
@@ -1780,7 +1783,7 @@ void LanguageImport::StartSuperChargers(const fs::path& source, const fs::path& 
     std::error_code ec;
     if (!job->lang || !fs::is_directory(job->archives, ec)) {
       return finish(german ? "SuperChargers hat noch keine Disc: zuerst seine Xbox-360-Disc einlesen."
-                           : "SuperChargers has no disc yet: set its Xbox 360 disc up first.");
+                           : T("SuperChargers has no disc yet: set its Xbox 360 disc up first."));
     }
     // The place: Spanish if the install has it (the Python tool's default), else its other language.
     const std::vector<std::string> install = InstallLanguages(job->archives);
@@ -1789,26 +1792,26 @@ void LanguageImport::StartSuperChargers(const fs::path& source, const fs::path& 
       if (place.empty() && code != language) place = code;
     }
     if (std::find(install.begin(), install.end(), language) != install.end()) {
-      return finish(german ? "SuperChargers hat diese Sprache schon." : "SuperChargers has that language already.");
+      return finish(german ? "SuperChargers hat diese Sprache schon." : T("SuperChargers has that language already."));
     }
     job->place = SuperChargersInfoOf(place);
     if (!job->place) {
-      return finish(german ? "Die Sprachen dieser Installation sind unbekannt." : "This install's languages are unknown.");
+      return finish(german ? "Die Sprachen dieser Installation sind unbekannt." : T("This install's languages are unknown."));
     }
     std::vector<std::string> has;
     if (!IsSuperChargersDisc(source, &has) || !job->disc.Open(source)) {
-      return finish(german ? "Das ist keine Xbox-360-Disc von SuperChargers." : "That isn't an Xbox 360 disc of SuperChargers.");
+      return finish(german ? "Das ist keine Xbox-360-Disc von SuperChargers." : T("That isn't an Xbox 360 disc of SuperChargers."));
     }
     if (std::find(has.begin(), has.end(), language) == has.end()) {
-      return finish(german ? "Diese Disc hat die Sprache nicht." : "That disc doesn't have the language.");
+      return finish(german ? "Diese Disc hat die Sprache nicht." : T("That disc doesn't have the language."));
     }
     const std::string before = ImportedLanguage(rom);
     if (!before.empty()) {
-      job->report(german ? "die vorige Sprache wird zur\xC3\xBC" "ckgesetzt" : "undoing the previous language", 0.01f);
+      job->report(german ? "die vorige Sprache wird zur\xC3\xBC" "ckgesetzt" : T("undoing the previous language"), 0.01f);
       int restored = 0;
       if (!Restore(job->archives, &restored)) {
         return finish(german ? "Die vorige Sprache lie\xC3\x9F sich nicht zur\xC3\xBC" "cksetzen (l\xC3\xA4uft SuperChargers?)."
-                             : "Couldn't undo the previous language (is SuperChargers running?).");
+                             : T("Couldn't undo the previous language (is SuperChargers running?)."));
       }
     }
     fs::create_directories(job->backup, ec);
@@ -1817,7 +1820,7 @@ void LanguageImport::StartSuperChargers(const fs::path& source, const fs::path& 
     std::vector<std::string> text_archives;
     const std::vector<std::string> paks = ArchiveNames(job->archives, ".pak");
     for (size_t k = 0; k < paks.size(); ++k) {
-      if (k % 200 == 0) job->report(german ? "Texte werden gesucht" : "looking for the texts", 0.05f * float(k) / float(paks.size()));
+      if (k % 200 == 0) job->report(german ? "Texte werden gesucht" : T("looking for the texts"), 0.05f * float(k) / float(paks.size()));
       if (EndsWith(Lower(paks[k]), PlaceVoices(*job))) continue;
       Iga x;
       if (!x.Open(FileReader(job->archives / Path(paks[k])))) continue;
@@ -1829,7 +1832,7 @@ void LanguageImport::StartSuperChargers(const fs::path& source, const fs::path& 
       }
     }
     for (size_t k = 0; k < text_archives.size(); ++k) {
-      job->report((german ? "Texte " : "texts ") + std::to_string(k + 1) + " / " + std::to_string(text_archives.size()),
+      job->report((german ? "Texte " : T("texts ")) + std::to_string(k + 1) + " / " + std::to_string(text_archives.size()),
                   0.05f + 0.45f * float(k) / float(std::max<size_t>(1, text_archives.size())));
       const std::string twin = Lower(text_archives[k]);
       if (!job->disc.Has(twin)) continue;
@@ -1841,7 +1844,7 @@ void LanguageImport::StartSuperChargers(const fs::path& source, const fs::path& 
     // Voices: every voice bank of the place's language, against the other disc's bank in the new one.
     const std::vector<std::string> voice_paks = ArchiveNames(job->archives, PlaceVoices(*job).c_str());
     for (size_t k = 0; k < voice_paks.size(); ++k) {
-      job->report((german ? "Stimmen " : "voices ") + std::to_string(k + 1) + " / " + std::to_string(voice_paks.size()),
+      job->report((german ? "Stimmen " : T("voices ")) + std::to_string(k + 1) + " / " + std::to_string(voice_paks.size()),
                   0.5f + 0.35f * float(k) / float(std::max<size_t>(1, voice_paks.size())));
       const std::string lower = Lower(voice_paks[k]);
       const std::string twin = lower.substr(0, lower.size() - PlaceVoices(*job).size()) + job->lang->suffix + ".pak";
@@ -1865,19 +1868,19 @@ void LanguageImport::StartSuperChargers(const fs::path& source, const fs::path& 
            " movies, in place of " + place);
     if (!job->texts) {
       return finish(german ? "Keine Texte gefunden: Passt die Disc zu diesem SuperChargers?"
-                           : "No texts found: does the disc match this SuperChargers?");
+                           : T("No texts found: does the disc match this SuperChargers?"));
     }
     std::string place_name = place, name = language;
     for (const LanguageImport::Language& l : kSuperChargersLanguages) {
       if (place == l.code) place_name = l.own;
-      if (language == l.code) name = german ? l.name_de : l.name_en;
+      if (language == l.code) name = german ? l.name_de : T(l.name_en, l.name_de);
     }
     char text[400];
     std::snprintf(text, sizeof(text),
                   german ? "SuperChargers spricht jetzt %s (%d Texte, %d Stimmen, %d Filme). Im Spiel unter F4 > Spiel > "
                            "Sprache: %s."
-                         : "SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > "
-                           "Language: %s.",
+                         : T("SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > "
+                           "Language: %s."),
                   name.c_str(), job->texts, job->voices, job->movies, place_name.c_str());
     finish(text);
   }).detach();

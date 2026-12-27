@@ -16,6 +16,7 @@
 #include "error_text.h"
 #include "hub_log.h"
 #include "language_import.h"
+#include "launcher_texts.h"
 #include "plain_errors.h"
 #include "platform.h"
 #include "updates.h"
@@ -195,12 +196,12 @@ bool EnsurePackage(WiiuFigures::Shared& s, bool german, std::string& error) {
   fs::create_directories(zip.parent_path(), ec);
   if (FileSha256(zip) != kPackageSha256) {
     SetStep(s, german ? std::string("Lade den Wii-U-Konverter (") + kPackageSize + ", nur einmal)"
-                      : std::string("Getting the Wii U converter (") + kPackageSize + ", once)");
+                      : std::string(T("Getting the Wii U converter (")) + kPackageSize + T(", once)"));
     const std::string local = EnvVarUtf8("COREOFLIGHT_WIIU_PACKAGE");
     if (!local.empty()) {
       fs::copy_file(PathFromUtf8(local), zip, fs::copy_options::overwrite_existing, ec);
     } else if (Offline()) {
-      error = german ? "Offline: Der Wii-U-Konverter wird nicht geladen." : "Offline: the Wii U converter isn't downloaded.";
+      error = german ? "Offline: Der Wii-U-Konverter wird nicht geladen." : T("Offline: the Wii U converter isn't downloaded.");
       return false;
     } else {
       std::atomic<float> got{0.0f};
@@ -208,17 +209,17 @@ bool EnsurePackage(WiiuFigures::Shared& s, bool german, std::string& error) {
           WithProgress(s, got, 0.0f, 0.25f, {}, [&] { return DownloadFile(kPackageUrl, zip, &got, nullptr, kPackageSha256); });
       if (!ok) {
         error = german ? "Der Wii-U-Konverter lie\xC3\x9F sich nicht laden (Internet?)."
-                       : "Couldn't download the Wii U converter (internet?).";
+                       : T("Couldn't download the Wii U converter (internet?).");
         return false;
       }
     }
     if (FileSha256(zip) != kPackageSha256) {
       fs::remove(zip, ec);
-      error = german ? "Der Wii-U-Konverter kam besch\xC3\xA4" "digt an." : "The Wii U converter arrived damaged.";
+      error = german ? "Der Wii-U-Konverter kam besch\xC3\xA4" "digt an." : T("The Wii U converter arrived damaged.");
       return false;
     }
   }
-  SetStep(s, german ? "Entpacke den Wii-U-Konverter" : "Unpacking the Wii U converter");
+  SetStep(s, german ? "Entpacke den Wii-U-Konverter" : T("Unpacking the Wii U converter"));
   const fs::path unpack = dir.parent_path() / ".unpack";
   fs::remove_all(unpack, ec);
   std::atomic<float> part{0.0f};
@@ -226,7 +227,7 @@ bool EnsurePackage(WiiuFigures::Shared& s, bool german, std::string& error) {
   if (!ExtractZip(zip, unpack, &part, why) || !fs::exists(unpack / kPackageName / "manifest.json", ec)) {
     HubWarn("wiiu figures: unpacking failed: " + why);
     fs::remove_all(unpack, ec);
-    error = german ? "Der Wii-U-Konverter lie\xC3\x9F sich nicht entpacken." : "Couldn't unpack the Wii U converter.";
+    error = german ? "Der Wii-U-Konverter lie\xC3\x9F sich nicht entpacken." : T("Couldn't unpack the Wii U converter.");
     return false;
   }
   fs::remove_all(dir, ec);
@@ -235,7 +236,7 @@ bool EnsurePackage(WiiuFigures::Shared& s, bool german, std::string& error) {
   fs::remove_all(unpack, ec);
   if (moved) {
     HubWarn("wiiu figures: moving the unpacked converter failed: " + moved.message());
-    error = german ? "Der Wii-U-Konverter lie\xC3\x9F sich nicht ablegen." : "Couldn't put the Wii U converter in place.";
+    error = german ? "Der Wii-U-Konverter lie\xC3\x9F sich nicht ablegen." : T("Couldn't put the Wii U converter in place.");
     return false;
   }
   fs::remove(zip, ec);
@@ -611,7 +612,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
   std::thread([s = shared_, game, wiiu, rom, exe_dir, german] {
     if (!Supported()) {
       return Finish(*s, german ? "Die Wii-U-Figuren gibt es auf diesem System nicht."
-                               : "The Wii U figures aren't available on this system.");
+                               : T("The Wii U figures aren't available on this system."));
     }
     const Tool& tool = ToolFor(game);
     // A .wua (Cemu's compressed Wii U game, CoL #166): the game's content/archives unpacked into a scratch folder first
@@ -620,7 +621,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     if (!RemoveWuaScratch()) {
       return Finish(*s, german ? "Ein alter Zwischenordner l\xC3\xA4sst sich nicht l\xC3\xB6schen (" +
                                      PathUtf8(WuaScratch()) + ")."
-                               : "An old temporary folder can't be removed (" + PathUtf8(WuaScratch()) + ").");
+                               : T("An old temporary folder can't be removed (") + PathUtf8(WuaScratch()) + ").");
     }
     const fs::path scratch = IsWuaFile(wiiu) ? WuaScratchFor(wiiu) : WuaScratch();
     auto end = [&](std::string summary) {
@@ -632,12 +633,12 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     // The title update's own package list back first (ImaginatorsRecomp #19); it gets the new conversion's below.
     if (!UndoWiiuUpdateList(rom)) {
       return end(german ? std::string(tool.name_de) + " l\xC3\xA4sst sich gerade nicht \xC3\xA4ndern (l\xC3\xA4uft es noch?)."
-                        : std::string(tool.name_en) + " can't be changed right now (is it still running?).");
+                        : std::string(tool.name_en) + T(" can't be changed right now (is it still running?)."));
     }
     fs::path source = wiiu;
     float tool_from = 0.3f;
     if (IsWuaFile(wiiu)) {
-      SetStep(*s, german ? "Entpacke deine .wua" : "Unpacking your .wua");
+      SetStep(*s, german ? "Entpacke deine .wua" : T("Unpacking your .wua"));
       std::atomic<float> part{0.0f};
       std::atomic<uint64_t> total{0};
       bool sized = false;
@@ -650,7 +651,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
         std::string text = gb;
         if (german) std::replace(text.begin(), text.end(), '.', ',');
         SetStep(*s, german ? "Entpacke deine .wua (" + text + " GB, ein paar Minuten)"
-                           : "Unpacking your .wua (" + text + " GB, a few minutes)");
+                           : T("Unpacking your .wua (") + text + T(" GB, a few minutes)"));
       };
       ErrorText why;
       const bool unpacked = WithProgress(*s, part, 0.3f, 0.15f, size_step, [&] {
@@ -658,7 +659,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
       });
       if (!unpacked) {
         HubWarn("wiiu figures: " + PathUtf8(wiiu.filename()) + ": " + why.log);
-        return end((german ? "Die .wua lie\xC3\x9F sich nicht entpacken. " : "Couldn't unpack the .wua. ") + why.In(german));
+        return end((german ? "Die .wua lie\xC3\x9F sich nicht entpacken. " : T("Couldn't unpack the .wua. ")) + why.In(german));
       }
       HubLog("wiiu figures: " + PathUtf8(wiiu.filename()) + ": content/archives unpacked");
       source = scratch;
@@ -673,7 +674,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     if (game == Game::kImaginators) {
       if (!UndoWiiuText(rom)) {
         return end(german ? "Imaginators l\xC3\xA4sst sich gerade nicht \xC3\xA4ndern (l\xC3\xA4uft es noch?)."
-                          : "Imaginators can't be changed right now (is it still running?).");
+                          : T("Imaginators can't be changed right now (is it still running?)."));
       }
       imported = ImportedLanguage(rom);
       std::vector<std::string> languages = ImaginatorsInstallLanguages(rom);
@@ -688,7 +689,7 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
         imported.clear();
       }
     }
-    SetStep(*s, german ? "Wandle deine Wii-U-Dateien um (ein paar Minuten)" : "Converting your Wii U files (a few minutes)");
+    SetStep(*s, german ? "Wandle deine Wii-U-Dateien um (ein paar Minuten)" : T("Converting your Wii U files (a few minutes)"));
     ToolOutput out{*s, tool_from, 0.99f, {}};
 #ifndef _WIN32
     const WindowsNameLink windows_name(exe_dir, game);
@@ -712,15 +713,15 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
         HubWarn("Wii U figures: " + why);
         why = german ? "In deinem Wii-U-Spiel fehlen wohl Dateien. Nimm das ganze Spiel, am einfachsten die .wua so, wie sie ist. (" +
                            why + ")"
-                     : "Your Wii U game seems to be missing files. Use the complete game; the .wua as it is works best. (" +
+                     : T("Your Wii U game seems to be missing files. Use the complete game; the .wua as it is works best. (") +
                            why + ")";
         break;
       }
       // A stop half way is undone by the take-out button: the tool wrote its manifest before each change.
-      return end((german ? "Das ging nicht: " : "That didn't work: ") +
+      return end((german ? "Das ging nicht: " : T("That didn't work: ")) +
                  (code == -2   ? std::string(german ? "Der Konverter wurde beendet (zu wenig Speicher?)."
-                                                    : "The converter was stopped (out of memory?).")
-                  : code < 0 ? std::string(german ? "Python startete nicht." : "Python didn't start.")
+                                                    : T("The converter was stopped (out of memory?)."))
+                  : code < 0 ? std::string(german ? "Python startete nicht." : T("Python didn't start."))
                   : plain != LastLine(out) ? plain
                                            : why));
     }
@@ -733,8 +734,8 @@ void WiiuFigures::Start(Game game, const fs::path& wiiu, const fs::path& rom, co
     const bool update_list = SyncWiiuUpdateList(rom) >= 0;
     end(german ? std::string("Die Wii-U-Figuren sind in ") + tool.name_de + ": im Portal-Men\xC3\xBC unter Nintendo." +
                      (update_list ? "" : " Das Titel-Update bekommt sie beim n\xC3\xA4" "chsten Start von hier.")
-               : std::string("The Wii U figures are in ") + tool.name_en + ": in the portal menu under Nintendo." +
-                     (update_list ? "" : " The title update gets them the next time you start the game from here."));
+               : std::string(T("The Wii U figures are in ")) + tool.name_en + T(": in the portal menu under Nintendo.") +
+                     (update_list ? "" : T(" The title update gets them the next time you start the game from here.")));
   }).detach();
 }
 
@@ -743,7 +744,7 @@ void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& e
   std::thread([s = shared_, game, rom, exe_dir, german] {
     if (!Supported()) {
       return Finish(*s, german ? "Die Wii-U-Figuren gibt es auf diesem System nicht."
-                               : "The Wii U figures aren't available on this system.");
+                               : T("The Wii U figures aren't available on this system."));
     }
     const Tool& tool = ToolFor(game);
     RemoveWuaScratch();  // what a closed or crashed .wua run left behind (#166)
@@ -753,14 +754,14 @@ void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& e
     // leave their changed files in.
     if (game == Game::kImaginators && !UndoWiiuText(rom)) {
       return Finish(*s, german ? "Imaginators l\xC3\xA4sst sich gerade nicht \xC3\xA4ndern (l\xC3\xA4uft es noch?)."
-                               : "Imaginators can't be changed right now (is it still running?).");
+                               : T("Imaginators can't be changed right now (is it still running?)."));
     }
     // The title update's own package list back too (ImaginatorsRecomp #19): it names the Wii U characters' files.
     if (!UndoWiiuUpdateList(rom)) {
       return Finish(*s, german ? std::string(tool.name_de) + " l\xC3\xA4sst sich gerade nicht \xC3\xA4ndern (l\xC3\xA4uft es noch?)."
-                               : std::string(tool.name_en) + " can't be changed right now (is it still running?).");
+                               : std::string(tool.name_en) + T(" can't be changed right now (is it still running?)."));
     }
-    SetStep(*s, german ? "Lege die Originaldateien zur\xC3\xBC" "ck" : "Putting the original files back");
+    SetStep(*s, german ? "Lege die Originaldateien zur\xC3\xBC" "ck" : T("Putting the original files back"));
     ToolOutput out{*s, 0.3f, 0.99f, {}};
     bool kept = false;
     const int code = RunPython({(PackageDir() / tool.script).native(), A("--uninstall"), exe_dir.native()},
@@ -770,14 +771,14 @@ void WiiuFigures::StartRestore(Game game, const fs::path& rom, const fs::path& e
                                });
     if (code != 0) {
       const std::string why = LastLine(out);
-      return Finish(*s, (german ? "Nicht alles lie\xC3\x9F sich zur\xC3\xBC" "cklegen: " : "Not everything could be put back: ") +
+      return Finish(*s, (german ? "Nicht alles lie\xC3\x9F sich zur\xC3\xBC" "cklegen: " : T("Not everything could be put back: ")) +
                             WiiuToolText(why, german));
     }
     // A file an update replaced since the install stays as it is (the tool's report names it).
     Finish(*s, german ? std::string(tool.name_de) + " ist wieder wie vorher." +
                             (kept ? " Was ein Update seitdem ersetzt hat, bleibt so (coreoflight.log)." : "")
-                      : std::string(tool.name_en) + " is back as it was." +
-                            (kept ? " Files an update has replaced since then stay as they are (see coreoflight.log)." : ""));
+                      : std::string(tool.name_en) + T(" is back as it was.") +
+                            (kept ? T(" Files an update has replaced since then stay as they are (see coreoflight.log).") : ""));
   }).detach();
 }
 

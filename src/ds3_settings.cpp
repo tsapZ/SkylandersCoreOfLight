@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "launcher_texts.h"
 #include "platform.h"
 
 namespace coreoflight {
@@ -84,7 +85,16 @@ fs::path Ds3TitleFolder(const Ds3Game& game) { return Ds3SaveFolder(game) / game
 
 int Ds3Language(const Ds3Game& game, bool german) {
   const int chosen = std::atoi(LanguageChoice(Ds3TitleFolder(game)).c_str());
-  return chosen > 0 && chosen <= 11 ? chosen : german ? 3 : 1;
+  if (chosen > 0 && chosen <= 11) return chosen;
+  if (german) return 3;
+  // The 3DS's numbers for the launcher's language; English for one the console doesn't know. A cartridge without the
+  // language starts in its own.
+  static const std::pair<std::string_view, int> kNumbers[] = {{"french", 2}, {"italian", 4}, {"spanish", 5}, {"dutch", 8}, {"portuguese", 9}};
+  const std::string now = texts::Language();
+  for (const auto& [name, number] : kNumbers) {
+    if (now == name) return number;
+  }
+  return 1;
 }
 
 std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string& installed, const std::string& newest,
@@ -170,11 +180,11 @@ std::shared_ptr<GameSettings> Ds3Settings(const Ds3Game& game, const std::string
   own.settings.push_back(newest.empty()
                              ? Button(kDs3Update, "Install again", "Neu installieren", "Downloads this game's package again. Your save stays.",
                                       "L\xC3\xA4" "dt das Paket dieses Spiels noch einmal. Dein Spielstand bleibt.", installed, installed)
-                             : Button(kDs3Update, "Update", "Aktualisieren", "Version " + installed + " is installed. Your save stays.",
+                             : Button(kDs3Update, "Update", "Aktualisieren", T("Version ") + installed + T(" is installed. Your save stays."),
                                       "Installiert ist Version " + installed + ". Dein Spielstand bleibt.", newest, newest));
-  const std::string at_en = "Installed games are in " + Shown(packages) + ".", at_de = "Installierte Spiele liegen in " + Shown(packages) + ".";
+  const std::string at_en = T("Installed games are in ") + Shown(packages) + ".", at_de = "Installierte Spiele liegen in " + Shown(packages) + ".";
   own.settings.push_back(Button(kDs3Folder, "Folder with your dumps", "Ordner mit deinen Dumps",
-                                "Where the launcher looks for your cartridges' dumps (.cci or .3ds), two folders deep. " + at_en,
+                                T("Where the launcher looks for your cartridges' dumps (.cci or .3ds), two folders deep. ") + at_en,
                                 "Wo Core of Light die Dumps deiner Module sucht (.cci oder .3ds), zwei Ordner tief. " + at_de,
                                 Shown(dumps), Shown(dumps)));
   out->pages = {std::move(picture), std::move(screens), std::move(sound), std::move(own)};

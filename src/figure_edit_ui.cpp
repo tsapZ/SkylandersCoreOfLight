@@ -12,6 +12,7 @@
 #include "game_font.h"
 #include "imgui_internal.h"
 #include "portal/figure_stats.h"
+#include "launcher_texts.h"
 #include "textures.h"
 
 namespace coreoflight {
@@ -90,43 +91,43 @@ std::string FigureEditPage::Open(Subject subject) {
   mode_ = Mode::kPage;
   at_ = 0;
   if (subject.locked && subject.locked()) {
-    return german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch speichern." : "Close the game first: it could still save this figure.";
+    return german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch speichern." : T("Close the game first: it could still save this figure.");
   }
   switch (file_.Open(subject.file, subject.figures_dir)) {
     case FigureEditFile::Refusal::kNone: break;
     case FigureEditFile::Refusal::kRealToy:
-      return german_ ? "Das ist die Kopie eines echten Spielzeugs. Die l\xC3\xA4sst sich nicht bearbeiten." : "This is a copy of a real toy. Those can't be edited.";
+      return german_ ? "Das ist die Kopie eines echten Spielzeugs. Die l\xC3\xA4sst sich nicht bearbeiten." : T("This is a copy of a real toy. Those can't be edited.");
     case FigureEditFile::Refusal::kUnreadable:
-      return german_ ? "Die Datei der Figur l\xC3\xA4sst sich nicht lesen." : "The figure's file can't be read.";
+      return german_ ? "Die Datei der Figur l\xC3\xA4sst sich nicht lesen." : T("The figure's file can't be read.");
     case FigureEditFile::Refusal::kKind:
       switch (file_.kind()) {
         case sp::EditRefusal::kImaginators:
           return german_ ? "Sensei und Kreationskristalle sind gesch\xC3\xBCtzt und lassen sich hier nicht bearbeiten."
-                         : "Senseis and creation crystals are protected and can't be edited here.";
+                         : T("Senseis and creation crystals are protected and can't be edited here.");
         case sp::EditRefusal::kVehicle:
-          return german_ ? "Fahrzeuge lassen sich noch nicht bearbeiten." : "Vehicles can't be edited yet.";
+          return german_ ? "Fahrzeuge lassen sich noch nicht bearbeiten." : T("Vehicles can't be edited yet.");
         case sp::EditRefusal::kDamaged:
           return german_ ? "Der Spielstand dieser Figur ist besch\xC3\xA4" "digt. Bearbeiten w\xC3\xBCrde ihn verlieren."
-                         : "This figure's save data is damaged. Editing would lose it.";
+                         : T("This figure's save data is damaged. Editing would lose it.");
         case sp::EditRefusal::kCryptoFailed:
-          return german_ ? "Die Datei der Figur l\xC3\xA4sst sich nicht lesen." : "The figure's file can't be read.";
-        default: return german_ ? "Nur Skylander lassen sich bearbeiten." : "Only Skylanders can be edited.";
+          return german_ ? "Die Datei der Figur l\xC3\xA4sst sich nicht lesen." : T("The figure's file can't be read.");
+        default: return german_ ? "Nur Skylander lassen sich bearbeiten." : T("Only Skylanders can be edited.");
       }
   }
   subject_ = std::move(subject);
   if (subject_.tiles.empty()) {
     const sp::UpgradeLayout& layout = file_.layout();
     const std::string why = german_ ? "Name und Bild kommen, sobald ein Spiel mit diesem Skylander einmal gestartet ist."
-                                    : "Its name and picture come once a game with this Skylander has been started.";
+                                    : T("Its name and picture come once a game with this Skylander has been started.");
     const auto add = [&](sp::UpgradeRow row, int count, const std::string& name) {
       for (int n = 0; n < count; ++n) {
         subject_.tiles.push_back({row, n, count > 1 ? name + " " + std::to_string(n + 1) : name, why, 0, {}});
       }
     };
-    add(sp::UpgradeRow::kBasic, layout.basic, german_ ? "Verbesserung" : "Upgrade");
-    add(sp::UpgradeRow::kSoulGem, 1, german_ ? "Seelenstein" : "Soul Gem");
-    add(sp::UpgradeRow::kPath1, layout.path, german_ ? "Pfad 1," : "Path 1,");
-    add(sp::UpgradeRow::kPath2, layout.path, german_ ? "Pfad 2," : "Path 2,");
+    add(sp::UpgradeRow::kBasic, layout.basic, german_ ? "Verbesserung" : T("Upgrade"));
+    add(sp::UpgradeRow::kSoulGem, 1, german_ ? "Seelenstein" : T("Soul Gem"));
+    add(sp::UpgradeRow::kPath1, layout.path, german_ ? "Pfad 1," : T("Path 1,"));
+    add(sp::UpgradeRow::kPath2, layout.path, german_ ? "Pfad 2," : T("Path 2,"));
   }
   edit_ = file_.now();
   open_ = true;
@@ -152,10 +153,10 @@ std::vector<FigureEditPage::Row> FigureEditPage::Rows() const {
 }
 
 std::string FigureEditPage::PathName(int path) const {
-  if (path == 0) return german_ ? "Noch keiner" : "None yet";
+  if (path == 0) return german_ ? "Noch keiner" : T("None yet");
   const std::string& name = subject_.path_names[path - 1];
   if (!name.empty()) return name;
-  return path == 1 ? (german_ ? "Der erste" : "The first") : (german_ ? "Der zweite" : "The second");
+  return path == 1 ? (german_ ? "Der erste" : T("The first")) : (german_ ? "Der zweite" : T("The second"));
 }
 
 const FigureEditPage::HatChoice* FigureEditPage::HatOf(uint16_t number) const {
@@ -169,15 +170,15 @@ std::string FigureEditPage::Value(Row row) const {
     case Row::kGold: return std::to_string(edit_.gold);
     case Row::kPath: return PathName(edit_.path);
     case Row::kHat: {
-      if (!edit_.hat) return german_ ? "Keiner" : "None";
+      if (!edit_.hat) return german_ ? "Keiner" : T("None", "Keiner");
       const HatChoice* hat = HatOf(edit_.hat);
-      return hat ? hat->name : (german_ ? "Nr. " : "No. ") + std::to_string(edit_.hat);
+      return hat ? hat->name : (german_ ? "Nr. " : T("No. ")) + std::to_string(edit_.hat);
     }
-    case Row::kNickname: return edit_.nickname.empty() ? (german_ ? "Keiner" : "None") : edit_.nickname;
+    case Row::kNickname: return edit_.nickname.empty() ? (german_ ? "Keiner" : T("None", "Keiner")) : edit_.nickname;
     case Row::kHeroic: {
       const int done = std::popcount(edit_.heroic) + std::popcount(edit_.giants_heroic);
-      if (done == 56) return german_ ? "Alle 56 geschafft" : "All 56 done";
-      return std::to_string(done) + (german_ ? " von 56 geschafft" : " of 56 done");
+      if (done == 56) return german_ ? "Alle 56 geschafft" : T("All 56 done");
+      return std::to_string(done) + (german_ ? " von 56 geschafft" : T(" of 56 done"));
     }
   }
   return {};
@@ -233,7 +234,7 @@ void FigureEditPage::Press(const Place& place) {
     case Row::kHat:
       if (subject_.hats.empty()) {
         Say(NoticeKind::kInfo, german_ ? "Noch keine H\xC3\xBCte da: Sie kommen, sobald ein Spiel lief."
-                                       : "No hats yet: they come once a game has run.");
+                                       : T("No hats yet: they come once a game has run."));
         break;
       }
       hat_at_ = 0;
@@ -254,23 +255,23 @@ void FigureEditPage::Press(const Place& place) {
 void FigureEditPage::Save() {
   if (!Changed()) return;
   if (subject_.locked && subject_.locked()) {
-    Say(NoticeKind::kInfo, german_ ? "Erst das Spiel beenden, dann speichern." : "Close the game first, then save.");
+    Say(NoticeKind::kInfo, german_ ? "Erst das Spiel beenden, dann speichern." : T("Close the game first, then save."));
     return;
   }
   switch (file_.Save(edit_)) {
     case FigureEditFile::Result::kDone:
       wrote_ = true;
-      Say(NoticeKind::kGood, german_ ? "Gespeichert. R\xC3\xBC" "ckg\xC3\xA4ngig holt die Figur zur\xC3\xBC" "ck, wie sie vorher war." : "Saved. Undo brings the figure back as it was before.");
+      Say(NoticeKind::kGood, german_ ? "Gespeichert. R\xC3\xBC" "ckg\xC3\xA4ngig holt die Figur zur\xC3\xBC" "ck, wie sie vorher war." : T("Saved. Undo brings the figure back as it was before."));
       break;
     case FigureEditFile::Result::kMeanwhile:
       Say(NoticeKind::kBad, german_ ? "Nicht gespeichert: Die Datei hat sich inzwischen ge\xC3\xA4ndert. \xC3\x96" "ffne die Figur neu."
-                                    : "Not saved: the file has since changed. Open the figure again.");
+                                    : T("Not saved: the file has since changed. Open the figure again."));
       break;
     case FigureEditFile::Result::kNoBackup:
       Say(NoticeKind::kBad, german_ ? "Nicht gespeichert: Die Sicherung lie\xC3\x9F sich nicht anlegen."
-                                    : "Not saved: the backup could not be made.");
+                                    : T("Not saved: the backup could not be made."));
       break;
-    default: Say(NoticeKind::kBad, german_ ? "Die Figur lie\xC3\x9F sich nicht speichern." : "Could not save the figure."); break;
+    default: Say(NoticeKind::kBad, german_ ? "Die Figur lie\xC3\x9F sich nicht speichern." : T("Could not save the figure.")); break;
   }
 }
 
@@ -282,17 +283,17 @@ void FigureEditPage::Undo() {
   }
   if (!file_.can_undo()) return;
   if (subject_.locked && subject_.locked()) {
-    Say(NoticeKind::kInfo, german_ ? "Erst das Spiel beenden, dann speichern." : "Close the game first, then save.");
+    Say(NoticeKind::kInfo, german_ ? "Erst das Spiel beenden, dann speichern." : T("Close the game first, then save."));
     return;
   }
   const FigureEditFile::Result result = file_.Undo();
   edit_ = file_.now();
   if (result == FigureEditFile::Result::kDone) {
     wrote_ = true;
-    Say(NoticeKind::kGood, german_ ? "Die Figur ist wieder wie vorher." : "The figure is back as it was.");
+    Say(NoticeKind::kGood, german_ ? "Die Figur ist wieder wie vorher." : T("The figure is back as it was."));
   } else {
     Say(NoticeKind::kBad, german_ ? "Das ging nicht. Die Sicherung liegt in Backups\\Figures, das Portal-Men\xC3\xBC im Spiel holt sie zur\xC3\xBC" "ck."
-                                  : "That didn't work. The backup is in Backups\\Figures, the portal menu in the game can put it back.");
+                                  : T("That didn't work. The backup is in Backups\\Figures, the portal menu in the game can put it back."));
   }
 }
 
@@ -316,7 +317,7 @@ bool FigureEditPage::Draw(float width, float height, float u) {
   // What opens in this frame is drawn from the next one on: the press that opened it would answer it as well.
   const Mode mode = mode_;
   const bool on_page = mode == Mode::kPage;
-  DrawPageTitle(dl, bold_, regular_, u, subject_.name, german_ ? "Bearbeiten" : "Edit");
+  DrawPageTitle(dl, bold_, regular_, u, subject_.name, german_ ? "Bearbeiten" : T("Edit"));
   const float left = 48 * u, top = 86 * u, bottom = PageBottom(height, u);
   const float panel_w = std::min(380 * u, width * 0.3f), area_w = width - 2 * left - panel_w - 24 * u;
 
@@ -353,13 +354,13 @@ bool FigureEditPage::Draw(float width, float height, float u) {
       std::string text;
       bool lit = true;
       switch (tile.row) {
-        case sp::UpgradeRow::kBasic: text = german_ ? "Einfache Verbesserungen" : "Basic upgrades"; break;
-        case sp::UpgradeRow::kSoulGem: text = german_ ? "Seelenstein" : "Soul Gem"; break;
+        case sp::UpgradeRow::kBasic: text = german_ ? "Einfache Verbesserungen" : T("Basic upgrades"); break;
+        case sp::UpgradeRow::kSoulGem: text = german_ ? "Seelenstein" : T("Soul Gem"); break;
         case sp::UpgradeRow::kWowPow: text = "Wow Pow"; break;
         default: {
           const int path = tile.row == sp::UpgradeRow::kPath1 ? 1 : 2;
           const std::string& name = subject_.path_names[path - 1];
-          text = name.empty() ? (german_ ? "Pfad " : "Path ") + std::to_string(path) : name;
+          text = name.empty() ? (german_ ? "Pfad " : T("Path ")) + std::to_string(path) : name;
           lit = edit_.path == path;
         }
       }
@@ -459,12 +460,12 @@ bool FigureEditPage::Draw(float width, float height, float u) {
     DrawRow(dl, p.a, p.b, chosen);
     const char* label = "";
     switch (p.row) {
-      case Row::kLevel: label = german_ ? "Stufe" : "Level"; break;
-      case Row::kGold: label = "Gold"; break;
-      case Row::kPath: label = german_ ? "Pfad" : "Path"; break;
-      case Row::kHat: label = german_ ? "Hut" : "Hat"; break;
-      case Row::kNickname: label = german_ ? "Spitzname" : "Nickname"; break;
-      case Row::kHeroic: label = german_ ? "Heroische Herausforderungen" : "Heroic Challenges"; break;
+      case Row::kLevel: label = german_ ? "Stufe" : T("Level"); break;
+      case Row::kGold: label = german_ ? "Gold" : T("Gold"); break;
+      case Row::kPath: label = german_ ? "Pfad" : T("Path"); break;
+      case Row::kHat: label = german_ ? "Hut" : T("Hat"); break;
+      case Row::kNickname: label = german_ ? "Spitzname" : T("Nickname"); break;
+      case Row::kHeroic: label = german_ ? "Heroische Herausforderungen" : T("Heroic Challenges"); break;
     }
     const float size = std::min(20 * u, 24 * v), text_y = (p.a.y + p.b.y - size) * 0.5f - 1 * v;
     Text(dl, RowFont(regular_, label), size, {p.a.x + 18 * u, text_y}, chosen ? kWhite : kDim, label);
@@ -526,18 +527,18 @@ bool FigureEditPage::Draw(float width, float height, float u) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   if (chosen.tile >= 0) {
-    DrawHint(dl, hx, foot.y, "A", Rgba(70, 170, 70), german_ ? "An / aus" : "On / off");
+    DrawHint(dl, hx, foot.y, "A", Rgba(70, 170, 70), german_ ? "An / aus" : T("On / off"));
   } else if (chosen.row != Row::kLevel && chosen.row != Row::kGold) {
     DrawHint(dl, hx, foot.y, "A", Rgba(70, 170, 70),
-             chosen.row == Row::kPath || chosen.row == Row::kHeroic ? (german_ ? "Wechseln" : "Change") : chosen.row == Row::kHat ? (german_ ? "Alle H\xC3\xBCte" : "All hats")
-                                                                                                   : (german_ ? "Eingeben" : "Type"));
+             chosen.row == Row::kPath || chosen.row == Row::kHeroic ? (german_ ? "Wechseln" : T("Change")) : chosen.row == Row::kHat ? (german_ ? "Alle H\xC3\xBCte" : T("All hats"))
+                                                                                                   : (german_ ? "Eingeben" : T("Type")));
   }
   if (chosen.tile < 0 && (chosen.row == Row::kLevel || chosen.row == Row::kGold || chosen.row == Row::kHat)) {
-    DrawHint(dl, hx, foot.y, "LB/RB", Rgba(80, 90, 140), german_ ? "Gro\xC3\x9F" "e Schritte" : "Big steps");
+    DrawHint(dl, hx, foot.y, "LB/RB", Rgba(80, 90, 140), german_ ? "Gro\xC3\x9F" "e Schritte" : T("Big steps"));
   }
-  if (Changed()) DrawHint(dl, hx, foot.y, "Start", Rgba(80, 90, 140), german_ ? "Speichern" : "Save", "S");
-  if (Changed() || file_.can_undo()) DrawHint(dl, hx, foot.y, "Y", Rgba(220, 180, 40), german_ ? "R\xC3\xBC" "ckg\xC3\xA4ngig" : "Undo", "U");
-  DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  if (Changed()) DrawHint(dl, hx, foot.y, "Start", Rgba(80, 90, 140), german_ ? "Speichern" : T("Save", "Speichern"), "S");
+  if (Changed() || file_.can_undo()) DrawHint(dl, hx, foot.y, "Y", Rgba(220, 180, 40), german_ ? "R\xC3\xBC" "ckg\xC3\xA4ngig" : T("Undo"), "U");
+  DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
   Tell(ImGui::GetForegroundDrawList(), width, u);
   return open_;
@@ -561,32 +562,32 @@ void FigureEditPage::DrawDetails(ImDrawList* dl, ImVec2 a, ImVec2 b, float u, co
     text = tile.description;
     const int path = tile.row == sp::UpgradeRow::kPath1 ? 1 : tile.row == sp::UpgradeRow::kPath2 ? 2 : 0;
     const bool have = sp::HasUpgrade(edit_, tile.row, tile.n), counts = have && (!path || edit_.path == path);
-    status = counts ? (german_ ? "Freigeschaltet" : "Unlocked")
-             : have ? (german_ ? "Freigeschaltet, aber der andere Pfad gilt" : "Unlocked, but the other path counts")
-                    : (german_ ? "Noch nicht freigeschaltet" : "Not unlocked yet");
+    status = counts ? (german_ ? "Freigeschaltet" : T("Unlocked"))
+             : have ? (german_ ? "Freigeschaltet, aber der andere Pfad gilt" : T("Unlocked, but the other path counts"))
+                    : (german_ ? "Noch nicht freigeschaltet" : T("Not unlocked yet"));
     if (counts) status_col = kGreen;
-    if (tile.cost) status += "  \xC2\xB7  " + std::to_string(tile.cost) + " Gold";
+    if (tile.cost) status += "  \xC2\xB7  " + std::to_string(tile.cost) + (german_ ? " Gold" : T(" Gold"));
   } else {
     switch (place.row) {
       case Row::kLevel: {
         const int level = sp::LevelOf(edit_);
-        title = (german_ ? "Stufe " : "Level ") + std::to_string(level);
-        status = std::to_string(edit_.xp) + (german_ ? " EP" : " XP");
+        title = (german_ ? "Stufe " : T("Level ")) + std::to_string(level);
+        status = std::to_string(edit_.xp) + (german_ ? " EP" : T(" XP"));
         text = level > 15   ? (german_ ? "Spyro's Adventure zeigt h\xC3\xB6" "chstens Stufe 10, Giants 15."
-                                       : "Spyro's Adventure shows level 10 at most, Giants 15.")
-               : level > 10 ? (german_ ? "Spyro's Adventure zeigt h\xC3\xB6" "chstens Stufe 10." : "Spyro's Adventure shows level 10 at most.")
-                            : (german_ ? "Alle Spiele zusammen gehen bis Stufe 20." : "All games together go up to level 20.");
+                                       : T("Spyro's Adventure shows level 10 at most, Giants 15."))
+               : level > 10 ? (german_ ? "Spyro's Adventure zeigt h\xC3\xB6" "chstens Stufe 10." : T("Spyro's Adventure shows level 10 at most."))
+                            : (german_ ? "Alle Spiele zusammen gehen bis Stufe 20." : T("All games together go up to level 20."));
         break;
       }
       case Row::kGold:
-        title = "Gold";
+        title = german_ ? "Gold" : T("Gold");
         status = std::to_string(edit_.gold);
-        text = german_ ? "Mehr als 65000 tr\xC3\xA4gt eine Figur in keinem Spiel." : "No game lets a figure carry more than 65000.";
+        text = german_ ? "Mehr als 65000 tr\xC3\xA4gt eine Figur in keinem Spiel." : T("No game lets a figure carry more than 65000.");
         break;
       case Row::kPath:
         title = PathName(edit_.path);
         text = edit_.path ? subject_.path_descriptions[edit_.path - 1] : std::string();
-        status = german_ ? "Wechseln beh\xC3\xA4lt, was auf dem anderen Pfad gekauft ist." : "Changing keeps what was bought on the other path.";
+        status = german_ ? "Wechseln beh\xC3\xA4lt, was auf dem anderen Pfad gekauft ist." : T("Changing keeps what was bought on the other path.");
         break;
       case Row::kHat: {
         title = Value(Row::kHat);
@@ -596,28 +597,28 @@ void FigureEditPage::DrawDetails(ImDrawList* dl, ImVec2 a, ImVec2 b, float u, co
           picture = hat->picture;
         }
         text = subject_.hats.empty() ? (german_ ? "Noch keine H\xC3\xBCte da: Sie kommen, sobald ein Spiel lief."
-                                                : "No hats yet: they come once a game has run.")
-               : edit_.hat > 45      ? (german_ ? "Ein Spiel, das \xC3\xA4lter ist als der Hut, zeigt ihn nicht." : "A game older than the hat doesn't show it.")
+                                                : T("No hats yet: they come once a game has run."))
+               : edit_.hat > 45      ? (german_ ? "Ein Spiel, das \xC3\xA4lter ist als der Hut, zeigt ihn nicht." : T("A game older than the hat doesn't show it."))
                                      : std::string();
         break;
       }
       case Row::kNickname:
         title = Value(Row::kNickname);
-        text = german_ ? "Der Name \xC3\xBC" "ber der Figur im Spiel, h\xC3\xB6" "chstens 15 Zeichen." : "The name over the figure in the game, 15 letters at most.";
+        text = german_ ? "Der Name \xC3\xBC" "ber der Figur im Spiel, h\xC3\xB6" "chstens 15 Zeichen." : T("The name over the figure in the game, 15 letters at most.");
         break;
       case Row::kHeroic:
-        title = german_ ? "Heroische Herausforderungen" : "Heroic Challenges";
+        title = german_ ? "Heroische Herausforderungen" : T("Heroic Challenges");
         status = Value(Row::kHeroic);
         text = german_ ? "Die 32 aus Spyro's Adventure und die 24 aus Giants, mit ihren Boni. Stufe, Gold und Hut bleiben."
-                       : "The 32 of Spyro's Adventure and the 24 of Giants, with their bonuses. Level, gold and hat stay.";
+                       : T("The 32 of Spyro's Adventure and the 24 of Giants, with their bonuses. Level, gold and hat stay.");
         break;
     }
   }
   // The line at the very bottom first: the rest gets what is left over it.
   const bool cheat = skylanders::portal::EditsProgress(file_.now(), edit_);  // hat and nickname alone don't
-  const std::string foot = Changed() ? std::string(german_ ? "Noch nicht gespeichert. Davor wird die Figur gesichert." : "Not saved yet. The figure is backed up first.") +
-                                           (!cheat ? "" : german_ ? " Danach z\xC3\xA4hlt sie in den Spielen als Cheat." : " After that it counts as a cheat in the games.")
-                           : file_.can_undo() ? (german_ ? "Gespeichert. Die Sicherung liegt bereit." : "Saved. The backup is there.")
+  const std::string foot = Changed() ? std::string(german_ ? "Noch nicht gespeichert. Davor wird die Figur gesichert." : T("Not saved yet. The figure is backed up first.")) +
+                                           (!cheat ? "" : german_ ? " Danach z\xC3\xA4hlt sie in den Spielen als Cheat." : T(" After that it counts as a cheat in the games."))
+                           : file_.can_undo() ? (german_ ? "Gespeichert. Die Sicherung liegt bereit." : T("Saved. The backup is there."))
                                               : std::string();
   float end = b.y - 16 * u;
   if (!foot.empty()) {
@@ -649,7 +650,7 @@ void FigureEditPage::DrawDetails(ImDrawList* dl, ImVec2 a, ImVec2 b, float u, co
 // Every hat the games have left, with its picture, name and bonuses.
 void FigureEditPage::DrawHats(ImDrawList* dl, float width, float height, float u) {
   const ImGuiIO& io = ImGui::GetIO();
-  DrawPageTitle(dl, bold_, regular_, u, subject_.name, german_ ? "Hut w\xC3\xA4hlen" : "Choose a hat");
+  DrawPageTitle(dl, bold_, regular_, u, subject_.name, german_ ? "Hut w\xC3\xA4hlen" : T("Choose a hat"));
   const float left = 48 * u, top = 86 * u, bottom = PageBottom(height, u) - 50 * u, right = width - left;
   const int count = int(subject_.hats.size()) + 1;
   const int cols = std::max(3, int((right - left - 14 * u) / (92 * u)));
@@ -691,7 +692,7 @@ void FigureEditPage::DrawHats(ImDrawList* dl, float width, float height, float u
     } else if (hat) {
       Text(dl, regular_, 13 * u, {a.x + 6 * u, a.y + 6 * u}, kDim, hat->name, side - 10 * u);
     } else {
-      const std::string none = german_ ? "Keiner" : "None";
+      const std::string none = german_ ? "Keiner" : T("None", "Keiner");
       Text(dl, bold_, 17 * u, {(a.x + b.x - TextWidth(bold_, 17 * u, none)) * 0.5f, (a.y + b.y - 17 * u) * 0.5f}, kWhite, none);
     }
     dl->AddRect(a, b, chosen ? kGold : worn ? kGreen : kEdge, 10 * u, 0, (chosen ? 3.0f : 1.5f) * u);
@@ -703,7 +704,7 @@ void FigureEditPage::DrawHats(ImDrawList* dl, float width, float height, float u
     dl->AddRectFilled({x, y}, {x + 4 * u, y + h}, Rgba(150, 162, 198), 2 * u);
   }
   const HatChoice* hat = hat_at_ ? &subject_.hats[size_t(hat_at_ - 1)] : nullptr;
-  const std::string name = hat ? hat->name : (german_ ? "Kein Hut" : "No hat");
+  const std::string name = hat ? hat->name : (german_ ? "Kein Hut" : T("No hat"));
   Text(dl, bold_, 24 * u, {left, bottom + 10 * u}, kWhite, name);
   if (hat) {
     const float bx = left + TextWidth(bold_, 24 * u, name) + 20 * u;
@@ -717,9 +718,9 @@ void FigureEditPage::DrawHats(ImDrawList* dl, float width, float height, float u
   }
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
-  DrawHint(dl, hx, foot.y, "A", Rgba(70, 170, 70), german_ ? "Aufsetzen" : "Put on");
-  if (most > 0) DrawHint(dl, hx, foot.y, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
-  DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  DrawHint(dl, hx, foot.y, "A", Rgba(70, 170, 70), german_ ? "Aufsetzen" : T("Put on"));
+  if (most > 0) DrawHint(dl, hx, foot.y, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : T("Page"));
+  DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
 }
 
@@ -728,14 +729,14 @@ void FigureEditPage::DrawNickname(ImDrawList* dl, float width, float height, flo
   const ImVec2 a{(width - pw) * 0.5f, std::max(20 * u, (height - ph) * 0.5f - 30 * u)};
   DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
   const float x = a.x + 28 * u, w = pw - 56 * u;
-  Text(dl, bold_, 26 * u, {x, a.y + 22 * u}, kGold, german_ ? "Spitzname" : "Nickname");
+  Text(dl, bold_, 26 * u, {x, a.y + 22 * u}, kGold, german_ ? "Spitzname" : T("Nickname"));
   const NameEntry::Result result = name_entry_.Draw(dl, regular_, bold_, {x, a.y + 68 * u}, w, 400 * u, u, german_);
   if (result == NameEntry::Result::kDone) {
     if (sp::NicknameFits(name_entry_.name())) {
       edit_.nickname = name_entry_.name();
       mode_ = Mode::kPage;
     } else {
-      Say(NoticeKind::kInfo, german_ ? "Ein Zeichen davon kennt das Spiel nicht." : "The game doesn't know one of these letters.");
+      Say(NoticeKind::kInfo, german_ ? "Ein Zeichen davon kennt das Spiel nicht." : T("The game doesn't know one of these letters."));
     }
   } else if (result == NameEntry::Result::kCancel) {
     mode_ = Mode::kPage;
@@ -743,7 +744,7 @@ void FigureEditPage::DrawNickname(ImDrawList* dl, float width, float height, flo
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   for (const NameEntry::Hint& hint : NameEntry::Hints(german_)) DrawHint(dl, hx, foot.y, hint.button, hint.col, hint.label, hint.key);
-  DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
+  DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : T("Cancel"));
   hint_bar_.End(hx);
   Tell(ImGui::GetForegroundDrawList(), width, u);
 }
@@ -754,13 +755,13 @@ void FigureEditPage::DrawLeave(ImDrawList* dl, float width, float height, float 
   const ImVec2 a{(width - pw) * 0.5f, (height - ph) * 0.5f};
   DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
   const float x = a.x + 28 * u, w = pw - 56 * u;
-  Text(dl, bold_, 26 * u, {x, a.y + 20 * u}, kGold, german_ ? "\xC3\x84nderungen speichern?" : "Save the changes?");
+  Text(dl, bold_, 26 * u, {x, a.y + 20 * u}, kGold, german_ ? "\xC3\x84nderungen speichern?" : T("Save the changes?"));
   Text(dl, regular_, 20 * u, {x, a.y + 66 * u}, kWhite,
-       german_ ? "Die Figur, wie sie jetzt ist, wird vorher gesichert." : "The figure as it is now is backed up first.", w);
+       german_ ? "Die Figur, wie sie jetzt ist, wird vorher gesichert." : T("The figure as it is now is backed up first."), w);
   const Way way = Pressed();
   if (way.left) leave_ = (leave_ + 2) % 3;
   if (way.right) leave_ = (leave_ + 1) % 3;
-  const std::string labels[3] = {german_ ? "Speichern" : "Save", german_ ? "Verwerfen" : "Don't save", german_ ? "Weiter bearbeiten" : "Keep editing"};
+  const std::string labels[3] = {german_ ? "Speichern" : T("Save", "Speichern"), german_ ? "Verwerfen" : T("Don't save"), german_ ? "Weiter bearbeiten" : T("Keep editing")};
   const float bw = (w - 40 * u) / 3.0f, bh = 52 * u, by = a.y + ph - bh - 22 * u;
   bool go = Accept();
   for (int k = 0; k < 3; ++k) {
@@ -785,8 +786,8 @@ void FigureEditPage::DrawLeave(ImDrawList* dl, float width, float height, float 
   }
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
-  DrawHint(dl, hx, foot.y, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
-  DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Weiter bearbeiten" : "Keep editing");
+  DrawHint(dl, hx, foot.y, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : T("Choose"));
+  DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Weiter bearbeiten" : T("Keep editing"));
   hint_bar_.End(hx);
 }
 

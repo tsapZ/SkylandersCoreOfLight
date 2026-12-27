@@ -31,7 +31,8 @@ std::string CurrentUserName();
 std::string CurrentComputerName();
 std::string CpuModelName();
 std::string OsVersionSummary();
-bool IsGermanOsLocale();
+// The system's display language by the name the games' `language` setting has for it ("french"), "english" for any other.
+std::string SystemLanguage();
 
 // Time helpers.
 uint64_t MonotonicMs();

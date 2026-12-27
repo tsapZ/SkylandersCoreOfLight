@@ -8,6 +8,8 @@
 #include <string>
 #include <string_view>
 
+#include "launcher_texts.h"
+
 namespace coreoflight {
 
 enum class CoopReason {
@@ -96,7 +98,7 @@ inline CoopReason WhyNotConnected(const CoopNet& net, std::string_view error, bo
 
 // What the page says: what is the matter, and what the two can do now. "" for kNone.
 inline const char* CoopReasonText(CoopReason reason, bool failed, bool german) {
-  auto text = [&](const char* de, const char* en) { return german ? de : en; };
+  auto text = [&](const char* de, const char* en) { return german ? de : T(en, de); };
   switch (reason) {
     case CoopReason::kNone:
       return "";
