@@ -31,6 +31,7 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <thread>
 #include <string_view>
 #include <vector>
 
@@ -347,15 +348,21 @@ int RunHeadlessTools(const LaunchOptions& opts) {
       coreoflight::HubLog("check game files test: --check_game_files=\"<game key>|<disc folder>\"");
       return 1;
     }
-    const coreoflight::GameFilesCheck check =
-        coreoflight::CheckGameFiles(coreoflight::PathFromUtf8(spec.substr(bar + 1)), game->xex_sha256);
+    const std::filesystem::path rom = coreoflight::PathFromUtf8(spec.substr(bar + 1));
+    const coreoflight::DiscList& list = coreoflight::DiscListFor(game->key);
+    const coreoflight::GameFilesCheck check = coreoflight::CheckGameFiles(rom, game->xex_sha256, list);
     std::string names;
     for (const std::string& m : check.missing) names += " missing:" + m;
     for (const std::string& c : check.changed) names += " changed:" + c;
     coreoflight::HubLog("check game files test: " + std::string(check.ok() ? "ok" : "NOT OK") + ", " +
                         std::to_string(check.files) + " files, list " + (check.had_list ? "there" : "made") +
                         ", xex " + (check.xex_ok ? "ok" : "not ok") + names);
-    return check.ok() ? 0 : 2;
+    if (!check.ok()) return 2;
+    const coreoflight::ContentsResult result = coreoflight::CheckContents(
+        coreoflight::ContentsJobFor(rom, check, list), std::max(1u, std::thread::hardware_concurrency()));
+    coreoflight::HubLog("check game files test: " + coreoflight::ContentsLine(result));
+    coreoflight::HubLog("check game files test: " + coreoflight::ContentsText(result, false));
+    return result.damaged.empty() ? 0 : 3;
   }
   if (!opts.wiiu_figures.empty()) {
     const std::string& spec = opts.wiiu_figures;

@@ -1,0 +1,1 @@
+# swapforce: no disc edition read yet, so every disc is one without a list. Made by maintainer/tools/disc_lists.py.

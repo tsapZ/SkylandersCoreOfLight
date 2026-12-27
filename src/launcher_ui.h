@@ -14,6 +14,7 @@
 #include "data_transfer.h"
 #include "saves_ui.h"
 #include "coop_ui.h"
+#include "disc_contents.h"
 #include "disc_import.h"
 #include "ds3_ui.h"
 #include "file_browser.h"
@@ -412,6 +413,13 @@ class LauncherUi {
   // "Check game files" found something (#41): set the game's disc up again? Its text, or empty.
   bool DrawReimportQuestion(float width, float height);
   std::string ask_reimport_;
+  std::string reimport_title_;
+  // Its second part, the files' contents (game_files.h): a minute or more, beside everything else.
+  void CheckFiles();
+  void TakeContents(bool can_ask);
+  ContentsCheck contents_;
+  size_t contents_game_ = 0;
+  std::string contents_found_;  // its question, until the settings or the start screen are there to ask it
   bool repair_disc_ = false;  // the next disc chosen is written again (DiscImport repair)
   DataTransfer data_transfer_;
   bool ask_import_settings_ = false;

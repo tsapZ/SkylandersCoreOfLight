@@ -40,6 +40,8 @@ class DiscImport {
   // 0..1 while unpacking.
   float progress() const;
   std::string message() const;
+  // Done, but files of the copy are damaged (message() names them).
+  bool damaged() const { return shared_ && shared_->damaged; }
   // The game the disc belongs to, or -1.
   int game() const { return shared_ ? shared_->game.load() : -1; }
 
@@ -48,7 +50,7 @@ class DiscImport {
     std::atomic<Phase> phase{Phase::kIdle};
     std::atomic<uint64_t> done{0}, total{0};
     std::atomic<int> game{-1};
-    std::atomic<bool> cancel{false};
+    std::atomic<bool> cancel{false}, damaged{false};
     std::mutex mutex;
     std::string message;
   };
