@@ -80,8 +80,8 @@ class GameModesScreen {
   void ChooseKind(RunKind kind);
   void ChangeRow(const Row& row, int step);
   void ReadRun();
-  // `seed`: who is in which Soul Gem, from a friend's code; 0: the run draws its own.
-  void NewRun(uint32_t seed = 0);
+  // `luck`: from a friend's code (portal/run_logic.h RunState::luck); 0: the run draws its own.
+  void NewRun(uint32_t luck = 0);
   // The run's code (portal/run_code.h): X shows it; the clipboard's is told in words before it counts.
   void OpenCode();
   void PasteCode();
@@ -111,6 +111,7 @@ class GameModesScreen {
   CodePanel code_panel_ = CodePanel::kNone;
   int code_button_ = 0;    // the button that is chosen, from the left
   std::string code_;       // this mode's own
+  uint32_t luck_ = 0;      // the chosen mode's run's, for the code
   std::string code_note_;  // under it: copied, or what is wrong with the one on the clipboard
   skylanders::portal::run::RunCode pasted_;
   std::string pasted_rules_;  // in words, a line each

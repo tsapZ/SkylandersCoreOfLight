@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iterator>
 #include <optional>
+#include <random>
 #include <system_error>
 
 #include "game_font.h"
@@ -255,10 +256,12 @@ void GameModesScreen::ChooseKind(RunKind kind) {
 void GameModesScreen::ReadRun() {
   standing_.clear();
   run_ = {};
+  luck_ = 0;
   if (!IsRun(kind_)) return;
   const auto text = ReadRunText(figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt"));
   logic::RunState run = logic::ParseRunState(text.value_or(std::string()));
   run.nuzlocke = kind_ == RunKind::kNuzlocke;
+  luck_ = run.luck;
   run_ = way::NumbersOf(run, {}, ToMode(values_));
   const way::PageState state = State();
   const std::string numbers = way::NumbersText(state, german_);
@@ -282,11 +285,14 @@ void GameModesScreen::ReadRun() {
   }
 }
 
-void GameModesScreen::NewRun(uint32_t seed) {
+void GameModesScreen::NewRun(uint32_t luck) {
   if (game_running_ || !IsRun(kind_)) return;
   const std::filesystem::path path = figures_ / (kind_ == RunKind::kNuzlocke ? "nuzlocke_run.txt" : "soul_gem_run.txt");
   logic::RunState fresh;
-  fresh.seed = seed;
+  // Drawn here, so a code shared before the first level has it already.
+  std::random_device device;
+  while (luck == 0) luck = device();
+  fresh.luck = luck;
   if (!ReplaceRunText(path, logic::FormatRunState(fresh))) {
     error_ = german_ ? "Der Durchlauf konnte nicht neu begonnen werden." : "The run couldn't be started again.";
     return;
@@ -297,7 +303,7 @@ void GameModesScreen::NewRun(uint32_t seed) {
 
 void GameModesScreen::OpenCode() {
   code_panel_ = CodePanel::kShow;
-  code_ = kind_ == RunKind::kNormal ? std::string() : logic::MakeRunCode(ToMode(values_));
+  code_ = kind_ == RunKind::kNormal ? std::string() : logic::MakeRunCode(ToMode(values_), luck_);
   code_button_ = code_.empty() ? 1 : 0;
   code_note_.clear();
 }
@@ -640,6 +646,7 @@ void GameModesScreen::DrawCode(ImDrawList* dl, float width, float height, float 
   } else {
     title = way::kCodeTitle.In(german_);
     info = (only_paste ? way::kCodeNormal : way::kCodeInfo).In(german_);
+    if (!only_paste && luck_) info += std::string(" ") + way::kCodeHasLuck.In(german_);
   }
 
   const float pw = std::min(760 * u, width - 96 * u), in = 28 * u, text_w = pw - 2 * in;
