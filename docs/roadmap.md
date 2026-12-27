@@ -56,8 +56,7 @@ me test the later chapters by script and by hand. [How to share it](https://gith
 
 - **Decompilation: dropped (2026-10-28).** The goal is to make the ports run better and fix their
   bugs, not to rewrite the games. Instead each game has test tools that load any level and put the
-  player anywhere, so problems are found before players hit them and reproduced in seconds. The
-  research stays in [decompilation.md](decompilation.md) for reference.
+  player anywhere, so problems are found before players hit them and reproduced in seconds.
 - **No game depends on the launcher:** each game runs on its own with its own settings file; the
   launcher just makes it easier.
 - **Your own discs only:** the games and the launcher take their files from your discs and never

@@ -459,6 +459,7 @@ The pictures at the top of this page are drawn by `tools/make_banner.ps1`, the i
   LGPL-2.1-or-later).
 - **[mitch030504](https://github.com/mitch030504)**: the Linux port of the launcher and the games, and the
   search for unpacked discs.
+- **[CassetteMan897](https://github.com/CassetteMan897)**: help with the title updates.
 - Figure save-data decoding builds on public reverse-engineering of the Skylanders NFC format,
   among others **[SkyReader](https://github.com/reedstrm/SkyReader)**.
 - Reading the Xbox discs follows the XDVDFS format as [extract-xiso](https://github.com/XboxDev/extract-xiso)
