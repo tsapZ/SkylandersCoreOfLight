@@ -32,11 +32,11 @@ inline constexpr bool kNuzlockeOffered = true;
 inline constexpr bool kNoHealingOffered = false;
 // Whether the page offers random Skylanders in the Soul Gems (run_gem_random, off by default): only once all six games
 // can do it, as the mode counts for all of them. Who has it on already keeps seeing it.
-inline constexpr bool kRandomGemsOffered = false;
+inline constexpr bool kRandomGemsOffered = true;
 // Whether the page offers the seller in the hub (run_seller): once the sellers are in all six games.
 inline constexpr bool kSellerOffered = false;
-// The rules with a level's stars (run_star_shards, run_stars_more): offered once all six games tell them.
-inline constexpr bool kStarsOffered = false;
+// The rules with a level's stars (run_star_shards, run_stars_more): all six games tell them since 2026-12-27.
+inline constexpr bool kStarsOffered = true;
 // The active profile's mode, for the start screen's badge (`found`: as GameModesScreen::Open).
 RunKind ActiveRunKind(const std::vector<Found>& found);
 const char* RunKindName(RunKind kind, bool german);
