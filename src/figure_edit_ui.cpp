@@ -566,7 +566,7 @@ void FigureEditPage::DrawDetails(ImDrawList* dl, ImVec2 a, ImVec2 b, float u, co
              : have ? (german_ ? "Freigeschaltet, aber der andere Pfad gilt" : T("Unlocked, but the other path counts"))
                     : (german_ ? "Noch nicht freigeschaltet" : T("Not unlocked yet"));
     if (counts) status_col = kGreen;
-    if (tile.cost) status += "  \xC2\xB7  " + std::to_string(tile.cost) + (german_ ? " Gold" : T(" Gold"));
+    if (tile.cost) status += "  \xC2\xB7  " + GoldAmount(tile.cost, german_);
   } else {
     switch (place.row) {
       case Row::kLevel: {
