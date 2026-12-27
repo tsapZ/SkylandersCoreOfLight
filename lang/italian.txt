@@ -1,0 +1,2343 @@
+# Our texts in Italian. How this file works: README.md in skylanders-portal/lang, words: its glossary.md
+# A first version by somebody who is not a native speaker: corrections are welcome.
+
+[achievements_ui.cpp]
+en: Profile
+it: Profilo
+en: No list yet: the game saves its achievements and their pictures once it has run for about half a minute.
+it: Ancora nessun elenco: il gioco salva i suoi obiettivi e le loro immagini dopo circa mezzo minuto di gioco.
+en: %d of %zu achievements, %u of %u G
+it: %d obiettivi su %zu, %u G su %u
+en: PLATINUM TROPHY
+it: TROFEO DI PLATINO
+en: Unlocked on
+it: Sbloccato il
+en: Next save
+it: Prossimo salvataggio
+en: Before it is unlocked:
+it: Prima di sbloccarlo:
+en: Unlocked
+it: Sbloccato
+en: at
+it: alle
+en: Not unlocked yet
+it: Ancora da sbloccare
+en: %d of this game's %zu achievements
+it: %d dei %zu obiettivi di questo gioco
+en: No Soul Gem list yet: the game writes it when it reads its saves. Start it once with this profile.
+it: Ancora nessun elenco delle Gemme dell'anima: il gioco lo scrive quando legge i suoi salvataggi. Avvialo una volta con questo profilo.
+en: No save in this game yet.
+it: Ancora nessun salvataggio in questo gioco.
+en: %s: %d of %zu Soul Gems
+it: %s: %d Gemme dell'anima su %zu
+
+[coop_reason.h]
+en: This takes longer than usual. Keep Core of Light open on both PCs: it is still trying.
+it: Ci vuole più del solito. Lascia aperto Core of Light su tutti e due i PC: sta ancora provando.
+en: A strict router keeps you apart. Update Core of Light on both PCs and make new codes. If that doesn't help, turn on UPnP in one of the routers.
+it: Un router restrittivo impedisce il collegamento. Aggiorna Core of Light su tutti e due i PC e crea nuovi codici. Se non basta, attiva UPnP in uno dei router.
+en: A strict router makes connecting harder. Keep Core of Light open on both PCs: it is still trying.
+it: Un router restrittivo rende difficile il collegamento. Lascia aperto Core of Light su tutti e due i PC: sta ancora provando.
+en: Your two routers allow no direct connection. Turn on UPnP in one of them, or both join the same free VPN (Radmin VPN worked for one player). Then make new codes.
+it: I vostri due router non permettono un collegamento diretto. Attiva UPnP in uno dei due, oppure entrate tutti e due nella stessa VPN gratuita (con un giocatore ha funzionato Radmin VPN). Poi crea nuovi codici.
+en: Both of your routers are strict, so this usually doesn't work. It is still trying. Better: turn on UPnP in one router and make new codes.
+it: Tutti e due i vostri router sono restrittivi, quindi di solito non funziona. Sta ancora provando. Meglio: attiva UPnP in un router e crea nuovi codici.
+en: Core of Light can't reach the internet from this PC. Check the connection, turn off a VPN or an extra firewall, and make new codes.
+it: Core of Light non riesce a raggiungere Internet da questo PC. Controlla la connessione, disattiva una VPN o un firewall aggiuntivo e crea nuovi codici.
+en: Core of Light can't reach the internet from your friend's PC. Check the connection there, turn off a VPN or an extra firewall, and make new codes.
+it: Core of Light non riesce a raggiungere Internet dal PC del tuo amico. Controlla lì la connessione, disattiva una VPN o un firewall aggiuntivo e crea nuovi codici.
+en: This PC's internet goes through a VPN, which can stop the connection. Turn it off and make new codes.
+it: Internet su questo PC passa da una VPN, che può impedire il collegamento. Disattivala e crea nuovi codici.
+en: The code is too old: this PC's internet address has changed since. Make new codes.
+it: Il codice è troppo vecchio: da allora l'indirizzo Internet di questo PC è cambiato. Crea nuovi codici.
+en: You have different versions. Update Core of Light on both PCs, then make new codes.
+it: Avete versioni diverse. Aggiorna Core of Light su tutti e due i PC, poi crea nuovi codici.
+en: The other PC didn't answer. Update Core of Light on both PCs, make new codes and paste the reply within a minute.
+it: L'altro PC non ha risposto. Aggiorna Core of Light su tutti e due i PC, crea nuovi codici e incolla la risposta entro un minuto.
+
+[coop_ui.cpp]
+en: In the game, open the portal menu with your controller and pick one. Your friend's game saves the story.
+it: Nel gioco, apri il menu del portale con il controller e scegline uno. La storia la salva il gioco del tuo amico.
+en: Your own Skylanders come along, no portal or real toys needed.
+it: I tuoi Skylander vengono con te, senza portale né giocattoli veri.
+en: You have no Skylanders here yet: just take one of your friend's in the game.
+it: Qui non hai ancora Skylander: nel gioco prendine semplicemente uno del tuo amico.
+en: For "Each on their own copy" your friend needs SuperChargers and Core of Light too, both in the latest version.
+it: Per "Ognuno con il suo gioco" anche il tuo amico ha bisogno di SuperChargers e Core of Light, tutti e due nell'ultima versione.
+en: SuperChargers is already running: close it first
+it: SuperChargers è già aperto: prima chiudilo
+en: The co-op add-on is missing
+it: Manca il componente aggiuntivo per la co-op
+en: Could not start the co-op add-on
+it: Il componente aggiuntivo per la co-op non si avvia
+en: The game has ended
+it: Il gioco è terminato
+en: The game goes on
+it: Il gioco continua
+en: Play together (beta)
+it: Gioca insieme (beta)
+en: Join a friend
+it: Unisciti a un amico
+en: Picture quality: up to
+it: Qualità dell'immagine: fino a
+en: Picture quality: automatic
+it: Qualità dell'immagine: automatica
+en: My name and picture: shown
+it: Il mio nome e la mia immagine: visibili
+en: My name and picture: hidden
+it: Il mio nome e la mia immagine: nascosti
+en: Again: disconnect everyone
+it: Ancora una volta: scollega tutti
+en: Back to the game
+it: Torna al gioco
+en: Sharing your own game needs Windows for now.
+it: Per ora puoi condividere il tuo gioco solo con Windows.
+en: This PC has no H.264 decoder for the picture. Install the package
+it: Su questo PC manca un decodificatore H.264 per l'immagine. Installa il pacchetto
+en: , then join again.
+it: , poi unisciti di nuovo.
+en: comes first: play as them with a controller here, or invite friend
+it: viene prima: giocaci tu con un controller qui, o invita l'amico
+en: Save my progress
+it: Salva i miei progressi
+en: Just try it out
+it: Solo per provare
+en: The XP, gold and hats your figures earn in your friend's game are saved to your files.
+it: Gli XP, l'oro e i cappelli che le tue statuine guadagnano nel gioco del tuo amico vengono salvati nei tuoi file.
+en: Your figures stay as they are.
+it: Le tue statuine restano come sono.
+en: Each on their own copy
+it: Ognuno con il suo gioco
+en: Share my game
+it: Condividi il mio gioco
+en: You play the story in co-op, each on your own PC with your own picture and figures. Your game saves the story.
+it: Giocate la storia in co-op, ognuno sul suo PC con la sua immagine e le sue statuine. La storia la salva il tuo gioco.
+en: Your friend sees your game and plays along as player 2. They don't need the game.
+it: Il tuo amico vede il tuo gioco e gioca con te come giocatore 2. Non deve avere il gioco.
+en: Host a game
+it: Ospita un gioco
+en: The game runs here. Your friends see it and play along.
+it: Il gioco è aperto qui. I tuoi amici lo vedono e giocano con te.
+en: The game runs on your friend's PC. You see it here and play along with your controller or keyboard.
+it: Il gioco è aperto sul PC del tuo amico. Lo vedi qui e giochi anche tu, con il controller o la tastiera.
+en: Your graphics card's video encoder is busy. Close OBS or any other recording, then invite again.
+it: Il codificatore video della tua scheda grafica è occupato. Chiudi OBS o altre registrazioni, poi invita di nuovo.
+en: Your friend needs SuperChargers and Core of Light in the latest version. Without them, use "Share my game".
+it: Il tuo amico ha bisogno di SuperChargers e Core of Light nell'ultima versione. Se non li ha, usa "Condividi il mio gioco".
+en: Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version of the game here, or your friend can choose "Share my game".
+it: Il tuo amico vuole giocare a SuperChargers con te, ognuno con il suo gioco. Per farlo ti serve qui l'ultima versione del gioco, oppure il tuo amico può scegliere "Condividi il mio gioco".
+en: That isn't your friend's reply.
+it: Questa non è la risposta del tuo amico.
+en: That isn't your friend's code.
+it: Questo non è il codice del tuo amico.
+en: Different versions
+it: Versioni diverse
+en: This Deck's video decoder didn't start. Please send a report.
+it: Il decodificatore video di questo Deck non è partito. Manda una segnalazione, per favore.
+en: You
+it: Tu
+en: The game runs here
+it: Il gioco è aperto qui
+en: You play along
+it: Giochi anche tu
+en: , slow
+it: , lento
+en: No controller found
+it: Nessun controller trovato
+en: Window closed
+it: Finestra chiusa
+en: Your friend
+it: Il tuo amico
+en: Friend
+it: Amico
+en: The game runs there
+it: Il gioco è aperto lì
+en: Free
+it: Libero
+en: Invite
+it: Invita
+en: X again: really kick them?
+it: Ancora X: mandare via davvero?
+en: Connection lost
+it: Collegamento perso
+en: Ended the game
+it: Ha terminato il gioco
+en: Invite again
+it: Invita di nuovo
+en: Join again
+it: Unisciti di nuovo
+en: Closed their game
+it: Ha chiuso il suo gioco
+en: The game is closed
+it: Il gioco è chiuso
+en: That didn't work
+it: Non ha funzionato
+en: Try again
+it: Riprova
+en: , step
+it: , passo
+en: of 2
+it: di 2
+en: Making your code ...
+it: Sto creando il tuo codice ...
+en: Waiting for the game's window ...
+it: Attendo la finestra del gioco ...
+en: Connecting ...
+it: Collegamento in corso ...
+en: Paste your friend's reply
+it: Incolla la risposta del tuo amico
+en: Send this code to your friend
+it: Invia questo codice al tuo amico
+en: Copied
+it: Copiato
+en: Copy code
+it: Copia il codice
+en: Paste
+it: Incolla
+en: Paste your friend's code
+it: Incolla il codice del tuo amico
+en: Making your reply ...
+it: Sto creando la tua risposta ...
+en: Waiting for your friend to paste it ...
+it: Attendo che il tuo amico la incolli ...
+en: Send this reply to your friend
+it: Invia questa risposta al tuo amico
+en: Copy reply
+it: Copia la risposta
+en: Your friend isn't connected any more. The game goes on: invite them again with a new code.
+it: Il tuo amico non è più collegato. Il gioco continua: invitalo di nuovo con un nuovo codice.
+en: The connection to your friend has ended. Ask them for a new code to join again.
+it: Il collegamento con il tuo amico è terminato. Per unirti di nuovo, chiedigli un nuovo codice.
+en: Your friend ended the session. Ask them for a new code to join again.
+it: Il tuo amico ha chiuso la sessione. Per unirti di nuovo, chiedigli un nuovo codice.
+en: Your friend closed their game. You can invite them again.
+it: Il tuo amico ha chiuso il suo gioco. Puoi invitarlo di nuovo.
+en: The game has ended.
+it: Il gioco è terminato.
+en: You closed the window. Ask your friend for a new code to join again.
+it: Hai chiuso la finestra. Per unirti di nuovo, chiedi al tuo amico un nuovo codice.
+en: Connected: the game is in its own window.
+it: Collegamento riuscito: il gioco è nella sua finestra.
+en: Invite someone else or start the game. During the game, F10 or Back + LB opens this.
+it: Invita qualcun altro o avvia il gioco. Durante il gioco, F10 o Back + LB apre questa pagina.
+en: During the game, F10 or Back + LB opens this.
+it: Durante il gioco, F10 o Back + LB apre questa pagina.
+en: Invite one more friend: they play along with their own controller.
+it: Invita un altro amico: gioca con il suo controller.
+en: Invite someone else or start the game.
+it: Invita qualcun altro o avvia il gioco.
+en: Invite your friends: each of them gets a code of their own.
+it: Invita i tuoi amici: ognuno riceve un codice tutto suo.
+en: Make a new code and try again.
+it: Crea un nuovo codice e riprova.
+en: Ask for a new code and try again.
+it: Chiedi un nuovo codice e riprova.
+en: Your friend pastes it and gets a reply. Paste that here within a minute.
+it: Il tuo amico lo incolla e ottiene una risposta. Incollala qui entro un minuto.
+en: Any way you like: a chat, Discord, an email.
+it: Come preferisci: una chat, Discord, un'e-mail.
+en: Your friend chooses "Host a game" and sends you their code.
+it: Il tuo amico sceglie "Ospita un gioco" e ti manda il suo codice.
+en: Your friend has a minute to paste it.
+it: Il tuo amico ha un minuto per incollarla.
+en: Invite friend again
+it: Invita di nuovo l'amico
+en: Start the game
+it: Avvia il gioco
+en: Start without player
+it: Avvia senza il giocatore
+en: Friends
+it: Amici
+en: Again: really kick
+it: Ancora: manda via davvero
+en: Kick
+it: Manda via
+en: There is no code on the clipboard
+it: Negli appunti non c'è nessun codice
+en: That's your own code: paste your friend's
+it: Questo è il tuo codice: incolla quello del tuo amico
+
+[data_transfer.cpp]
+en: The export didn't work (can't write to the desktop?).
+it: L'esportazione non ha funzionato (non si può scrivere sul desktop?).
+en: The export isn't complete,
+it: L'esportazione non è completa,
+en: file is
+it: file non è
+en: files are
+it: file non sono
+en: missing:
+it: nell'archivio:
+en: . Close all games and make it again.
+it: . Chiudi tutti i giochi ed esporta di nuovo.
+en: On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings).
+it: Sul desktop: %s (%zu statuine, %zu tra salvataggi e altro, impostazioni di %zu giochi).
+en: has no saves yet.
+it: non ha ancora salvataggi.
+en: On the desktop: %s (%zu saves%s).
+it: Sul desktop: %s (%zu salvataggi%s).
+en: and your figures
+it: e le tue statuine
+en: Can't read the file.
+it: Non è possibile leggere il file.
+en: That isn't a file from "Export my data".
+it: Questo non è un file di "Esporta i miei dati".
+en: The file was packed again; please use the original one from the export.
+it: Il file è stato compresso di nuovo; usa quello originale dell'esportazione.
+en: Set up
+it: Configura
+en: first, then import its saves.
+it: e poi importa i suoi salvataggi.
+en: There's no save in the file.
+it: Nel file non c'è nessun salvataggio.
+en: %s: the saves from the file are imported (%zu).
+it: %s: i salvataggi del file sono importati (%zu).
+en: Yours are in the backups (%zu, RT on its card).
+it: I tuoi sono nei backup (%zu, RT sulla sua scheda).
+en: Figures: %zu new, %zu there already.
+it: Statuine: %zu nuove, %zu già presenti.
+en: Import: %zu new, %zu there already.
+it: Importati: %zu nuovi, %zu già presenti.
+en: One game's settings replaced.
+it: Sostituite le impostazioni di un gioco.
+en: %zu games' settings replaced.
+it: Sostituite le impostazioni di %zu giochi.
+en: %zu figures replaced (yours are in Backups).
+it: %zu statuine sostituite (le tue sono in Backups).
+en: The games may give them the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
+it: I giochi potrebbero dare loro di nuovo i progressi condivisi: shared_progress.txt nella cartella delle statuine è danneggiato o bloccato.
+en: 1 file differs here, yours stays.
+it: Qui 1 file è diverso, il tuo resta.
+en: %zu files differ here, yours stay.
+it: Qui %zu file sono diversi, i tuoi restano.
+en: Some games aren't set up yet: set them up, then import again for their settings.
+it: Alcuni giochi non sono ancora configurati: configurali, poi importa di nuovo per avere le loro impostazioni.
+en: Couldn't read:
+it: Non letti:
+en: files.
+it: file.
+en: Nothing imported: the file is damaged.
+it: Non è stato importato niente: il file è danneggiato.
+en: Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.
+it: Non è stato importato niente: prima non è stato possibile fare un backup dei tuoi salvataggi. Il gioco è aperto? Chiudilo e riprova.
+en: Nothing imported: the saves couldn't be written (is the disk full?).
+it: Non è stato importato niente: non è stato possibile scrivere i salvataggi (il disco è pieno?).
+en: Nothing imported: the game's saves are in use. Close the game and try again.
+it: Non è stato importato niente: i salvataggi del gioco sono in uso. Chiudi il gioco e riprova.
+
+[disc_import.cpp]
+en: Xbox 360 disc (ISO)
+it: Disco Xbox 360 (ISO)
+en: All files
+it: Tutti i file
+en: Choose your own Skylanders disc (Xbox 360, ISO)
+it: Scegli il tuo disco di Skylanders (Xbox 360, ISO)
+en: Choose the folder with the unpacked disc (with default.xex)
+it: Scegli la cartella con il disco estratto (con default.xex)
+en: That folder has no default.xex (the unpacked disc is missing).
+it: Questa cartella non ha un default.xex (manca il disco estratto).
+en: The disc has no default.xex.
+it: Il disco non ha un default.xex.
+en: This SuperChargers disc is another edition and can't run as it is, but you can use its languages: SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).
+it: Questo disco di SuperChargers è un'altra edizione e non può funzionare così com'è, ma puoi usare le sue lingue: scheda di SuperChargers: Y > Lingua e statuine (prima configura SuperChargers con un disco adatto).
+en: : this is a different edition (version
+it: : questa è un'edizione diversa (versione
+en: , region
+it: , regione
+en: ) than the one the port is made for. The game can't run it, so the disc isn't set up. Use the disc named on the game's page.
+it: ) da quella per cui è fatto il port. Il gioco non può usarla, quindi il disco non viene configurato. Usa il disco indicato sulla pagina del gioco.
+en: Core of Light doesn't know this disc: another game or another edition (each game is made for one certain disc, usually the European one; see the game's page). "Report a problem" says which disc it is.
+it: Core of Light non conosce questo disco: un altro gioco o un'altra edizione (ogni gioco è fatto per un disco preciso, di solito quello europeo; vedi la pagina del gioco). "Segnala un problema" dice quale disco è.
+en: : the game isn't installed yet (the game first, then its disc).
+it: : il gioco non è ancora installato (prima il gioco, poi il suo disco).
+en: : the folder isn't a complete copy of the disc,
+it: : la cartella non è una copia completa del disco,
+en: is missing (* is a language folder such as eng). Some extraction tools leave out subfolders; pick the ISO instead.
+it: manca (* è una cartella della lingua come eng). Alcuni programmi di estrazione saltano le sottocartelle; scegli invece l'ISO.
+en: : the disc is already set up.
+it: : il disco è già configurato.
+en: : not enough room on
+it: : non c'è abbastanza spazio su
+en: the drive
+it: l'unità
+en: free,
+it: liberi,
+en: needed).
+it: necessari).
+en: The game is installed there. To have it on
+it: Il gioco è installato lì. Per averlo su
+en: : uninstall it in the Windows settings
+it: : disinstallalo nelle impostazioni di Windows
+en: under Apps (your saves stay), then set it up here again.
+it: sotto App (i tuoi salvataggi restano), poi configuralo di nuovo qui.
+en: : copying the disc into the game's rom folder ...
+it: : copio il disco nella cartella rom del gioco ...
+en: : unpacking the disc into the game's rom folder ...
+it: : estraggo il disco nella cartella rom del gioco ...
+en: : stopped, the disc isn't set up.
+it: : interrotto, il disco non è configurato.
+en: : the disc couldn't be set up.
+it: : non è stato possibile configurare il disco.
+en: : disc set up, ready to play.
+it: : disco configurato, si può giocare.
+en: The game doesn't need the ISO file any more.
+it: Il gioco non ha più bisogno del file ISO.
+
+[ds3_games.cpp]
+en: Europe
+it: Europa
+en: Australia
+it: Australia
+en: The 3DS games are Windows-only so far.
+it: Per ora i giochi 3DS ci sono solo per Windows.
+en: Offline: nothing downloaded.
+it: Offline: non è stato scaricato niente.
+en: No connection to GitHub, or the game isn't there yet.
+it: Nessuna connessione a GitHub, o il gioco non c'è ancora.
+en: The download didn't work.
+it: Il download non ha funzionato.
+en: The package isn't laid out as expected.
+it: Il pacchetto non è fatto come previsto.
+en: Couldn't write:
+it: Non è stato possibile scrivere:
+en: The game files couldn't be moved (is the game still running?).
+it: Non è stato possibile spostare i file del gioco (il gioco è ancora aperto?).
+en: The old folder couldn't be replaced (is the game still running?).
+it: Non è stato possibile sostituire la vecchia cartella (il gioco è ancora aperto?).
+en: The new folder couldn't be put in place.
+it: Non è stato possibile mettere al suo posto la nuova cartella.
+en: This dump isn't the European edition the game was made for.
+it: Questo dump non è l'edizione europea per cui è fatto il gioco.
+en: The setup couldn't be started.
+it: Non è stato possibile avviare la configurazione.
+en: Cancelled.
+it: Annullato.
+en: is ready.
+it: è pronto.
+en: The game isn't installed yet (Y).
+it: Il gioco non è ancora installato (Y).
+en: The game isn't set up yet.
+it: Il gioco non è ancora configurato.
+en: The game couldn't be started.
+it: Non è stato possibile avviare il gioco.
+
+[ds3_settings.cpp]
+en: is installed. Your save stays.
+it: è installato. Il tuo salvataggio resta.
+en: Installed games are in
+it: I giochi installati sono in
+en: Where the launcher looks for your cartridges' dumps (.cci or .3ds), two folders deep.
+it: Dove il launcher cerca i dump delle tue cartucce (.cci o .3ds), fino a due cartelle di profondità.
+en: Internal resolution
+it: Risoluzione interna
+en: How finely the game is drawn. Auto fits the window; 1x is the 3DS's own 400x240.
+it: Con quanta precisione viene disegnato il gioco. Auto si adatta alla finestra; 1x è quella del 3DS, 400x240.
+en: Auto
+it: Auto
+en: Anti-aliasing
+it: Anti-aliasing
+en: Smooths jagged edges.
+it: Smussa i bordi seghettati.
+en: 2x MSAA
+it: 2x MSAA
+en: 4x MSAA
+it: 4x MSAA
+en: 8x MSAA
+it: 8x MSAA
+en: Texture filtering
+it: Filtro delle texture
+en: Keeps the ground sharp into the distance.
+it: Mantiene nitido il terreno anche in lontananza.
+en: Standard
+it: Standard
+en: Upscale textures
+it: Ingrandisci le texture
+en: The 3DS's small textures, drawn sharper or softer when they are shown large.
+it: Le piccole texture del 3DS, disegnate più nitide o più morbide quando appaiono grandi.
+en: Sharp
+it: Nitide
+en: Smooth
+it: Morbide
+en: F11 switches while playing.
+it: F11 cambia mentre giochi.
+en: Screens
+it: Schermi
+en: Screen layout
+it: Disposizione degli schermi
+en: How the 3DS's two screens share the window. F2 switches while playing.
+it: Come i due schermi del 3DS si dividono la finestra. F2 cambia mentre giochi.
+en: Stacked
+it: Uno sopra l'altro
+en: Stacked, bottom first
+it: Uno sopra l'altro, prima quello inferiore
+en: Side by side
+it: Affiancati
+en: Large top, small bottom
+it: Superiore grande, inferiore piccolo
+en: Top screen only
+it: Solo schermo superiore
+en: Bottom screen only
+it: Solo schermo inferiore
+en: Separate windows
+it: Finestre separate
+en: A window per screen, for two monitors.
+it: Una finestra per schermo, per chi ha due monitor.
+en: Other screen in a corner
+it: Altro schermo in un angolo
+en: With only one screen shown, the other one small in a corner.
+it: Se si vede un solo schermo, l'altro in piccolo in un angolo.
+en: When it changes
+it: Quando cambia
+en: Corner
+it: Angolo
+en: Where the small screen is.
+it: Dove si trova lo schermo piccolo.
+en: Top right
+it: In alto a destra
+en: Top left
+it: In alto a sinistra
+en: Bottom right
+it: In basso a destra
+en: Bottom left
+it: In basso a sinistra
+en: Speed & audio
+it: Velocità e audio
+en: Game speed
+it: Velocità del gioco
+en: Everything runs at this pace, music included. 100 % is the 3DS's own.
+it: Tutto va a questo ritmo, anche la musica. 100 % è quello del 3DS.
+en: In the corner of the picture.
+it: Nell'angolo dell'immagine.
+en: The language the game speaks from its next start on, if your cartridge has it.
+it: La lingua del gioco dal prossimo avvio, se la tua cartuccia ce l'ha.
+en: Same as the launcher
+it: Come il launcher
+en: Real portal (USB)
+it: Portale vero (USB)
+en: On: the game talks to your Portal of Power.
+it: Sì: il gioco usa il tuo Portale del Potere.
+en: Off: figures from your figure files, picked in the game (Esc > Portal).
+it: No: statuine dai tuoi file, scelte nel gioco (Esc > Portal).
+en: Back up the save at each start
+it: Backup del salvataggio a ogni avvio
+en: The last five copies are kept.
+it: Restano le ultime cinque copie.
+en: Install again
+it: Installa di nuovo
+en: Downloads this game's package again. Your save stays.
+it: Scarica di nuovo il pacchetto di questo gioco. Il tuo salvataggio resta.
+en: Update
+it: Aggiorna
+en: Folder with your dumps
+it: Cartella con i tuoi dump
+
+[ds3_setup_error.h]
+en: The setup didn't work
+it: La configurazione non ha funzionato
+en: The easiest way: decrypt the dump on your console with GodMode9 and use that file.
+it: Il modo più semplice: decifra il dump sulla tua console con GodMode9 e usa quel file.
+en: : the boot9.bin next to it isn't complete (it has 64 KB).
+it: : il boot9.bin lì accanto non è completo (è di 64 KB).
+en: : this dump also needs your console's seeddb.bin next to it.
+it: : a questo dump serve anche il seeddb.bin della tua console, lì accanto.
+en: : this dump needs a newer key that isn't in boot9.bin (aes_keys.txt).
+it: : a questo dump serve una chiave più recente che non è in boot9.bin (aes_keys.txt).
+en: : the dump is encrypted, put your console's boot9.bin next to it.
+it: : il dump è cifrato, metti lì accanto il boot9.bin della tua console.
+
+[ds3_ui.cpp]
+en: Install it first, then you can change its settings.
+it: Prima installalo, poi puoi cambiare le sue impostazioni.
+en: One moment, the game is being set up first.
+it: Un momento, prima il gioco viene configurato.
+en: Only the European edition of this game runs so far.
+it: Per ora funziona solo l'edizione europea di questo gioco.
+en: The game is starting ...
+it: Il gioco si sta avviando ...
+en: Not played yet
+it: Mai giocato
+en: Played %llu h %llu min
+it: Giocato per %llu h %llu min
+en: Played %llu min
+it: Giocato per %llu min
+en: Played < 1 min
+it: Giocato per meno di 1 min
+en: Pick the folder
+it: Scegli la cartella
+en: Install
+it: Installa
+en: No dump yet
+it: Ancora nessun dump
+en: Setting up ...
+it: Configurazione in corso ...
+en: Downloading ...
+it: Download in corso ...
+en: Only the EU edition runs
+it: Funziona solo l'edizione europea
+en: Not installed
+it: Non installato
+en: Not set up yet
+it: Non ancora configurato
+en: Ready  ·  update available
+it: Pronto  ·  aggiornamento disponibile
+en: Ready
+it: Pronto
+en: Last saved
+it: Ultimo salvataggio
+en: 3DS games
+it: Giochi 3DS
+en: %d game(s) found.
+it: Giochi trovati: %d.
+en: %s: making the game files from your dump ...
+it: %s: creo i file del gioco dal tuo dump ...
+en: Getting %s ... %d %%
+it: Scarico %s ... %d %%
+en: Looking for the 3DS games ...
+it: Cerco i giochi 3DS ...
+en: Pick the folder with dumps of your own cartridges (.cci or .3ds, European edition).
+it: Scegli la cartella con i dump delle tue cartucce (.cci o .3ds, edizione europea).
+en: Put dumps of your own cartridges (.cci or .3ds, European edition) in the folder below or pick another one.
+it: Metti i dump delle tue cartucce (.cci o .3ds, edizione europea) nella cartella qui sotto o scegline un'altra.
+en: Game settings
+it: Impostazioni del gioco
+en: Dumps from
+it: Dump da
+
+[error_text.h]
+en: The drive is full. Free some space and try again.
+it: L'unità è piena. Libera un po' di spazio e riprova.
+en: The drive is write-protected. Turn the protection off or use another one.
+it: L'unità è protetta da scrittura. Togli la protezione o usane un'altra.
+en: Access is blocked. Close the game and try again.
+it: L'accesso è bloccato. Chiudi il gioco e riprova.
+en: It isn't there any more. Is the drive still connected?
+it: Non c'è più. L'unità è ancora collegata?
+en: The drive doesn't answer properly. Is it connected well?
+it: L'unità non risponde bene. È collegata correttamente?
+en: (error
+it: (errore
+en: can't be read or written.
+it: non si può leggere o scrivere.
+en: couldn't be written to its end. Is the drive full? Free some space and try again.
+it: non è stato scritto fino alla fine. L'unità è piena? Libera un po' di spazio e riprova.
+
+[figure_edit_ui.cpp]
+en: Close the game first: it could still save this figure.
+it: Prima chiudi il gioco: potrebbe ancora salvare questa statuina.
+en: This is a copy of a real toy. Those can't be edited.
+it: Questa è una copia di un giocattolo vero. Non si può modificare.
+en: The figure's file can't be read.
+it: Non è possibile leggere il file della statuina.
+en: Senseis and creation crystals are protected and can't be edited here.
+it: I Sensei e i Cristalli creazione sono protetti e qui non si possono modificare.
+en: Vehicles can't be edited yet.
+it: I Mezzi non si possono ancora modificare.
+en: This figure's save data is damaged. Editing would lose it.
+it: I dati salvati di questa statuina sono danneggiati. Modificandola andrebbero persi.
+en: Only Skylanders can be edited.
+it: Si possono modificare solo gli Skylander.
+en: Its name and picture come once a game with this Skylander has been started.
+it: Il nome e l'immagine arrivano dopo il primo avvio di un gioco con questo Skylander.
+en: Upgrade
+it: Potenziamento
+en: Path 1,
+it: Percorso 1,
+en: Path 2,
+it: Percorso 2,
+en: None yet
+it: Ancora nessuno
+en: The first
+it: Il primo
+en: The second
+it: Il secondo
+en: No.
+it: N.
+en: All 56 done
+it: Tutte e 56 completate
+en: of 56 done
+it: su 56 completate
+en: No hats yet: they come once a game has run.
+it: Ancora nessun cappello: arrivano dopo il primo avvio di un gioco.
+en: Close the game first, then save.
+it: Prima chiudi il gioco, poi salva.
+en: Saved. Undo brings the figure back as it was before.
+it: Salvato. Con "Annulla modifica" la statuina torna com'era prima.
+en: Not saved: the file has since changed. Open the figure again.
+it: Non salvato: nel frattempo il file è cambiato. Apri di nuovo la statuina.
+en: Not saved: the backup could not be made.
+it: Non salvato: non è stato possibile fare il backup.
+en: Could not save the figure.
+it: Non è stato possibile salvare la statuina.
+en: The figure is back as it was.
+it: La statuina è di nuovo com'era.
+en: That didn't work. The backup is in Backups\\Figures, the portal menu in the game can put it back.
+it: Non ha funzionato. Il backup è in Backups\\Figures, il menu del portale nel gioco può ripristinarlo.
+en: Edit
+it: Modifica
+en: Basic upgrades
+it: Potenziamenti di base
+en: Path
+it: Percorso
+en: Level
+it: Livello
+en: Gold
+it: Oro
+en: Heroic Challenges
+it: Sfide eroiche
+en: On / off
+it: Sì / No
+en: All hats
+it: Tutti i cappelli
+en: Type
+it: Scrivi
+en: Big steps
+it: Passi grandi
+en: Undo
+it: Annulla modifica
+en: Unlocked, but the other path counts
+it: Sbloccato, ma vale l'altro percorso
+en: Spyro's Adventure shows level 10 at most, Giants 15.
+it: Spyro's Adventure mostra al massimo il livello 10, Giants il 15.
+en: Spyro's Adventure shows level 10 at most.
+it: Spyro's Adventure mostra al massimo il livello 10.
+en: All games together go up to level 20.
+it: Tutti i giochi insieme arrivano al livello 20.
+en: No game lets a figure carry more than 65000.
+it: Nessun gioco lascia che una statuina porti più di 65000.
+en: Changing keeps what was bought on the other path.
+it: Se cambi, resta quello che è stato acquistato sull'altro percorso.
+en: A game older than the hat doesn't show it.
+it: Un gioco più vecchio del cappello non lo mostra.
+en: The name over the figure in the game, 15 letters at most.
+it: Il nome sopra la statuina nel gioco, massimo 15 lettere.
+en: The 32 of Spyro's Adventure and the 24 of Giants, with their bonuses. Level, gold and hat stay.
+it: Le 32 di Spyro's Adventure e le 24 di Giants, con i loro bonus. Livello, oro e cappello restano.
+en: Not saved yet. The figure is backed up first.
+it: Non ancora salvato. Prima si fa un backup della statuina.
+en: After that it counts as a cheat in the games.
+it: Dopo, nei giochi conta come un trucco.
+en: Saved. The backup is there.
+it: Salvato. Il backup c'è.
+en: Choose a hat
+it: Scegli un cappello
+en: No hat
+it: Nessun cappello
+en: Put on
+it: Indossa
+en: The game doesn't know one of these letters.
+it: Il gioco non conosce una di queste lettere.
+en: Save the changes?
+it: Salvare le modifiche?
+en: The figure as it is now is backed up first.
+it: Prima si fa un backup della statuina com'è adesso.
+en: Keep editing
+it: Continua a modificare
+
+[figure_import.cpp]
+en: Imaginators isn't installed: the check needs the game.
+it: Imaginators non è installato: il controllo ha bisogno del gioco.
+en: not a figure
+it: non è una statuina
+en: damaged
+it: file danneggiato
+en: from
+it: da
+en: (the portal menu makes those)
+it: (quelle le crea il menu del portale)
+en: unknown toy
+it: giocattolo sconosciuto
+en: No Imaginators figures found
+it: Nessuna statuina di Imaginators trovata
+en: skipped).
+it: saltate).
+en: This Imaginators version can't check figures yet: please update it.
+it: Questa versione di Imaginators non può ancora controllare le statuine: aggiornala.
+en: Imaginators didn't check the figures ("Report a problem" has the log).
+it: Imaginators non ha controllato le statuine (in "Segnala un problema" c'è il registro).
+en: refused by the game
+it: rifiutate dal gioco
+en: couldn't write
+it: non scritte
+en: new,
+it: nuove,
+en: already there
+it: già presenti
+en: skipped (
+it: saltate (
+
+[figures_ui.cpp]
+en: %u h %u min
+it: %u h %u min
+en: Unknown
+it: Sconosciuto
+en: Could not save the favourites.
+it: Non è stato possibile salvare i preferiti.
+en: is a favourite now.
+it: ora è tra i preferiti.
+en: is no longer a favourite.
+it: non è più tra i preferiti.
+en: Not during a Nuzlocke run: what counts there is what you earn by playing.
+it: Non durante una partita Nuzlocke: lì conta quello che guadagni giocando.
+en: Not during a Soul Gem run: what counts there is what you earn by playing.
+it: Non durante una partita Gemme dell'anima: lì conta quello che guadagni giocando.
+en: Attacks
+it: Attacchi
+en: Not bought yet
+it: Non ancora acquistato
+en: Only figure files can be edited. This one is a real toy, its values are on the toy itself.
+it: Si possono modificare solo i file delle statuine. Questo è un giocattolo vero, i suoi valori sono sul giocattolo stesso.
+en: Every game
+it: Tutti i giochi
+en: Magic items
+it: Oggetti magici
+en: : versions
+it: : versioni
+en: None of your favourites is among your figures (
+it: Tra le tue statuine non c'è nessuno dei tuoi preferiti (
+en: : every Skylander).
+it: : tutti gli Skylander).
+en: No Skylanders.
+it: Nessuno Skylander.
+en: No figures yet. Start a game and pick a Skylander in the portal menu, or put a real one on your portal: then it shows up here. Figure files you already have go into Documents\\Skylanders\\Figures.
+it: Ancora nessuna statuina. Avvia un gioco e scegli uno Skylander nel menu del portale, o mettine uno vero sul portale: poi compare qui. I file delle statuine che hai già vanno in Documents\\Skylanders\\Figures.
+en: There is no other profile yet. Make one under Profiles (Back on the start screen).
+it: Non c'è ancora nessun altro profilo. Creane uno sotto Profili (Back nella schermata iniziale).
+en: No upgrades here yet: they come once the figure has been in the game.
+it: Qui non ci sono ancora potenziamenti: arrivano quando la statuina è stata nel gioco.
+en: of them,
+it: pezzi,
+en: Soul Gem found
+it: Gemma dell'anima trovata
+en: Maybe found (one of two)
+it: Forse trovata (una di due)
+en: Soul Gem not found yet
+it: Gemma dell'anima non ancora trovata
+en: Empty trap
+it: Trappola vuota
+en: Caught:
+it: Dentro:
+en: (evolved)
+it: (evoluto)
+en: %u / %u XP
+it: %u / %u XP
+en: %u XP
+it: %u XP
+en: first
+it: primo
+en: second
+it: secondo
+en: Class
+it: Classe
+en: Played on
+it: Giocato su
+en: Marked "I own it"; there is no file of it in the figures folder. Y removes the mark.
+it: Segnata con "Ce l'ho"; nella cartella delle statuine non c'è un suo file. Y toglie il segno.
+en: Not played yet: the figure has no progress saved.
+it: Mai giocata: la statuina non ha progressi salvati.
+en: Not in your figures folder.
+it: Non è nella tua cartella delle statuine.
+en: Not in your figures folder. Do you have it anyway? Y marks it "I own it".
+it: Non è nella tua cartella delle statuine. Ma ce l'hai? Y la segna con "Ce l'ho".
+en: %d item
+it: %d oggetto
+en: %d items
+it: %d oggetti
+en: All of them, %d of %d owned
+it: Tutte insieme, ne hai %d su %d
+en: %d figure, %d played
+it: %d statuina, giocate: %d
+en: %d figures, %d played
+it: %d statuine, giocate: %d
+en: Versions
+it: Versioni
+en: Only mine
+it: Solo le mie
+en: Every item
+it: Tutti gli oggetti
+en: Every Skylander
+it: Tutti gli Skylander
+en: Copy to another profile
+it: Copia in un altro profilo
+en: I don't own it
+it: Non ce l'ho
+en: I own it
+it: Ce l'ho
+en: Reset / delete
+it: Azzera / elimina
+en: Mark groups
+it: Segna gruppi
+en: Leaderboard
+it: Classifica
+en: %u Gold
+it: %u oro
+en: Level %u, %u XP
+it: Livello %u, %u XP
+en: %d Upgrades
+it: %d potenziamenti
+en: %u hero points
+it: %u punti eroe
+en: on %d consoles
+it: su %d console
+en: In all
+it: In tutto
+en: played,
+it: di gioco,
+en: , favourite element
+it: , elemento preferito
+en: No figure with progress yet: play one, then it shows here.
+it: Ancora nessuna statuina con progressi: giocane una, poi compare qui.
+en: Reset or delete:
+it: Azzera o elimina:
+en: Delete:
+it: Elimina:
+en: Keep it
+it: Tienila
+en: Reset:
+it: Azzera:
+en: (the old file is in Backups\\Figures)
+it: (il vecchio file è in Backups\\Figures)
+en: Could not reset the figure.
+it: Non è stato possibile azzerare la statuina.
+en: Deleted:
+it: Eliminato:
+en: (in the recycle bin)
+it: (nel Cestino)
+en: Could not delete the figure.
+it: Non è stato possibile eliminare la statuina.
+en: . The games may give it the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
+it: . I giochi potrebbero darle di nuovo i progressi condivisi: shared_progress.txt nella cartella delle statuine è danneggiato o bloccato.
+en: every game
+it: tutti i giochi
+en: I own it: whole groups,
+it: Ce l'ho: gruppi interi,
+en: For your collection in the launcher. It makes no figure files.
+it: Per la tua collezione nel launcher. Non crea file di statuine.
+en: The list could not be saved.
+it: Non è stato possibile salvare l'elenco.
+en: marked as yours.
+it: segnate come tue.
+en: marks removed.
+it: segni tolti.
+en: I own them all (
+it: Ce le ho tutte (
+en: Remove the marks (
+it: Togli i segni (
+en: Copy:
+it: Copia:
+en: To which profile? The figure stays here too, unchanged.
+it: In quale profilo? La statuina resta anche qui, com'è.
+en: Copied to the profile
+it: Copiato nel profilo
+en: Could not copy
+it: Copia non riuscita
+en: Copy
+it: Copia
+en: Kaos
+it: Kaos
+en: Variants
+it: Varianti
+en: Chase Variants
+it: Varianti rare
+en: Items
+it: Oggetti
+en: LightCores
+it: LightCore
+en: Giants
+it: Giganti
+en: Swappers
+it: Swap Force
+en: Trap Masters
+it: Trap Master
+en: Minis
+it: Mini
+en: Vehicle Variants
+it: Varianti di Mezzi
+en: SuperChargers
+it: SuperChargers
+en: Senseis
+it: Sensei
+en: Sensei Variants
+it: Varianti di Sensei
+en: Villain Senseis
+it: Sensei Cattivi
+en: Villain Variants
+it: Varianti di Cattivi
+en: Creation Crystals
+it: Cristalli creazione
+en: Vehicle Variant
+it: Variante di Mezzo
+en: Sensei Variant
+it: Variante di Sensei
+en: Villain Variant
+it: Variante di Cattivo
+en: Creation Crystal
+it: Cristallo creazione
+en: Villain Sensei
+it: Sensei Cattivo
+en: Best of each element
+it: I migliori di ogni elemento
+en: Titles
+it: Titoli
+en: The Veteran
+it: Il Veterano
+en: The Master
+it: Il Maestro
+en: The Treasure Hunter
+it: Il Cacciatore di tesori
+en: The Tinkerer
+it: L'Inventore
+en: The Hero
+it: L'Eroe
+en: The Globetrotter
+it: Il Giramondo
+en: The Rookie
+it: La Recluta
+en: Nothing changes.
+it: Non cambia niente.
+en: Back to a new toy: level 1, no gold, upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
+it: Torna come un giocattolo nuovo: livello 1, niente oro, potenziamenti, cappello o soprannome. Il file com'è adesso resta in Backups\\Figures, e il menu del portale nel gioco può ripristinarlo (Backup).
+en: The file goes to the recycle bin (it can be restored from there).
+it: Il file va nel Cestino (da lì si può ripristinare).
+en: Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
+it: Torna come un giocattolo nuovo: questa variante rara parte dal livello 5 con 2100 oro, senza potenziamenti, cappello o soprannome. Il file com'è adesso resta in Backups\\Figures, e il menu del portale nel gioco può ripristinarlo (Backup).
+
+[file_browser.cpp]
+en: : packed update (
+it: : aggiornamento compresso (
+en: (PS3 disc, for its languages)
+it: (disco PS3, per le sue lingue)
+en: Find my discs (Downloads, Desktop, Documents and the drives)
+it: Trova i miei dischi (Download, Desktop, Documenti e le unità)
+en: Linux: home folder
+it: Linux: cartella home
+en: Downloads
+it: Download
+en: Desktop
+it: Desktop
+en: Documents
+it: Documenti
+en: .. (one level up)
+it: .. (su di un livello)
+en: Convert this Wii U game
+it: Converti questo gioco Wii U
+en: Use this folder for the 3DS games
+it: Usa questa cartella per i giochi 3DS
+en: Check and import this folder
+it: Controlla e importa questa cartella
+en: Put the Skylanders data folder here
+it: Metti qui la cartella dei dati di Skylanders
+en: Use this folder for the games
+it: Usa questa cartella per i giochi
+en: No game here, only the disc's video part
+it: Qui non c'è un gioco, solo la parte video del disco
+en: Use this folder (an unpacked disc)
+it: Usa questa cartella (un disco estratto)
+en: (installed Xbox 360 game)
+it: (gioco Xbox 360 installato)
+en: Where is your Wii U copy of the game?
+it: Dov'è la tua copia Wii U del gioco?
+en: Where are your 3DS dumps?
+it: Dove sono i tuoi dump 3DS?
+en: Which folder has the figure files?
+it: In quale cartella sono i file delle statuine?
+en: Where should saves and figures go?
+it: Dove vuoi mettere salvataggi e statuine?
+en: Where are your games?
+it: Dove sono i tuoi giochi?
+en: Choose the file you exported
+it: Scegli il file che hai esportato
+en: Choose the packed update of SuperChargers
+it: Scegli l'aggiornamento compresso di SuperChargers
+en: Choose the packed update of Imaginators
+it: Scegli l'aggiornamento compresso di Imaginators
+en: Choose an Xbox 360 disc of SuperChargers that has the language
+it: Scegli un disco Xbox 360 di SuperChargers che ha la lingua
+en: Choose your PS3 disc of Imaginators
+it: Scegli il tuo disco PS3 di Imaginators
+en: Choose your disc (ISO or unpacked folder)
+it: Scegli il tuo disco (ISO o cartella estratta)
+en: This PC
+it: Questo PC
+en: Looking for discs ... %d folders, %s and %s searched
+it: Cerco i dischi ... %d cartelle, %s e %s controllati
+en: ISO file
+it: file ISO
+en: ISO files
+it: file ISO
+en: unpacked disc
+it: disco estratto
+en: unpacked discs
+it: dischi estratti
+en: Skylanders disc
+it: disco di Skylanders
+en: Skylanders discs
+it: dischi di Skylanders
+en: no Skylanders disc
+it: nessun disco di Skylanders
+en: in
+it: in
+en: folder
+it: cartella
+en: folders
+it: cartelle
+en: Done: found %s, searched %s
+it: Finito: trovato %s, controllato %s
+en: No Skylanders disc found. B: choose a folder yourself.
+it: Nessun disco di Skylanders trovato. B: scegli tu una cartella.
+en: One moment ...
+it: Un momento ...
+en: No folders here.
+it: Qui non ci sono cartelle.
+en: No update and no folders here.
+it: Qui non ci sono aggiornamenti né cartelle.
+en: No ISO files and no folders here.
+it: Qui non ci sono file ISO né cartelle.
+en: Open / use
+it: Apri / usa
+en: The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.
+it: La versione Wii U, non quella Xbox 360: il .wua di Cemu o la cartella con content\\archives.
+en: Dumps of your cartridges (.cci, .3ds) here and two folders down are found.
+it: Trova i dump delle tue cartucce (.cci, .3ds) qui e fino a due cartelle più in basso.
+en: Subfolders count too. Imaginators checks every file itself; only real ones come in.
+it: Contano anche le sottocartelle. Imaginators controlla da solo ogni file; entrano solo quelli veri.
+en: A Skylanders folder with everything goes in here: saves, figures, profiles.
+it: Qui va una cartella Skylanders con tutto: salvataggi, statuine, profili.
+en: Games in this folder and its subfolders are found, with their disc; new ones go here.
+it: Trova i giochi in questa cartella e nelle sue sottocartelle, con il loro disco; quelli nuovi vanno qui.
+en: Open / add
+it: Apri / aggiungi
+en: Find my discs
+it: Trova i miei dischi
+en: is only online. Download it first, then open this folder again.
+it: è solo online. Prima scaricalo, poi riapri questa cartella.
+en: The .zip from "Export my data" or "Share one game's saves".
+it: Il .zip di "Esporta i miei dati" o "Condividi i salvataggi di un gioco".
+en: One big file without an ending from your own console, such as tu00000006_00000000.
+it: Un solo file grande senza estensione dalla tua console, come tu00000006_00000000.
+en: Its .iso or unpacked folder, another edition is fine too; the disc stays as it is.
+it: Il suo .iso o la cartella estratta, va bene anche un'altra edizione; il disco resta com'è.
+en: A decrypted .iso or its unpacked folder; the disc itself stays as it is.
+it: Un .iso decifrato o la sua cartella estratta; il disco stesso resta com'è.
+en: An ISO, an unpacked disc or a game installed by an Xbox 360 (with its .data folder).
+it: Un'ISO, un disco estratto o un gioco installato da una Xbox 360 (con la sua cartella .data).
+
+[first_skylander_ui.cpp]
+en: The run couldn't be saved.
+it: Non è stato possibile salvare la partita.
+en: joins your run.
+it: entra nella tua partita.
+en: Skip
+it: Salta
+
+[game_modes_ui.cpp]
+en: No run started yet.
+it: Ancora nessuna partita iniziata.
+en: Your run:
+it: La tua partita:
+en: Fallen:
+it: Caduti:
+en: The run couldn't be started again.
+it: Non è stato possibile ricominciare la partita.
+en: For the main profile
+it: Per il profilo principale
+en: For the profile
+it: Per il profilo
+en: , in all six games. Another profile keeps its own mode.
+it: , in tutti e sei i giochi. Un altro profilo tiene la sua modalità.
+en: A new run can be started here once no game is running.
+it: Puoi iniziare qui una nuova partita quando nessun gioco è aperto.
+en: Share a code
+it: Condividi un codice
+en: Yes, start again
+it: Sì, ricomincia
+
+[game_settings.cpp]
+en: Graphics cache
+it: Cache della grafica
+en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
+it: Da provare quando l'immagine mostra errori dopo un aggiornamento o dopo che hai cambiato un'impostazione della grafica.
+en: The game keeps finished parts of its graphics from earlier starts. This deletes them, and the next start makes them again: it stutters a little at first. Your saves stay.
+it: Il gioco conserva parti già pronte della sua grafica dagli avvii precedenti. Questo le cancella, e il prossimo avvio le crea di nuovo: all'inizio va un po' a scatti. I tuoi salvataggi restano.
+en: For a picture that looks wrong. Starts the game once without everything that makes it look better than on the Xbox 360. Go back to the place: does it look right there?
+it: Per un'immagine che sembra sbagliata. Avvia il gioco una volta senza tutto ciò che la rende più bella che su Xbox 360. Torna in quel punto: lì è giusta?
+en: Check game files
+it: Controlla i file del gioco
+en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
+it: Controlla che tutti i file del gioco dal tuo disco ci siano e siano interi. Se manca qualcosa, vedi cosa, e puoi aggiungere di nuovo il disco.
+en: Clear
+it: Svuota
+en: Check
+it: Controlla
+
+[hub_settings.cpp]
+en: Default:
+it: Predefinito:
+en: On:
+it: Sì:
+en: The language of the launcher's menus. Automatic follows your system. Each game's own language is on its card (Y).
+it: La lingua dei menu del launcher. Automatico segue il tuo sistema. La lingua di ogni gioco è sulla sua scheda (Y).
+en: Music volume
+it: Volume della musica
+en: How loud the title music plays in the launcher. Press left / right (faster when held) or drag the bar; you hear the change right away. The games' own volume is in their settings.
+it: Quanto è alta la musica del titolo nel launcher. Premi sinistra / destra (tenendo premuto va più in fretta) o trascina la barra; senti subito la differenza. Il volume dei giochi è nelle loro impostazioni.
+en: Font
+it: Carattere
+en: Names and buttons in the font of your games, read from their discs. Automatic takes the game you played last, for the start screen and the pages of all games. A game's own pages always have its own font, except with Plain.
+it: Nomi e pulsanti con il carattere dei tuoi giochi, letto dai loro dischi. Automatico prende il gioco giocato per ultimo, per la schermata iniziale e le pagine di tutti i giochi. Le pagine di un gioco hanno sempre il suo carattere, tranne con Semplice.
+en: Handheld mode
+it: Modalità portatile
+en: For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've made stay as they are.
+it: Per i PC portatili da gioco (ROG Ally, Legion Go, Steam Deck con Windows): le schermate del launcher sono più grandi, e un gioco configurato qui parte con risoluzione 1x, più leggera per la batteria. Automatico: attiva se lo schermo è piccolo o il chip è da portatile. Le impostazioni dei giochi che hai scelto tu restano come sono.
+en: Games folder
+it: Cartella dei giochi
+en: Where your games are and where new ones go. The launcher finds the games in this folder and in its subfolders, with their disc, also ones copied there from another PC (another drive, a network drive, a Linux folder when it runs with Proton). A game installed somewhere else stays where it is.
+it: Dove sono i tuoi giochi e dove vanno quelli nuovi. Il launcher trova i giochi in questa cartella e nelle sue sottocartelle, con il loro disco, anche quelli copiati lì da un altro PC (un'altra unità, un'unità di rete, una cartella Linux se funziona con Proton). Un gioco installato altrove resta dov'è.
+en: Data folder
+it: Cartella dei dati
+en: Where the games keep your saves, achievements and figures, and where the launcher keeps its profiles and settings: one folder for all six games. Picking another one moves everything there; the old folder is deleted only when you say so.
+it: Dove i giochi tengono i tuoi salvataggi, obiettivi e statuine, e dove il launcher tiene i suoi profili e le sue impostazioni: una sola cartella per tutti e sei i giochi. Se ne scegli un'altra, tutto si sposta lì; la vecchia cartella viene eliminata solo quando lo dici tu.
+en: Portable data (USB stick)
+it: Dati portatili (chiavetta USB)
+en: For a stick or a drive that goes from PC to PC: your saves, achievements, figures, profiles and settings move into a Skylanders folder next to Core of Light, and new games go into a Games folder there. Any PC, any drive letter. Games already set up somewhere else stay there: copy their folders into Games to take them along. Off moves your data back to Documents\\Skylanders.
+it: Per una chiavetta o un'unità che passa da un PC all'altro: salvataggi, obiettivi, statuine, profili e impostazioni si spostano in una cartella Skylanders accanto a Core of Light, e i nuovi giochi vanno lì in una cartella Games. Con qualsiasi PC e qualsiasi lettera di unità. I giochi già configurati altrove restano lì: per portarli con te, copia le loro cartelle in Games. No riporta i tuoi dati in Documents\\Skylanders.
+en: Export my data
+it: Esporta i miei dati
+en: For a new PC: your figures, saves (with their backups), achievements, profiles, the launcher's settings and each game's settings in one file on the desktop. Not in it: the games (set them up from your discs again), the pictures (the games make them again) and HD packs.
+it: Per un nuovo PC: statuine, salvataggi (con i loro backup), obiettivi, profili, le impostazioni del launcher e quelle di ogni gioco in un solo file sul desktop. Non ci sono: i giochi (configurali di nuovo dai tuoi dischi), le immagini (i giochi le creano di nuovo) e i pacchetti HD.
+en: Share one game's saves
+it: Condividi i salvataggi di un gioco
+en: One game's saves in a file on the desktop, for a friend or your other PC. You pick the game next, and whether your figures come along. "Import my data" takes the file: there that game's saves are backed up first, then replaced.
+it: I salvataggi di un gioco in un file sul desktop, per un amico o per il tuo altro PC. Poi scegli il gioco e se vanno con loro anche le tue statuine. "Importa i miei dati" legge il file: lì si fa prima un backup dei salvataggi di quel gioco, poi vengono sostituiti.
+en: Import my data
+it: Importa i miei dati
+en: Pick the file from "Export my data". Saves that are already here stay. When your settings or Skylanders differ from the file's, you're asked whether to replace them; Skylanders are backed up first. A file from "Share one game's saves" replaces that game's saves, once you agree; yours are backed up first.
+it: Scegli il file di "Esporta i miei dati". I salvataggi che sono già qui restano. Se le tue impostazioni o i tuoi Skylander sono diversi da quelli del file, ti viene chiesto se sostituirli; degli Skylander si fa prima un backup. Un file di "Condividi i salvataggi di un gioco" sostituisce i salvataggi di quel gioco, se accetti; prima si fa un backup dei tuoi.
+en: Check for updates
+it: Cerca aggiornamenti
+en: Asks GitHub for new versions of Core of Light and of every game (by itself at most every six hours). A newer Core of Light offers to update itself; a game's update shows on its card.
+it: Chiede a GitHub le nuove versioni di Core of Light e di ogni gioco (da solo al massimo ogni sei ore). Un Core of Light più recente ti propone di aggiornarsi; l'aggiornamento di un gioco compare sulla sua scheda.
+en: Packs the latest logs and settings of every game, of their setups and of the launcher, and a few facts about this PC (Windows, processor, memory, graphics card), into one text file on the desktop. Your Windows user name, the computer's name and the names of your folders are taken out. Send it along with what happened.
+it: Mette gli ultimi registri e le impostazioni di ogni gioco, delle loro configurazioni e del launcher, e qualche dato su questo PC (Windows, processore, memoria, scheda grafica), in un solo file di testo sul desktop. Il tuo nome utente di Windows, il nome del computer e i nomi delle tue cartelle vengono tolti. Invialo insieme a quello che è successo.
+en: How strongly this player's controller vibrates in every game (the same as F4 > Controller in a game). The controller buzzes briefly at each change, so you feel the new strength; saving writes it into all your games.
+it: Quanto forte vibra il controller di questo giocatore in ogni gioco (lo stesso di F4 > Controller in un gioco). A ogni cambio il controller vibra un attimo, così senti la nuova intensità; quando salvi, vale in tutti i tuoi giochi.
+en: The key for this controller button, in all your games (F4 > Keyboard in a game changes it for that game only).
+it: Il tasto della tastiera per questo tasto del controller, in tutti i tuoi giochi (F4 > Tastiera in un gioco lo cambia solo per quello).
+en: Press A (or click), then the key you want. Esc keeps the old one, Delete puts the default back. Saving writes it into every game.
+it: Premi A (o fai clic), poi il tasto che vuoi. Esc tiene quello di prima, Canc rimette quello predefinito. Quando salvi, vale in tutti i giochi.
+en: Import Imaginators figures
+it: Importa statuine di Imaginators
+en: Imaginators' own toys (Senseis, creation crystals, chests) can't be made, only copied from real figures. Pick a folder with such figure files (subfolders count too): Imaginators checks each one itself, and only the ones it accepts are added to your figures (with their file names). A figure you have already stays as it is.
+it: I giocattoli di Imaginators (Sensei, Cristalli creazione, forzieri) non si possono creare, solo copiare da statuine vere. Scegli una cartella con questi file (contano anche le sottocartelle): Imaginators li controlla uno per uno, e solo quelli che accetta vengono aggiunti alle tue statuine (con i nomi dei loro file). Una statuina che hai già resta com'è.
+en: Imaginators language
+it: Lingua di Imaginators
+en: The European Xbox 360 discs of Imaginators speak two languages each: Spanish and Italian, or French and Dutch. Your PS3 disc of the game has more: pick English, German or French, then the PS3 disc (a decrypted .iso or its unpacked folder), and the launcher puts that language's texts, voices and movies into your Imaginators. About a minute; your saves stay. The disc's own languages come back here too.
+it: I dischi europei di Imaginators per Xbox 360 parlano due lingue ciascuno: spagnolo e italiano, oppure francese e olandese. Il tuo disco PS3 del gioco ne ha di più: scegli inglese, tedesco o francese, poi il disco PS3 (un .iso decifrato o la sua cartella estratta), e il launcher mette i testi, le voci e i filmati di quella lingua nel tuo Imaginators. Circa un minuto; i tuoi salvataggi restano. Qui puoi anche tornare alle lingue del disco.
+en: SuperChargers language
+it: Lingua di SuperChargers
+en: Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of the game has others, even one that can't run here itself (another edition): pick the language, then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB for a copy of your disc's own movies; your saves stay. The disc's own languages come back here too.
+it: Ogni disco europeo di SuperChargers parla due delle sue sei lingue. Un altro disco Xbox 360 del gioco ne ha altre, anche uno che qui non può funzionare (un'altra edizione): scegli la lingua, poi quel disco (il suo .iso o la cartella estratta), e il launcher mette i suoi testi, voci e filmati nel tuo SuperChargers, al posto di una delle sue due lingue. Alcuni minuti, e circa 2,5 GB per una copia dei filmati del tuo disco; i tuoi salvataggi restano. Qui puoi anche tornare alle lingue del disco.
+en: Wii U figures
+it: Statuine Wii U
+en: The Wii U version of
+it: La versione Wii U di
+en: Imaginators
+it: Imaginators
+en: has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under Nintendo). The converter is downloaded once (
+it: ha statuine Nintendo che a quella Xbox 360 mancano. Scegli il tuo gioco Wii U, il .wua di Cemu così com'è o la cartella estratta, e il convertitore di SkyP4tcher le mette nel tuo gioco Xbox 360 (il menu del portale le mostra sotto Nintendo). Il convertitore si scarica una sola volta (
+en: ); the conversion takes a few minutes. Your game's original files are kept, and pressing here again puts them back.
+it: ); la conversione richiede alcuni minuti. I file originali del tuo gioco vengono conservati, e premendo di nuovo qui tornano al loro posto.
+en: Title update
+it: Aggiornamento ufficiale
+en: The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks.
+it: L'aggiornamento Xbox 360 di SuperChargers porta i tracciati del Pacchetto Racing Action.
+en: The Xbox 360 update of Imaginators brings two levels, Cursed Tiki Temple and Lost Imaginite Mines.
+it: L'aggiornamento Xbox 360 di Imaginators porta due livelli, Cursed Tiki Temple e Lost Imaginite Mines.
+en: It only works with the USA disc. Pick the packed update from your own console, one big file without an ending such as tu00000006_00000000, and it is checked and unpacked. With the update the game keeps saves of its own; your saves are copied over at the first start. Pressing here again takes the update out.
+it: Funziona solo con il disco USA. Scegli l'aggiornamento compresso dalla tua console, un solo file grande senza estensione come tu00000006_00000000: viene controllato ed estratto. Con l'aggiornamento il gioco tiene salvataggi suoi; al primo avvio i tuoi vengono copiati lì. Premendo di nuovo qui, l'aggiornamento viene tolto.
+en: Core of Light
+it: Core of Light
+en: Data and backups
+it: Dati e backup
+en: Updates and help
+it: Aggiornamenti e aiuto
+en: On: the figure library opens on your figures. Off: on every Skylander, yours highlighted. X switches in the library too.
+it: Sì: la collezione si apre sulle tue statuine. No: su tutti gli Skylander, con i tuoi in evidenza. X cambia anche nella collezione.
+en: Mark figures I own
+it: Segna le statuine che ho
+en: On: Y marks a Skylander you have no file of (a figure on the shelf) as yours. Off: only figure files count, and marks are left out.
+it: Sì: Y segna come tuo uno Skylander di cui non hai un file (una statuina sullo scaffale). No: contano solo i file delle statuine, e i segni non valgono.
+en: Show collection progress
+it: Mostra i progressi della collezione
+en: For collectors: each tab of the figure library says how many of its figures you have, e.g. 84/120, and the library shows every figure, the ones you don't have yet greyed.
+it: Per chi colleziona: ogni scheda della collezione dice quante delle sue statuine hai, per esempio 84/120, e si vedono tutte le statuine, in grigio quelle che non hai ancora.
+en: Edit figures
+it: Modifica le statuine
+en: On: on the page Collection here you can change a Skylander's level, gold, path, upgrades, hat and nickname. Press A on the figure for its upgrades, and there press X. Only figure files, not real toys. A backup is made first. Anything but a new hat or nickname counts as a cheat in the games. Not during a Soul Gem or Nuzlocke run.
+it: Sì: nella pagina Collezione puoi cambiare qui livello, oro, percorso, potenziamenti, cappello e soprannome di uno Skylander. Premi A sulla statuina per vedere i suoi potenziamenti, poi premi X. Solo file di statuine, non giocattoli veri. Prima si fa un backup. Tutto tranne un nuovo cappello o soprannome conta come trucco nei giochi. Non durante una partita Gemme dell'anima o Nuzlocke.
+en: Title music
+it: Musica del titolo
+en: A game's title music while its card is chosen, straight from the game's disc.
+it: La musica del titolo di un gioco mentre la sua scheda è selezionata, direttamente dal disco del gioco.
+en: Animations
+it: Animazioni
+en: Screens slide and fade in; sparks of light run round the chosen game's card and the profile picture.
+it: Le schermate scorrono e sfumano; scintille di luce girano intorno alla scheda del gioco scelto e all'immagine del profilo.
+en: Automatic (last played game)
+it: Automatico (ultimo gioco giocato)
+en: Plain
+it: Semplice
+en: Fullscreen (also at start)
+it: Schermo intero (anche all'avvio)
+en: The launcher fills the screen and starts that way, for the TV or a handheld. F11 or Alt+Enter switch it too; --fullscreen on its command line (Steam's launch options) starts it in fullscreen whatever this says.
+it: Il launcher riempie lo schermo e si avvia così, per la TV o un PC portatile da gioco. Lo cambiano anche F11 o Alt+Invio; con --fullscreen nella riga di comando (opzioni di avvio di Steam) parte a schermo intero qualunque sia questa impostazione.
+en: Back up saves
+it: Backup dei salvataggi
+en: When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.
+it: Quando un gioco si avvia e si chiude, e ogni 60 minuti mentre è aperto, una copia di ogni suo salvataggio cambiato (circa 100 KB l'una; restano le 10 più recenti). RT su una scheda le mostra e ne ripristina una.
+en: Save to desktop
+it: Salva sul desktop
+en: Choose game
+it: Scegli il gioco
+en: Choose file
+it: Scegli il file
+en: Update games automatically
+it: Aggiorna i giochi da solo
+en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).
+it: Sì: la nuova versione di un gioco viene installata appena un controllo la trova, un gioco dopo l'altro (uno aperto, dopo che lo chiudi).
+en: Off: the update waits on the game's card until you pick it.
+it: No: l'aggiornamento aspetta sulla scheda del gioco finché non lo scegli.
+en: Check now
+it: Cerca ora
+en: Create report
+it: Crea la segnalazione
+en: Language and figures
+it: Lingua e statuine
+en: Choose folder
+it: Scegli la cartella
+en: Add
+it: Aggiungi
+
+[language_import.cpp]
+en: movies
+it: filmati
+en: restoring
+it: ripristino
+en: speaks its disc's languages again (
+it: parla di nuovo le lingue del suo disco (
+en: archives restored).
+it: archivi ripristinati).
+en: Couldn't restore everything (is
+it: Non è stato possibile ripristinare tutto (
+en: running?).
+it: è aperto?).
+en: Imaginators has no disc yet: set its Xbox 360 disc up first.
+it: Imaginators non ha ancora un disco: prima configura il suo disco Xbox 360.
+en: That isn't a PS3 disc of Imaginators.
+it: Questo non è un disco PS3 di Imaginators.
+en: This PS3 disc image is still encrypted: use a decrypted one (.dec.iso) or the unpacked folder.
+it: Questa immagine del disco PS3 è ancora cifrata: usane una decifrata (.dec.iso) o la cartella estratta.
+en: Imaginators has that language already.
+it: Imaginators ha già quella lingua.
+en: This install's languages are unknown.
+it: Non si sa quali lingue ha questa installazione.
+en: undoing the previous language
+it: annullo la lingua precedente
+en: Couldn't undo the previous language (is Imaginators running?).
+it: Non è stato possibile annullare la lingua precedente (Imaginators è aperto?).
+en: looking for the texts
+it: cerco i testi
+en: texts
+it: testi
+en: voices
+it: voci
+en: Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language, choose anything but Italian.
+it: Ora Imaginators parla %s (%d testi, %d voci, %d filmati). Nel gioco, in F4 > Gioco > Lingua, scegli una lingua qualsiasi tranne l'italiano.
+en: Imaginators speaks %s now (%d texts, %d voices; the movies stay). In the game's F4 > Game > Language, choose %s.
+it: Ora Imaginators parla %s (%d testi, %d voci; i filmati restano). Nel gioco, in F4 > Gioco > Lingua, scegli %s.
+en: No texts found: does the disc match this Imaginators?
+it: Nessun testo trovato: il disco va bene per questo Imaginators?
+en: Bowser and Donkey Kong get it once the Wii U figures are converted again.
+it: Bowser e Donkey Kong l'avranno quando le statuine Wii U saranno convertite di nuovo.
+en: SuperChargers has no disc yet: set its Xbox 360 disc up first.
+it: SuperChargers non ha ancora un disco: prima configura il suo disco Xbox 360.
+en: SuperChargers has that language already.
+it: SuperChargers ha già quella lingua.
+en: That isn't an Xbox 360 disc of SuperChargers.
+it: Questo non è un disco Xbox 360 di SuperChargers.
+en: That disc doesn't have the language.
+it: Questo disco non ha la lingua.
+en: Couldn't undo the previous language (is SuperChargers running?).
+it: Non è stato possibile annullare la lingua precedente (SuperChargers è aperto?).
+en: No texts found: does the disc match this SuperChargers?
+it: Nessun testo trovato: il disco va bene per questo SuperChargers?
+en: SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language: %s.
+it: Ora SuperChargers parla %s (%d testi, %d voci, %d filmati). Nel gioco, in F4 > Gioco > Lingua: %s.
+en: German
+it: Tedesco
+en: French
+it: Francese
+en: Spanish
+it: Spagnolo
+en: Italian
+it: Italiano
+en: Dutch
+it: Olandese
+
+[launcher_ui.cpp]
+en: was updated (
+it: aggiornato (
+en: is installed. A: add the disc
+it: è installato. A: aggiungi il disco
+en: %s: installation stopped (code %lld)%s%s
+it: %s: installazione interrotta (codice %lld)%s%s
+en: Missing from the game's folder:
+it: Mancano nella cartella del gioco:
+en: Windows Security may have removed it: Protection history > Restore.
+it: Forse li ha tolti Sicurezza di Windows: Cronologia protezione > Ripristina.
+en: Windows blocked the game before it started, usually Smart App Control.
+it: Windows ha bloccato il gioco prima che partisse, di solito è Smart App Control.
+en: Windows Security > App & browser control > Smart App Control
+it: Sicurezza di Windows > Controllo delle app e del browser > Smart App Control
+en: The graphics driver was updated or restarted while the game ran.
+it: Il driver della grafica è stato aggiornato o riavviato mentre il gioco era aperto.
+en: Just start the game again. If it happens often, report it.
+it: Riavvia semplicemente il gioco. Se succede spesso, segnalalo.
+en: Often /dev/shm is full: restarting the computer empties it.
+it: Spesso /dev/shm è pieno: riavviando il computer si svuota.
+en: Report a problem saves the logs as a text file, without your user name.
+it: "Segnala un problema" salva i registri in un file di testo, senza il tuo nome utente.
+en: The game
+it: Il gioco
+en: ended unexpectedly
+it: si è chiuso all'improvviso
+en: Error code 0x%08lX%s
+it: Codice di errore 0x%08lX%s
+en: Report a problem puts the logs on the desktop as a text file, without your user name.
+it: "Segnala un problema" mette i registri sul desktop in un file di testo, senza il tuo nome utente.
+en: On the desktop:
+it: Sul desktop:
+en: The game doesn't support this disc version (
+it: Il gioco non supporta questa versione del disco (
+en: : set up another disc)
+it: : configura un altro disco)
+en: Could not start:
+it: Avvio non riuscito:
+en: Achievements %d / %zu
+it: Obiettivi %d / %zu
+en: Getting its pictures ...
+it: Carico le sue immagini ...
+en: Downloading ... %d %%
+it: Download in corso ... %d %%
+en: Installing ...
+it: Installazione in corso ...
+en: Updating ...
+it: Aggiornamento in corso ...
+en: Update waiting ...
+it: L'aggiornamento aspetta ...
+en: Another disc version
+it: Un'altra versione del disco
+en: Needs its disc
+it: Manca il suo disco
+en: Checking the disc ...
+it: Controllo del disco ...
+en: Add the disc
+it: Aggiungi il disco
+en: New in Core of Light
+it: Novità di Core of Light
+en: Launcher settings
+it: Impostazioni del launcher
+en: isn't set up
+it: non è configurato
+en: The disc's own
+it: Quella del disco
+en: The disc's own (
+it: Quelle del disco (
+en: (as
+it: (al posto di
+en: needs its Xbox 360 disc first.
+it: ha prima bisogno del suo disco Xbox 360.
+en: Wait until the import or update is done.
+it: Attendi che l'importazione o l'aggiornamento finisca.
+en: first.
+it: per favore.
+en: first, then try again.
+it: e poi riprova.
+en: Wait until the update is unpacked.
+it: Attendi che l'aggiornamento sia estratto.
+en: That's an Xbox 360 update for another game. Only SuperChargers and Imaginators take one here.
+it: Questo è un aggiornamento Xbox 360 per un altro gioco. Qui lo accettano solo SuperChargers e Imaginators.
+en: That's the update of
+it: Questo è l'aggiornamento di
+en: . Set up the game and its disc first.
+it: . Prima configura il gioco e il suo disco.
+en: Take the title update out of
+it: Togliere l'aggiornamento ufficiale da
+en: Take the Wii U figures out of
+it: Togliere le statuine Wii U da
+en: Nothing is deleted; your saves from before count again.
+it: Niente viene eliminato; valgono di nuovo i salvataggi di prima.
+en: The game's original files come back; your saves stay.
+it: Tornano i file originali del gioco; i tuoi salvataggi restano.
+en: Take out
+it: Togli
+en: Keep
+it: Tieni
+en: The update couldn't be taken out. Is the game still running?
+it: Non è stato possibile togliere l'aggiornamento. Il gioco è ancora aperto?
+en: The update is out. Its files are still beside the game, in the folder
+it: L'aggiornamento è tolto. I suoi file sono ancora accanto al gioco, nella cartella
+en: Take the Wii U figures out first (the row below), then the language can change.
+it: Prima togli le statuine Wii U (la riga qui sotto), poi puoi cambiare la lingua.
+en: SuperChargers needs its Xbox 360 disc first, then the disc with the language.
+it: SuperChargers ha prima bisogno del suo disco Xbox 360, poi del disco con la lingua.
+en: Imaginators needs its Xbox 360 disc first, then the PS3 disc for the language.
+it: Imaginators ha prima bisogno del suo disco Xbox 360, poi del disco PS3 per la lingua.
+en: SuperChargers: language
+it: SuperChargers: lingua
+en: Imaginators: language
+it: Imaginators: lingua
+en: Which language should SuperChargers speak? Then you pick an Xbox 360 disc of the game that has it (.iso or unpacked folder; another edition is fine).
+it: Quale lingua deve parlare SuperChargers? Poi scegli un disco Xbox 360 del gioco che ce l'ha (.iso o cartella estratta; va bene anche un'altra edizione).
+en: Which language should Imaginators speak? Then you pick your PS3 disc of the game (.iso or unpacked folder).
+it: Quale lingua deve parlare Imaginators? Poi scegli il tuo disco PS3 del gioco (.iso o cartella estratta).
+en: Your PS3 disc of Imaginators has texts, voices and movies in more languages. Which one should Imaginators speak?
+it: Il tuo disco PS3 di Imaginators ha testi, voci e filmati in altre lingue. Quale deve parlare Imaginators?
+en: (the disc's own)
+it: (quelle del disco)
+en: now
+it: attuale
+en: A few minutes; your saves stay. You can go back here any time.
+it: Alcuni minuti; i tuoi salvataggi restano. Puoi tornare indietro qui quando vuoi.
+en: About a minute. Your saves stay; you can go back any time: Y on Imaginators' card > Language and figures.
+it: Circa un minuto. I tuoi salvataggi restano; puoi tornare indietro quando vuoi: Y sulla scheda di Imaginators > Lingua e statuine.
+en: speaks
+it: parla
+en: already.
+it: già.
+en: Xbox 360 portal on USB (not tested yet).
+it: Portale Xbox 360 su USB (non ancora provato).
+en: Real portal on USB (PS3 / Wii / Wii U).
+it: Portale vero su USB (PS3 / Wii / Wii U).
+en: uses it.
+it: lo usa.
+en: plays with the virtual portal. To use the real one: the game's settings (Y / Tab) > Portal > "Automatic" or "Real portal only".
+it: gioca con il portale virtuale. Per usare quello vero: impostazioni del gioco (Y / Tab) > Portale > "Automatico" o "Solo portale vero".
+en: Imaginators figures:
+it: Statuine di Imaginators:
+en: is starting ...
+it: si sta avviando ...
+en: Quit Core of Light?
+it: Uscire da Core of Light?
+en: Quit
+it: Esci
+en: Replace the settings?
+it: Sostituire le impostazioni?
+en: These games already have settings on this PC:
+it: Questi giochi hanno già impostazioni su questo PC:
+en: . Replace them with the ones from the file? The current ones are kept as a copy next to them. Everything else is imported either way, and nothing is overwritten without asking.
+it: . Sostituirle con quelle del file? Quelle attuali restano lì accanto come copia. Tutto il resto viene importato in ogni caso, e niente viene sovrascritto senza chiedere.
+en: Replace
+it: Sostituisci
+en: Keep mine
+it: Tieni le mie
+en: Replace your Skylanders?
+it: Sostituire i tuoi Skylander?
+en: Different in the file:
+it: Diversi nel file:
+en: Replace them with the ones from the file, with their level, gold and upgrades? Yours are backed up first, and the portal menu in the game can put them back.
+it: Sostituirli con quelli del file, con il loro livello, oro e potenziamenti? Dei tuoi si fa prima un backup, e il menu del portale nel gioco può ripristinarli.
+en: Close the game first.
+it: Prima chiudi il gioco.
+en: Which game? Its saves go into a file on the desktop, without the game's settings.
+it: Quale gioco? I suoi salvataggi vanno in un file sul desktop, senza le impostazioni del gioco.
+en: not set up
+it: non configurato
+en: no saves
+it: nessun salvataggio
+en: running
+it: aperto
+en: save
+it: salvataggio
+en: saves
+it: salvataggi
+en: My figures too
+it: Anche le mie statuine
+en: Whoever imports the file gets these saves instead of theirs; theirs are backed up first.
+it: Chi importa il file riceve questi salvataggi al posto dei suoi; dei suoi si fa prima un backup.
+en: Exporting ...
+it: Esportazione in corso ...
+en: : replace the saves?
+it: : sostituire i salvataggi?
+en: Saves in the file: %zu, yours here: %zu. Yours are backed up first (RT on the card puts one back), then replaced by the file's. You're asked before any of your figures is replaced.
+it: Salvataggi nel file: %zu, i tuoi qui: %zu. Dei tuoi si fa prima un backup (RT sulla scheda ne ripristina uno), poi vengono sostituiti da quelli del file. Prima di sostituire una tua statuina ti viene chiesto.
+en: Game files are missing
+it: Mancano file del gioco
+en: . Add the disc again? Saves and settings stay.
+it: . Aggiungere di nuovo il disco? Salvataggi e impostazioni restano.
+en: Update for
+it: Aggiornamento per
+en: unknown (copied)
+it: sconosciuta (copiata)
+en: Installed:
+it: Installata:
+en: ·   New:
+it: ·   Nuova:
+en: Saves, figures, the disc and the settings stay.
+it: Salvataggi, statuine, disco e impostazioni restano.
+en: Play first
+it: Prima gioca
+en: Could not start the installer
+it: Non è stato possibile avviare l'installazione
+en: Started offline (--offline): no updates
+it: Avviato offline (--offline): nessun aggiornamento
+en: No connection to GitHub: updates can't be checked right now
+it: Nessuna connessione a GitHub: ora non si possono cercare aggiornamenti
+en: There is no
+it: Non c'è ancora una versione di
+en: release yet
+it: da scaricare
+en: New Core of Light version:
+it: Nuova versione di Core of Light:
+en: No new update: everything is up to date (Core of Light
+it: Nessun nuovo aggiornamento: è tutto aggiornato (Core of Light
+en: Looking for updates ...
+it: Cerco aggiornamenti ...
+en: Updating %zu of %zu: %s
+it: Aggiorno %zu di %zu: %s
+en: Imaginators is checking the figures ...
+it: Imaginators sta controllando le statuine ...
+en: Wii U figures:
+it: Statuine Wii U:
+en: Imaginators language:
+it: Lingua di Imaginators:
+en: copied
+it: copiata
+en: Updates found
+it: Aggiornamenti trovati
+en: Saves, figures, the discs and the settings stay.
+it: Salvataggi, statuine, dischi e impostazioni restano.
+en: Download
+it: Scarica
+en: Updating games:
+it: Aggiornamento dei giochi:
+en: All games are up to date
+it: Tutti i giochi sono aggiornati
+en: Not updated:
+it: Non aggiornati:
+en: This game isn't set up yet.
+it: Questo gioco non è ancora configurato.
+en: . To play together you both need the same one.
+it: . Per giocare insieme dovete avere la stessa.
+en: Playing together online only works on Windows so far.
+it: Per ora si può giocare insieme online solo con Windows.
+en: This game isn't set up yet (
+it: Questo gioco non è ancora configurato (
+en: : add the disc).
+it: : aggiungi il disco).
+en: Update all (
+it: Aggiorna tutti (
+en: No game found in this folder
+it: Nessun gioco trovato in questa cartella
+en: 1 game found in this folder
+it: 1 gioco trovato in questa cartella
+en: %zu games found in this folder
+it: %zu giochi trovati in questa cartella
+en: That is the data folder already
+it: Questa è già la cartella dei dati
+en: The new folder can't be inside the old one
+it: La nuova cartella non può essere dentro quella vecchia
+en: Not possible:
+it: Non possibile:
+en: is in
+it: è in
+en: : delete it there
+it: : eliminalo lì
+en: The old folder is now called
+it: La vecchia cartella ora si chiama
+en: The move failed:
+it: Spostamento non riuscito:
+en: Copied, but the games couldn't be switched to the new folder
+it: Copiato, ma i giochi non sono passati alla nuova cartella
+en: Game data now in
+it: I dati dei giochi ora sono in
+en: Moving the game data ...
+it: Sposto i dati dei giochi ...
+en: Saves, figures, profiles and settings. The old folder stays until you delete it.
+it: Salvataggi, statuine, profili e impostazioni. La vecchia cartella resta finché non la elimini.
+en: %zu files copied
+it: %zu file copiati
+en: Game data moved
+it: Dati dei giochi spostati
+en: Every game's saves and figures are now in
+it: I salvataggi e le statuine di tutti i giochi ora sono in
+en: The old folders are still there; everything in them is in the new place too:
+it: Le vecchie cartelle ci sono ancora; tutto il loro contenuto è anche nel nuovo posto:
+en: Documents\\
+it: Documents\\
+en: Delete old ones
+it: Elimina le vecchie
+en: Keep them
+it: Tienile
+en: %d of %d old folders are in the recycle bin. The others hold something newer or are in use.
+it: Nel Cestino: %d vecchie cartelle su %d. Le altre contengono qualcosa di più recente o sono in uso.
+en: The old folder is in the recycle bin now
+it: Ora la vecchia cartella è nel Cestino
+en: %d old folders are in the recycle bin now
+it: Ora %d vecchie cartelle sono nel Cestino
+en: Windows didn't start the installer. Look in Windows Security > Protection history whether it was blocked there.
+it: Windows non ha avviato l'installazione. Guarda in Sicurezza di Windows > Cronologia protezione se è stata bloccata lì.
+en: The installer couldn't be started.
+it: Non è stato possibile avviare l'installazione.
+en: The download failed. Check your internet connection, then try again.
+it: Il download non è riuscito. Controlla la connessione a Internet, poi riprova.
+en: Installed: %s   ·   New: %s
+it: Installata: %s   ·   Nuova: %s
+en: Installed: %s   ·   Download: %.1f MB
+it: Installata: %s   ·   Download: %.1f MB
+en: This AppImage doesn't update itself: download the new file from the release page.
+it: Questa AppImage non si aggiorna da sola: scarica il nuovo file dalla pagina delle versioni.
+en: The launcher downloads it, swaps its files and starts again. Games and saves stay.
+it: Il launcher lo scarica, sostituisce i suoi file e si riavvia. Giochi e salvataggi restano.
+en: The launcher downloads it, installs it and starts again. Games and saves stay.
+it: Il launcher lo scarica, lo installa e si riavvia. Giochi e salvataggi restano.
+en: Couldn't start the new launcher; please start it yourself.
+it: Non è stato possibile avviare il nuovo launcher; avvialo tu.
+en: Could not start the update
+it: Non è stato possibile avviare l'aggiornamento
+en: The update's download failed
+it: Il download dell'aggiornamento non è riuscito
+en: Release page
+it: Pagina delle versioni
+en: Update now
+it: Aggiorna ora
+en: That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it in Cemu (Title Manager), or pick the extracted game.
+it: Questa è un'immagine di un disco Wii U (.wux/.wud), che l'importazione non può leggere. Creane un .wua in Cemu (Title Manager), o scegli il gioco estratto.
+en: That isn't an extracted Wii U game (no archives folder) or a .wua.
+it: Questo non è un gioco Wii U estratto (manca la cartella archives) né un .wua.
+en: The name could not be saved
+it: Non è stato possibile salvare il nome
+en: Everything's there (
+it: C'è tutto (
+en: files)
+it: file)
+en: The game is already running: close it first
+it: Il gioco è già aperto: prima chiudilo
+en: Graphics cache cleared: the next start builds it again
+it: Cache della grafica svuotata: il prossimo avvio la crea di nuovo
+en: The graphics cache is empty already
+it: La cache della grafica è già vuota
+en: No disc set up yet
+it: Ancora nessun disco configurato
+en: Choose an ISO or a folder
+it: Scegli un'ISO o una cartella
+en: Documents\\Skylanders\\Figures
+it: Documents\\Skylanders\\Figures
+en: %d figures in %s
+it: %d statuine in %s
+en: %d figures in the profile %s
+it: %d statuine nel profilo %s
+en: : reading its pictures from the disc. Runs in the background and ends by itself.
+it: : leggo le sue immagini dal disco. Continua in secondo piano e finisce da solo.
+en: Host this game
+it: Ospita questo gioco
+en: Pick the game you host
+it: Scegli il gioco da ospitare
+en: Profiles
+it: Profili
+en: Stop
+it: Interrompi
+en: B again: stop setting up the disc (it won't be set up then).
+it: Ancora B: interrompi la configurazione del disco (il disco non sarà configurato).
+en: PLATINUM TROPHY!
+it: TROFEO DI PLATINO!
+en: : every achievement unlocked
+it: : tutti gli obiettivi sbloccati
+en: Collection
+it: Collezione
+en: Play together
+it: Gioca insieme
+en: Saves
+it: Salvataggi
+en: This game is being updated
+it: Questo gioco si sta aggiornando
+en: A language is being imported
+it: È in corso l'importazione di una lingua
+en: The Wii U figures are being added
+it: È in corso l'aggiunta delle statuine Wii U
+en: The update is being unpacked
+it: È in corso l'estrazione dell'aggiornamento
+en: The disc is still being checked
+it: Il controllo del disco è ancora in corso
+en: A game is being installed
+it: È in corso l'installazione di un gioco
+en: A game is being downloaded
+it: È in corso il download di un gioco
+en: Looking for its download. Press again in a moment.
+it: Cerco il suo download. Premi di nuovo tra un momento.
+en: No connection to GitHub. Check your internet connection and try again.
+it: Nessuna connessione a GitHub. Controlla la connessione a Internet e riprova.
+en: This game isn't installed yet. Its installer is on its GitHub page.
+it: Questo gioco non è ancora installato. Trovi l'installazione sulla sua pagina GitHub.
+en: SuperChargers is already running: close it, then connect again
+it: SuperChargers è già aperto: chiudilo, poi collegati di nuovo
+en: The game is already running
+it: Il gioco è già aperto
+en: Changed (by a tool)
+it: Modificato (da un altro programma)
+en: Added (press to take them out)
+it: Aggiunte (premi per toglierle)
+en: Add from my Wii U game
+it: Aggiungi dal mio gioco Wii U
+en: Added (press to take it out)
+it: Aggiunto (premi per toglierlo)
+en: %zu file is missing
+it: Manca %zu file
+en: %zu files are missing
+it: Mancano %zu file
+en: %zu file isn't complete
+it: %zu file non è completo
+en: %zu files aren't complete
+it: %zu file non sono completi
+
+[plain_errors.cpp]
+en: Something is being moved already. Wait until that is done.
+it: Si sta già spostando qualcosa. Attendi che finisca.
+en: There is something in
+it: C'è qualcosa in
+en: already. Choose another folder.
+it: già da prima. Scegli un'altra cartella.
+en: The new folder can't be inside the old one. Choose another one.
+it: La nuova cartella non può essere dentro quella vecchia. Scegline un'altra.
+en: Your data is still in the old place.
+it: I tuoi dati sono ancora nel vecchio posto.
+en: couldn't be copied. Close all games, check that the drive isn't full, and try again.
+it: non è stato copiato. Chiudi tutti i giochi, controlla che l'unità non sia piena e riprova.
+en: didn't arrive whole. Is the drive full? Free some space and try again.
+it: non è arrivato intero. L'unità è piena? Libera un po' di spazio e riprova.
+en: The new folder can't be written to. Choose another one.
+it: Non si può scrivere nella nuova cartella. Scegline un'altra.
+en: The program flock is missing. Install the package util-linux and try again.
+it: Manca il programma flock. Installa il pacchetto util-linux e riprova.
+en: This game is being installed already. Wait until that is done.
+it: L'installazione di questo gioco è già in corso. Attendi che finisca.
+en: The game is still running. Close it and try again.
+it: Il gioco è ancora aperto. Chiudilo e riprova.
+en: There is a file with the same name where the game's folder has to go. Rename it.
+it: C'è un file con lo stesso nome dove deve andare la cartella del gioco. Rinominalo.
+en: The game's folder can't be reached. Is the drive connected?
+it: Non si può raggiungere la cartella del gioco. L'unità è collegata?
+en: An interrupted update couldn't be undone. Close the game and try again.
+it: Non è stato possibile annullare un aggiornamento interrotto. Chiudi il gioco e riprova.
+en: The package couldn't be unpacked. Is the drive full? Free some space and try again.
+it: Non è stato possibile estrarre il pacchetto. L'unità è piena? Libera un po' di spazio e riprova.
+en: The game's files couldn't be written. Is the drive full or write-protected?
+it: Non è stato possibile scrivere i file del gioco. L'unità è piena o protetta da scrittura?
+en: Something is wrong with the game's package. Please report the problem.
+it: C'è qualcosa di sbagliato nel pacchetto del gioco. Per favore, segnala il problema.
+en: Your Wii U game is missing files. Use the complete game; the .wua as it is works best.
+it: Al tuo gioco Wii U mancano dei file. Usa il gioco completo; il .wua così com'è funziona meglio.
+en: The game's program is missing from its folder. Install the game again.
+it: Nella sua cartella manca il programma del gioco. Installa di nuovo il gioco.
+en: The game's folder is missing files. Set up its Xbox 360 disc again.
+it: Nella cartella del gioco mancano dei file. Configura di nuovo il suo disco Xbox 360.
+en: The converter doesn't know the languages of your Xbox 360 disc. Please report the problem.
+it: Il convertitore non conosce le lingue del tuo disco Xbox 360. Per favore, segnala il problema.
+en: There isn't enough memory. Close other programs and try again.
+it: Non c'è abbastanza memoria. Chiudi altri programmi e riprova.
+en: A file of the game is in use or locked. Close the game and try again.
+it: Un file del gioco è in uso o bloccato. Chiudi il gioco e riprova.
+
+[portable.cpp]
+en: The downloaded update is damaged.
+it: L'aggiornamento scaricato è danneggiato.
+en: The update isn't a portable Core of Light.
+it: L'aggiornamento non è un Core of Light portatile.
+en: Can't write to the launcher's folder.
+it: Non si può scrivere nella cartella del launcher.
+en: The update is too large.
+it: L'aggiornamento è troppo grande.
+en: The update would write outside the launcher's folder.
+it: L'aggiornamento scriverebbe fuori dalla cartella del launcher.
+en: Your antivirus program took the new version away, most likely a false alarm. You still have the one before.
+it: Il tuo antivirus ha tolto la nuova versione, molto probabilmente per un falso allarme. Hai ancora quella di prima.
+
+[problem_report.cpp]
+en: Could not write the problem report
+it: Non è stato possibile scrivere la segnalazione
+
+[profiles.cpp]
+en: Main profile
+it: Profilo principale
+
+[profiles_ui.cpp]
+en: No pictures yet: each game saves its figures' pictures once it has run for a few minutes.
+it: Ancora nessuna immagine: ogni gioco salva le immagini delle sue statuine dopo alcuni minuti di gioco.
+en: Choose a picture
+it: Scegli un'immagine
+en: Take it
+it: Prendi questa
+en: No picture
+it: Nessuna immagine
+en: New profile
+it: Nuovo profilo
+en: Its own saves and figures; your current ones stay as they are.
+it: Salvataggi e statuine tutti suoi; quelli attuali restano come sono.
+en: Your data as the games keep it
+it: I tuoi dati come li tengono i giochi
+en: %d figures, %u G
+it: %d statuine, %u G
+en: No saves yet
+it: Ancora nessun salvataggio
+en: Saves:
+it: Salvataggi:
+en: Active
+it: Attivo
+en: Name
+it: Nome
+en: Create
+it: Crea
+en: Profile %zu
+it: Profilo %zu
+en: Could not make the profile (Documents\\Skylanders\\Profiles).
+it: Non è stato possibile creare il profilo (Documents\\Skylanders\\Profiles).
+en: Play with this profile
+it: Gioca con questo profilo
+en: Create it
+it: Crealo
+en: Figures for
+it: Statuine per
+en: From the profile
+it: Dal profilo
+en: Start over (as if just bought)
+it: Ricomincia da capo (come appena comprate)
+en: Copies as they are
+it: Copie così come sono
+en: No figures
+it: Nessuna statuina
+en: Cancel (no new profile)
+it: Annulla (nessun nuovo profilo)
+en: %d figures copied as new
+it: %d statuine copiate come nuove
+en: %d figures copied
+it: %d statuine copiate
+en: The profile's name
+it: Il nome del profilo
+en: Delete the profile:
+it: Eliminare il profilo:
+en: Its saves, achievements and figures go to the recycle bin (they can be restored from there).
+it: I suoi salvataggi, obiettivi e statuine vanno nel Cestino (da lì si possono ripristinare).
+en: Profile deleted (in the recycle bin)
+it: Profilo eliminato (nel Cestino)
+en: Could not delete the profile (is a game running with it?)
+it: Non è stato possibile eliminare il profilo (un gioco lo sta usando?)
+
+[saves_ui.cpp]
+en: today,
+it: oggi,
+en: yesterday,
+it: ieri,
+en: The game's settings
+it: Le impostazioni del gioco
+en: From the game: the save before its last save
+it: Dal gioco: il salvataggio prima dell'ultimo
+en: Your save before an older version was brought back
+it: Il tuo salvataggio prima di ripristinare una versione precedente
+en: Backed up by the launcher
+it: Backup fatto dal launcher
+en: Backed up by you
+it: Backup fatto da te
+en: 1 older version
+it: 1 versione precedente
+en: older versions
+it: versioni precedenti
+en: Saves, profile
+it: Salvataggi, profilo
+en: Back up your saves here, or bring back an older version when you need it.
+it: Fai qui un backup dei tuoi salvataggi, o ripristina una versione precedente quando ti serve.
+en: The saves with the title update
+it: I salvataggi con l'aggiornamento ufficiale
+en: Your saves
+it: I tuoi salvataggi
+en: No save yet: the game makes one when it first saves.
+it: Ancora nessun salvataggio: il gioco lo crea quando salva per la prima volta.
+en: Gone, but its older versions are still here
+it: Non c'è più, ma le sue versioni precedenti sono ancora qui
+en: Last saved:
+it: Ultimo salvataggio:
+en: Older versions of
+it: Versioni precedenti di
+en: Back up now
+it: Fai un backup ora
+en: Keeps a copy of the save as it is now.
+it: Tiene una copia del salvataggio com'è adesso.
+en: No older versions yet. The game keeps one at its next save, or back it up now with
+it: Ancora nessuna versione precedente. Il gioco ne tiene una al prossimo salvataggio, oppure fai un backup ora con
+en: As of
+it: Del
+en: This save is gone: bring an older version back first
+it: Questo salvataggio non c'è più: prima ripristina una versione precedente
+en: backed up
+it: copiato nei backup
+en: Could not back it up:
+it: Backup non riuscito:
+en: Older versions
+it: Versioni precedenti
+en: Open the folder
+it: Apri la cartella
+en: Bring this one back
+it: Ripristina questa
+en: To the saves
+it: Ai salvataggi
+en: Bring back the older version?
+it: Ripristinare la versione precedente?
+en: is replaced with the save as of
+it: viene sostituito dal salvataggio del
+en: Your save as it is now is kept first, so you can always go back.
+it: Il tuo salvataggio com'è adesso viene prima conservato, così puoi sempre tornare indietro.
+en: Bring it back
+it: Ripristina
+en: brought back
+it: ripristinato
+en: Could not bring it back:
+it: Ripristino non riuscito:
+
+[settings_ui.cpp]
+en: different per game
+it: diverso in ogni gioco
+en: Different per game
+it: Diverso in ogni gioco
+en: Could not write the settings file
+it: Non è stato possibile scrivere il file delle impostazioni
+en: 1 setting saved
+it: 1 impostazione salvata
+en: %zu settings saved
+it: %zu impostazioni salvate
+en: Nothing changed
+it: Nessuna modifica
+en: Reading the game's settings ...
+it: Leggo le impostazioni del gioco ...
+en: The game didn't report its settings (an older version? An update helps).
+it: Il gioco non ha comunicato le sue impostazioni (una versione più vecchia? Un aggiornamento aiuta).
+en: Only with "
+it: Solo con "
+en: " on.
+it: " attivo.
+en: Your games have different values here and keep them until you choose one.
+it: Qui i tuoi giochi hanno valori diversi, e li tengono finché non ne scegli uno.
+en: Press the key you want. Esc: keep the old one, Delete: the default.
+it: Premi il tasto che vuoi. Esc: tieni quello di prima, Canc: quello predefinito.
+en: You changed 1 setting and haven't saved it yet.
+it: Hai cambiato 1 impostazione e non l'hai ancora salvata.
+en: You changed %zu settings and haven't saved them yet.
+it: Hai cambiato %zu impostazioni e non le hai ancora salvate.
+en: Discard
+it: Scarta
+
+[setup_ui.cpp]
+en: That's
+it: Questo è
+en: , but an edition that doesn't run here. The game's page on GitHub lists the discs that do.
+it: , ma un'edizione che qui non funziona. La pagina del gioco su GitHub elenca i dischi adatti.
+en: That isn't one of the six games.
+it: Questo non è uno dei sei giochi.
+en: That is the disc of
+it: Questo è il disco di
+en: : filled in there.
+it: : aggiunto lì.
+en: Welcome
+it: Ciao!
+en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
+it: Qui giochi su PC a tutti e sei i giochi Skylanders per Xbox 360. Scegli tu i tuoi dischi, o lascia che li cerchi il PC. Core of Light mostra quanto spazio serve e configura i giochi. Ci vogliono alcuni minuti per ognuno.
+en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
+it: Ti servono i tuoi dischi. Un lettore PC non può leggerli, una Xbox 360 sì: installa lì il gioco su un'unità USB e sceglila qui. Vanno bene anche un'ISO (un file con tutto il disco) o una cartella estratta.
+en: Game data
+it: Dati dei giochi
+en: Saves, achievements and figures of every game.
+it: Salvataggi, obiettivi e statuine di tutti i giochi.
+en: Next: your name
+it: Avanti: il tuo nome
+en: Next: your discs
+it: Avanti: i tuoi dischi
+en: Change language
+it: Cambia lingua
+en: Another folder
+it: Un'altra cartella
+en: Your name
+it: Il tuo nome
+en: This is the name of your profile. Each profile has its own saves, figures and game mode.
+it: Questo è il nome del tuo profilo. Ogni profilo ha i suoi salvataggi, statuine e modalità di gioco.
+en: Please enter a name.
+it: Inserisci un nome.
+en: You can change the name and the picture later under Profiles.
+it: Puoi cambiare il nome e l'immagine più tardi sotto Profili.
+en: Your discs
+it: I tuoi dischi
+en: %s on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder.
+it: %s su un gioco: scegli il suo disco (ISO o cartella estratta). Core of Light cerca poi gli altri nella stessa cartella.
+en: Searched the same folder: %d of 6 games filled in. If one is wrong, %s on it picks another disc.
+it: Ho cercato nella stessa cartella: %d giochi su 6 aggiunti. Se uno è sbagliato, %s su quel gioco sceglie un altro disco.
+en: Search done: %d ISOs, %d unpacked discs, %d of 6 games found
+it: Ricerca finita: %d ISO, %d dischi estratti, %d giochi su 6 trovati
+en: Searching ...  %d folders, %d ISOs, %d unpacked discs
+it: Ricerca in corso ...  %d cartelle, %d ISO, %d dischi estratti
+en: Already set up
+it: Già configurato
+en: found automatically
+it: trovato automaticamente
+en: No disc yet
+it: Ancora nessun disco
+en: No disc found
+it: Nessun disco trovato
+en: Looking ...
+it: Cerco ...
+en: : choose its disc
+it: : scegli il suo disco
+en: free
+it: liberi
+en: Needs
+it: Servono
+en: free on
+it: liberi su
+en: Not enough room: choose fewer games, or another drive under Games folder.
+it: Non c'è abbastanza spazio: scegli meno giochi, o un'altra unità sotto Cartella dei giochi.
+en: Continue without a disc
+it: Continua senza disco
+en: Choose its disc
+it: Scegli il suo disco
+en: Search the whole PC
+it: Cerca in tutto il PC
+en: The game couldn't be installed. Try again on its card.
+it: Non è stato possibile installare il gioco. Riprova dalla sua scheda.
+en: No connection to GitHub, so the game can't be downloaded. Check your internet connection and try again on its card.
+it: Nessuna connessione a GitHub, quindi il gioco non si può scaricare. Controlla la connessione a Internet e riprova dalla sua scheda.
+en: Setting up
+it: Configurazione
+en: Stopped
+it: Interrotto
+en: Waiting
+it: In attesa
+en: Setting up the disc ...  %d %%
+it: Configuro il disco ...  %d %%
+en: Ready to play
+it: Pronto per giocare
+en: 1 game is ready
+it: 1 gioco è pronto
+en: %d games are ready
+it: %d giochi sono pronti
+en: No game is ready
+it: Nessun gioco è pronto
+en: %s%s. %s: to the games
+it: %s%s. %s: ai giochi
+en: ; the red ones failed, try again on their card
+it: ; quelli rossi non sono riusciti, riprova dalla loro scheda
+en: The disc file isn't needed to play any more, keep it wherever you like.
+it: Il file del disco non serve più per giocare, tienilo dove vuoi.
+en: To the games
+it: Ai giochi
+en: Stopping ...
+it: Interruzione in corso ...
+
+[shared_graphics.cpp]
+en: For all your games, from their next start. Each game's own settings can still differ.
+it: Per tutti i tuoi giochi, dal loro prossimo avvio. Ogni gioco può comunque avere impostazioni diverse.
+en: games
+it: giochi
+en: (file locked?)
+it: (file bloccato?)
+en: (updating)
+it: (in aggiornamento)
+en: Not in:
+it: Non in:
+en: Not saved in:
+it: Non salvato in:
+en: Saved, but not in:
+it: Salvato, ma non in:
+en: No game is set up yet: there is nothing to change.
+it: Nessun gioco è ancora configurato: non c'è niente da cambiare.
+en: Saved in 1 game.
+it: Salvato in 1 gioco.
+en: Saved in all
+it: Salvato in tutti i
+en: games.
+it: giochi.
+en: Saved in
+it: Salvato in
+en: of
+it: su
+en: game.
+it: gioco.
+en: doesn't
+it: non ha
+en: don't
+it: non hanno
+en: have this value and
+it: questo valore e
+en: keeps its own.
+it: tiene il suo.
+en: keep their own.
+it: tengono il loro.
+en: Some keep their own value.
+it: Alcuni tengono il loro valore.
+en: Set it again afterwards.
+it: Impostalo di nuovo dopo.
+en: How finely the games draw their picture. 1x is close to the console.
+it: Con quanta precisione i giochi disegnano la loro immagine. 1x è vicino alla console.
+en: The games fill the whole screen.
+it: I giochi riempiono tutto lo schermo.
+en: Off: they run in a window.
+it: No: restano in una finestra.
+en: Automatic (recommended): in fullscreen the games take the shape of your screen.
+it: Automatico (consigliato): a schermo intero i giochi prendono la forma del tuo schermo.
+en: How many pictures a second the games show at most: more looks smoother. They were made for 30 and keep their normal speed above that.
+it: Quante immagini al secondo mostrano al massimo i giochi: più sono, più è fluido. Sono fatti per 30, e sopra tengono la loro velocità normale.
+en: Best: as many as your screen can show (60, 144 ...). If your PC can't reach that, the games run as fast as it can. Only Giants may then run a little slow.
+it: Massimo: quante ne può mostrare il tuo schermo (60, 144 ...). Se il tuo PC non ci arriva, i giochi vanno più veloce che può. Solo Giants può allora andare un po' lento.
+en: Giants goes up to 165. Above that it keeps its own value.
+it: Giants arriva fino a 165. Sopra, tiene il suo valore.
+en: Graphics, all games
+it: Grafica, tutti i giochi
+
+[title_update_import.cpp]
+en: The update is in
+it: L'aggiornamento è in
+en: . Start the game as usual.
+it: . Avvia il gioco come al solito.
+en: That isn't a packed Xbox 360 update.
+it: Questo non è un aggiornamento Xbox 360 compresso.
+en: This update is for another game, not for
+it: Questo aggiornamento è per un altro gioco, non per
+en: This update is packed in another way than the ones an Xbox 360 downloads.
+it: Questo aggiornamento è compresso in modo diverso da quelli scaricati da una Xbox 360.
+en: Your
+it: Il tuo
+en: can't take an update yet. Get the newest version of the game first.
+it: non può ancora ricevere un aggiornamento. Prima scarica l'ultima versione del gioco.
+en: The update only works with the USA disc, and yours is another one.
+it: L'aggiornamento funziona solo con il disco USA, e il tuo è un altro.
+en: This is another version of the update than the one
+it: Questa versione dell'aggiornamento è diversa da quella con cui
+en: runs with here.
+it: funziona qui.
+en: This update is in
+it: Questo aggiornamento è in
+en: There is a folder named update beside the game already, with something else in it. Rename it first.
+it: Accanto al gioco c'è già una cartella chiamata update, con dentro qualcos'altro. Prima rinominala.
+en: The update file is damaged or not complete. Copy it from the console again.
+it: Il file dell'aggiornamento è danneggiato o incompleto. Copialo di nuovo dalla console.
+en: The update file has a file name in it that doesn't belong in the update folder. Nothing was unpacked.
+it: Il file dell'aggiornamento contiene un nome di file che non deve stare nella cartella update. Non è stato estratto niente.
+en: There isn't enough room for the update on the drive with
+it: Non c'è abbastanza spazio per l'aggiornamento sull'unità con
+en: The update folder beside
+it: Nella cartella update accanto a
+en: can't be written.
+it: non si può scrivere.
+en: Stopped: the update wasn't added.
+it: Interrotto: l'aggiornamento non è stato aggiunto.
+en: Looking at your disc ...
+it: Controllo il tuo disco ...
+en: Unpacking the update ...
+it: Estraggo l'aggiornamento ...
+
+[whats_new.h]
+en: Game mode: more rules for a run, and a short code that shares them with a friend.
+it: Modalità di gioco: più regole per una partita, e un breve codice per condividerle con un amico.
+en: Figures are called Collection now, and real toys from your portal count in the leaderboard too.
+it: Le statuine ora si chiamano Collezione, e nella classifica contano anche i giocattoli veri del tuo portale.
+en: If an antivirus takes the new launcher away during an update, the version you had comes back by itself.
+it: Se durante un aggiornamento un antivirus toglie il nuovo launcher, la versione che avevi torna da sola.
+en: SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.
+it: SuperChargers: le tue parti del Boom 5000 vanno con il salvataggio quando lo copi, esporti o importi.
+
+[wiiu_figures.cpp]
+en: Getting the Wii U converter (
+it: Scarico il convertitore Wii U (
+en: , once)
+it: , una sola volta)
+en: Offline: the Wii U converter isn't downloaded.
+it: Offline: il convertitore Wii U non viene scaricato.
+en: Couldn't download the Wii U converter (internet?).
+it: Non è stato possibile scaricare il convertitore Wii U (Internet?).
+en: The Wii U converter arrived damaged.
+it: Il convertitore Wii U è arrivato danneggiato.
+en: Unpacking the Wii U converter
+it: Estraggo il convertitore Wii U
+en: Couldn't unpack the Wii U converter.
+it: Non è stato possibile estrarre il convertitore Wii U.
+en: Couldn't put the Wii U converter in place.
+it: Non è stato possibile mettere al suo posto il convertitore Wii U.
+en: The Wii U figures aren't available on this system.
+it: Le statuine Wii U non sono disponibili su questo sistema.
+en: An old temporary folder can't be removed (
+it: Non è possibile rimuovere una vecchia cartella temporanea (
+en: can't be changed right now (is it still running?).
+it: non si può modificare adesso (è ancora aperto?).
+en: Unpacking your .wua
+it: Estraggo il tuo .wua
+en: Unpacking your .wua (
+it: Estraggo il tuo .wua (
+en: GB, a few minutes)
+it: GB, alcuni minuti)
+en: Couldn't unpack the .wua.
+it: Non è stato possibile estrarre il .wua.
+en: Imaginators can't be changed right now (is it still running?).
+it: Imaginators non si può modificare adesso (è ancora aperto?).
+en: Converting your Wii U files (a few minutes)
+it: Converto i tuoi file Wii U (alcuni minuti)
+en: Your Wii U game seems to be missing files. Use the complete game; the .wua as it is works best. (
+it: Al tuo gioco Wii U sembrano mancare dei file. Usa il gioco completo; il .wua così com'è funziona meglio. (
+en: That didn't work:
+it: Non ha funzionato:
+en: The converter was stopped (out of memory?).
+it: Il convertitore è stato interrotto (memoria esaurita?).
+en: Python didn't start.
+it: Python non è partito.
+en: The Wii U figures are in
+it: Le statuine Wii U sono in
+en: : in the portal menu under Nintendo.
+it: : nel menu del portale sotto Nintendo.
+en: The title update gets them the next time you start the game from here.
+it: L'aggiornamento ufficiale le riceve la prossima volta che avvii il gioco da qui.
+en: Putting the original files back
+it: Rimetto i file originali
+en: Not everything could be put back:
+it: Non è stato possibile rimettere tutto:
+en: is back as it was.
+it: è di nuovo com'era.
+en: Files an update has replaced since then stay as they are (see coreoflight.log).
+it: I file sostituiti nel frattempo da un aggiornamento restano come sono (vedi coreoflight.log).
+
+[xiso.cpp]
+en: There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 disc. Install the game to a USB drive on the Xbox 360 and copy it from there.
+it: Dentro non c'è nessun gioco Xbox 360. Un normale lettore PC legge solo la piccola parte video di un disco Xbox 360. Installa il gioco su un'unità USB con la Xbox 360 e copialo da lì.
+en: That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its languages (Imaginators' card: Y > Language and figures).
+it: Questo è un disco PS3. I giochi hanno bisogno del loro disco Xbox 360; un disco PS3 serve solo a Imaginators, per le sue lingue (scheda di Imaginators: Y > Lingua e statuine).
+en: The installed game isn't complete: the folder with the same name and .data at its end has to be next to it, with all its files.
+it: Il gioco installato non è completo: accanto deve esserci la cartella con lo stesso nome e .data alla fine, con tutti i suoi file.
+en: All files of the installed game are there, but Core of Light can't find the game in them. Please send me a problem report.
+it: Tutti i file del gioco installato ci sono, ma Core of Light non riesce a trovarci il gioco. Per favore, mandami una segnalazione.
+en: That's an Xbox 360 package, but not a game from a disc (it's an update or an add-on).
+it: Questo è un pacchetto Xbox 360, ma non un gioco da un disco (è un aggiornamento o un contenuto aggiuntivo).
+en: That isn't an Xbox 360 disc (ISO, unpacked folder or installed game).
+it: Questo non è un disco Xbox 360 (ISO, cartella estratta o gioco installato).
+en: The game's folder is too deep for Windows: with the disc's files the path gets over 260 characters. Install the game into a folder with a shorter path.
+it: La cartella del gioco è troppo in profondità per Windows: con i file del disco il percorso supera i 260 caratteri. Installa il gioco in una cartella con un percorso più corto.
+en: The disc file can't be read to its end (
+it: Il file del disco non si può leggere fino alla fine (
+en: ). It is damaged or not complete: copy it again.
+it: ). È danneggiato o incompleto: copialo di nuovo.
+
+# One English word, two meanings: the German line says which.
+[two meanings]
+en: Close
+de: Schließe zuerst
+it: Prima chiudi
+en: Close
+de: Beende erst
+it: Prima chiudi
+en: Set up
+de: Richte zuerst
+it: Prima configura
+en: None
+de: Keiner
+it: Nessuno
