@@ -13,6 +13,9 @@
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0-dev"
 #endif
+#ifndef MyAppVersionNumbers
+  #define MyAppVersionNumbers "0.0.0.0"
+#endif
 #define MyAppName "Core of Light"
 #define MyAppExeName "coreoflight.exe"
 
@@ -22,6 +25,11 @@ AppId={{1FA9E74A-00AA-4AFF-9258-23027F2EB131}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
+; The setup's own file properties; the four numbers come from package_installer.ps1.
+VersionInfoVersion={#MyAppVersionNumbers}
+VersionInfoProductName={#MyAppName}
+VersionInfoProductTextVersion={#MyAppVersion}
+VersionInfoDescription={#MyAppName} Setup
 DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
@@ -69,7 +77,7 @@ Source: "staging\fonts\*"; DestDir: "{app}\fonts"; Flags: ignoreversion
 ; The notices of the code built into the exe (Dear ImGui, zstd, ZArchive; tools\package_installer.ps1).
 Source: "staging\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 ; The online co-op add-on (Play together), a program of its own the launcher starts.
-Source: "staging\coop\*"; DestDir: "{app}\coop"; Flags: ignoreversion
+Source: "staging\coop\*"; DestDir: "{app}\coop"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "staging\games\*.exe"; DestDir: "{app}\games"; Flags: ignoreversion skipifsourcedoesntexist
 
 [InstallDelete]
