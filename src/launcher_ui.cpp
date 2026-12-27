@@ -1437,6 +1437,17 @@ bool LauncherUi::StillRuns(size_t index) {
   return true;
 }
 
+std::string LauncherUi::RunningGame() {
+  const std::vector<Profile> profiles = LoadProfiles(german_);
+  for (size_t i = 0; i < found_.size(); ++i) {
+    if (found_[i].exe.empty()) continue;
+    if (std::any_of(profiles.begin(), profiles.end(), [&](const Profile& p) { return GameRuns(found_[i], p); })) {
+      return german_ ? AllGames()[i].name_de : AllGames()[i].name_en;
+    }
+  }
+  return {};
+}
+
 bool LauncherUi::UnpackingUpdate() {
   if (!title_update_.running()) return false;
   ShowToast(german_ ? "Warte, bis das Update entpackt ist." : "Wait until the update is unpacked.", 8.0);
@@ -3310,6 +3321,10 @@ void LauncherUi::ApplyGamesFolder(const std::filesystem::path& chosen) {
   }
 }
 
+static std::string CloseFirst(const std::string& game, bool german) {
+  return german ? "Beende erst " + game + ", dann geht es." : "Close " + game + " first, then try again.";
+}
+
 // The data folder picked in the folder browser: everything in the old one copied there in the
 // background (DrawDataMove), then the games told (TakeDataMove).
 void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
@@ -3318,7 +3333,9 @@ void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
   std::error_code ec;
   std::string message;
   const std::string inside = GenericPathUtf8(from) + "/";
-  if (to == from || std::filesystem::equivalent(to, from, ec)) {
+  if (const std::string game = RunningGame(); !game.empty()) {
+    message = CloseFirst(game, german_);  // it would go on saving in the old folder
+  } else if (to == from || std::filesystem::equivalent(to, from, ec)) {
     message = german_ ? "Das ist schon der Ordner f\xC3\xBCr Spielst\xC3\xA4nde und Figuren" : "That is the data folder already";
   } else if (GenericPathUtf8(to).starts_with(inside)) {
     message = german_ ? "Der neue Ordner kann nicht im alten liegen" : "The new folder can't be inside the old one";
@@ -3342,7 +3359,9 @@ void LauncherUi::ApplyDataFolder(const std::filesystem::path& picked) {
 void LauncherUi::TogglePortableData() {
   const std::filesystem::path portable = skylanders::PortableFolder();
   std::string message;
-  if (!portable.empty() && portable != launcher_dir_) {
+  if (const std::string game = RunningGame(); !game.empty()) {
+    message = CloseFirst(game, german_);
+  } else if (!portable.empty() && portable != launcher_dir_) {
     // Turned on in a folder above the launcher's: off there, by hand.
     const std::string where = reinterpret_cast<const char*>(portable.u8string().c_str());
     message = std::string(skylanders::kPortableMarker) + (german_ ? " liegt in " + where + ": dort l\xC3\xB6schen"
@@ -3527,11 +3546,18 @@ bool LauncherUi::DrawOldData(float width, float height) {
   ImGui::End();
   if (yes || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     const int deleted = DeleteOldData(old_data_);
-    char line[120];
-    if (deleted == 1) {
-      std::snprintf(line, sizeof(line), "%s", german_ ? "1 alter Ordner gel\xC3\xB6scht" : "1 old folder deleted");
+    char line[200];
+    if (deleted < int(old_data_.size())) {
+      std::snprintf(line, sizeof(line),
+                    german_ ? "%d von %d alten Ordnern sind im Papierkorb. Die anderen haben etwas Neueres oder sind in Benutzung."
+                            : "%d of %d old folders are in the recycle bin. The others hold something newer or are in use.",
+                    deleted, int(old_data_.size()));
+    } else if (deleted == 1) {
+      std::snprintf(line, sizeof(line), "%s",
+                    german_ ? "Der alte Ordner ist jetzt im Papierkorb" : "The old folder is in the recycle bin now");
     } else {
-      std::snprintf(line, sizeof(line), german_ ? "%d alte Ordner gel\xC3\xB6scht" : "%d old folders deleted", deleted);
+      std::snprintf(line, sizeof(line),
+                    german_ ? "%d alte Ordner sind jetzt im Papierkorb" : "%d old folders are in the recycle bin now", deleted);
     }
     ShowToast(line);
     old_data_.clear();

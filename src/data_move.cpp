@@ -91,17 +91,16 @@ int DeleteOldData(const std::vector<OldData>& list) {
   for (const OldData& d : list) {
     // Checked again: a game may have written to the old place since (an older version of it).
     if (!skylanders::AllFilesThere(d.old_dir, d.new_dir)) {
-      HubLog("data folder: kept " + U8(d.old_dir) + " (not every file is in " + U8(d.new_dir) + ")");
+      HubLog("data folder: kept " + U8(d.old_dir) + " (not every file is in " + U8(d.new_dir) + ", or one here is newer)");
+      continue;
+    }
+    if (!MovePathToTrash(d.old_dir)) {
+      HubWarn("data folder: could not put " + U8(d.old_dir) + " into the recycle bin");
       continue;
     }
     std::error_code ec;
-    fs::remove_all(d.old_dir, ec);
-    if (ec) {
-      HubWarn("data folder: could not delete " + U8(d.old_dir) + ": " + ec.message());
-      continue;
-    }
     ++deleted;
-    HubLog("data folder: deleted " + U8(d.old_dir));
+    HubLog("data folder: " + U8(d.old_dir) + " is in the recycle bin");
     // A profile's old Skylanders folder goes too once only its play time is left in it (copied
     // next to the profile's new figure folder by MoveOldData).
     const fs::path parent = d.old_dir.parent_path();

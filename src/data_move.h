@@ -27,7 +27,7 @@ void MoveOldData();
 // The old folders whose files are all in their new place, to offer deleting (the game folders and
 // the profiles' old Skylanders folders).
 std::vector<OldData> OldDataToDelete();
-// Deletes them, each checked again first; how many went.
+// Puts them into the recycle bin, each checked again first; how many went.
 int DeleteOldData(const std::vector<OldData>& list);
 // "Dokumente\ssarecomp, Dokumente\giantsrecomp" for the question (`documents`: "Dokumente\"), at
 // most `max` of them named.
