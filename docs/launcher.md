@@ -381,7 +381,7 @@ exe and gets out of the way while the game runs; no game needs it.
   Back (R) opens the **Rangliste** (#13): the profile's Skylanders ranked by play time, gold,
   level (XP), upgrades, hero points, last played, and the best of each element, LB / RB to
   switch, medals for the first three, a line with the profile's total time and gold and the
-  element played most. All from the figure files (the games keep each figure's play time on it). The figure's
+  element played most. All from the figure files and the games' copies of the real toys (the games keep each figure's play time on it). The figure's
   hat shows by its game name, with its picture and bonuses: the games leave `hats.txt` and
   `hat-<n>.png` there too. A (Enter) on one of the owner's figures opens its **upgrade tree** as
   the games' details view has it: the attacks, basic upgrades, soul gem and Wow Pow, the two paths

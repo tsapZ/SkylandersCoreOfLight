@@ -2071,10 +2071,11 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
     board_ = false;
     return;
   }
-  // The profile's figures with progress (their files'), the Skylanders only.
+  // The profile's figures with progress, the Skylanders only: the files' and the real toys', whose values come from the
+  // games' copies of them and who have no file of their own here (Core of Light #334).
   std::vector<const Figure*> mine;
   for (const Figure& f : owned_) {
-    if (f.stats && !f.file.empty() && f.element != sp::Element::kNone && KindOf(f) != kKindTraps) mine.push_back(&f);
+    if (f.stats && f.element != sp::Element::kNone && KindOf(f) != kKindTraps) mine.push_back(&f);
   }
   struct List {
     const char *de, *en;
