@@ -1647,7 +1647,7 @@ pl: Stary folder jest teraz w Koszu
 en: %d old folders are in the recycle bin now
 pl: Stare foldery są teraz w Koszu (%d)
 en: Windows didn't start the installer. Look in Windows Security > Protection history whether it was blocked there.
-pl: Windows nie uruchomił instalatora. Sprawdź w Zabezpieczeniach Windows > Historia ochrony, czy nie został tam zablokowany.
+pl: Windows nie uruchomił instalatora. Otwórz Zabezpieczenia Windows > Historia ochrony i sprawdź, czy nie został tam zablokowany.
 en: The installer couldn't be started.
 pl: Nie udało się uruchomić instalatora.
 en: The download failed. Check your internet connection, then try again.
@@ -1809,7 +1809,7 @@ pl: Plik gry jest w użyciu albo zablokowany. Zamknij grę i spróbuj ponownie.
 en: The downloaded update is damaged.
 pl: Pobrana aktualizacja jest uszkodzona.
 en: The update isn't a portable Core of Light.
-pl: Aktualizacja to nie przenośny Core of Light.
+pl: Aktualizacja nie zawiera przenośnej wersji Core of Light.
 en: Can't write to the launcher's folder.
 pl: Nie można zapisywać w folderze launchera.
 en: The update is too large.
