@@ -1446,12 +1446,12 @@ bool LauncherUi::StillRuns(size_t index) {
   const std::vector<Profile> profiles = LoadProfiles(german_);
   if (std::none_of(profiles.begin(), profiles.end(), [&](const Profile& p) { return GameRuns(found_[index], p); })) return false;
   const std::string name = german_ ? AllGames()[index].name_de : AllGames()[index].name_en;
-  ShowToast(german_ ? "Beende erst " + name + "." : T("Close ") + name + T(" first."), 8.0);
+  ShowToast(german_ ? "Beende erst " + name + "." : T("Close ", "Beende erst ") + name + T(" first."), 8.0);
   return true;
 }
 
 static std::string CloseFirst(const std::string& game, bool german) {
-  return german ? "Beende erst " + game + ", dann geht es." : T("Close ") + game + T(" first, then try again.");
+  return german ? "Beende erst " + game + ", dann geht es." : T("Close ", "Beende erst ") + game + T(" first, then try again.");
 }
 
 std::string LauncherUi::RunningGame() {
@@ -1770,7 +1770,7 @@ bool LauncherUi::DrawLanguage(float width, float height) {
   const std::string code = languages[language_row_].code;
   if (code == language_now_) {
     ShowToast(german_ ? std::string(game) + " spricht schon " + languages[language_row_].name_de + "."
-                      : std::string(game) + T(" speaks ") + languages[language_row_].name_en + T(" already."));
+                      : std::string(game) + T(" speaks ") + T(languages[language_row_].name_en) + T(" already."));
     return true;
   }
   if (!language_source_.empty()) {
@@ -2487,7 +2487,7 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
     // Not while that game runs: it would write its saves over the file's, or read half-replaced ones.
     if ((!running_key_.empty() && running_game_ == size_t(data_transfer_.one_game())) ||
         GameRuns(found_[size_t(data_transfer_.one_game())])) {
-      ShowToast(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : T("Close ")) + (german_ ? g.name_de : g.name_en) +
+      ShowToast(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : T("Close ", "Schlie\xC3\x9F" "e zuerst ")) + (german_ ? g.name_de : g.name_en) +
                     (german_ ? "." : T(" first.")),
                 8.0);
     } else {

@@ -583,7 +583,7 @@ bool DataTransfer::PlanImport(const fs::path& file, const std::vector<Found>& ga
     }
     const Game& g = AllGames()[size_t(one_game_)];
     if (games[size_t(one_game_)].exe.empty()) {
-      error = std::string(german ? "Richte zuerst " : T("Set up ")) + (german ? g.name_de : g.name_en) +
+      error = std::string(german ? "Richte zuerst " : T("Set up ", "Richte zuerst ")) + (german ? g.name_de : g.name_en) +
               (german ? " ein, dann importiere seine Spielst\xC3\xA4nde." : T(" first, then import its saves."));
       items_.clear();
       one_game_ = -1;

@@ -383,7 +383,7 @@ void SavesScreen::Draw(float width, float height) {
       Found found;
       found.exe = exe_;
       if (running_game_ == int(game_) || GameRuns(found)) {  // the second: started from its own shortcut
-        Message(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : T("Close ")) + (german_ ? game.name_de : game.name_en) +
+        Message(std::string(german_ ? "Schlie\xC3\x9F" "e zuerst " : T("Close ", "Schlie\xC3\x9F" "e zuerst ")) + (german_ ? game.name_de : game.name_en) +
                 (german_ ? "." : T(" first.")), NoticeKind::kInfo);
       } else {
         const std::string name = SlotName(s, german_);  // before Load() makes the list anew

@@ -170,11 +170,11 @@ std::string FigureEditPage::Value(Row row) const {
     case Row::kGold: return std::to_string(edit_.gold);
     case Row::kPath: return PathName(edit_.path);
     case Row::kHat: {
-      if (!edit_.hat) return german_ ? "Keiner" : T("None");
+      if (!edit_.hat) return german_ ? "Keiner" : T("None", "Keiner");
       const HatChoice* hat = HatOf(edit_.hat);
       return hat ? hat->name : (german_ ? "Nr. " : T("No. ")) + std::to_string(edit_.hat);
     }
-    case Row::kNickname: return edit_.nickname.empty() ? (german_ ? "Keiner" : T("None")) : edit_.nickname;
+    case Row::kNickname: return edit_.nickname.empty() ? (german_ ? "Keiner" : T("None", "Keiner")) : edit_.nickname;
     case Row::kHeroic: {
       const int done = std::popcount(edit_.heroic) + std::popcount(edit_.giants_heroic);
       if (done == 56) return german_ ? "Alle 56 geschafft" : T("All 56 done");
@@ -536,7 +536,7 @@ bool FigureEditPage::Draw(float width, float height, float u) {
   if (chosen.tile < 0 && (chosen.row == Row::kLevel || chosen.row == Row::kGold || chosen.row == Row::kHat)) {
     DrawHint(dl, hx, foot.y, "LB/RB", Rgba(80, 90, 140), german_ ? "Gro\xC3\x9F" "e Schritte" : T("Big steps"));
   }
-  if (Changed()) DrawHint(dl, hx, foot.y, "Start", Rgba(80, 90, 140), german_ ? "Speichern" : T("Save"), "S");
+  if (Changed()) DrawHint(dl, hx, foot.y, "Start", Rgba(80, 90, 140), german_ ? "Speichern" : T("Save", "Speichern"), "S");
   if (Changed() || file_.can_undo()) DrawHint(dl, hx, foot.y, "Y", Rgba(220, 180, 40), german_ ? "R\xC3\xBC" "ckg\xC3\xA4ngig" : T("Undo"), "U");
   DrawHint(dl, hx, foot.y, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
@@ -692,7 +692,7 @@ void FigureEditPage::DrawHats(ImDrawList* dl, float width, float height, float u
     } else if (hat) {
       Text(dl, regular_, 13 * u, {a.x + 6 * u, a.y + 6 * u}, kDim, hat->name, side - 10 * u);
     } else {
-      const std::string none = german_ ? "Keiner" : T("None");
+      const std::string none = german_ ? "Keiner" : T("None", "Keiner");
       Text(dl, bold_, 17 * u, {(a.x + b.x - TextWidth(bold_, 17 * u, none)) * 0.5f, (a.y + b.y - 17 * u) * 0.5f}, kWhite, none);
     }
     dl->AddRect(a, b, chosen ? kGold : worn ? kGreen : kEdge, 10 * u, 0, (chosen ? 3.0f : 1.5f) * u);
@@ -761,7 +761,7 @@ void FigureEditPage::DrawLeave(ImDrawList* dl, float width, float height, float 
   const Way way = Pressed();
   if (way.left) leave_ = (leave_ + 2) % 3;
   if (way.right) leave_ = (leave_ + 1) % 3;
-  const std::string labels[3] = {german_ ? "Speichern" : T("Save"), german_ ? "Verwerfen" : T("Don't save"), german_ ? "Weiter bearbeiten" : T("Keep editing")};
+  const std::string labels[3] = {german_ ? "Speichern" : T("Save", "Speichern"), german_ ? "Verwerfen" : T("Don't save"), german_ ? "Weiter bearbeiten" : T("Keep editing")};
   const float bw = (w - 40 * u) / 3.0f, bh = 52 * u, by = a.y + ph - bh - 22 * u;
   bool go = Accept();
   for (int k = 0; k < 3; ++k) {
