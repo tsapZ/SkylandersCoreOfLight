@@ -57,7 +57,7 @@ pt: O outro PC não respondeu. Atualize o Core of Light nos dois PCs, crie códi
 
 [coop_ui.cpp]
 en: In the game, open the portal menu with your controller and pick one. Your friend's game saves the story.
-pt: No jogo, abra o menu do portal com o seu controle e escolha um. O jogo do seu amigo salva a história.
+pt: No jogo, abra o menu do portal com o seu controle e escolha um Skylander. O jogo do seu amigo salva a história.
 en: Your own Skylanders come along, no portal or real toys needed.
 pt: Seus próprios Skylanders vêm junto, sem precisar de portal nem de brinquedos físicos.
 en: You have no Skylanders here yet: just take one of your friend's in the game.
@@ -131,7 +131,7 @@ pt: Esse não é o código do seu amigo.
 en: Different versions
 pt: Versões diferentes
 en: This Deck's video decoder didn't start. Please send a report.
-pt: O decodificador de vídeo deste Deck não abriu. Por favor, envie um relato.
+pt: O decodificador de vídeo deste Deck não iniciou. Por favor, envie um relato.
 en: You
 pt: Você
 en: The game runs here
@@ -407,7 +407,7 @@ pt: Onde o launcher procura as cópias dos seus cartuchos (.cci ou .3ds), até d
 en: Internal resolution
 pt: Resolução interna
 en: How finely the game is drawn. Auto fits the window; 1x is the 3DS's own 400x240.
-pt: Com quanto detalhe o jogo é desenhado. Auto se ajusta à janela; 1x é o 400x240 do próprio 3DS.
+pt: Com quantos detalhes o jogo é desenhado. Auto se ajusta à janela; 1x é o 400x240 do próprio 3DS.
 en: Auto
 pt: Auto
 en: Anti-aliasing
@@ -815,7 +815,7 @@ pt: Ainda não jogada: a figura não tem progresso salvo.
 en: Not in your figures folder.
 pt: Não está na sua pasta de figuras.
 en: Not in your figures folder. Do you have it anyway? Y marks it "I own it".
-pt: Não está na sua pasta de figuras. Mas você tem? Y marca com "Eu tenho".
+pt: Não está na sua pasta de figuras. Mas você tem a figura? Y marca com "Eu tenho".
 en: %d item
 pt: %d item
 en: %d items
@@ -973,11 +973,11 @@ pt: O Novato
 en: Nothing changes.
 pt: Nada muda.
 en: Back to a new toy: level 1, no gold, upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
-pt: De volta a um brinquedo novo: nível 1, sem ouro, melhorias, chapéu ou apelido. O arquivo como está agora fica guardado em Backups\\Figures, e o menu do portal no jogo pode restaurar (Backups).
+pt: Volta a ser como um brinquedo novo: nível 1, sem ouro, melhorias, chapéu ou apelido. O arquivo como está agora fica guardado em Backups\\Figures, e o menu do portal no jogo pode restaurar (Backups).
 en: The file goes to the recycle bin (it can be restored from there).
 pt: O arquivo vai para a Lixeira (dá para restaurar de lá).
 en: Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
-pt: De volta a um brinquedo novo: esta variante rara começa no nível 5 com 2100 de ouro, sem melhorias, chapéu ou apelido. O arquivo como está agora fica guardado em Backups\\Figures, e o menu do portal no jogo pode restaurar (Backups).
+pt: Volta a ser como um brinquedo novo: esta variante rara começa no nível 5 com 2100 de ouro, sem melhorias, chapéu ou apelido. O arquivo como está agora fica guardado em Backups\\Figures, e o menu do portal no jogo pode restaurar (Backups).
 
 [file_browser.cpp]
 en: : packed update (
@@ -1157,7 +1157,7 @@ pt: O idioma dos menus do launcher. Automático segue o do seu sistema. O idioma
 en: Music volume
 pt: Volume da música
 en: How loud the title music plays in the launcher. Press left / right (faster when held) or drag the bar; you hear the change right away. The games' own volume is in their settings.
-pt: A altura da música-título no launcher. Aperte esquerda / direita (mais rápido se segurar) ou arraste a barra; você ouve a diferença na hora. O volume dos jogos fica nas configurações deles.
+pt: O volume da música-tema no launcher. Aperte esquerda / direita (mais rápido se segurar) ou arraste a barra; você ouve a diferença na hora. O volume dos jogos fica nas configurações deles.
 en: Font
 pt: Fonte
 en: Names and buttons in the font of your games, read from their discs. Automatic takes the game you played last, for the start screen and the pages of all games. A game's own pages always have its own font, except with Plain.
@@ -1193,7 +1193,7 @@ pt: Escolha o arquivo de "Exportar meus dados". Os saves que já estão aqui fic
 en: Check for updates
 pt: Procurar atualizações
 en: Asks GitHub for new versions of Core of Light and of every game (by itself at most every six hours). A newer Core of Light offers to update itself; a game's update shows on its card.
-pt: Pergunta ao GitHub se há versões novas do Core of Light e de cada jogo (sozinho, no máximo a cada seis horas). Um Core of Light mais novo se oferece para atualizar; a atualização de um jogo aparece no cartão dele.
+pt: Pergunta ao GitHub se há versões novas do Core of Light e de cada jogo (sozinho, no máximo a cada seis horas). Se houver um Core of Light mais novo, ele oferece a atualização; a de um jogo aparece no cartão dele.
 en: Packs the latest logs and settings of every game, of their setups and of the launcher, and a few facts about this PC (Windows, processor, memory, graphics card), into one text file on the desktop. Your Windows user name, the computer's name and the names of your folders are taken out. Send it along with what happened.
 pt: Junta os últimos registros e configurações de cada jogo, da instalação deles e do launcher, e alguns dados deste PC (Windows, processador, memória, placa de vídeo), em um arquivo de texto na área de trabalho. Seu nome de usuário do Windows, o nome do computador e os nomes das suas pastas são retirados. Envie junto com o que aconteceu.
 en: How strongly this player's controller vibrates in every game (the same as F4 > Controller in a game). The controller buzzes briefly at each change, so you feel the new strength; saving writes it into all your games.
@@ -1249,9 +1249,9 @@ pt: Editar figuras
 en: On: on the page Collection here you can change a Skylander's level, gold, path, upgrades, hat and nickname. Press A on the figure for its upgrades, and there press X. Only figure files, not real toys. A backup is made first. Anything but a new hat or nickname counts as a cheat in the games. Not during a Soul Gem or Nuzlocke run.
 pt: Sim: aqui, na página Coleção, dá para mudar nível, ouro, caminho, melhorias, chapéu e apelido de um Skylander. Aperte A na figura para ver as melhorias e ali aperte X. Só arquivos de figuras, não brinquedos físicos. Antes é feito um backup. Tudo que não for um chapéu ou apelido novo conta como trapaça nos jogos. Não funciona durante uma partida de Joias da Alma ou Nuzlocke.
 en: Title music
-pt: Música-título
+pt: Música-tema
 en: A game's title music while its card is chosen, straight from the game's disc.
-pt: A música-título de um jogo enquanto o cartão dele está escolhido, direto do disco do jogo.
+pt: A música-tema de um jogo enquanto o cartão dele está escolhido, direto do disco do jogo.
 en: Animations
 pt: Animações
 en: Screens slide and fade in; sparks of light run round the chosen game's card and the profile picture.
@@ -1325,7 +1325,7 @@ pt: Imaginators agora fala %s (%d textos, %d vozes, %d filmes). No jogo, em F4 >
 en: Imaginators speaks %s now (%d texts, %d voices; the movies stay). In the game's F4 > Game > Language, choose %s.
 pt: Imaginators agora fala %s (%d textos, %d vozes; os filmes ficam como estão). No jogo, em F4 > Jogo > Idioma, escolha %s.
 en: No texts found: does the disc match this Imaginators?
-pt: Nenhum texto encontrado: o disco combina com este Imaginators?
+pt: Nenhum texto encontrado: o disco é o certo para este Imaginators?
 en: Bowser and Donkey Kong get it once the Wii U figures are converted again.
 pt: Bowser e Donkey Kong recebem o idioma quando as figuras de Wii U forem convertidas de novo.
 en: SuperChargers has no disc yet: set its Xbox 360 disc up first.
@@ -1339,7 +1339,7 @@ pt: Esse disco não tem o idioma.
 en: Couldn't undo the previous language (is SuperChargers running?).
 pt: Não foi possível desfazer o idioma anterior (SuperChargers está aberto?).
 en: No texts found: does the disc match this SuperChargers?
-pt: Nenhum texto encontrado: o disco combina com este SuperChargers?
+pt: Nenhum texto encontrado: o disco é o certo para este SuperChargers?
 en: SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language: %s.
 pt: SuperChargers agora fala %s (%d textos, %d vozes, %d filmes). No jogo, em F4 > Jogo > Idioma: %s.
 en: German
@@ -1373,7 +1373,7 @@ pt: O driver de vídeo foi atualizado ou reiniciado enquanto o jogo estava abert
 en: Just start the game again. If it happens often, report it.
 pt: É só abrir o jogo de novo. Se acontecer muito, relate.
 en: Often /dev/shm is full: restarting the computer empties it.
-pt: Muitas vezes /dev/shm está cheio: reiniciar o computador esvazia.
+pt: Muitas vezes /dev/shm está cheio: reiniciar o computador resolve.
 en: Report a problem saves the logs as a text file, without your user name.
 pt: Relatar um problema salva os registros em um arquivo de texto, sem o seu nome de usuário.
 en: The game
@@ -2001,7 +2001,7 @@ pt: Esse é o disco de
 en: : filled in there.
 pt: : colocado no lugar dele.
 en: Welcome
-pt: Bem-vindo
+pt: Boas-vindas
 en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
 pt: Aqui você joga no PC os seis jogos de Skylanders do Xbox 360. Você escolhe seus discos ou deixa o PC procurar. O Core of Light mostra quanto espaço eles ocupam e configura os jogos. Leva alguns minutos para cada um.
 en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
@@ -2127,7 +2127,7 @@ pt: Alguns ficam com o próprio valor.
 en: Set it again afterwards.
 pt: Depois, escolha de novo.
 en: How finely the games draw their picture. 1x is close to the console.
-pt: Com quanto detalhe os jogos desenham a imagem. 1x é parecido com o console.
+pt: Com quantos detalhes os jogos desenham a imagem. 1x é parecido com o console.
 en: The games fill the whole screen.
 pt: Os jogos ocupam a tela inteira.
 en: Off: they run in a window.
@@ -2135,7 +2135,7 @@ pt: Não: eles rodam em uma janela.
 en: Automatic (recommended): in fullscreen the games take the shape of your screen.
 pt: Automático (recomendado): em tela cheia, os jogos usam o formato da sua tela.
 en: How many pictures a second the games show at most: more looks smoother. They were made for 30 and keep their normal speed above that.
-pt: Quantas imagens por segundo os jogos mostram no máximo: mais parece mais fluido. Eles foram feitos para 30 e mantêm a velocidade normal acima disso.
+pt: Quantas imagens por segundo os jogos mostram no máximo: quanto mais, mais fluido. Eles foram feitos para 30 e mantêm a velocidade normal acima disso.
 en: Best: as many as your screen can show (60, 144 ...). If your PC can't reach that, the games run as fast as it can. Only Giants may then run a little slow.
 pt: Melhor: quantas sua tela conseguir mostrar (60, 144 ...). Se o seu PC não chegar lá, os jogos rodam o mais rápido que der. Só Giants pode então ficar um pouco lento.
 en: Giants goes up to 165. Above that it keeps its own value.
@@ -2181,7 +2181,7 @@ pt: Extraindo a atualização ...
 en: Game mode: more rules for a run, and a short code that shares them with a friend.
 pt: Modo de jogo: mais regras para uma partida e um código curto para compartilhar com um amigo.
 en: Figures are called Collection now, and real toys from your portal count in the leaderboard too.
-pt: Figuras agora se chama Coleção, e os brinquedos físicos do seu portal também contam no ranking.
+pt: A página Figuras agora se chama Coleção, e os brinquedos físicos do seu portal também contam no ranking.
 en: If an antivirus takes the new launcher away during an update, the version you had comes back by itself.
 pt: Se um antivírus remover o launcher novo durante uma atualização, a versão que você tinha volta sozinha.
 en: SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.
@@ -2259,7 +2259,7 @@ pt: Esse é um pacote de Xbox 360, mas não um jogo de um disco (é uma atualiza
 en: That isn't an Xbox 360 disc (ISO, unpacked folder or installed game).
 pt: Isso não é um disco de Xbox 360 (ISO, pasta extraída ou jogo instalado).
 en: The game's folder is too deep for Windows: with the disc's files the path gets over 260 characters. Install the game into a folder with a shorter path.
-pt: A pasta do jogo está fundo demais para o Windows: com os arquivos do disco, o caminho passa de 260 caracteres. Instale o jogo em uma pasta com um caminho mais curto.
+pt: O caminho da pasta do jogo é longo demais para o Windows: com os arquivos do disco, ele passa de 260 caracteres. Instale o jogo em uma pasta com um caminho mais curto.
 en: The disc file can't be read to its end (
 pt: Não foi possível ler o arquivo do disco até o fim (
 en: ). It is damaged or not complete: copy it again.
