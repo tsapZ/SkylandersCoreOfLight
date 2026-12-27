@@ -2185,6 +2185,12 @@ fr: ). Il est abîmé ou incomplet : copie-le à nouveau.
 en: None
 de: Keiner
 fr: Aucun
+en: Delete
+de: Löschen
+fr: Supprimer
+en: Caps
+de: Groß / klein
+fr: Majuscules
 
 [game_modes_ui.cpp]
 en: No run started yet.

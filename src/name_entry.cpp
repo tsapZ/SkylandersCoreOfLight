@@ -42,9 +42,9 @@ std::vector<NameEntry::Hint> NameEntry::Hints(bool german) {
   // Who types on a keyboard needs no button for a letter, a space or a capital.
   if (KeyboardHintsShown()) return {{"Start", Rgba(80, 90, 140), german ? "Fertig" : T("Done"), "Enter"}};
   return {{"A", Rgba(70, 170, 70), german ? "Tippen" : T("Type"), nullptr},
-          {"X", Rgba(50, 120, 220), german ? "L\xC3\xB6schen" : T("Delete"), ""},
+          {"X", Rgba(50, 120, 220), german ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen"), ""},
           {"Y", Rgba(220, 180, 40), german ? "Leerzeichen" : T("Space"), ""},
-          {"LB", Rgba(80, 90, 140), german ? "Gro\xC3\x9F / klein" : T("Caps"), ""},
+          {"LB", Rgba(80, 90, 140), german ? "Gro\xC3\x9F / klein" : T("Caps", "Gro\xC3\x9F / klein"), ""},
           {"Start", Rgba(80, 90, 140), german ? "Fertig" : T("Done"), "Enter"}};
 }
 

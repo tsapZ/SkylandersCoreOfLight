@@ -52,6 +52,7 @@ Name: "german"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "disclaimer_fr.txt"
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "disclaimer_it.txt"
 Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"; InfoBeforeFile: "disclaimer_nl.txt"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile: "disclaimer_es.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -94,6 +95,14 @@ dutch.UninstallFigures=De figuren (Skylanders\Figures: levels, goud, hoofddeksel
 dutch.UninstallData=Afbeeldingen, HD-textures, back-ups van opslagbestanden en de launcherinstellingen
 dutch.UninstallKeep=Wat niet is aangevinkt, blijft.
 dutch.AntivirusTookIt=Je virusscanner heeft de nieuwe versie van Core of Light weggehaald, waarschijnlijk een vals alarm. De versie die je had is terug, en je opslagbestanden en figuren zijn niet aangeraakt.%n%nZo krijg je de nieuwe: open in Windows-beveiliging Virus- en bedreigingsbeveiliging > Beveiligingsgeschiedenis, kies de vermelding en daarna Acties > Herstellen, en werk opnieuw bij.
+spanish.UninstallTitle=Desinstalar Core of Light
+spanish.UninstallIntro=Core of Light se desinstala. ¿Qué más quieres borrar?
+spanish.UninstallGames=También los juegos (los seis juegos Recompiled y sus discos configurados)
+spanish.UninstallSaves=Guardados, logros y perfiles
+spanish.UninstallFigures=Las figuras (Skylanders\Figures: niveles, oro, sombreros)
+spanish.UninstallData=Imágenes, texturas HD, copias de seguridad de los guardados y ajustes del launcher
+spanish.UninstallKeep=Lo que no esté marcado se queda.
+spanish.AntivirusTookIt=Tu antivirus ha quitado la versión nueva de Core of Light, muy probablemente por una falsa alarma. Vuelves a tener la versión anterior, y tus guardados y figuras siguen intactos.%n%nPara tener la nueva: en Seguridad de Windows abre Protección antivirus y contra amenazas > Historial de protección, elige la entrada y después Acciones > Restaurar, y repite la actualización.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher

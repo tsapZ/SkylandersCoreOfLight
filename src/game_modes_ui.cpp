@@ -668,7 +668,7 @@ void GameModesScreen::Draw(float width, float height) {
   if (!chosen_row || !chosen_row->fixed) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70),
               !chosen_row || chosen_row->id == way::PageRow::kStartRun ? (german_ ? "W\xC3\xA4hlen" : T("Choose"))
-              : way::KindOf(chosen_row->id) == way::RowKind::kGroup    ? (german_ ? "\xC3\x96" "ffnen" : T("Open"))
+              : way::KindOf(chosen_row->id) == way::RowKind::kGroup    ? (german_ ? "\xC3\x96" "ffnen" : T("Open", "\xC3\x96" "ffnen"))
                                                                        : way::kChange.In(german_));
   }
   if (can_restart) {

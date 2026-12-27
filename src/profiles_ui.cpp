@@ -502,7 +502,7 @@ void ProfilesScreen::Draw(float width, float height) {
       actions.push_back({"Y", german_ ? "Bild" : T("Picture"), Rgba(220, 180, 40), &act_picture});
       actions.push_back({"X", german_ ? "Name" : T("Name"), Rgba(50, 120, 220), &act_name});
       if (selected_ > 0) {
-        actions.push_back({"Back", german_ ? "L\xC3\xB6schen" : T("Delete"), Rgba(200, 60, 60), &act_delete});
+        actions.push_back({"Back", german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen"), Rgba(200, 60, 60), &act_delete});
       }
     } else {
       actions.push_back({"A", german_ ? "Erstellen" : T("Create"), Rgba(70, 170, 70), &act_create});
@@ -565,7 +565,7 @@ void ProfilesScreen::Draw(float width, float height) {
         hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Bild" : T("Picture"), "Tab");
         hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Name" : T("Name"), "F2");
         if (selected_ > 0) {
-          hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "L\xC3\xB6schen" : T("Delete"), "Del");
+          hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen"), "Del");
         }
       }
       hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
@@ -664,7 +664,7 @@ void ProfilesScreen::Draw(float width, float height) {
         for (int k = 0; k < 2; ++k) {
           const bool is_delete = k == 1, on = is_delete == delete_chosen_;
           const ImVec2 a{x + k * (bw + 20 * u), by}, b{a.x + bw, a.y + bh};
-          const char* label = is_delete ? (german_ ? "L\xC3\xB6schen" : T("Delete")) : (german_ ? "Behalten" : T("Keep it"));
+          const char* label = is_delete ? (german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen")) : (german_ ? "Behalten" : T("Keep it"));
           DrawChoiceButton(dl, bold_, a, b, 22 * u, label, on, is_delete);
         }
       }
