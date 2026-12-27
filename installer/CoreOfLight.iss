@@ -51,6 +51,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "disclaim
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "disclaimer_de.txt"
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "disclaimer_fr.txt"
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "disclaimer_it.txt"
+Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"; InfoBeforeFile: "disclaimer_nl.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -85,6 +86,14 @@ italian.UninstallFigures=Le statuine (Skylanders\Figures: livelli, oro, cappelli
 italian.UninstallData=Immagini, texture HD, backup dei salvataggi e impostazioni del launcher
 italian.UninstallKeep=Quello che non è selezionato resta.
 italian.AntivirusTookIt=Il tuo antivirus ha tolto la nuova versione di Core of Light, molto probabilmente per un falso allarme. È tornata la versione che avevi, e i tuoi salvataggi e le tue statuine non sono stati toccati.%n%nPer avere quella nuova: in Sicurezza di Windows apri Protezione da virus e minacce > Cronologia protezione, scegli la voce e poi Azioni > Ripristina, e ripeti l'aggiornamento.
+dutch.UninstallTitle=Core of Light verwijderen
+dutch.UninstallIntro=Core of Light zelf wordt verwijderd. Wat moet er nog meer weg?
+dutch.UninstallGames=Ook de spellen (alle zes de Recompiled-spellen en de discs die ervoor zijn klaargezet)
+dutch.UninstallSaves=Opslagbestanden, prestaties en profielen
+dutch.UninstallFigures=De figuren (Skylanders\Figures: levels, goud, hoofddeksels)
+dutch.UninstallData=Afbeeldingen, HD-textures, back-ups van opslagbestanden en de launcherinstellingen
+dutch.UninstallKeep=Wat niet is aangevinkt, blijft.
+dutch.AntivirusTookIt=Je virusscanner heeft de nieuwe versie van Core of Light weggehaald, waarschijnlijk een vals alarm. De versie die je had is terug, en je opslagbestanden en figuren zijn niet aangeraakt.%n%nZo krijg je de nieuwe: open in Windows-beveiliging Virus- en bedreigingsbeveiliging > Beveiligingsgeschiedenis, kies de vermelding en daarna Acties > Herstellen, en werk opnieuw bij.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher
