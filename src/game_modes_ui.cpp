@@ -423,7 +423,7 @@ void GameModesScreen::Draw(float width, float height) {
                    : ", in all six games. Another profile keeps its own mode.";
   Text(dl, regular_, 19 * u, {left, 78 * u}, kDim, whose, width - 2 * left);
 
-  const std::vector<Row> rows = Rows();
+  std::vector<Row> rows = Rows();
   option_ = std::min(option_, int(rows.size()) - 1);
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
   auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
@@ -450,14 +450,17 @@ void GameModesScreen::Draw(float width, float height) {
       if (ask_yes_) NewRun();
     }
   } else {
-    if (back && !LeaveGroup()) open_ = false;
-    if (can_restart && (once(ImGuiKey_GamepadFaceUp) || once(ImGuiKey_Y))) {
+    if (back) {
+      if (!LeaveGroup()) open_ = false;
+    } else if (can_restart && (once(ImGuiKey_GamepadFaceUp) || once(ImGuiKey_Y))) {
       ask_new_ = true;
       ask_yes_ = false;  // "No" first: a second press by mistake deletes nothing
     } else if (once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X)) {
       OpenCode();
     }
-    if (option_ < 0) {
+    if (back) {
+      // The rows of the page left are gone: nothing more of this frame's keys.
+    } else if (option_ < 0) {
       if (up) kind_row_ = (kind_row_ + kinds - 1) % kinds;
       if (down) kind_row_ = (kind_row_ + 1) % kinds;
       if (accept) ChooseKind(kKinds[kind_row_]);
@@ -471,6 +474,9 @@ void GameModesScreen::Draw(float width, float height) {
       else if (go_left && !LeaveGroup()) option_ = -1;
     }
   }
+  // A key may have opened or left a group or changed the mode: `option_` counts in the rows there are now.
+  rows = Rows();
+  option_ = std::min(option_, int(rows.size()) - 1);
 
   // The modes on the left, the one that is on with a gold frame and "On".
   const float top = 122 * u, bottom = PageBottom(height, u);

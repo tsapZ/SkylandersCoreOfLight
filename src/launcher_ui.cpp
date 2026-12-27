@@ -3054,7 +3054,7 @@ void LauncherUi::OpenPlace(Place place) {
       figures_screen_.Open(FiguresDir(), &found_);
       break;
     case Place::kModes:
-      modes_screen_.Open(found_, !running_key_.empty());
+      modes_screen_.Open(found_, !running_key_.empty() || !RunningGame().empty());  // also one started without Core of Light
       break;
     case Place::kTogether:
       OpenCoop();

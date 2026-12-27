@@ -251,10 +251,14 @@ begin
       Waited := Waited + 1;
     end;
   end;
+  // The game is still installed (its uninstaller failed or was closed): it keeps its disc.
+  if RegKeyExists(HKCU, Key) then Exit;
   if Folder = '' then Exit;
   Folder := RemoveBackslashUnlessRoot(Folder);
-  DelTree(Folder + '\rom', True, True, True);
-  DelTree(Folder + '\logs', True, True, True);
+  // Plain names: a game put straight into a shared folder must not take somebody else's `rom` or logs along.
+  if FileExists(Folder + '\rom\default.xex') then DelTree(Folder + '\rom', True, True, True);
+  DelTree(Folder + '\logs\*recomp*', False, True, False);
+  RemoveDir(Folder + '\logs');
   DelTree(Folder + '\*recomp.toml', False, True, False);
   RemoveDir(Folder);
 end;
