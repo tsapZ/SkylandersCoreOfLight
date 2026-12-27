@@ -325,7 +325,7 @@ example; it can't be set up, because the port is made for another build.
 
 **Something crashed or looks wrong.** The launcher's settings (LB) > *Updates and help* > *Report a
 problem* writes one text file to your desktop with the latest logs and settings of every game, your Windows user name
-taken out. Open an [issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose) and
+and the names of your folders taken out. Open an [issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose) and
 drag that file in. After a crash the launcher offers it by itself.
 
 **Can I use my real portal and figures?** Yes. Plug it in: the games find it by themselves (Portal is *Automatic* in each game's settings and F4 menu), read your figures and save their progress on them, and the portal menu still has the figures you don't own. Every figure you put on gets a backup file. *Real portal only* leaves the menu out. The PS3, Wii and PC portals work as they are, the wireless Spyro's Adventure portal too (plug in its USB receiver; a player tested it in all six); an Xbox 360 portal needs the WinUSB driver (Zadig), as for Xenia. Xbox One portals don't work yet.

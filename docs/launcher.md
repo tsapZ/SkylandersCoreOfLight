@@ -254,7 +254,8 @@ exe and gets out of the way while the game runs; no game needs it.
   three newest of real sessions (the launcher's own short runs leave logs of a few hundred bytes;
   each log's last 512 KB), the setups' logs (`%TEMP%\CoreOfLight`) and the launcher's settings.
   The profile folder, the Windows user name and the computer's name are replaced
-  (`%USERPROFILE%`, `%USERNAME%`, `%COMPUTERNAME%`). Checked: 204 KB, 31 parts, no user name.
+  (`%USERPROFILE%`, `%USERNAME%`, `%COMPUTERNAME%`), then skylanders-portal's `CleanReportText` takes out the folders of every path, any
+  user folder's name (also the short form `NAME~1`), figure files' names and sound devices, as in the games' own report.
 - **Spielstände** (RT / S on a card, `src/saves_ui.cpp`, `src/saves.cpp`): the chosen game's saves of
   the active profile on the left (Spielstand 1, 2, ..., the options last, each with when it was
   saved), the copies of the chosen one on the right: the game's own previous version (the SDK keeps
