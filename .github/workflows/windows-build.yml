@@ -1,5 +1,5 @@
-# Builds the Windows launcher, its setup and its portable ZIP from this repository's source on GitHub's own machines, and
-# runs the unit tests. Nothing is published from here: the files are the run's artifact.
+# Builds the Windows launcher, its setup and its portable ZIP from public source on GitHub's own machines, and runs the
+# unit tests. Nothing is published from here: the files are the run's artifact.
 name: Windows build
 
 on:
@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+env:
+  VCVARS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat
+  # The program behind Play together, https://github.com/tsapZ/CoreOfLight-PlayTogether, at this commit.
+  PLAY_TOGETHER: c3a356761ab5eacfe914580d451783a432170f56
+
 jobs:
   build:
     runs-on: windows-2022
@@ -18,31 +23,53 @@ jobs:
       run:
         shell: cmd
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
       - name: Submodules
         run: git submodule update --init --depth 1
 
+      # Where tools/package_installer.ps1 looks for it: next to the launcher's own folder.
+      - name: Play together, source
+        run: |
+          git clone -q https://github.com/tsapZ/CoreOfLight-PlayTogether.git "%RUNNER_TEMP%\tools\SkylandersCoop\SkylandersCoop" || exit /b 1
+          cd /d "%RUNNER_TEMP%\tools\SkylandersCoop\SkylandersCoop" || exit /b 1
+          git checkout -q %PLAY_TOGETHER% || exit /b 1
+          git submodule update -q --init --recursive --depth 1
+
       - name: Build
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          call "%VCVARS%" || exit /b 1
           cmake --preset release || exit /b 1
           cmake --build --preset release || exit /b 1
 
+      - name: Play together, build
+        run: call "%RUNNER_TEMP%\tools\SkylandersCoop\SkylandersCoop\build.cmd"
+
       - name: Unit tests
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          call "%VCVARS%" || exit /b 1
           cmake --preset release -B out\build\tests -DBUILD_TESTING=ON || exit /b 1
           cmake --build out\build\tests || exit /b 1
           ctest --test-dir out\build\tests --output-on-failure
 
+      - name: Play together, tests
+        env:
+          SKYLANDERS_COOP_NO_ROUTER: 1
+        run: |
+          cd /d "%RUNNER_TEMP%\tools\SkylandersCoop\SkylandersCoop\out\build" || exit /b 1
+          for %%t in (codes_layout_test rate_control_test peer_report_test direct_route_test who_test game_link_test keyboard_pad_test figure_choice_test) do (
+            echo == %%t
+            %%t.exe || exit /b 1
+          )
+
       - name: Setup and portable ZIP
         shell: powershell
         run: |
-          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
-          .\tools\package_installer.ps1 -WithoutCoop
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { throw "Inno Setup 6 is not on this machine" }
+          $env:SKYLANDERS_TOOLS = "$env:RUNNER_TEMP\tools"
+          .\tools\package_installer.ps1
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: core-of-light-windows
           path: |
