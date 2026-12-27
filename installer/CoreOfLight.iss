@@ -56,6 +56,7 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile:
 Name: "portuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; InfoBeforeFile: "disclaimer_pt.txt"
 Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"; InfoBeforeFile: "disclaimer_pl.txt"
 Name: "swedish"; MessagesFile: "compiler:Languages\Swedish.isl"; InfoBeforeFile: "disclaimer_sv.txt"
+Name: "danish"; MessagesFile: "compiler:Languages\Danish.isl"; InfoBeforeFile: "disclaimer_da.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -130,6 +131,14 @@ swedish.UninstallFigures=Figurerna (Skylanders\Figures: nivåer, guld, hattar)
 swedish.UninstallData=Bilder, HD-texturer, säkerhetskopior av sparfiler och launcherns inställningar
 swedish.UninstallKeep=Det som inte är ikryssat blir kvar.
 swedish.AntivirusTookIt=Ditt antivirusprogram tog bort den nya versionen av Core of Light, troligen ett falskt larm. Versionen du hade innan är tillbaka, och dina sparfiler och figurer har inte rörts.%n%nFör att få den nya: öppna Virus- och hotskydd > Skyddshistorik i Windows-säkerhet, välj posten och sedan Åtgärder > Återställ, och uppdatera igen.
+danish.UninstallTitle=Afinstaller Core of Light
+danish.UninstallIntro=Selve Core of Light fjernes. Hvad skal ellers fjernes?
+danish.UninstallGames=Også spillene (alle seks Recompiled-spil og de diske, der er føjet til dem)
+danish.UninstallSaves=Gemte spil, præstationer og profiler
+danish.UninstallFigures=Figurerne (Skylanders\Figures: niveauer, guld, hatte)
+danish.UninstallData=Billeder, HD-teksturer, sikkerhedskopier af gemte spil og launcherens indstillinger
+danish.UninstallKeep=Det, der ikke er sat flueben ved, bliver.
+danish.AntivirusTookIt=Dit antivirusprogram fjernede den nye version af Core of Light, sandsynligvis en falsk alarm. Den version, du havde før, er tilbage, og dine gemte spil og figurer er ikke rørt.%n%nSådan får du den nye: åbn Virus- og trusselsbeskyttelse > Beskyttelseshistorik i Windows Sikkerhed, vælg posten og derefter Handlinger > Gendan, og opdater igen.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher
