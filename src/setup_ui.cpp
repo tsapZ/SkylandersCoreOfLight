@@ -402,8 +402,8 @@ void SetupScreen::DrawWelcome(float width, float height) {
     // Shortened at the front in the font the button draws with (a long path ran past it).
     Button(dl, bold_, u, bx, dy, w, FitStart(bold_, 22 * u, where, w - 48 * u), selected_ == 1);
     Text(dl, regular_, 18 * u, {bx, dy + 58 * u}, kDim,
-         german_ ? "Spielst\xC3\xA4nde, Erfolge und Figuren aller Spiele. A: anderer Ordner"
-                 : "Saves, achievements and figures of every game. A: another folder");
+         german_ ? "Spielst\xC3\xA4nde, Erfolge und Figuren aller Spiele."
+                 : "Saves, achievements and figures of every game.");
   }
   const std::string next = ask_name_ ? (german_ ? "Weiter: dein Name" : "Next: your name")
                                      : (german_ ? "Weiter: deine Discs" : "Next: your discs");
