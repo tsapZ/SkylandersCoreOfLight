@@ -22,6 +22,7 @@
 #include <thread>
 
 #include "hub_log.h"
+#include "launcher_texts.h"
 #include "platform.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_crypto.h"
@@ -68,7 +69,7 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
     };
     if (imaginators.exe.empty()) {
       finish(german ? "Imaginators ist nicht installiert: Die Pr\xC3\xBC" "fung braucht das Spiel."
-                    : "Imaginators isn't installed: the check needs the game.");
+                    : T("Imaginators isn't installed: the check needs the game."));
       return;
     }
     // Step 1, here.
@@ -94,22 +95,22 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
       const auto size = it->file_size(ec);
       // Figure files only: a dump's 1024 bytes, or a .dump / .bin / .dmp that isn't (said why).
       if (ec || size != 1024) {
-        if (ext == ".dump" || ext == ".bin" || ext == ".dmp") skip(it->path(), german ? "keine Figur" : "not a figure");
+        if (ext == ".dump" || ext == ".bin" || ext == ".dmp") skip(it->path(), german ? "keine Figur" : T("not a figure"));
         continue;
       }
       const auto data = sp::LoadFigureFile(it->path());
       if (!data) continue;
       const uint16_t crc = uint16_t((*data)[0x1E] | (*data)[0x1F] << 8);
       if (sp::FigureCrc16(data->data(), 0x1E) != crc) {
-        skip(it->path(), german ? "besch\xC3\xA4" "digt" : "damaged");
+        skip(it->path(), german ? "besch\xC3\xA4" "digt" : T("damaged"));
         continue;
       }
       std::string other_game;
       const sp::SkylanderInfo* info = ImaginatorsToy(sp::ReadFigureId(*data), sp::ReadFigureVariant(*data), other_game);
       if (!info) {
         skip(it->path(), !other_game.empty() ? (german ? "aus " + other_game + " (macht das Portal-Men\xC3\xBC selbst)"
-                                                        : "from " + other_game + " (the portal menu makes those)")
-                                              : (german ? "unbekanntes Spielzeug" : "unknown toy"));
+                                                        : T("from ") + other_game + T(" (the portal menu makes those)"))
+                                              : (german ? "unbekanntes Spielzeug" : T("unknown toy")));
         continue;
       }
       // The file's own name when it is one (a collection's "Water Quickshot", "Bronze Mystery Chest
@@ -131,7 +132,7 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
       int n = 0;
       for (const auto& [reason, count] : skipped) n += count;
       finish(german ? "Keine Imaginators-Figuren gefunden" + (n ? " (" + std::to_string(n) + " \xC3\xBC" "bersprungen)." : std::string("."))
-                    : "No Imaginators figures found" + (n ? " (" + std::to_string(n) + " skipped)." : std::string(".")));
+                    : T("No Imaginators figures found") + (n ? " (" + std::to_string(n) + T(" skipped).") : std::string(".")));
       return;
     }
     // Step 2, the game.
@@ -146,7 +147,7 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
     void* process = nullptr;
     if (!StartFigureCheck(imaginators, list, &process)) {
       finish(german ? "Diese Imaginators-Version kann die Figuren noch nicht pr\xC3\xBC" "fen: bitte aktualisieren."
-                    : "This Imaginators version can't check figures yet: please update it.");
+                    : T("This Imaginators version can't check figures yet: please update it."));
       return;
     }
     // About 5 s; a minute is plenty, then it is stopped.
@@ -168,7 +169,7 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
     }
     if (verdict.empty()) {
       finish(german ? "Imaginators hat die Figuren nicht gepr\xC3\xBC" "ft (siehe Problem melden)."
-                    : "Imaginators didn't check the figures (\"Report a problem\" has the log).");
+                    : T("Imaginators didn't check the figures (\"Report a problem\" has the log)."));
       return;
     }
     // In: what passed and isn't there yet.
@@ -184,7 +185,7 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
     for (const Candidate& c : candidates) {
       const auto v = verdict.find(U8(c.file));
       if (v == verdict.end() || (v->second != "ok" && v->second != "unsigned")) {
-        skip(c.file, german ? "vom Spiel abgelehnt" : "refused by the game");
+        skip(c.file, german ? "vom Spiel abgelehnt" : T("refused by the game"));
         continue;
       }
       if (!have.insert(Bytes(c.data)).second) {
@@ -196,7 +197,7 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
         ++imported;
         HubLog("figure import: " + U8(c.file) + " -> " + U8(to));
       } else {
-        skip(c.file, german ? "konnte nicht schreiben" : "couldn't write");
+        skip(c.file, german ? "konnte nicht schreiben" : T("couldn't write"));
       }
     }
     int skipped_count = 0;
@@ -206,10 +207,10 @@ void FigureImport::Start(const fs::path& source, const Found& imaginators, const
       reasons += (reasons.empty() ? "" : ", ") + std::to_string(count) + " " + reason;
     }
     std::string text = german ? std::to_string(imported) + " neu, " + std::to_string(already) + " schon da"
-                              : std::to_string(imported) + " new, " + std::to_string(already) + " already there";
+                              : std::to_string(imported) + T(" new, ") + std::to_string(already) + T(" already there");
     if (skipped_count) {
       text += german ? ", " + std::to_string(skipped_count) + " \xC3\xBC" "bersprungen (" + reasons + ")"
-                     : ", " + std::to_string(skipped_count) + " skipped (" + reasons + ")";
+                     : ", " + std::to_string(skipped_count) + T(" skipped (") + reasons + ")";
     }
     finish(text);
   }).detach();

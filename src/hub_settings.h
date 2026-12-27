@@ -16,7 +16,7 @@
 namespace coreoflight {
 
 struct HubSettings {
-  std::string language = "auto";  // "auto" (Windows' language), "german", "english"
+  std::string language = "auto";  // "auto" (the system's), or a name of texts::Languages(): "english", "french" ...
   bool figures_only_mine = true;  // the figure library opens on the owner's figures, not all
   bool figures_marks = true;      // Y marks a figure without a file as owned ("Hab ich")
   bool figures_progress = false;  // the library's tabs count the figures owned, "84/120" (#43)
@@ -47,6 +47,9 @@ constexpr int kHubControllerPage = 4;
 
 std::filesystem::path HubSettingsFile();
 HubSettings LoadHubSettings();
+// The menus' language with these settings, a name of texts::Languages(): for "auto" the system's when there is a file for it,
+// else English.
+std::string MenuLanguage(const HubSettings& settings);
 // Whether the menus are German with these settings.
 bool HubGerman(const HubSettings& settings);
 

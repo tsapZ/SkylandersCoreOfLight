@@ -9,6 +9,7 @@
 #include "game_font.h"
 #include "hints.h"
 #include "imgui_internal.h"  // ImTextCharToUtf8, PlatformImeData
+#include "launcher_texts.h"
 #include "profile_rules.h"
 
 namespace coreoflight {
@@ -39,12 +40,12 @@ void NameEntry::Start(const std::string& name) {
 
 std::vector<NameEntry::Hint> NameEntry::Hints(bool german) {
   // Who types on a keyboard needs no button for a letter, a space or a capital.
-  if (KeyboardHintsShown()) return {{"Start", Rgba(80, 90, 140), german ? "Fertig" : "Done", "Enter"}};
-  return {{"A", Rgba(70, 170, 70), german ? "Tippen" : "Type", nullptr},
-          {"X", Rgba(50, 120, 220), german ? "L\xC3\xB6schen" : "Delete", ""},
-          {"Y", Rgba(220, 180, 40), german ? "Leerzeichen" : "Space", ""},
-          {"LB", Rgba(80, 90, 140), german ? "Gro\xC3\x9F / klein" : "Caps", ""},
-          {"Start", Rgba(80, 90, 140), german ? "Fertig" : "Done", "Enter"}};
+  if (KeyboardHintsShown()) return {{"Start", Rgba(80, 90, 140), german ? "Fertig" : T("Done"), "Enter"}};
+  return {{"A", Rgba(70, 170, 70), german ? "Tippen" : T("Type"), nullptr},
+          {"X", Rgba(50, 120, 220), german ? "L\xC3\xB6schen" : T("Delete"), ""},
+          {"Y", Rgba(220, 180, 40), german ? "Leerzeichen" : T("Space"), ""},
+          {"LB", Rgba(80, 90, 140), german ? "Gro\xC3\x9F / klein" : T("Caps"), ""},
+          {"Start", Rgba(80, 90, 140), german ? "Fertig" : T("Done"), "Enter"}};
 }
 
 NameEntry::Result NameEntry::Draw(ImDrawList* dl, ImFont* regular, ImFont* bold, ImVec2 pos, float w, float h, float u,
@@ -190,7 +191,7 @@ NameEntry::Result NameEntry::Draw(ImDrawList* dl, ImFont* regular, ImFont* bold,
       } else {
         const char* labels_de[4] = {"Gro\xC3\x9F", "Leerzeichen", "L\xC3\xB6schen", "Fertig"};
         const char* labels_en[4] = {"Caps", "Space", "Delete", "Done"};
-        label = german ? labels_de[c] : labels_en[c];
+        label = german ? labels_de[c] : T(labels_en[c], labels_de[c]);
       }
       const float ls = std::min(special ? 22 * u : 26 * u, key_h * 0.6f);
       Text(dl, bold, ls, {k0.x + (kw - TextWidth(bold, ls, label.c_str())) * 0.5f, k0.y + (key_h - ls) * 0.5f - 2 * u},

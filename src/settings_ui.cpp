@@ -15,6 +15,7 @@
 #include "imgui.h"
 #include "imgui_internal.h"  // GetKeyData: how long a key is held (the slider speeds up)
 #include "key_names.h"
+#include "launcher_texts.h"
 #include "nxe_art.h"
 #include "portal/setting_look.h"
 #include "textures.h"
@@ -201,17 +202,17 @@ bool SettingsScreen::SetActionLabel(const std::string& cvar, const std::string& 
 
 std::string SettingsScreen::ValueLabel(const GameSetting& s) const {
   if (s.type == "key") {
-    if (listen_cvar_ == s.cvar) return german_ ? "Taste dr\xC3\xBC" "cken ..." : "Press a key ...";
-    if (s.value.empty()) return german_ ? "je Spiel anders" : "different per game";
+    if (listen_cvar_ == s.cvar) return german_ ? "Taste dr\xC3\xBC" "cken ..." : T("Press a key ...");
+    if (s.value.empty()) return german_ ? "je Spiel anders" : T("different per game");
     return KeysLabel(s.value, german_);
   }
-  if (s.value == kDiffersPerGame) return german_ ? "Je nach Spiel" : "Different per game";
+  if (s.value == kDiffersPerGame) return german_ ? "Je nach Spiel" : T("Different per game");
   for (const SettingChoice& o : s.options) {
-    if (SameValue(o.value, s.value)) return german_ ? o.de : o.en;
+    if (SameValue(o.value, s.value)) return german_ ? o.de : T(o.en, o.de);
   }
-  if (s.options.empty() && s.type == "bool") return IsOn(s.value) ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off");
+  if (s.options.empty() && s.type == "bool") return IsOn(s.value) ? (german_ ? "An" : T("On")) : (german_ ? "Aus" : T("Off"));
   if (s.slider_max > s.slider_min) return s.value + s.slider_unit;
-  if (s.value.empty()) return german_ ? "Eigene Einstellung" : "Custom";
+  if (s.value.empty()) return german_ ? "Eigene Einstellung" : T("Custom");
   return s.value;
 }
 
@@ -440,15 +441,15 @@ bool SettingsScreen::Save() {
   char text[160];
   if (!ok) {
     std::snprintf(text, sizeof(text), "%s", german_ ? "Konnte die Einstellungsdatei nicht schreiben"
-                                                    : "Could not write the settings file");
+                                                    : T("Could not write the settings file"));
   } else if (n) {
     if (german_) {
       std::snprintf(text, sizeof(text), n == 1 ? "1 Einstellung gespeichert" : "%zu Einstellungen gespeichert", n);
     } else {
-      std::snprintf(text, sizeof(text), n == 1 ? "1 setting saved" : "%zu settings saved", n);
+      std::snprintf(text, sizeof(text), n == 1 ? T("1 setting saved") : T("%zu settings saved"), n);
     }
   } else {
-    std::snprintf(text, sizeof(text), "%s", german_ ? "Nichts ge\xC3\xA4ndert" : "Nothing changed");
+    std::snprintf(text, sizeof(text), "%s", german_ ? "Nichts ge\xC3\xA4ndert" : T("Nothing changed"));
   }
   message_ = text;
   message_kind_ = !ok ? NoticeKind::kBad : n ? NoticeKind::kGood : NoticeKind::kInfo;
@@ -504,13 +505,13 @@ void SettingsScreen::Draw(float width, float height) {
   if (!edit_) {
     const int state = loader_ ? loader_->state() : -1;
     const char* text = state == 0 ? (german_ ? "Die Einstellungen des Spiels werden gelesen ..."
-                                             : "Reading the game's settings ...")
+                                             : T("Reading the game's settings ..."))
                                   : (german_ ? "Das Spiel hat seine Einstellungen nicht genannt (alte Version? Ein "
                                                "Update hilft)."
-                                             : "The game didn't report its settings (an older version? An update helps).");
+                                             : T("The game didn't report its settings (an older version? An update helps)."));
     Text(dl, regular_, 24 * u, {left, top + 20 * u}, kDim, text, width - 2 * left);
     const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
-    hint_bar_.End(Hint(dl, bold_, hint_bar_.Size(), foot, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back"));
+    hint_bar_.End(Hint(dl, bold_, hint_bar_.Size(), foot, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back")));
     if (back) open_ = false;
     ImGui::End();
     return;
@@ -528,7 +529,7 @@ void SettingsScreen::Draw(float width, float height) {
     row_ = 0;
   }
   std::vector<PageTab> tabs;
-  for (const auto& page : pages) tabs.push_back({german_ ? page.de : page.en, {}});
+  for (const auto& page : pages) tabs.push_back({german_ ? page.de : T(page.en, page.de), {}});
   if (const int clicked = DrawPageTabs(dl, bold_, {left, top}, width - 2 * left, 21 * u, tabs, page_, "LB", "RB");
       clicked >= 0 && !asking) {
     page_ = clicked;
@@ -607,7 +608,7 @@ void SettingsScreen::Draw(float width, float height) {
     const look::HeadingId heading = heading_above(i);
     if (heading) {
       const look::Heading& words = look::kHeadings[heading];
-      Text(dl, bold_, 18 * u, {left + 16 * u, next_y + (i > first ? 12 : 4) * u}, Rgba(143, 182, 234), german_ ? words.de : words.en);
+      Text(dl, bold_, 18 * u, {left + 16 * u, next_y + (i > first ? 12 : 4) * u}, Rgba(143, 182, 234), german_ ? words.de : T(words.en, words.de));
       next_y += heading_h;
     }
     const ImVec2 a{left, next_y}, b{left + list_w, next_y + row_h};
@@ -644,7 +645,7 @@ void SettingsScreen::Draw(float width, float height) {
       dl->AddLine({a.x + 52 * u, a.y}, {b.x - 16 * u, a.y}, Rgba(130, 165, 240, 40), std::max(1.0f, u));
     }
     const bool changed = !s.cvar.empty() && changes_.count(s.cvar);
-    const std::string& label = german_ ? s.de : s.en;
+    const std::string& label = german_ ? s.de : T(s.en, s.de);
     const ImU32 greyed = chosen ? Rgba(190, 204, 232) : Rgba(110, 118, 150);  // readable on the blue row too
     // Rows after one with the same symbol go without: seven keyboards below each other say nothing.
     if (i == first || heading || std::string_view(LookOf(s).symbol) != LookOf(settings[size_t(i - 1)]).symbol) {
@@ -708,23 +709,23 @@ void SettingsScreen::Draw(float width, float height) {
   if (pw > 160 * u && row_ < n) {
     const GameSetting& s = settings[row_];
     DrawStonePanel(dl, {px - 4 * u, list_top - 6 * u}, {px + pw + 6 * u, bottom - 10 * u}, 0.7f * u);
-    const std::string& name = german_ ? s.de : s.en;
+    const std::string& name = german_ ? s.de : T(s.en, s.de);
     float info_y = list_top + 16 * u;  // where the title's line begins
     bool shown = false;
-    std::string help = german_ ? s.help_de : s.help_en;
+    std::string help = german_ ? s.help_de : T(s.help_en, s.help_de);
     if (const GameSetting* needs = nullptr; !Enabled(s, &needs) && needs) {
-      help = (german_ ? "Nur mit \xE2\x80\x9E" + needs->de + "\xE2\x80\x9C an. " : "Only with \"" + needs->en + "\" on. ") + help;
+      help = (german_ ? "Nur mit \xE2\x80\x9E" + needs->de + "\xE2\x80\x9C an. " : T("Only with \"") + T(needs->en, needs->de) + T("\" on. ")) + help;
     }
     const bool differs = s.value == kDiffersPerGame;
     if (differs) {
       help = (german_ ? "Deine Spiele haben hier verschiedene Werte und behalten sie, bis du einen w\xC3\xA4hlst.\n\n"
-                      : "Your games have different values here and keep them until you choose one.\n\n") + help;
+                      : T("Your games have different values here and keep them until you choose one.\n\n")) + help;
     }
     const bool on_off = s.type == "bool" && s.options.empty();
     const int values = on_off ? 2 : s.type == "action" || s.type == "key" ? 0 : int(s.options.size());
     const auto value_text = [&](int i) {
-      return on_off ? std::string(i ? (german_ ? "An" : "On") : (german_ ? "Aus" : "Off"))
-                    : (german_ ? s.options[size_t(i)].de : s.options[size_t(i)].en);
+      return on_off ? std::string(i ? (german_ ? "An" : T("On")) : (german_ ? "Aus" : T("Off")))
+                    : (german_ ? s.options[size_t(i)].de : T(s.options[size_t(i)].en, s.options[size_t(i)].de));
     };
     const auto value_w = [&](int i) { return std::max(TextWidth(bold_, 17 * u, value_text(i).c_str()) + 26 * u, 62 * u); };
     // How high the values will be, so the text leaves them room: it gets smaller until every one of them fits.
@@ -799,7 +800,7 @@ void SettingsScreen::Draw(float width, float height) {
       float note_h = 34 * u;
       size_t shown_lines = 0;
       for (const auto& [en, de] : note_lines_) {
-        const float h = regular_->CalcTextSizeA(line_size, FLT_MAX, wrap, (german_ ? de : en).c_str()).y + 8 * u;
+        const float h = regular_->CalcTextSizeA(line_size, FLT_MAX, wrap, (german_ ? de : T(en, de)).c_str()).y + 8 * u;
         if (note_h + h >= room) break;
         note_h += h;
         ++shown_lines;
@@ -807,11 +808,11 @@ void SettingsScreen::Draw(float width, float height) {
       float ny = bottom - 30 * u - note_h;
       if (shown_lines >= std::min<size_t>(3, note_lines_.size())) {
         dl->AddLine({px + 20 * u, ny - 14 * u}, {px + pw - 20 * u, ny - 14 * u}, kEdge, 1.5f * u);
-        Text(dl, bold_, 20 * u, {px + 20 * u, ny}, kGold, german_ ? note_title_.second : note_title_.first,
+        Text(dl, bold_, 20 * u, {px + 20 * u, ny}, kGold, german_ ? note_title_.second : T(note_title_.first),
              pw - 40 * u);
         ny += 34 * u;
         for (size_t i = 0; i < shown_lines; ++i) {
-          const std::string& line = german_ ? note_lines_[i].second : note_lines_[i].first;
+          const std::string line = german_ ? note_lines_[i].second : T(note_lines_[i].first);
           dl->AddCircleFilled({px + 28 * u, ny + line_size * 0.55f}, 3 * u, kGold);
           Text(dl, regular_, line_size, {px + 40 * u, ny}, kDim, line, wrap);
           ny += regular_->CalcTextSizeA(line_size, FLT_MAX, wrap, line.c_str()).y + 8 * u;
@@ -833,12 +834,12 @@ void SettingsScreen::Draw(float width, float height) {
     // A key row waits (#156): the footer says how to leave it; the save question below is not this.
     Text(dl, regular_, 20 * u, {hx, hy + 2 * u}, kDim,
          german_ ? "Die gew\xC3\xBCnschte Taste dr\xC3\xBC" "cken. Esc: die alte behalten, Entf: Standard."
-                 : "Press the key you want. Esc: keep the old one, Delete: the default.");
+                 : T("Press the key you want. Esc: keep the old one, Delete: the default."));
   } else if (!confirm_discard_) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : "Page");
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x84ndern" : "Change");
-    hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Speichern" : "Save");
-    hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "LB/RB", Rgba(80, 90, 140), german_ ? "Seite" : T("Page"));
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "\xC3\x84ndern" : T("Change"));
+    hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Speichern" : T("Save"));
+    hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
     hint_bar_.End(hx);
     if (back) {
       if (!changes_.empty()) {
@@ -852,7 +853,7 @@ void SettingsScreen::Draw(float width, float height) {
     const ImVec2 a{(width - pw) * 0.5f, (height - ph) * 0.5f}, b{a.x + pw, a.y + ph};
     DrawQuestionPanel(dl, width, height, a, b, u);
     Text(dl, bold_, 28 * u, {a.x + 28 * u, a.y + 22 * u}, kGold,
-         german_ ? "\xC3\x84nderungen speichern?" : "Save changes?");
+         german_ ? "\xC3\x84nderungen speichern?" : T("Save changes?"));
     // Whole sentences with the right number ("Einstellung(en) geändert, noch nicht gespeichert"
     // wasn't one, the owner 2026-11-06).
     char text[160];
@@ -864,16 +865,16 @@ void SettingsScreen::Draw(float width, float height) {
                     n);
     } else {
       std::snprintf(text, sizeof(text),
-                    n == 1 ? "You changed 1 setting and haven't saved it yet."
-                           : "You changed %zu settings and haven't saved them yet.",
+                    n == 1 ? T("You changed 1 setting and haven't saved it yet.")
+                           : T("You changed %zu settings and haven't saved them yet."),
                     n);
     }
     Text(dl, regular_, 20 * u, {a.x + 28 * u, a.y + 70 * u}, kWhite, text, pw - 56 * u);
     float bx = a.x + 28 * u;
     const float by = b.y - 52 * u;
-    bx = Hint(dl, bold_, 22 * u, {bx, by}, "A", Rgba(70, 170, 70), german_ ? "Speichern" : "Save");
-    bx = Hint(dl, bold_, 22 * u, {bx, by}, "X", Rgba(50, 120, 220), german_ ? "Verwerfen" : "Discard");
-    bx = Hint(dl, bold_, 22 * u, {bx, by}, "B", Rgba(200, 60, 60), german_ ? "Weiter bearbeiten" : "Keep editing");
+    bx = Hint(dl, bold_, 22 * u, {bx, by}, "A", Rgba(70, 170, 70), german_ ? "Speichern" : T("Save"));
+    bx = Hint(dl, bold_, 22 * u, {bx, by}, "X", Rgba(50, 120, 220), german_ ? "Verwerfen" : T("Discard"));
+    bx = Hint(dl, bold_, 22 * u, {bx, by}, "B", Rgba(200, 60, 60), german_ ? "Weiter bearbeiten" : T("Keep editing"));
     if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
       open_ = !Save();  // not written: the screen stays, with the message and the changes
     } else if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false)) {

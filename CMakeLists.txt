@@ -81,8 +81,42 @@ coreoflight_zstd_flags(coreoflight_zarchive)
 # platform.cpp with the games' own reading of the Linux locale (LC_ALL, LC_MESSAGES, LANG): its
 # IsGermanOsLocale uses it, so the launcher's "auto" shows the language a game's "auto" picks (#239).
 set(COREOFLIGHT_PLATFORM_SOURCES src/platform.cpp ${PORTAL_DIR}/src/portal/system_locale.cpp)
+# lang/<language>.txt, the launcher's texts in further languages, as bytes (src/launcher_texts.cpp); written again only when a
+# file changes. The library builds its own the same way.
+set(lang_bytes "")
+set(lang_rows "")
+file(GLOB lang_files CONFIGURE_DEPENDS lang/*.txt)
+list(FILTER lang_files EXCLUDE REGEX "known_gaps")
+foreach(file IN LISTS lang_files)
+  get_filename_component(name "${file}" NAME_WE)
+  file(READ "${file}" hex HEX)
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${hex}")
+  string(APPEND lang_bytes "const unsigned char k_${name}[] = {${bytes}};\n")
+  string(APPEND lang_rows "    {\"${name}\", k_${name}, sizeof(k_${name})},\n")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+endforeach()
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/launcher_texts_files.cpp.new "// Made by CMakeLists.txt from lang/.
+#include <cstddef>
+namespace coreoflight {
+struct LauncherTextFile {
+  const char* language;
+  const unsigned char* bytes;
+  size_t size;
+};
+namespace {
+${lang_bytes}}  // namespace
+extern const LauncherTextFile kLauncherTextFiles[];
+const LauncherTextFile kLauncherTextFiles[] = {
+${lang_rows}    {nullptr, nullptr, 0},
+};
+}  // namespace coreoflight
+")
+configure_file(${CMAKE_CURRENT_BINARY_DIR}/launcher_texts_files.cpp.new ${CMAKE_CURRENT_BINARY_DIR}/launcher_texts_files.cpp COPYONLY)
+
 set(COREOFLIGHT_SOURCES
   src/main.cpp
+  src/launcher_texts.cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/launcher_texts_files.cpp
   ${COREOFLIGHT_PLATFORM_SOURCES}
   src/games.cpp
   src/disc_id.cpp
@@ -478,6 +512,15 @@ if(BUILD_TESTING)
   target_compile_features(coreoflight_shared_graphics_test PRIVATE cxx_std_20)
   add_test(NAME shared_graphics COMMAND coreoflight_shared_graphics_test)
   # One setting into a settings file, the rest of it as it was (settings_file.h): files the test makes itself.
+  # Texts go through skylanders-portal's portal/texts.h (src/launcher_texts.h); without a language set they are English.
+  foreach(test disc_id coop_reason ds3_setup_error saves wua_unpack title_update shared_graphics portable_zip)
+    target_link_libraries(coreoflight_${test}_test PRIVATE skylanders_portal_figures)
+  endforeach()
+  # Every text in the code has a line in every language file, or stands in lang/known_gaps.txt.
+  find_package(Python3 COMPONENTS Interpreter QUIET)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME language_files COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/lang/check.py" --lib "${PORTAL_DIR}")
+  endif()
   add_executable(coreoflight_settings_file_test tests/settings_file_test.cpp src/settings_file.cpp)
   target_include_directories(coreoflight_settings_file_test PRIVATE src)
   target_compile_features(coreoflight_settings_file_test PRIVATE cxx_std_20)

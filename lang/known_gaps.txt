@@ -1,0 +1,1 @@
+# Texts without a line in the language files, on purpose: they stay English. "[file.cpp]" stands for all of a file.
