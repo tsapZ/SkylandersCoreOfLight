@@ -2270,6 +2270,9 @@ es: ). Está dañado o incompleto: vuelve a copiarlo.
 en: None
 de: Keiner
 es: Ninguno
-# A button here; the library's file has the word for the adventure packs ("Abiertos").
-en: Open
-es: Abrir
+en: Delete
+de: Löschen
+es: Borrar
+en: Caps
+de: Groß / klein
+es: Mayúsculas

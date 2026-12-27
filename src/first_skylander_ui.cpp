@@ -397,7 +397,7 @@ void FirstSkylanderScreen::Draw(float width, float height) {
   float hx = foot.x;
   const float hs = hint_bar_.Size();
   if (chosen_ < 0) {
-    hx = Hint(dl, bold_, hs, {hx, foot.y}, "A", Rgba(70, 160, 70), german_ ? "\xC3\x96" "ffnen" : T("Open"));
+    hx = Hint(dl, bold_, hs, {hx, foot.y}, "A", Rgba(70, 160, 70), german_ ? "\xC3\x96" "ffnen" : T("Open", "\xC3\x96" "ffnen"));
     if (left) {
       const std::string again = skylanders::run_way_text::With(skylanders::run_way_text::kDrawAgain, german_, {std::to_string(left)});
       hx = Hint(dl, bold_, hs, {hx, foot.y}, "X", Rgba(50, 120, 220), again, "X");

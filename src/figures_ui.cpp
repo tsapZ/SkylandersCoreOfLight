@@ -2074,7 +2074,7 @@ void FiguresScreen::Draw(float width, float height) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "Start", Rgba(80, 90, 140),
               CanReset(*shown[selected_])
                   ? (german_ ? "Zur\xC3\xBC" "cksetzen / L\xC3\xB6schen" : T("Reset / delete"))
-                  : (german_ ? "L\xC3\xB6schen" : T("Delete")),
+                  : (german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen")),
               "Del");
   }
   if (marks_enabled_) {
@@ -2402,7 +2402,7 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
     const ImVec2 p{x + float(k) * (bw + 20 * u), by}, q{p.x + bw, p.y + bh};
     const std::string label = b == 0   ? (german_ ? "Behalten" : T("Keep it"))
                               : b == 1 ? (german_ ? "Zur\xC3\xBC" "cksetzen" : T("Reset"))
-                                       : (german_ ? "L\xC3\xB6schen" : T("Delete"));
+                                       : (german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen"));
     DrawChoiceButton(dl, bold_, p, q, 22 * u, Fit(bold_, 22 * u, label, bw - 24 * u), on, b != 0);
   }
   const bool go = clicked || once(ImGuiKey_GamepadFaceDown) || once(ImGuiKey_Enter);

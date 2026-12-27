@@ -2206,6 +2206,12 @@ it: ). È danneggiato o incompleto: copialo di nuovo.
 en: None
 de: Keiner
 it: Nessuno
+en: Delete
+de: Löschen
+it: Elimina
+en: Caps
+de: Groß / klein
+it: Maiuscole
 
 [coop_ui.cpp]
 en: This PC has no H.264 decoder for the picture. Install the package %s, then join again.

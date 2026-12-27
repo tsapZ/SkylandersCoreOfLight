@@ -4586,7 +4586,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   } else {
   // The places have their own round buttons; their old keys (Start, RB, RT, R3, L3, LB) still work.
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
-            place_ >= 0 || top_focus_ >= 0 ? (german_ ? "\xC3\x96" "ffnen" : T("Open")) : (german_ ? "Starten" : T("Play")));
+            place_ >= 0 || top_focus_ >= 0 ? (german_ ? "\xC3\x96" "ffnen" : T("Open", "\xC3\x96" "ffnen")) : (german_ ? "Starten" : T("Play")));
   hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Spiel einstellen" : T("Game settings"), "Tab");
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Disc einlesen" : T("Add the disc"), "D");
   hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Profile" : T("Profiles"), "P");
