@@ -68,6 +68,12 @@ inline bool LogSaysGraphicsLost(std::string_view log_end) {
          log_end.find("Graphics device lost") != std::string_view::npos;
 }
 
+// The game's log says that it found no graphics card with DirectX 12 (Core of Light #345: an Intel HD Graphics 4000). Games
+// up to 0.12 then end with an abort, later ones with a message of their own and exit code 2; this line is in both logs.
+inline bool LogSaysNoDirectX12(std::string_view log_end) {
+  return log_end.find("Failed to get an adapter supporting Direct3D 12") != std::string_view::npos;
+}
+
 // This build's own processes: Linux or not.
 #if defined(__linux__)
 inline constexpr bool kLinuxBuild = true;

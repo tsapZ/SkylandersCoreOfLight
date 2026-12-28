@@ -180,6 +180,7 @@ class LauncherUi {
   std::string crash_missing_dlls_;
   // Its log says the graphics driver went away under it (exit_code_text.h LogSaysGraphicsLost).
   bool crash_graphics_lost_ = false;
+  bool crash_no_dx12_ = false;  // its log says that no graphics card here has DirectX 12
   std::string crash_key_;
   bool DrawCrashReport(float width, float height);
   std::vector<uint64_t> play_seconds_;  // per game, the active profile's (PlaySeconds)

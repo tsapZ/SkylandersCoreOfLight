@@ -29,6 +29,7 @@
 #include "portal/figure_file.h"
 #include "portal/figure_info.h"
 #include "game_files.h"
+#include "gpu_tier.h"
 #include "handheld.h"
 #include "hub_log.h"
 #include "key_names.h"
@@ -460,21 +461,21 @@ std::filesystem::path NewestGameLog(const Found& found, std::filesystem::file_ti
   return newest;
 }
 
-// Whether the game that just ended lost the graphics device: the end of its log, if that is from the last two minutes
-// (a game that ends before it has a log leaves an older run's as the newest).
-bool GameLostGraphics(const Found& found) {
+// The end of the log of the game that just ended, if that is from the last two minutes (a game that ends before it has a
+// log leaves an older run's as the newest); empty otherwise.
+std::string FreshLogEnd(const Found& found) {
   std::filesystem::file_time_type time{};
   const std::filesystem::path log = NewestGameLog(found, time);
-  if (log.empty() || std::filesystem::file_time_type::clock::now() - time > std::chrono::minutes(2)) return false;
+  if (log.empty() || std::filesystem::file_time_type::clock::now() - time > std::chrono::minutes(2)) return {};
   std::ifstream in(log, std::ios::binary);
   in.seekg(0, std::ios::end);
   const std::streamoff size = in.tellg(), part = std::min<std::streamoff>(size, 64 * 1024);
-  if (size <= 0) return false;
+  if (size <= 0) return {};
   std::string end(size_t(part), '\0');
   in.seekg(size - part);
   in.read(end.data(), part);
   end.resize(size_t(std::max<std::streamsize>(in.gcount(), 0)));
-  return coreoflight::LogSaysGraphicsLost(end);
+  return end;
 }
 
 // The game's own message when it stopped with one (exit code 2: its Fatal(), a message box and an
@@ -545,7 +546,9 @@ void LauncherUi::GameExitCode(unsigned long code, bool still_running) {
       crash_missing_dlls_ += (crash_missing_dlls_.empty() ? "" : ", ") + dll;
     }
   }
-  crash_graphics_lost_ = code != 2 && game < found_.size() && GameLostGraphics(found_[game]);
+  const std::string log_end = game < found_.size() ? FreshLogEnd(found_[game]) : std::string();
+  crash_no_dx12_ = coreoflight::LogSaysNoDirectX12(log_end);
+  crash_graphics_lost_ = code != 2 && !crash_no_dx12_ && coreoflight::LogSaysGraphicsLost(log_end);
   if (code == 2 && game < found_.size()) {
     const std::string message = GameErrorMessage(found_[game]);
     HubWarn("game: " + name + " stopped with a message: " + (message.empty() ? "(none in its log)" : message));
@@ -555,7 +558,8 @@ void LauncherUi::GameExitCode(unsigned long code, bool still_running) {
                   coreoflight::ExitCodeKind(code, coreoflight::kLinuxBuild));
     HubError("game: " + name + line +
              (crash_missing_dlls_.empty() ? "" : "; missing in its folder: " + crash_missing_dlls_) +
-             (crash_graphics_lost_ ? "; its log says the graphics device was lost" : ""));
+             (crash_graphics_lost_ ? "; its log says the graphics device was lost" : "") +
+             (crash_no_dx12_ ? "; its log says that no graphics card here has DirectX 12" : ""));
   }
   // A newer game may be out that fixes it, or that takes the disc (a refused pressing, 2026-10-31).
   RequestUpdateCheck(name + " ended with an error");
@@ -594,6 +598,20 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
                        : "Windows blocked the game before it started, usually Smart App Control.";
     av_line = german_ ? "Windows-Sicherheit > App- und Browsersteuerung > Intelligente App-Steuerung"
                       : "Windows Security > App & browser control > Smart App Control";
+  } else if (crash_no_dx12_) {
+    // The card by its name; without one Windows only has its own basic driver.
+    const std::string card = coreoflight::DetectGpu().name;
+    if (card.empty()) {
+      dll_line = german_ ? "Windows hat keinen Treiber f\xC3\xBCr deine Grafikkarte, das Spiel braucht ihn."
+                         : "Windows has no driver for your graphics card, and the game needs one.";
+      av_line = german_ ? "Installiere den Grafiktreiber und starte das Spiel neu."
+                        : "Install the graphics driver, then start the game again.";
+    } else {
+      dll_line = german_ ? "Das Spiel braucht DirectX 12, und deine Grafikkarte meldet es nicht: " + card
+                         : "The game needs DirectX 12, and your graphics card doesn't report it: " + card;
+      av_line = german_ ? "Karten von vor etwa 2012 k\xC3\xB6nnen es nicht. Bei neueren hilft oft der aktuelle Treiber."
+                        : "Cards from before about 2012 can't do it. With a newer one the current driver often helps.";
+    }
   } else if (crash_graphics_lost_) {
     dll_line = german_ ? "Der Grafiktreiber wurde aktualisiert oder neu gestartet, w\xC3\xA4hrend das Spiel lief."
                        : "The graphics driver was updated or restarted while the game ran.";
@@ -615,7 +633,8 @@ bool LauncherUi::DrawCrashReport(float width, float height) {
   const std::string name = index < AllGames().size()
                                ? std::string(german_ ? AllGames()[index].name_de : AllGames()[index].name_en)
                                : std::string(german_ ? "Das Spiel" : "The game");
-  const std::string title = name + (german_ ? " wurde unerwartet beendet" : " ended unexpectedly");
+  const std::string title = name + (crash_no_dx12_ ? (german_ ? " kann hier nicht starten" : " can't start here")
+                                    : german_ ? " wurde unerwartet beendet" : " ended unexpectedly");
   Text(dl, bold_, 30 * u, {(width - TextWidth(bold_, 30 * u, title.c_str())) * 0.5f, a.y + 30 * u}, kGold, title.c_str());
   // On Linux the signal's name after the code ("Error code 0x00000087 (SIGBUS)").
   const std::string sig = coreoflight::ExitCodeSignal(crash_code_, coreoflight::kLinuxBuild);
