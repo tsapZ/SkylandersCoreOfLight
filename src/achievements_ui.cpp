@@ -134,7 +134,7 @@ void AchievementsScreen::Draw(float width, float height) {
   // Whose they are, behind the page's name.
   DrawPageTitle(dl, bold_, regular_, u,
                 gems_ ? (german_ ? "Seelensteine" : T("Soul Gems")) : (german_ ? "Erfolge" : T("Achievements")),
-                (german_ ? "Profil " : T("Profile ")) + ActiveProfile().name);
+                (IsMainProfile(ActiveProfile()) ? "" : german_ ? "Profil " : T("Profile ")) + ActiveProfile().name);
 
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
   auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };

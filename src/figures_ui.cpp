@@ -2040,7 +2040,8 @@ void FiguresScreen::Draw(float width, float height) {
                                     : (german_ ? "%d Figuren, %d gespielt" : T("%d figures, %d played")),
                   int(every.size()), played);
   }
-  const std::string counted = (german_ ? "Profil " : T("Profile ")) + ActiveProfile().name + ": " + count;
+  const Profile& profile = ActiveProfile();  // "Profile Main profile": its name says it already
+  const std::string counted = (IsMainProfile(profile) ? "" : german_ ? "Profil " : T("Profile ")) + profile.name + texts::Colon() + count;
   Text(dl, regular_, 17 * u, {left, count_y}, kDim, counted);
   DrawMessage(width, u);
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);

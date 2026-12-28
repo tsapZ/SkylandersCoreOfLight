@@ -747,7 +747,7 @@ nl: Nog niet gekocht
 en: Only figure files can be edited. This one is a real toy, its values are on the toy itself.
 nl: Alleen figuurbestanden kun je bewerken. Dit is een echt poppetje, de waarden staan op het poppetje zelf.
 en: Every game
-nl: Elk spel
+nl: Alle spellen
 en: Magic items
 nl: Magische voorwerpen
 en: : versions
@@ -815,7 +815,7 @@ nl: Alleen de mijne
 en: Every item
 nl: Elk voorwerp
 en: Every Skylander
-nl: Elke Skylander
+nl: Alle Skylanders
 en: Copy to another profile
 nl: Naar ander profiel kopiëren
 en: I don't own it

@@ -3222,7 +3222,7 @@ int LauncherUi::DrawPlaces(float width, float top, float bottom, float u) {
       dl->AddImage(ring, {c.x - o, c.y - o}, {c.x + o, c.y + o});
       if (on) dl->AddCircle(c, r * 0.97f, kGold, 64, 2.4f * u);
     }
-    const char* name = kNames[size_t(places[i])][german_ ? 0 : 1];
+    const char* name = german_ ? kNames[size_t(places[i])][0] : T(kNames[size_t(places[i])][1]);
     float size = 18 * u;
     if (const float w = TextWidth(bold_, size, name); w > step - 8 * u) size *= (step - 8 * u) / w;
     Text(dl, bold_, size, {c.x - TextWidth(bold_, size, name) * 0.5f, c.y + r + 9 * u}, on ? kGold : kWhite, name);
@@ -3702,7 +3702,7 @@ void LauncherUi::UpdateDownload() {
     install_note_ = state != 3 ? SetupDidNotStart(german_)
                     : german_  ? "Der Download hat nicht geklappt. Pr\xC3\xBC" "f deine Internetverbindung und versuch es noch einmal."
                                : T("The download failed. Check your internet connection, then try again.");
-    error_ = name + ": " + install_note_;
+    error_ = name + texts::Colon() + install_note_;
     ShowNotice(NoticeKind::kBad, 10.0);
   }
 }
@@ -4231,7 +4231,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
                   count(check.changed.size(), "%zu Datei ist nicht vollst\xC3\xA4ndig",
                         "%zu Dateien sind nicht vollst\xC3\xA4ndig", "%zu file isn't complete", "%zu files aren't complete");
         }
-        ask_reimport_ = what + ": " + names;
+        ask_reimport_ = what + texts::Colon() + names;
       }
     }
     // "Try the plain picture" (game_settings.cpp): the usual start, once with the console's picture.

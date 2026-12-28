@@ -169,7 +169,8 @@ void SavesScreen::Draw(float width, float height) {
   DrawBackdrop(dl, width, height, background_);
   const Game& game = AllGames()[game_];
   DrawPageTitle(dl, bold_, regular_, u, german_ ? game.name_de : game.name_en,
-                (german_ ? "Spielst\xC3\xA4nde, Profil " : T("Saves, profile ")) + ActiveProfile().name);
+                IsMainProfile(ActiveProfile()) ? (german_ ? "Spielst\xC3\xA4nde, " : std::string(T("Saves")) + ", ") + ActiveProfile().name
+                                               : (german_ ? "Spielst\xC3\xA4nde, Profil " : T("Saves, profile ")) + ActiveProfile().name);
   // What the screen is for, in one line.
   Text(dl, regular_, 18 * u, {48 * u, 66 * u}, kDim,
        german_ ? "Hier sicherst du deine Spielst\xC3\xA4nde und holst bei Bedarf eine \xC3\xA4ltere Version zur\xC3\xBC" "ck."

@@ -2312,3 +2312,8 @@ en: Cards from before about 2012 can't do it. With a newer one the current drive
 it: Le schede di prima del 2012 circa non ne sono capaci. Con una più recente spesso aiuta il driver attuale.
 en: %s can't start here
 it: %s non può avviarsi qui
+
+[game_modes_ui.cpp]
+en: On
+de: Aktiv
+it: Attiva

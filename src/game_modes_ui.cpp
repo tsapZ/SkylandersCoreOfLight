@@ -583,7 +583,7 @@ void GameModesScreen::Draw(float width, float height) {
     Text(dl, bold_, 25 * u, {x, y}, on ? kGold : kWhite, RunKindName(kKinds[i], german_));
     Text(dl, regular_, text_size, {x, y + name_h}, kDim, KindText(kKinds[i], values_, german_), text_w);
     if (on) {
-      const std::string text = german_ ? "An" : T("On");
+      const std::string text = german_ ? "An" : T("On", "Aktiv");  // a mode, no switch: "Yes" in some languages otherwise
       Text(dl, bold_, 19 * u, {b.x - 20 * u - TextWidth(bold_, 19 * u, text), a.y + 14 * u}, kGold, text);
     }
   }
@@ -597,7 +597,7 @@ void GameModesScreen::Draw(float width, float height) {
   if (group_ || setup_) {  // which group this is, or whose rules
     Text(dl, bold_, 23 * u, {rx + 20 * u, y}, kGold,
          group_ ? way::RowLabel(*group_, ToMode(values_), german_)
-                : std::string(way::kNewRun.In(german_)) + ": " + RunKindName(kind_, german_));
+                : std::string(way::kNewRun.In(german_)) + texts::Colon() + RunKindName(kind_, german_));
     y += 40 * u;
   }
   for (int i = 0; i < int(rows.size()); ++i, y += row_h + row_gap) {

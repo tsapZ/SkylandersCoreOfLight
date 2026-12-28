@@ -2288,3 +2288,8 @@ en: Cards from before about 2012 can't do it. With a newer one the current drive
 es: Las tarjetas anteriores a 2012, más o menos, no pueden. Con una más nueva suele ayudar el controlador actual.
 en: %s can't start here
 es: %s no puede iniciarse aquí
+
+[game_modes_ui.cpp]
+en: On
+de: Aktiv
+es: Activo
