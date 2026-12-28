@@ -51,6 +51,10 @@ int main() {
   CHECK(!coreoflight::LogSaysGraphicsLost("[error] [core] [t1] Crash: exception C0000005, read of guest 00000000\n"));
   CHECK(!coreoflight::LogSaysGraphicsLost("[info] [gpu] [t1] DRED (Device Removed Extended Data) enabled\n"));
   CHECK(!coreoflight::LogSaysGraphicsLost(""));
+  CHECK(coreoflight::LogSaysNoDirectX12("[error] [core] [t1] Failed to get an adapter supporting Direct3D 12 with the "
+                                        "feature level of at least 11_0\n"));
+  CHECK(!coreoflight::LogSaysNoDirectX12("[error] [gpu] [t1] Graphics device lost\n"));
+  CHECK(!coreoflight::LogSaysNoDirectX12(""));
   // An NTSTATUS on Linux is no signal either.
   CHECK(Is(ExitCodeKind(0xC0000005, true), ""));
 
