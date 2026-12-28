@@ -2734,7 +2734,7 @@ std::filesystem::path LocalAssetPath(const Release& r) {
     return AssetPath(name);
   }
 #endif
-  return AssetPath(r.asset);
+  return AssetPath(WithoutTest(r.asset));
 }
 
 }  // namespace
@@ -2806,12 +2806,12 @@ void LauncherUi::StartUpdateCheck(bool manual, const std::string& why) {
 #endif
   repos[0].installed = COREOFLIGHT_VERSION;
   for (size_t i = 0; i < AllGames().size() && i < installed_versions_.size(); ++i) repos[i + 1].installed = installed_versions_[i];
-  std::thread([work = work_, repos] {
+  std::thread([work = work_, repos, tests = hub_.test_versions] {
     std::vector<Release> found;
     bool answered = false;
     for (const Wanted& w : repos) {
       bool this_one = false;
-      if (auto release = FetchLatestRelease(w.repo, w.prefix, w.extension, "v", &this_one, w.installed)) found.push_back(*release);
+      if (auto release = FetchLatestRelease(w.repo, w.prefix, w.extension, "v", &this_one, w.installed, tests)) found.push_back(*release);
       answered = answered || this_one;
     }
     // Nothing at all: no network (or GitHub down); the releases known before stay.
@@ -3033,6 +3033,7 @@ void LauncherUi::ApplyReleases() {
       // on arm64) never goes onto this machine.
       if (!AssetFitsThisPlatform(r.asset)) continue;
       if (r.repo != game.repo) continue;
+      if (IsTestAsset(r.asset) && !hub_.test_versions) continue;  // found while the switch was on
       // From an earlier check, when a beta was installed here: a stable version is offered stable ones only.
       if (!BetterRelease(r.version, "", i < installed_versions_.size() ? installed_versions_[i] : std::string())) continue;
       // The release's setup when it's newer than the one here, or there is none here.
@@ -3055,6 +3056,7 @@ void LauncherUi::ApplyReleases() {
 #endif
   for (const Release& r : releases_) {
     if (!BetterRelease(r.version, "", COREOFLIGHT_VERSION)) continue;
+    if (IsTestAsset(r.asset) && !hub_.test_versions) continue;
     if (r.repo == "SkylandersCoreOfLight" && r.asset.ends_with(extension) && VersionLess(COREOFLIGHT_VERSION, r.version)) {
       hub_update_ = r;
     }

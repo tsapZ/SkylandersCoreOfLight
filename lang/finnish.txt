@@ -1276,6 +1276,10 @@ en: Choose game
 fi: Valitse peli
 en: Choose file
 fi: Valitse tiedosto
+en: Test versions
+fi: Testiversiot
+en: For testers: new versions of the games and of Core of Light arrive about a day before everybody else gets them. They can still have faults, so tell me what you find on Discord. After switching it on, choose Check for updates.
+fi: Testaajille: pelien ja Core of Lightin uudet versiot tulevat noin päivää ennen kuin kaikki muut saavat ne. Niissä voi vielä olla vikoja, joten kerro Discordissa, mitä löydät. Kun olet ottanut tämän käyttöön, valitse päivitysten haku.
 en: Update games automatically
 fi: Päivitä pelit automaattisesti
 en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).

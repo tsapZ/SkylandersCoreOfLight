@@ -382,7 +382,7 @@ uint64_t Now() { return NowFileTimeTicks(); }
 
 std::optional<Release> FetchLatestRelease(const std::string& repo, const std::string& asset_prefix,
                                           const std::string& extension, const std::string& tag_prefix, bool* answered,
-                                          const std::string& installed) {
+                                          const std::string& installed, bool test_versions) {
   if (answered) *answered = false;
   // /releases rather than /releases/latest: that one leaves out pre-releases, and ours are betas.
   std::string body;
@@ -406,15 +406,11 @@ std::optional<Release> FetchLatestRelease(const std::string& repo, const std::st
     std::string version = r.String("tag_name");
     if (!tag_prefix.empty() && version.starts_with(tag_prefix)) version.erase(0, tag_prefix.size());
     if (version.empty() || !BetterRelease(version, best ? best->version : std::string(), installed)) continue;
-    const std::string wanted = asset_prefix + "-" + version + extension;
-    const std::string wanted_plain = asset_prefix + extension;
     const Json* assets = r.Get("assets");
     for (size_t i = 0; assets && i < assets->items.size(); ++i) {
       const Json& a = assets->items[i];
       const std::string asset_name = a.String("name");
-      const bool match = asset_name == wanted ||
-                         (extension.ends_with(".tar.gz") && asset_name == wanted_plain);
-      if (!match) continue;
+      if (!AssetIsWanted(asset_name, asset_prefix, version, extension, test_versions)) continue;
       Release release{repo, version, asset_name, a.String("browser_download_url"), 0, {}};
       if (std::string digest = a.String("digest"); digest.starts_with("sha256:") && digest.size() == 7 + 64) {
         release.sha256 = digest.substr(7);

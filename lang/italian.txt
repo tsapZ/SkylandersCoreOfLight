@@ -1256,6 +1256,10 @@ en: Choose game
 it: Scegli il gioco
 en: Choose file
 it: Scegli il file
+en: Test versions
+it: Versioni di prova
+en: For testers: new versions of the games and of Core of Light arrive about a day before everybody else gets them. They can still have faults, so tell me what you find on Discord. After switching it on, choose Check for updates.
+it: Per chi fa da tester: le nuove versioni dei giochi e di Core of Light arrivano circa un giorno prima che a tutti gli altri. Possono avere ancora dei difetti, quindi scrivimi su Discord cosa trovi. Dopo averlo attivato, avvia la ricerca degli aggiornamenti.
 en: Update games automatically
 it: Aggiorna giochi automaticamente
 en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).
