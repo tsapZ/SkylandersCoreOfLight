@@ -416,7 +416,8 @@ std::string LastErrorText() {
 }
 
 bool XisoImage::Extract(const fs::path& to, const std::function<bool(uint64_t, uint64_t)>& progress,
-                        ErrorText& error, const std::string& skip_folder) {
+                        ErrorText& error, const std::string& skip_folder,
+                        const std::function<void(const Entry&, const char*, size_t)>& seen) {
   const uint64_t total = total_size(skip_folder);
   uint64_t done = 0;
   std::error_code ec;
@@ -486,6 +487,7 @@ bool XisoImage::Extract(const fs::path& to, const std::function<bool(uint64_t, u
         error = UnfinishedFileError("cannot write " + e.path + " (disk full?)", e.path);
         return false;
       }
+      if (seen) seen(e, buffer.data(), n);
       left -= n;
       at += n;
       done += n;

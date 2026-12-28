@@ -11,9 +11,12 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
+#include <chrono>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <optional>
 #include <string_view>
 #include <thread>
@@ -25,6 +28,7 @@
 #include "language_import.h"
 #include "launcher_texts.h"
 #include "platform.h"
+#include "sha256.h"
 #include "xiso.h"
 
 namespace coreoflight {
@@ -96,6 +100,38 @@ constexpr uint64_t kSpareBytes = 256ull << 20;
 
 // Bytes free for this user on the drive `path` is on (its nearest existing folder), or nullopt.
 std::optional<uint64_t> FreeBytes(fs::path path) { return FreeDiskBytes(std::move(path)); }
+
+// Never "no error": its callers have just seen one.
+std::error_code LastErrorCode() {
+#ifdef _WIN32
+  const std::error_code code{int(GetLastError()), std::system_category()};
+#else
+  const std::error_code code{errno, std::generic_category()};
+#endif
+  return code ? code : std::make_error_code(std::errc::io_error);
+}
+
+// `from` over `to`, as fs::copy_file does it, with the bytes into `sha` on the way: empty, or what went wrong. `size`: how
+// long it has to be, as a stream takes a read error for the file's end.
+std::error_code CopyHashed(const fs::path& from, const fs::path& to, uint64_t size, std::vector<char>& buffer,
+                           Sha256& sha) {
+  std::ifstream in(from, std::ios::binary);
+  if (!in) return LastErrorCode();
+  std::ofstream out(to, std::ios::binary | std::ios::trunc);
+  if (!out) return LastErrorCode();
+  uint64_t copied = 0;
+  while (in) {
+    in.read(buffer.data(), std::streamsize(buffer.size()));
+    const std::streamsize n = in.gcount();
+    if (n <= 0) break;
+    sha.Add(buffer.data(), size_t(n));
+    copied += uint64_t(n);
+    if (!out.write(buffer.data(), n)) return std::make_error_code(std::errc::no_space_on_device);
+  }
+  if (copied != size) return std::make_error_code(std::errc::io_error);
+  out.close();
+  return out ? std::error_code() : std::make_error_code(std::errc::no_space_on_device);
+}
 
 // The bytes of the files under `folder` (an older disc there is overwritten in place).
 uint64_t FolderBytes(const fs::path& folder) {
@@ -411,6 +447,11 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
     // Another disc's files replace these: the language import's way back (language_import.h) would
     // point them at the old disc's entries.
     fs::remove_all(rom / "archives" / "german_text_backup", ec);
+    fs::remove(rom / kDiscCheckFile, ec);  // about the files before
+    // Each file's hash as it is written: a damaged copy is told right away (SuperChargers #28), and a later check knows
+    // what was here.
+    std::map<std::string, std::string> hashes;
+    const auto began = std::chrono::steady_clock::now();
     shared->total = total;
     ErrorText error;
     bool ok = false;
@@ -420,6 +461,7 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
                          : T(": copying the disc into the game's rom folder ...")),
           Phase::kUnpacking);
       ok = true;
+      std::vector<char> buffer(size_t(4) << 20);
       for (const auto& [relative, size] : files) {
         if (shared->cancel) {
           error.log = "stopped";
@@ -427,11 +469,14 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
           break;
         }
         MakeDirs((rom / relative).parent_path());
-        if (!fs::copy_file(iso / relative, rom / relative, fs::copy_options::overwrite_existing, ec)) {
+        Sha256 sha;
+        if (ec = CopyHashed(iso / relative, rom / relative, size, buffer, sha); ec) {
           error = FileError("cannot copy " + PathUtf8(relative) + " (" + ec.message() + ")", PathUtf8(relative), ec);
           ok = false;
           break;
         }
+        const std::u8string u8 = relative.generic_u8string();
+        hashes[std::string(u8.begin(), u8.end())] = sha.Hex().substr(0, kHashDigits);
         written += size;
         shared->done = written;
       }
@@ -442,7 +487,15 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       ok = image->Extract(rom, [&](uint64_t done, uint64_t) {
         shared->done = written = done;
         return !shared->cancel.load();
-      }, error, kSystemUpdate);
+      }, error, kSystemUpdate, [&, sha = std::shared_ptr<Sha256>(), at = uint64_t(0)](
+                                   const XisoImage::Entry& e, const char* data, size_t size) mutable {
+        if (!sha) sha = std::make_shared<Sha256>();
+        sha->Add(data, size);
+        if ((at += size) < e.size) return;
+        hashes[e.path] = sha->Hex().substr(0, kHashDigits);
+        sha.reset();
+        at = 0;
+      });
     }
     if (!ok) {
       // Files of this disc are in the folder now, so an older disc's default.xex there would make
@@ -461,18 +514,32 @@ void DiscImport::Start(const fs::path& iso, const std::vector<Found>& found, boo
       return;
     }
     // The list of what was written, for "Check game files" (game_files.h).
-    std::vector<std::pair<std::string, uint64_t>> list;
+    std::vector<DiscFile> list;
     if (folder) {
       for (const auto& [relative, size] : files) {
         const std::u8string u8 = relative.generic_u8string();
-        list.emplace_back(std::string(u8.begin(), u8.end()), size);
+        const std::string path(u8.begin(), u8.end());
+        list.push_back({path, size, hashes[path]});
       }
     } else {
       for (const XisoImage::Entry& e : image->entries()) {
-        if (!e.directory && !XisoImage::InFolder(e.path, kSystemUpdate)) list.emplace_back(e.path, e.size);
+        if (!e.directory && !XisoImage::InFolder(e.path, kSystemUpdate)) list.push_back({e.path, e.size, hashes[e.path]});
       }
     }
     WriteDiscFileList(rom, list);
+    const DiscList& known = DiscListFor(games[game].key);
+    if (const int disc = known.DiscOf(hash); disc >= 0) {
+      const ContentsResult result = CompareWritten(
+          list, known, disc, std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count());
+      NoteContents(rom, result, "when the disc was set up");
+      if (!result.damaged.empty()) {
+        shared->damaged = true;
+        say(name + ": " + ContentsText(result, german) +
+                (german ? " Bis dahin kann das Spiel abst\xC3\xBCrzen." : T(" Until then the game may crash.")),
+            Phase::kDone);
+        return;
+      }
+    }
     // Players kept the ISO or asked where to put it (#322): the game runs from its own folder.
     std::string done = german ? ": Disc eingerichtet, bereit zum Spielen." : T(": disc set up, ready to play.");
     if (!folder) {

@@ -337,10 +337,16 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   check.cvar = "check_game_files";
   check.en = "Check game files";
   check.de = "Spieldateien pr\xC3\xBC" "fen";
-  check.help_en = "Checks that all of the game's files from your disc are there and whole. If something is missing, "
-                  "you see what, and you can add the disc again.";
-  check.help_de = "Pr\xC3\xBC" "ft, ob alle Dateien des Spiels von deiner Disc da und vollst\xC3\xA4ndig sind. Fehlt "
-                  "etwas, siehst du, was, und kannst die Disc noch einmal einlesen.";
+  check.help_en = "Checks that all of the game's files from your disc are there and not damaged. It reads the whole game "
+                  "once, from a hard disk that takes a minute or two. If something is wrong, you see what, and you can add "
+                  "the disc again.\n"
+                  "\n"
+                  "Choose it again to stop.";
+  check.help_de = "Pr\xC3\xBC" "ft, ob alle Dateien des Spiels von deiner Disc da und unbesch\xC3\xA4" "digt sind. Dazu wird "
+                  "das ganze Spiel einmal gelesen, von einer Festplatte dauert das ein bis zwei Minuten. Stimmt etwas "
+                  "nicht, siehst du, was, und kannst die Disc noch einmal einlesen.\n"
+                  "\n"
+                  "Noch einmal gew\xC3\xA4hlt h\xC3\xA4lt es an.";
   check.type = "action";
   check.options = {{"", "Check", "Pr\xC3\xBC" "fen"}};
   if (!out->pages.empty()) out->pages.front().settings.push_back(std::move(check));

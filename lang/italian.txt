@@ -308,6 +308,8 @@ en: Nothing imported: the game's saves are in use. Close the game and try again.
 it: Non è stato importato niente: i salvataggi del gioco sono in uso. Chiudi il gioco e riprova.
 
 [disc_import.cpp]
+en: Until then the game may crash.
+it: Fino ad allora il gioco può bloccarsi.
 en: Xbox 360 disc (ISO)
 it: Disco Xbox 360 (ISO)
 en: All files
@@ -1110,6 +1112,10 @@ en: Yes, start again
 it: Sì, ricomincia
 
 [game_settings.cpp]
+en: Checks that all of the game's files from your disc are there and not damaged. It reads the whole game once, from a hard disk that takes a minute or two. If something is wrong, you see what, and you can add the disc again.
+it: Controlla che tutti i file del gioco dal tuo disco ci siano e non siano danneggiati. Legge tutto il gioco una volta, da un disco rigido ci vogliono uno o due minuti. Se qualcosa non va, vedi cosa, e puoi aggiungere di nuovo il disco.
+en: Choose it again to stop.
+it: Sceglilo di nuovo per fermare il controllo.
 en: Graphics cache
 it: Cache della grafica
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
@@ -1120,8 +1126,6 @@ en: For a picture that looks wrong. Starts the game once without everything that
 it: Per un'immagine che sembra sbagliata. Avvia il gioco una volta senza tutto ciò che la rende più bella che su Xbox 360. Torna in quel punto: lì è giusta?
 en: Check game files
 it: Controlla i file del gioco
-en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
-it: Controlla che tutti i file del gioco dal tuo disco ci siano e siano interi. Se manca qualcosa, vedi cosa, e puoi aggiungere di nuovo il disco.
 en: Clear
 it: Svuota
 en: Check
@@ -1328,6 +1332,20 @@ en: Dutch
 it: olandese
 
 [launcher_ui.cpp]
+en: Check stopped
+it: Controllo fermato
+en: Another game is still being checked
+it: È ancora in corso il controllo di un altro gioco
+en: Not now: the game is running or something is being set up
+it: Non ora: il gioco è in esecuzione o si sta configurando qualcosa
+en: Saves and settings stay.
+it: Salvataggi e impostazioni restano.
+en: Game files have changed
+it: I file del gioco sono cambiati
+en: Damaged disc copy
+it: Copia del disco danneggiata
+en: %s: checking the files ... ("Check" again stops)
+it: %s: controllo dei file ... (di nuovo "Controlla" per fermare)
 en: was updated (
 it: aggiornato (
 en: is installed. A: add the disc
@@ -1640,10 +1658,6 @@ en: That isn't an extracted Wii U game (no archives folder) or a .wua.
 it: Questo non è un gioco Wii U estratto (manca la cartella archives) né un .wua.
 en: The name could not be saved
 it: Non è stato possibile salvare il nome
-en: Everything's there (
-it: C'è tutto (
-en: files)
-it: file)
 en: The game is already running: close it first
 it: Il gioco è già aperto: prima chiudilo
 en: Graphics cache cleared: the next start builds it again
@@ -2317,3 +2331,21 @@ it: %s non può avviarsi qui
 en: On
 de: Aktiv
 it: Attiva
+
+[disc_contents.cpp]
+en: 1 of the game's files has changed since the disc was added: %s. Add the disc again.
+it: 1 file del gioco è cambiato da quando il disco è stato aggiunto: %s. Aggiungi di nuovo il disco.
+en: %s of the game's files have changed since the disc was added: %s. Add the disc again.
+it: %s file del gioco sono cambiati da quando il disco è stato aggiunto: %s. Aggiungi di nuovo il disco.
+en: 1 file of your disc copy is damaged: %s. Dump the disc again and add the new copy.
+it: 1 file della tua copia del disco è danneggiato: %s. Copia di nuovo il disco e aggiungi la nuova copia.
+en: %s files of your disc copy are damaged: %s. Dump the disc again and add the new copy.
+it: %s file della tua copia del disco sono danneggiati: %s. Copia di nuovo il disco e aggiungi la nuova copia.
+en: (A mod you put in yourself can be the reason, too.)
+it: (Il motivo può essere anche una mod che hai inserito tu.)
+en: Everything's fine: %s files, exactly as on the disc
+it: Tutto a posto: %s file, esattamente come sul disco
+en: Found nothing damaged (%s files)
+it: Nessun danno trovato (%s file)
+en: Found nothing damaged (%s files). Core of Light doesn't know your edition of the disc exactly, so it can miss small damage.
+it: Nessun danno trovato (%s file). Core of Light non conosce esattamente la tua edizione del disco, quindi piccoli danni possono sfuggire.

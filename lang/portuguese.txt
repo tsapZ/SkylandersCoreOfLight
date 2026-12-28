@@ -316,6 +316,8 @@ en: Nothing imported: the game's saves are in use. Close the game and try again.
 pt: Nada foi importado: os saves do jogo estão em uso. Feche o jogo e tente de novo.
 
 [disc_import.cpp]
+en: Until then the game may crash.
+pt: Até lá, o jogo pode travar.
 en: Xbox 360 disc (ISO)
 pt: Disco de Xbox 360 (ISO)
 en: All files
@@ -1130,6 +1132,10 @@ en: Yes, start again
 pt: Sim, recomeçar
 
 [game_settings.cpp]
+en: Checks that all of the game's files from your disc are there and not damaged. It reads the whole game once, from a hard disk that takes a minute or two. If something is wrong, you see what, and you can add the disc again.
+pt: Verifica se todos os arquivos do jogo que vieram do seu disco estão lá e não estão danificados. O jogo inteiro é lido uma vez, de um disco rígido isso leva um ou dois minutos. Se algo estiver errado, você vê o que é e pode adicionar o disco de novo.
+en: Choose it again to stop.
+pt: Escolha de novo para parar.
 en: Graphics cache
 pt: Cache de gráficos
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
@@ -1140,8 +1146,6 @@ en: For a picture that looks wrong. Starts the game once without everything that
 pt: Para quando a imagem parece errada. Abre o jogo uma vez sem nada do que deixa a imagem melhor do que no Xbox 360. Volte ao lugar: lá fica certo?
 en: Check game files
 pt: Verificar arquivos do jogo
-en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
-pt: Verifica se todos os arquivos do jogo que vieram do seu disco estão lá e inteiros. Se faltar algo, você vê o que é e pode adicionar o disco de novo.
 en: Clear
 pt: Limpar
 en: Check
@@ -1354,6 +1358,20 @@ en: Dutch
 pt: holandês
 
 [launcher_ui.cpp]
+en: Check stopped
+pt: Verificação parada
+en: Another game is still being checked
+pt: Outro jogo ainda está sendo verificado
+en: Not now: the game is running or something is being set up
+pt: Agora não: o jogo está rodando ou algo está sendo configurado
+en: Saves and settings stay.
+pt: Os saves e as configurações ficam.
+en: Game files have changed
+pt: Arquivos do jogo mudaram
+en: Damaged disc copy
+pt: Cópia do disco danificada
+en: %s: checking the files ... ("Check" again stops)
+pt: %s: verificando os arquivos ... ("Verificar" de novo para)
 en: was updated (
 pt: foi atualizado (
 en: is installed. A: add the disc
@@ -1678,10 +1696,6 @@ en: That isn't an extracted Wii U game (no archives folder) or a .wua.
 pt: Isso não é um jogo de Wii U extraído (sem a pasta archives) nem um .wua.
 en: The name could not be saved
 pt: Não foi possível salvar o nome
-en: Everything's there (
-pt: Está tudo aí (
-en: files)
-pt: arquivos)
 en: The game is already running: close it first
 pt: O jogo já está aberto: feche primeiro
 en: Graphics cache cleared: the next start builds it again
@@ -2293,3 +2307,21 @@ pt: %s não consegue iniciar aqui
 en: On
 de: Aktiv
 pt: Ativo
+
+[disc_contents.cpp]
+en: 1 of the game's files has changed since the disc was added: %s. Add the disc again.
+pt: 1 arquivo do jogo mudou desde que o disco foi adicionado: %s. Adicione o disco de novo.
+en: %s of the game's files have changed since the disc was added: %s. Add the disc again.
+pt: %s arquivos do jogo mudaram desde que o disco foi adicionado: %s. Adicione o disco de novo.
+en: 1 file of your disc copy is damaged: %s. Dump the disc again and add the new copy.
+pt: 1 arquivo da sua cópia do disco está danificado: %s. Copie o disco de novo e adicione a nova cópia.
+en: %s files of your disc copy are damaged: %s. Dump the disc again and add the new copy.
+pt: %s arquivos da sua cópia do disco estão danificados: %s. Copie o disco de novo e adicione a nova cópia.
+en: (A mod you put in yourself can be the reason, too.)
+pt: (Um mod que você mesmo colocou também pode ser o motivo.)
+en: Everything's fine: %s files, exactly as on the disc
+pt: Tudo certo: %s arquivos, exatamente como no disco
+en: Found nothing damaged (%s files)
+pt: Nada danificado encontrado (%s arquivos)
+en: Found nothing damaged (%s files). Core of Light doesn't know your edition of the disc exactly, so it can miss small damage.
+pt: Nada danificado encontrado (%s arquivos). O Core of Light não conhece exatamente a sua edição do disco, então pequenos danos podem passar despercebidos.

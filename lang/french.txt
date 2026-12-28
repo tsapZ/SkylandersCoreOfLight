@@ -307,6 +307,8 @@ en: Nothing imported: the game's saves are in use. Close the game and try again.
 fr: Rien n'a été importé : les sauvegardes du jeu sont utilisées. Ferme le jeu et réessaie.
 
 [disc_import.cpp]
+en: Until then the game may crash.
+fr: D'ici là, le jeu peut planter.
 en: Xbox 360 disc (ISO)
 fr: Disque Xbox 360 (ISO)
 en: All files
@@ -1087,6 +1089,10 @@ en: Skip
 fr: Passer
 
 [game_settings.cpp]
+en: Checks that all of the game's files from your disc are there and not damaged. It reads the whole game once, from a hard disk that takes a minute or two. If something is wrong, you see what, and you can add the disc again.
+fr: Vérifie que tous les fichiers du jeu venant de ton disque sont là et ne sont pas endommagés. Tout le jeu est lu une fois, depuis un disque dur cela prend une à deux minutes. Si quelque chose ne va pas, tu vois quoi, et tu peux ajouter le disque à nouveau.
+en: Choose it again to stop.
+fr: Choisis-le encore une fois pour arrêter.
 en: Graphics cache
 fr: Cache graphique
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
@@ -1097,8 +1103,6 @@ en: For a picture that looks wrong. Starts the game once without everything that
 fr: Pour une image qui a l'air fausse. Lance le jeu une fois sans tout ce qui le rend plus beau que sur la Xbox 360. Retourne à l'endroit : est-ce que c'est bon là ?
 en: Check game files
 fr: Vérifier les fichiers du jeu
-en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
-fr: Vérifie que tous les fichiers du jeu venant de ton disque sont là et entiers. S'il manque quelque chose, tu vois quoi, et tu peux ajouter le disque à nouveau.
 en: Clear
 fr: Vider
 en: Check
@@ -1305,6 +1309,20 @@ en: Dutch
 fr: néerlandais
 
 [launcher_ui.cpp]
+en: Check stopped
+fr: Vérification arrêtée
+en: Another game is still being checked
+fr: Un autre jeu est encore en cours de vérification
+en: Not now: the game is running or something is being set up
+fr: Pas maintenant : le jeu tourne ou quelque chose est en cours d'installation
+en: Saves and settings stay.
+fr: Les sauvegardes et les paramètres restent.
+en: Game files have changed
+fr: Des fichiers du jeu ont changé
+en: Damaged disc copy
+fr: Copie du disque endommagée
+en: %s: checking the files ... ("Check" again stops)
+fr: %s : vérification des fichiers ... ("Vérifier" encore une fois arrête)
 en: was updated (
 fr: a été mis à jour (
 en: is installed. A: add the disc
@@ -1617,10 +1635,6 @@ en: That isn't an extracted Wii U game (no archives folder) or a .wua.
 fr: Ce n'est ni un jeu Wii U extrait (pas de dossier archives) ni un .wua.
 en: The name could not be saved
 fr: Impossible d'enregistrer le nom
-en: Everything's there (
-fr: Tout est là (
-en: files)
-fr: fichiers)
 en: The game is already running: close it first
 fr: Le jeu est déjà lancé : ferme-le d'abord
 en: Graphics cache cleared: the next start builds it again
@@ -2313,3 +2327,21 @@ en: Cards from before about 2012 can't do it. With a newer one the current drive
 fr: Les cartes d'avant 2012 environ n'en sont pas capables. Pour une plus récente, le pilote actuel aide souvent.
 en: %s can't start here
 fr: %s ne peut pas démarrer ici
+
+[disc_contents.cpp]
+en: 1 of the game's files has changed since the disc was added: %s. Add the disc again.
+fr: 1 fichier du jeu a changé depuis l'ajout du disque : %s. Ajoute le disque à nouveau.
+en: %s of the game's files have changed since the disc was added: %s. Add the disc again.
+fr: %s fichiers du jeu ont changé depuis l'ajout du disque : %s. Ajoute le disque à nouveau.
+en: 1 file of your disc copy is damaged: %s. Dump the disc again and add the new copy.
+fr: 1 fichier de ta copie du disque est endommagé : %s. Copie le disque à nouveau et ajoute la nouvelle copie.
+en: %s files of your disc copy are damaged: %s. Dump the disc again and add the new copy.
+fr: %s fichiers de ta copie du disque sont endommagés : %s. Copie le disque à nouveau et ajoute la nouvelle copie.
+en: (A mod you put in yourself can be the reason, too.)
+fr: (Un mod que tu as installé toi-même peut aussi en être la raison.)
+en: Everything's fine: %s files, exactly as on the disc
+fr: Tout va bien : %s fichiers, exactement comme sur le disque
+en: Found nothing damaged (%s files)
+fr: Rien d'endommagé (%s fichiers)
+en: Found nothing damaged (%s files). Core of Light doesn't know your edition of the disc exactly, so it can miss small damage.
+fr: Rien d'endommagé (%s fichiers). Core of Light ne connaît pas exactement ton édition du disque, de petits dégâts peuvent donc lui échapper.

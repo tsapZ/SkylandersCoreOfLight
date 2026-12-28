@@ -16,6 +16,7 @@
 
 #include "alchemy/lzma_decoder.h"
 #include "hub_log.h"
+#include "import_records.h"
 #include "inflate.h"
 #include "launcher_texts.h"
 #include "package_list.h"
@@ -1209,49 +1210,12 @@ bool Restore(const fs::path& archives, int* restored, const std::string& only_st
     for (const auto& e : fs::directory_iterator(store, ec)) fs::rename(e.path(), archives / e.path().filename(), ec);
     fs::remove(store, ec);
   }
-  struct Record {
-    uint64_t size = 0;
-    std::vector<std::pair<uint64_t, std::string>> entries;
-    fs::path file;
-  };
-  std::map<std::string, std::vector<Record>> steps;  // archive -> its records
-  for (const auto& e : fs::directory_iterator(backup, ec)) {
-    const std::u8string u8 = e.path().filename().u8string();
-    std::string record_name(u8.begin(), u8.end());
-    if (!EndsWith(record_name, ".json")) continue;
-    if (!only_step.empty() && !EndsWith(record_name, "." + only_step + ".json")) continue;
-    std::string archive = record_name.substr(0, record_name.size() - 5);
-    if (!EndsWith(Lower(archive), ".pak")) archive = archive.substr(0, archive.rfind('.'));  // "<archive>.<step>.json"
-    auto text = ReadFile(e.path());
-    if (!text) continue;
-    const std::string json(text->begin(), text->end());
-    Record r;
-    r.file = e.path();
-    const size_t size_at = json.find("\"size\"");
-    if (size_at == std::string::npos) continue;
-    r.size = std::strtoull(json.c_str() + json.find(':', size_at) + 1, nullptr, 10);
-    for (size_t at = json.find("[[") == std::string::npos ? std::string::npos : json.find("[", json.find("\"entries\"")) + 1;
-         at != std::string::npos && at < json.size();) {
-      const size_t open = json.find('[', at);
-      if (open == std::string::npos) break;
-      char* end = nullptr;
-      const uint64_t offset = std::strtoull(json.c_str() + open + 1, &end, 10);
-      const size_t q1 = json.find('"', size_t(end - json.c_str()));
-      const size_t q2 = q1 == std::string::npos ? q1 : json.find('"', q1 + 1);
-      if (q2 == std::string::npos) break;
-      r.entries.push_back({offset, json.substr(q1 + 1, q2 - q1 - 1)});
-      at = q2 + 1;
-    }
-    steps[archive].push_back(std::move(r));
-  }
-  for (auto& [archive, records] : steps) {
-    // The later steps first (their records start from a longer file), so an entry two steps changed
-    // ends up as the disc has it.
-    std::sort(records.begin(), records.end(), [](const Record& a, const Record& b) { return a.size > b.size; });
+  const std::map<std::string, std::vector<ImportRecord>> steps = ReadImportRecords(backup, only_step);
+  for (const auto& [archive, records] : steps) {
     const fs::path path = archives / Path(archive);
     // An archive that is gone (the Wii U figures taken out by their own tool): nothing to put back.
     if (!fs::exists(path, ec)) {
-      for (const Record& r : records) fs::remove(r.file, ec);
+      for (const ImportRecord& r : records) fs::remove(r.file, ec);
       continue;
     }
     {
@@ -1261,21 +1225,18 @@ bool Restore(const fs::path& archives, int* restored, const std::string& only_st
         fs::remove(backup / kLanguageNote, ec);
         note_kept = false;
       }
-      for (const Record& r : records) {
-        for (const auto& [offset, hex] : r.entries) {
-          if (hex.size() != 32) continue;
-          uint8_t entry[16];
-          for (int i = 0; i < 16; ++i) entry[i] = uint8_t(std::stoul(hex.substr(2 * i, 2), nullptr, 16));
+      for (const ImportRecord& r : records) {
+        for (const auto& [offset, entry] : r.entries) {
           f.seekp(std::streamoff(offset));
-          f.write(reinterpret_cast<const char*>(entry), 16);
+          f.write(reinterpret_cast<const char*>(entry.data()), std::streamsize(entry.size()));
         }
       }
     }
     uint64_t smallest = records.front().size;
-    for (const Record& r : records) smallest = std::min(smallest, r.size);
+    for (const ImportRecord& r : records) smallest = std::min(smallest, r.size);
     fs::resize_file(path, smallest, ec);
     if (ec) return false;
-    for (const Record& r : records) fs::remove(r.file, ec);
+    for (const ImportRecord& r : records) fs::remove(r.file, ec);
     ++*restored;
   }
   if (!only_step.empty()) return true;

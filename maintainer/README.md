@@ -94,6 +94,7 @@ in their name and need no sidecar.
 |---|---|
 | `find_mojibake.py <root> ... [--fix]` | double-encoded UTF-8 (an umlaut shown as two odd characters) in the text files, after a patch went through a shell |
 | `find_late_starts.py <code.bin> <code base> <codegen.partition.json>` | functions the analyzer starts one instruction late ("Call to invalid or unregistered function"): the code section saved with the input script's `save`, the starts to register under `[functions]` |
+| `disc_lists.py read\|make\|compare` | the lists in `assets/discs/` behind the launcher's *Check game files*: reads a full disc image once and writes its files' names, sizes and hashes; an image that isn't redump's is refused |
 | `leak_scan.py <mirror dir> <repo> [--word W ...]` | every file version of a mirror clone searched for personal words (default: the Windows user name), ASCII and UTF-16, and the commit identities; run before calling a repository clean |
 
 The RenderDoc analysis and the Ghidra wrapper are in skylanders-portal's `tools/`, run through each

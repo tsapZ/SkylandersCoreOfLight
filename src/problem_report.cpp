@@ -17,6 +17,7 @@
 #include <limits>
 #include <utility>
 
+#include "game_files.h"
 #include "games.h"
 #include "gpu_tier.h"
 #include "hub_log.h"
@@ -331,6 +332,9 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
       const XexId id = IdentifyXex(data.data(), data.size());
       info += "    default.xex SHA-256 " + id.sha256 + "\n";
       if (!id.header.empty()) info += "    default.xex " + id.header + ", code " + id.code_pin + "\n";
+      // Whether the disc's files are damaged, when somebody looked (SuperChargers #28).
+      const std::string contents = NotedContents(f.rom);
+      info += "    disc files: " + (contents.empty() ? "contents never checked (the game's settings > Check game files)" : contents) + "\n";
     }
   }
   report.Add("info", clean(info));

@@ -308,6 +308,8 @@ en: Nothing imported: the game's saves are in use. Close the game and try again.
 nl: Niets geïmporteerd: de opslagbestanden van het spel zijn in gebruik. Sluit het spel af en probeer het opnieuw.
 
 [disc_import.cpp]
+en: Until then the game may crash.
+nl: Tot die tijd kan het spel crashen.
 en: Xbox 360 disc (ISO)
 nl: Xbox 360-disc (ISO)
 en: All files
@@ -1110,6 +1112,10 @@ en: Yes, start again
 nl: Ja, opnieuw beginnen
 
 [game_settings.cpp]
+en: Checks that all of the game's files from your disc are there and not damaged. It reads the whole game once, from a hard disk that takes a minute or two. If something is wrong, you see what, and you can add the disc again.
+nl: Controleert of alle bestanden van het spel van je disc er zijn en niet beschadigd zijn. Het hele spel wordt één keer gelezen, vanaf een harde schijf duurt dat een minuut of twee. Als er iets mis is, zie je wat, en kun je de disc opnieuw toevoegen.
+en: Choose it again to stop.
+nl: Kies het nog een keer om te stoppen.
 en: Graphics cache
 nl: Grafische cache
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
@@ -1120,8 +1126,6 @@ en: For a picture that looks wrong. Starts the game once without everything that
 nl: Voor een beeld dat er verkeerd uitziet. Start het spel één keer zonder alles wat het mooier maakt dan op de Xbox 360. Ga terug naar de plek: ziet het er daar goed uit?
 en: Check game files
 nl: Spelbestanden controleren
-en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
-nl: Controleert of alle bestanden van het spel van je disc er zijn en compleet zijn. Als er iets ontbreekt, zie je wat, en kun je de disc opnieuw toevoegen.
 en: Clear
 nl: Wissen
 en: Check
@@ -1328,6 +1332,20 @@ en: Dutch
 nl: Nederlands
 
 [launcher_ui.cpp]
+en: Check stopped
+nl: Controle gestopt
+en: Another game is still being checked
+nl: Er wordt nog een ander spel gecontroleerd
+en: Not now: the game is running or something is being set up
+nl: Nu niet: het spel draait of er wordt iets klaargezet
+en: Saves and settings stay.
+nl: Opslagbestanden en instellingen blijven.
+en: Game files have changed
+nl: Spelbestanden zijn veranderd
+en: Damaged disc copy
+nl: Beschadigde disckopie
+en: %s: checking the files ... ("Check" again stops)
+nl: %s: de bestanden worden gecontroleerd ... (nog een keer "Controleren" stopt)
 en: was updated (
 nl: is bijgewerkt (
 en: is installed. A: add the disc
@@ -1640,10 +1658,6 @@ en: That isn't an extracted Wii U game (no archives folder) or a .wua.
 nl: Dat is geen uitgepakt Wii U-spel (geen map archives) en geen .wua.
 en: The name could not be saved
 nl: De naam kon niet worden opgeslagen
-en: Everything's there (
-nl: Alles is er (
-en: files)
-nl: bestanden)
 en: The game is already running: close it first
 nl: Het spel draait al: sluit het eerst af
 en: Graphics cache cleared: the next start builds it again
@@ -2312,3 +2326,21 @@ en: Cards from before about 2012 can't do it. With a newer one the current drive
 nl: Kaarten van voor ongeveer 2012 kunnen het niet. Bij een nieuwere helpt vaak het nieuwste stuurprogramma.
 en: %s can't start here
 nl: %s kan hier niet starten
+
+[disc_contents.cpp]
+en: 1 of the game's files has changed since the disc was added: %s. Add the disc again.
+nl: 1 bestand van het spel is veranderd sinds de disc is toegevoegd: %s. Voeg de disc opnieuw toe.
+en: %s of the game's files have changed since the disc was added: %s. Add the disc again.
+nl: %s bestanden van het spel zijn veranderd sinds de disc is toegevoegd: %s. Voeg de disc opnieuw toe.
+en: 1 file of your disc copy is damaged: %s. Dump the disc again and add the new copy.
+nl: 1 bestand van je disckopie is beschadigd: %s. Kopieer de disc opnieuw en voeg de nieuwe kopie toe.
+en: %s files of your disc copy are damaged: %s. Dump the disc again and add the new copy.
+nl: %s bestanden van je disckopie zijn beschadigd: %s. Kopieer de disc opnieuw en voeg de nieuwe kopie toe.
+en: (A mod you put in yourself can be the reason, too.)
+nl: (Een mod die je zelf hebt toegevoegd kan ook de reden zijn.)
+en: Everything's fine: %s files, exactly as on the disc
+nl: Alles in orde: %s bestanden, precies zoals op de disc
+en: Found nothing damaged (%s files)
+nl: Niets beschadigd gevonden (%s bestanden)
+en: Found nothing damaged (%s files). Core of Light doesn't know your edition of the disc exactly, so it can miss small damage.
+nl: Niets beschadigd gevonden (%s bestanden). Core of Light kent jouw uitgave van de disc niet precies, dus kleine schade kan onopgemerkt blijven.

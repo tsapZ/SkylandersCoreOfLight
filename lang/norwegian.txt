@@ -316,6 +316,8 @@ en: Nothing imported: the game's saves are in use. Close the game and try again.
 no: Ingenting importert: lagringene til spillet er i bruk. Lukk spillet og prøv igjen.
 
 [disc_import.cpp]
+en: Until then the game may crash.
+no: Inntil da kan spillet krasje.
 en: Xbox 360 disc (ISO)
 no: Xbox 360-plate (ISO)
 en: All files
@@ -1128,6 +1130,10 @@ en: Yes, start again
 no: Ja, start på nytt
 
 [game_settings.cpp]
+en: Checks that all of the game's files from your disc are there and not damaged. It reads the whole game once, from a hard disk that takes a minute or two. If something is wrong, you see what, and you can add the disc again.
+no: Kontrollerer at alle filene spillet har fra platen din, er der og ikke er skadet. Hele spillet leses én gang, fra en harddisk tar det et minutt eller to. Hvis noe er galt, ser du hva, og du kan legge til platen på nytt.
+en: Choose it again to stop.
+no: Velg det en gang til for å stoppe.
 en: Graphics cache
 no: Grafikkbuffer
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
@@ -1138,8 +1144,6 @@ en: For a picture that looks wrong. Starts the game once without everything that
 no: For et bilde som ser feil ut. Starter spillet én gang uten alt som gjør at det ser bedre ut enn på Xbox 360. Gå tilbake til stedet: ser det riktig ut der?
 en: Check game files
 no: Kontroller spillfilene
-en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
-no: Kontrollerer at alle filene spillet har fra platen din, er der og er hele. Hvis noe mangler, ser du hva, og du kan legge til platen på nytt.
 en: Clear
 no: Tøm
 en: Check
@@ -1356,6 +1360,20 @@ en: %u Gold
 no: %u gull
 
 [launcher_ui.cpp]
+en: Check stopped
+no: Kontrollen er stoppet
+en: Another game is still being checked
+no: Et annet spill blir fortsatt kontrollert
+en: Not now: the game is running or something is being set up
+no: Ikke nå: spillet kjører, eller noe settes opp
+en: Saves and settings stay.
+no: Lagringer og innstillinger beholder du.
+en: Game files have changed
+no: Spillfiler er endret
+en: Damaged disc copy
+no: Skadet platekopi
+en: %s: checking the files ... ("Check" again stops)
+no: %s: kontrollerer filene ... ("Kontroller" en gang til stopper)
 en: was updated (
 no: er oppdatert (
 en: is installed. A: add the disc
@@ -1680,10 +1698,6 @@ en: That isn't an extracted Wii U game (no archives folder) or a .wua.
 no: Det er verken et utpakket Wii U-spill (ingen archives-mappe) eller en .wua.
 en: The name could not be saved
 no: Navnet kunne ikke lagres
-en: Everything's there (
-no: Alt er på plass (
-en: files)
-no: filer)
 en: The game is already running: close it first
 no: Spillet kjører allerede: lukk det først
 en: Graphics cache cleared: the next start builds it again
@@ -2287,3 +2301,21 @@ en: Cards from before about 2012 can't do it. With a newer one the current drive
 no: Kort fra før omtrent 2012 klarer det ikke. Med et nyere hjelper ofte den nyeste driveren.
 en: %s can't start here
 no: %s kan ikke starte her
+
+[disc_contents.cpp]
+en: 1 of the game's files has changed since the disc was added: %s. Add the disc again.
+no: 1 av spillets filer er endret siden platen ble lagt til: %s. Legg til platen på nytt.
+en: %s of the game's files have changed since the disc was added: %s. Add the disc again.
+no: %s av spillets filer er endret siden platen ble lagt til: %s. Legg til platen på nytt.
+en: 1 file of your disc copy is damaged: %s. Dump the disc again and add the new copy.
+no: 1 fil i platekopien din er skadet: %s. Kopier platen på nytt og legg til den nye kopien.
+en: %s files of your disc copy are damaged: %s. Dump the disc again and add the new copy.
+no: %s filer i platekopien din er skadet: %s. Kopier platen på nytt og legg til den nye kopien.
+en: (A mod you put in yourself can be the reason, too.)
+no: (En mod du har lagt inn selv, kan også være grunnen.)
+en: Everything's fine: %s files, exactly as on the disc
+no: Alt er i orden: %s filer, akkurat som på platen
+en: Found nothing damaged (%s files)
+no: Fant ingenting skadet (%s filer)
+en: Found nothing damaged (%s files). Core of Light doesn't know your edition of the disc exactly, so it can miss small damage.
+no: Fant ingenting skadet (%s filer). Core of Light kjenner ikke din utgave av platen nøyaktig, så små skader kan bli oversett.

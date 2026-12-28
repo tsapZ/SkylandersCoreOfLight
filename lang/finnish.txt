@@ -316,6 +316,8 @@ en: Nothing imported: the game's saves are in use. Close the game and try again.
 fi: Mitään ei tuotu: pelin tallennukset ovat käytössä. Sulje peli ja yritä uudelleen.
 
 [disc_import.cpp]
+en: Until then the game may crash.
+fi: Siihen asti peli voi kaatua.
 en: Xbox 360 disc (ISO)
 fi: Xbox 360 -levy (ISO)
 en: All files
@@ -1128,6 +1130,10 @@ en: Yes, start again
 fi: Kyllä, aloita alusta
 
 [game_settings.cpp]
+en: Checks that all of the game's files from your disc are there and not damaged. It reads the whole game once, from a hard disk that takes a minute or two. If something is wrong, you see what, and you can add the disc again.
+fi: Tarkistaa, että kaikki levyltäsi tulevat pelin tiedostot ovat tallella eivätkä ole vioittuneet. Koko peli luetaan kerran, kiintolevyltä se kestää minuutin tai kaksi. Jos jokin on vialla, näet mikä, ja voit lisätä levyn uudelleen.
+en: Choose it again to stop.
+fi: Pysäytä valitsemalla se uudelleen.
 en: Graphics cache
 fi: Grafiikkavälimuisti
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
@@ -1138,8 +1144,6 @@ en: For a picture that looks wrong. Starts the game once without everything that
 fi: Kun kuva näyttää väärältä. Käynnistää pelin kerran ilman mitään, mikä parantaa kuvaa Xbox 360:een verrattuna. Mene takaisin samaan paikkaan: näyttääkö se siellä oikealta?
 en: Check game files
 fi: Tarkista pelin tiedostot
-en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
-fi: Tarkistaa, että kaikki levyltäsi tulevat pelin tiedostot ovat tallella ja ehjiä. Jos jotain puuttuu, näet mitä, ja voit lisätä levyn uudelleen.
 en: Clear
 fi: Tyhjennä
 en: Check
@@ -1356,6 +1360,20 @@ en: %u Gold
 fi: %u kultaa
 
 [launcher_ui.cpp]
+en: Check stopped
+fi: Tarkistus pysäytetty
+en: Another game is still being checked
+fi: Toista peliä tarkistetaan vielä
+en: Not now: the game is running or something is being set up
+fi: Ei nyt: peli on käynnissä tai jotain otetaan käyttöön
+en: Saves and settings stay.
+fi: Tallennukset ja asetukset säilyvät.
+en: Game files have changed
+fi: Pelin tiedostot ovat muuttuneet
+en: Damaged disc copy
+fi: Vioittunut levykopio
+en: %s: checking the files ... ("Check" again stops)
+fi: %s: tarkistetaan tiedostoja ... ("Tarkista" uudelleen pysäyttää)
 en: was updated (
 fi: on päivitetty (
 en: is installed. A: add the disc
@@ -1680,10 +1698,6 @@ en: That isn't an extracted Wii U game (no archives folder) or a .wua.
 fi: Tämä ei ole purettu Wii U -peli (archives-kansio puuttuu) eikä .wua.
 en: The name could not be saved
 fi: Nimen tallennus ei onnistunut
-en: Everything's there (
-fi: Kaikki on tallella (
-en: files)
-fi: tiedostoa)
 en: The game is already running: close it first
 fi: Peli on jo käynnissä: sulje se ensin
 en: Graphics cache cleared: the next start builds it again
@@ -2287,3 +2301,21 @@ en: Cards from before about 2012 can't do it. With a newer one the current drive
 fi: Noin vuotta 2012 vanhemmat näytönohjaimet eivät pysty siihen. Uudemmilla auttaa usein uusin ajuri.
 en: %s can't start here
 fi: %s ei voi käynnistyä täällä
+
+[disc_contents.cpp]
+en: 1 of the game's files has changed since the disc was added: %s. Add the disc again.
+fi: 1 pelin tiedosto on muuttunut levyn lisäämisen jälkeen: %s. Lisää levy uudelleen.
+en: %s of the game's files have changed since the disc was added: %s. Add the disc again.
+fi: %s pelin tiedostoa on muuttunut levyn lisäämisen jälkeen: %s. Lisää levy uudelleen.
+en: 1 file of your disc copy is damaged: %s. Dump the disc again and add the new copy.
+fi: 1 tiedosto levykopiossasi on vioittunut: %s. Kopioi levy uudelleen ja lisää uusi kopio.
+en: %s files of your disc copy are damaged: %s. Dump the disc again and add the new copy.
+fi: %s tiedostoa levykopiossasi on vioittunut: %s. Kopioi levy uudelleen ja lisää uusi kopio.
+en: (A mod you put in yourself can be the reason, too.)
+fi: (Syynä voi olla myös itse lisäämäsi modi.)
+en: Everything's fine: %s files, exactly as on the disc
+fi: Kaikki kunnossa: %s tiedostoa, täsmälleen kuten levyllä
+en: Found nothing damaged (%s files)
+fi: Mitään vioittunutta ei löytynyt (%s tiedostoa)
+en: Found nothing damaged (%s files). Core of Light doesn't know your edition of the disc exactly, so it can miss small damage.
+fi: Mitään vioittunutta ei löytynyt (%s tiedostoa). Core of Light ei tunne tarkasti sinun levyversiotasi, joten pienet viat voivat jäädä huomaamatta.

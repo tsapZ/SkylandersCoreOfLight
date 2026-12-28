@@ -387,7 +387,8 @@ void LauncherUi::UpdateImport() {
     if (game >= 0 && size_t(game) < export_tried_.size()) export_tried_[size_t(game)] = false;
   }
   if (phase == DiscImport::Phase::kDone || phase == DiscImport::Phase::kFailed) {
-    import_shown_until_ = ImGui::GetTime() + (phase == DiscImport::Phase::kFailed ? 30.0 : 10.0);  // why not: to read
+    // Why not, or which files are damaged: to read.
+    import_shown_until_ = ImGui::GetTime() + (phase == DiscImport::Phase::kFailed || import_.damaged() ? 30.0 : 10.0);
   }
   import_seen_ = phase;
 }
@@ -869,6 +870,7 @@ void LauncherUi::Start(size_t index) {
   if (hub_.auto_backup) AutoBackup(ActiveProfile(), AllGames()[index], found_[index].exe);
   std::vector<std::string> more = coop_game_args_;
   more.insert(more.end(), once_args_.begin(), once_args_.end());
+  contents_.Cancel();  // the disk belongs to the game now
   if (StartGame(found_[index], error, &process, more)) {
     track(process);
   } else {
@@ -2061,6 +2063,7 @@ bool LauncherUi::Draw(float width, float height) {
       for (SettingsLoader& loader : loaders_) loader = SettingsLoader();
     }
   }
+  TakeContents(std::string_view(window) == "launcher" || std::string_view(window) == "settings");
   DrawToast(width, height, std::string_view(window) == "launcher");
   // The chosen game's title music, once it is there (UpdateTitleMusicExport fetches it).
   UpdateTitleMusicExport();
@@ -2517,6 +2520,81 @@ bool LauncherUi::DrawOneGameImportQuestion(float width, float height) {
   return true;
 }
 
+// "Check game files" (game_files.h, #41): names and sizes at once, or what isn't there and the offer to set the disc up
+// again; then the contents, which takes as long as reading the game once (TakeContents). Chosen again: stopped.
+void LauncherUi::CheckFiles() {
+  if (contents_.running()) {
+    const bool same = contents_game_ == settings_game_;
+    if (same) contents_.Cancel();
+    settings_.ShowMessage(same ? (german_ ? "Pr\xC3\xBC" "fung angehalten" : T("Check stopped"))
+                               : (german_ ? "Es wird gerade noch ein anderes Spiel gepr\xC3\xBC" "ft" : T("Another game is still being checked")));
+    return;
+  }
+  const Found& f = found_[settings_game_];
+  if (import_.running() || language_import_.running() || wiiu_figures_.running() || title_update_.running() ||
+      BeingUpdated(settings_game_) || GameRuns(f)) {
+    settings_.ShowMessage(german_ ? "Das geht gerade nicht: Das Spiel l\xC3\xA4uft oder es wird etwas eingerichtet"
+                                  : T("Not now: the game is running or something is being set up"));
+    return;
+  }
+  const Game& game = AllGames()[settings_game_];
+  const DiscList& list = DiscListFor(game.key);
+  const GameFilesCheck check = CheckGameFiles(f.rom, game.xex_sha256, list);
+  if (check.ok()) {
+    contents_game_ = settings_game_;
+    contents_.Start(ContentsJobFor(f.rom, check, list));
+    return;
+  }
+  std::vector<std::string> bad = check.missing;
+  bad.insert(bad.end(), check.changed.begin(), check.changed.end());
+  std::string names;
+  for (size_t i = 0; i < bad.size() && i < 4; ++i) names += (i ? ", " : "") + bad[i];
+  if (bad.size() > 4) names += ", ...";
+  // "2 Dateien fehlen, 1 Datei ist nicht vollständig: ...", only the parts that apply.
+  auto count = [&](size_t n, const char* one_de, const char* many_de, const char* one_en, const char* many_en) {
+    char text[96];
+    std::snprintf(text, sizeof(text), n == 1 ? (german_ ? one_de : T(one_en, one_de)) : (german_ ? many_de : T(many_en, many_de)), n);
+    return std::string(text);
+  };
+  std::string what;
+  if (!check.missing.empty()) {
+    what = count(check.missing.size(), "%zu Datei fehlt", "%zu Dateien fehlen", "%zu file is missing", "%zu files are missing");
+  }
+  if (!check.changed.empty()) {
+    what += (what.empty() ? "" : ", ") +
+            count(check.changed.size(), "%zu Datei ist nicht vollst\xC3\xA4ndig", "%zu Dateien sind nicht vollst\xC3\xA4ndig",
+                  "%zu file isn't complete", "%zu files aren't complete");
+  }
+  ask_reimport_ = what + texts::Colon() + names +
+                  (german_ ? ". Die Disc noch einmal einlesen? Spielst\xC3\xA4nde und Einstellungen bleiben."
+                           : T(". Add the disc again? Saves and settings stay."));
+  reimport_title_ = german_ ? "Disc-Dateien fehlen" : T("Game files are missing");
+}
+
+// The contents check's end: a note, or the question as soon as the player is where it fits (`can_ask`).
+void LauncherUi::TakeContents(bool can_ask) {
+  // What it reads is about to change.
+  if (contents_.running() && (import_.running() || language_import_.running() || wiiu_figures_.running() ||
+                              title_update_.running() || BeingUpdated(contents_game_))) {
+    contents_.Cancel();
+  }
+  if (ContentsResult result; contents_.TakeResult(result) && contents_game_ < found_.size()) {
+    NoteContents(found_[contents_game_].rom, result, "check game files");
+    const Game& game = AllGames()[contents_game_];
+    const std::string text = std::string(german_ ? game.name_de : game.name_en) + ": " + ContentsText(result, german_);
+    if (result.stopped) {
+      // Said when it was stopped, or something else is on the screen by now.
+    } else if (result.damaged.empty()) {
+      ShowToast(text, 14.0);
+    } else {
+      contents_found_ = text + (german_ ? " Spielst\xC3\xA4nde und Einstellungen bleiben." : T(" Saves and settings stay."));
+      reimport_title_ = result.since_setup ? (german_ ? "Spieldateien ver\xC3\xA4ndert" : T("Game files have changed"))
+                                           : (german_ ? "Disc-Kopie besch\xC3\xA4" "digt" : T("Damaged disc copy"));
+    }
+  }
+  if (can_ask && ask_reimport_.empty() && !contents_found_.empty()) ask_reimport_ = std::exchange(contents_found_, {});
+}
+
 bool LauncherUi::DrawReimportQuestion(float width, float height) {
   const float u = UiScale(width, height);
   ImGui::SetNextWindowPos({0, 0});
@@ -2527,14 +2605,14 @@ bool LauncherUi::DrawReimportQuestion(float width, float height) {
                    ImGuiWindowFlags_NoNav);
   ImDrawList* dl = ImGui::GetWindowDrawList();
   DrawBackdrop(dl, width, height, {});
-  const float bw = 720 * u, bh = 290 * u;
+  const std::string& text = ask_reimport_;
+  const float bw = 720 * u;
+  // As high as the text needs: the names of damaged files can be long.
+  const float bh = std::max(290 * u, 196 * u + regular_->CalcTextSizeA(20 * u, FLT_MAX, bw - 72 * u, text.c_str()).y);
   const ImVec2 a{(width - bw) * 0.5f, (height - bh) * 0.5f}, b{a.x + bw, a.y + bh};
   DrawQuestionPanel(dl, width, height, a, b, u);
-  const char* title = german_ ? "Disc-Dateien fehlen" : T("Game files are missing");
+  const char* title = reimport_title_.c_str();
   Text(dl, bold_, 34 * u, {(width - TextWidth(bold_, 34 * u, title)) * 0.5f, a.y + 30 * u}, kGold, title);
-  const std::string text = ask_reimport_ +
-                           (german_ ? ". Die Disc noch einmal einlesen? Spielst\xC3\xA4nde und Einstellungen bleiben."
-                                    : T(". Add the disc again? Saves and settings stay."));
   dl->AddText(regular_, 20 * u, {a.x + 36 * u, a.y + 88 * u}, kWhite, text.c_str(), nullptr, bw - 72 * u);
   const ImGuiIO& io = ImGui::GetIO();
   auto button = [&](float x, const char* pad, ImU32 col, const char* label) {
@@ -2868,6 +2946,12 @@ void LauncherUi::DrawToast(float width, float height, bool start_screen) {
     text = (german_ ? "Imaginators-Sprache: " : T("Imaginators language: ")) + (step.empty() ? std::string("...") : step);
     spinning = true;
     progress = language_import_.progress();
+  } else if (contents_.running() && contents_game_ < AllGames().size()) {
+    const Game& game = AllGames()[contents_game_];
+    text = german_ ? std::string(game.name_de) + ": Die Dateien werden gepr\xC3\xBC" "ft ... (noch einmal \xE2\x80\x9EPr\xC3\xBC" "fen\xE2\x80\x9C h\xC3\xA4lt an)"
+                   : texts::Fill(T("%s: checking the files ... (\"Check\" again stops)"), {game.name_en});
+    spinning = true;
+    progress = contents_.progress();
   } else if (!toast_.empty() && ImGui::GetTime() < toast_until_) {
     text = toast_;
   }
@@ -4201,39 +4285,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     if (game_action == "sc_wiiu" || game_action == "im_wiiu") AskWiiu(game_action == "sc_wiiu");  // the Wii U game, or take out
     if (game_action == "import_sc_update") AskUpdate(1);  // the package, or take out
     if (game_action == "import_im_update") AskUpdate(2);
-    // "Check game files" (game_files.h, #41): all there, or what isn't and the offer
-    // to set the disc up again.
-    if (game_action == "check_game_files" && settings_game_ < found_.size()) {
-      const Found& f = found_[settings_game_];
-      const GameFilesCheck check = CheckGameFiles(f.rom, AllGames()[settings_game_].xex_sha256);
-      if (check.ok()) {
-        settings_.ShowMessage(german_ ? "Alles da (" + std::to_string(check.files) + " Dateien)"
-                                      : T("Everything's there (") + std::to_string(check.files) + T(" files)"));
-      } else {
-        std::vector<std::string> bad = check.missing;
-        bad.insert(bad.end(), check.changed.begin(), check.changed.end());
-        std::string names;
-        for (size_t i = 0; i < bad.size() && i < 4; ++i) names += (i ? ", " : "") + bad[i];
-        if (bad.size() > 4) names += ", ...";
-        // "2 Dateien fehlen, 1 Datei ist nicht vollständig: ...", only the parts that apply.
-        auto count = [&](size_t n, const char* one_de, const char* many_de, const char* one_en, const char* many_en) {
-          char text[96];
-          std::snprintf(text, sizeof(text), n == 1 ? (german_ ? one_de : T(one_en, one_de)) : (german_ ? many_de : T(many_en, many_de)), n);
-          return std::string(text);
-        };
-        std::string what;
-        if (!check.missing.empty()) {
-          what = count(check.missing.size(), "%zu Datei fehlt", "%zu Dateien fehlen", "%zu file is missing",
-                       "%zu files are missing");
-        }
-        if (!check.changed.empty()) {
-          what += (what.empty() ? "" : ", ") +
-                  count(check.changed.size(), "%zu Datei ist nicht vollst\xC3\xA4ndig",
-                        "%zu Dateien sind nicht vollst\xC3\xA4ndig", "%zu file isn't complete", "%zu files aren't complete");
-        }
-        ask_reimport_ = what + texts::Colon() + names;
-      }
-    }
+    if (game_action == "check_game_files" && settings_game_ < found_.size()) CheckFiles();
     // "Try the plain picture" (game_settings.cpp): the usual start, once with the console's picture.
     if (game_action == "plain_picture" && settings_game_ < found_.size()) {
       if (GameRuns(found_[settings_game_])) {
@@ -4631,7 +4683,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
                      : T("B again: stop setting up the disc (it won't be set up then).");
     }
     const NoticeKind kind = asking                                ? NoticeKind::kInfo
-                            : phase == DiscImport::Phase::kFailed ? NoticeKind::kBad
+                            : phase == DiscImport::Phase::kFailed || import_.damaged() ? NoticeKind::kBad
                             : phase == DiscImport::Phase::kDone   ? NoticeKind::kGood
                                                                   : NoticeKind::kBusy;
     notice(text, kind, phase == DiscImport::Phase::kUnpacking ? std::clamp(import_.progress(), 0.0f, 1.0f) : -1.0f);

@@ -30,3 +30,10 @@
 124 RCDATA "..\\assets\\ui\\settings\\resolution.jpg"
 // The symbol of a run's Light Shards (assets/ui/symbols/README.md).
 125 RCDATA "..\\assets\\ui\\symbols\\light_shards.png"
+// The files of the disc editions we have (maintainer/tools/disc_lists.py): their numbers are in disc_lists.cpp.
+201 RCDATA "..\\assets\\discs\\ssa.txt"
+202 RCDATA "..\\assets\\discs\\giants.txt"
+203 RCDATA "..\\assets\\discs\\swapforce.txt"
+204 RCDATA "..\\assets\\discs\\trapteam.txt"
+205 RCDATA "..\\assets\\discs\\superchargers.txt"
+206 RCDATA "..\\assets\\discs\\imaginators.txt"

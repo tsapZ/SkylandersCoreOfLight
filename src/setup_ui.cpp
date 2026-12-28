@@ -758,7 +758,8 @@ void SetupScreen::Advance(const Launcher& launcher) {
           phase == DiscImport::Phase::kUnpacking) {
         return;
       }
-      r.state = phase == DiscImport::Phase::kDone ? State::kDone : State::kFailed;
+      // A damaged copy is set up, but its row says so instead of "Ready to play".
+      r.state = phase == DiscImport::Phase::kDone && !launcher.import->damaged() ? State::kDone : State::kFailed;
       r.note = launcher.import->message();
       current_ = -1;
     }

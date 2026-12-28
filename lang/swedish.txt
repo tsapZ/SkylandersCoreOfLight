@@ -316,6 +316,8 @@ en: Nothing imported: the game's saves are in use. Close the game and try again.
 sv: Inget importerades: spelets sparfiler används. Stäng spelet och försök igen.
 
 [disc_import.cpp]
+en: Until then the game may crash.
+sv: Till dess kan spelet krascha.
 en: Xbox 360 disc (ISO)
 sv: Xbox 360-skiva (ISO)
 en: All files
@@ -1128,6 +1130,10 @@ en: Yes, start again
 sv: Ja, börja om
 
 [game_settings.cpp]
+en: Checks that all of the game's files from your disc are there and not damaged. It reads the whole game once, from a hard disk that takes a minute or two. If something is wrong, you see what, and you can add the disc again.
+sv: Kontrollerar att alla spelets filer från din skiva finns och inte är skadade. Hela spelet läses en gång, från en hårddisk tar det en minut eller två. Om något är fel ser du vad, och du kan lägga till skivan igen.
+en: Choose it again to stop.
+sv: Välj det igen för att stoppa.
 en: Graphics cache
 sv: Grafikcache
 en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
@@ -1138,8 +1144,6 @@ en: For a picture that looks wrong. Starts the game once without everything that
 sv: För en bild som ser fel ut. Startar spelet en gång utan allt som gör det snyggare än på Xbox 360. Gå tillbaka till platsen: ser det rätt ut där?
 en: Check game files
 sv: Kontrollera spelfilerna
-en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
-sv: Kontrollerar att alla spelets filer från din skiva finns och är hela. Om något saknas ser du vad, och du kan lägga till skivan igen.
 en: Clear
 sv: Rensa
 en: Check
@@ -1356,6 +1360,20 @@ en: %u Gold
 sv: %u guld
 
 [launcher_ui.cpp]
+en: Check stopped
+sv: Kontrollen är stoppad
+en: Another game is still being checked
+sv: Ett annat spel kontrolleras fortfarande
+en: Not now: the game is running or something is being set up
+sv: Inte nu: spelet körs eller något håller på att läggas till
+en: Saves and settings stay.
+sv: Sparfiler och inställningar blir kvar.
+en: Game files have changed
+sv: Spelfiler har ändrats
+en: Damaged disc copy
+sv: Skadad skivkopia
+en: %s: checking the files ... ("Check" again stops)
+sv: %s: kontrollerar filerna ... ("Kontrollera" igen stoppar)
 en: was updated (
 sv: har uppdaterats (
 en: is installed. A: add the disc
@@ -1680,10 +1698,6 @@ en: That isn't an extracted Wii U game (no archives folder) or a .wua.
 sv: Det är inget uppackat Wii U-spel (ingen archives-mapp) och ingen .wua.
 en: The name could not be saved
 sv: Namnet kunde inte sparas
-en: Everything's there (
-sv: Allt finns där (
-en: files)
-sv: filer)
 en: The game is already running: close it first
 sv: Spelet är redan igång: stäng det först
 en: Graphics cache cleared: the next start builds it again
@@ -2287,3 +2301,21 @@ en: Cards from before about 2012 can't do it. With a newer one the current drive
 sv: Kort från före ungefär 2012 klarar det inte. Med ett nyare hjälper ofta den senaste drivrutinen.
 en: %s can't start here
 sv: %s kan inte starta här
+
+[disc_contents.cpp]
+en: 1 of the game's files has changed since the disc was added: %s. Add the disc again.
+sv: 1 av spelets filer har ändrats sedan skivan lades till: %s. Lägg till skivan igen.
+en: %s of the game's files have changed since the disc was added: %s. Add the disc again.
+sv: %s av spelets filer har ändrats sedan skivan lades till: %s. Lägg till skivan igen.
+en: 1 file of your disc copy is damaged: %s. Dump the disc again and add the new copy.
+sv: 1 fil i din skivkopia är skadad: %s. Kopiera skivan igen och lägg till den nya kopian.
+en: %s files of your disc copy are damaged: %s. Dump the disc again and add the new copy.
+sv: %s filer i din skivkopia är skadade: %s. Kopiera skivan igen och lägg till den nya kopian.
+en: (A mod you put in yourself can be the reason, too.)
+sv: (En mod som du själv har lagt in kan också vara orsaken.)
+en: Everything's fine: %s files, exactly as on the disc
+sv: Allt är i sin ordning: %s filer, precis som på skivan
+en: Found nothing damaged (%s files)
+sv: Hittade inget skadat (%s filer)
+en: Found nothing damaged (%s files). Core of Light doesn't know your edition of the disc exactly, so it can miss small damage.
+sv: Hittade inget skadat (%s filer). Core of Light känner inte till exakt din utgåva av skivan, så små skador kan missas.
