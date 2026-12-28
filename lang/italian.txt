@@ -810,6 +810,8 @@ en: %d figure, %d played
 it: %d statuina, giocate: %d
 en: %d figures, %d played
 it: %d statuine, giocate: %d
+en: Not readable: %s
+it: Non leggibile: %s
 en: Versions
 it: Versioni
 en: Only mine

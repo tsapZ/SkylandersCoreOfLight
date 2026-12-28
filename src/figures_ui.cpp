@@ -144,6 +144,11 @@ void Text(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, ImU32 col, const
 }
 
 // Shortens `text` with "..." to fit `width`.
+std::string Utf8(const fs::path& path) {
+  const std::u8string text = path.u8string();
+  return std::string(text.begin(), text.end());
+}
+
 std::string Fit(ImFont* font, float size, std::string text, float width) {
   if (TextWidth(font, size, text) <= width) return text;
   while (!text.empty() && TextWidth(font, size, text + "...") > width) {
@@ -396,6 +401,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
   }
   owned_.clear();
   catalog_.clear();
+  unreadable_.clear();
   std::set<std::pair<uint16_t, uint16_t>> have;
   // The games' copies of a real toy before they write to it (Figures\real): not a figure file of
   // its own to put on, but the toy is the player's, so it counts as owned (TrapTeamRecomp #22).
@@ -448,7 +454,15 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
       continue;
     }
     const auto data = LoadCached(*it);
-    if (!data) continue;
+    if (!data) {
+      // A damaged Terrafin was missing from the list and nothing said so (Core of Light #351).
+      std::string ext = Utf8(it->path().extension());
+      for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+      if (ext == ".dump" || ext == ".bin" || ext == ".dmp" || ext == ".sky") {
+        unreadable_.push_back(Utf8(it->path().filename()));
+      }
+      continue;
+    }
     Figure f;
     f.id = sp::ReadFigureId(*data);
     f.variant = sp::ReadFigureVariant(*data);
@@ -2043,6 +2057,18 @@ void FiguresScreen::Draw(float width, float height) {
   const Profile& profile = ActiveProfile();  // "Profile Main profile": its name says it already
   const std::string counted = (IsMainProfile(profile) ? "" : german_ ? "Profil " : T("Profile ")) + profile.name + texts::Colon() + count;
   Text(dl, regular_, 17 * u, {left, count_y}, kDim, counted);
+  if (!unreadable_.empty()) {
+    std::string names;
+    for (size_t i = 0; i < unreadable_.size() && i < 3; ++i) names += (i ? ", " : "") + unreadable_[i];
+    if (unreadable_.size() > 3) names += ", ...";
+    // Put together by hand: a file's name can be longer than any buffer.
+    std::string line = german_ ? "Nicht lesbar: %s" : T("Not readable: %s");
+    if (const size_t at = line.find("%s"); at != std::string::npos) line.replace(at, 2, names);
+    const float x = left + TextWidth(regular_, 17 * u, counted) + 28 * u;
+    if (const float room = left + grid_w - x; room > 120 * u) {
+      Text(dl, regular_, 17 * u, {x, count_y}, kGold, Fit(regular_, 17 * u, line, room));
+    }
+  }
   DrawMessage(width, u);
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;

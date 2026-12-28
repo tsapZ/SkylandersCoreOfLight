@@ -809,6 +809,8 @@ en: %d figure, %d played
 fr: %d figurine, %d jouée
 en: %d figures, %d played
 fr: %d figurines, %d jouées
+en: Not readable: %s
+fr: Illisible : %s
 en: Versions
 fr: Versions
 en: Only mine

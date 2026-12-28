@@ -828,6 +828,8 @@ en: %d figure, %d played
 sv: %d figur, %d spelad
 en: %d figures, %d played
 sv: %d figurer, %d spelade
+en: Not readable: %s
+sv: Går inte att läsa: %s
 en: Versions
 sv: Versioner
 en: Only mine

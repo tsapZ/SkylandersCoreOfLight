@@ -828,6 +828,8 @@ en: %d figure, %d played
 pt: %d figura, %d usada
 en: %d figures, %d played
 pt: %d figuras, %d usadas
+en: Not readable: %s
+pt: Não legível: %s
 en: Versions
 pt: Versões
 en: Only mine

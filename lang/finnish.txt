@@ -828,6 +828,8 @@ en: %d figure, %d played
 fi: %d figuuri, pelattu %d
 en: %d figures, %d played
 fi: %d figuuria, pelattu %d
+en: Not readable: %s
+fi: Ei voi lukea: %s
 en: Versions
 fi: Versiot
 en: Only mine

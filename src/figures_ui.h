@@ -108,6 +108,7 @@ class FiguresScreen {
   bool open_ = false;
   std::vector<Figure> owned_;    // one per figure file
   std::vector<Figure> catalog_;  // every released Skylander, marked if owned
+  std::vector<std::string> unreadable_;  // names of the figure files that aren't one (another size, or locked)
   // The tab: one of the kinds below, or a game's index in kGames. Tabs() lists the ones there are,
   // in their order: every game, the favourites (once there is one), each game.
   static constexpr int kTabEvery = -1, kTabFavourites = -2;

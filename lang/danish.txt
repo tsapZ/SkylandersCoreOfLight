@@ -828,6 +828,8 @@ en: %d figure, %d played
 da: %d figur, %d spillet
 en: %d figures, %d played
 da: %d figurer, %d spillet
+en: Not readable: %s
+da: Kan ikke læses: %s
 en: Versions
 da: Versioner
 en: Only mine

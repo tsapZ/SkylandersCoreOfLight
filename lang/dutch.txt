@@ -810,6 +810,8 @@ en: %d figure, %d played
 nl: %d figuur, %d gespeeld
 en: %d figures, %d played
 nl: %d figuren, %d gespeeld
+en: Not readable: %s
+nl: Niet leesbaar: %s
 en: Versions
 nl: Versies
 en: Only mine
