@@ -37,6 +37,22 @@ inline bool AssetFitsThisPlatform(const std::string& asset) {
 #endif
 }
 
+// A round goes to the testers a day before everybody else (hub_settings.h test_versions). Its files are called
+// <asset_prefix>-test-<version><extension>: a launcher without the switch, and every one from before it, passes them over.
+// When the round goes out to all, the same files get their normal names beside them.
+inline bool IsTestAsset(const std::string& asset) { return asset.find("-test-") != std::string::npos; }
+inline bool AssetIsWanted(const std::string& asset, const std::string& prefix, const std::string& version,
+                          const std::string& extension, bool test_versions) {
+  if (asset == prefix + "-" + version + extension) return true;
+  if (extension.ends_with(".tar.gz") && asset == prefix + extension) return true;
+  return test_versions && asset == prefix + "-test-" + version + extension;
+}
+// The name a test file has here: the normal one, so all that reads a setup's version from its name finds it.
+inline std::string WithoutTest(std::string asset) {
+  if (const size_t at = asset.find("-test-"); at != std::string::npos) asset.erase(at, 5);
+  return asset;
+}
+
 // The newest release of tsapZ/<repo> (pre-releases too, drafts not) with an asset named
 // <asset_prefix>-<version><extension> (a setup's .exe, the portable launcher's .zip); nullopt
 // without network, release or such an asset. The version is the tag without `tag_prefix` ("v";
@@ -46,7 +62,8 @@ inline bool AssetFitsThisPlatform(const std::string& asset) {
 // it from a background thread. `installed`: the version here, which decides whether betas count (version_order.h).
 std::optional<Release> FetchLatestRelease(const std::string& repo, const std::string& asset_prefix,
                                           const std::string& extension = ".exe", const std::string& tag_prefix = "v",
-                                          bool* answered = nullptr, const std::string& installed = {});
+                                          bool* answered = nullptr, const std::string& installed = {},
+                                          bool test_versions = false);
 
 // The releases kept from the last check, and when it was (Windows file time; 0: never).
 std::vector<Release> LoadKnownReleases(uint64_t* checked = nullptr);

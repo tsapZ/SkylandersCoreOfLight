@@ -1252,6 +1252,10 @@ en: Choose game
 nl: Spel kiezen
 en: Choose file
 nl: Bestand kiezen
+en: Test versions
+nl: Testversies
+en: For testers: new versions of the games and of Core of Light arrive about a day before everybody else gets them. They can still have faults, so tell me what you find on Discord. After switching it on, choose Check for updates.
+nl: Voor testers: nieuwe versies van de spellen en van Core of Light komen ongeveer een dag voordat alle anderen ze krijgen. Er kunnen nog fouten in zitten, dus laat me op Discord weten wat je vindt. Kies na het inschakelen Zoeken naar updates.
 en: Update games automatically
 nl: Spellen automatisch bijwerken
 en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).

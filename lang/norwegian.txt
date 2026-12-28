@@ -1272,6 +1272,10 @@ en: Choose game
 no: Velg spill
 en: Choose file
 no: Velg fil
+en: Test versions
+no: Testversjoner
+en: For testers: new versions of the games and of Core of Light arrive about a day before everybody else gets them. They can still have faults, so tell me what you find on Discord. After switching it on, choose Check for updates.
+no: For testere: nye versjoner av spillene og av Core of Light kommer omtrent en dag før alle andre får dem. De kan fortsatt ha feil, så skriv til meg på Discord hva du finner. Søk etter oppdateringer når du har slått det på.
 en: Update games automatically
 no: Oppdater spill automatisk
 en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).

@@ -90,6 +90,7 @@ HubSettings LoadHubSettings() {
   s.fullscreen = IsOn(get("fullscreen"), s.fullscreen);
   s.auto_backup = IsOn(get("auto_backup"), s.auto_backup);
   s.auto_update_games = IsOn(get("auto_update_games"), s.auto_update_games);
+  s.test_versions = IsOn(get("test_versions"), s.test_versions);
   if (const std::string handheld = get("handheld"); handheld == "on" || handheld == "off") s.handheld = handheld;
   s.setup_done = IsOn(get("setup_done"), s.setup_done);
   s.ask_name = IsOn(get("ask_name"), s.ask_name);
@@ -420,6 +421,12 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
       "ein Spiel nach dem anderen (ein laufendes erst nach dem Beenden).\nAus: Das Update wartet auf der "
       "Karte des Spiels, bis du es w\xC3\xA4hlst.",
       settings.auto_update_games));
+  // The testers' round (W298): off, and no launcher finds those files without it.
+  help_page.settings.push_back(Switch(
+      "test_versions", "Test versions", "Testversionen",
+      "For testers: new versions of the games and of Core of Light arrive about a day before everybody else gets them. They can still have faults, so tell me what you find on Discord. After switching it on, choose Check for updates.",
+      "F\xC3\xBC" "r Tester: Neue Versionen der Spiele und von Core of Light kommen etwa einen Tag, bevor alle anderen sie bekommen. Sie k\xC3\xB6" "nnen noch Fehler haben, also schreib mir auf Discord, was dir auff\xC3\xA4" "llt. Nach dem Einschalten \xE2\x80\x9E" "Nach Updates suchen\xE2\x80\x9C" " w\xC3\xA4" "hlen.",
+      settings.test_versions));
   // A button: the updates from GitHub (updates.h), looked for when A is pressed on it.
   GameSetting updates;
   updates.cvar = "check_updates";
