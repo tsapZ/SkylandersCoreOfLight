@@ -28,7 +28,7 @@ inline constexpr char kKeyBindingCategory[] = "Input/Keybinds/Controller";
 
 // The SDK's name for a key ImGui reports, as the games' own key page takes it (skylanders-portal
 // settings_menu.cpp VirtualKeyOf, then the SDK's VirtualKeyToString); empty for a key the games can't bind
-// (a controller's or the mouse's, Escape, Delete).
+// (a controller's, Escape, Delete).
 std::string SdkKeyName(ImGuiKey key);
 
 // A key setting's value as shown: "Semicolon,Space" -> "\xC3\x96 / Leertaste" on a German keyboard (the key's

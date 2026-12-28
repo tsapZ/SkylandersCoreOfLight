@@ -4196,7 +4196,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       // each game's F4 > Keyboard keeps them (["Input/Keybinds/Controller"]).
       for (const KeyBinding& k : KeyBindings()) {
         auto it = saved.find(k.cvar);
-        if (it == saved.end() || it->second.empty()) continue;
+        if (it == saved.end()) continue;  // an empty one too: its only click went to another row
         for (size_t i = 0; i < found_.size(); ++i) {
           if (!found_[i].exe.empty()) WriteIntoGame(i, kKeyBindingCategory, k.cvar, "string", it->second, not_saved);
         }
