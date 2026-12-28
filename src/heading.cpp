@@ -26,6 +26,11 @@ std::vector<int> LettersOf(std::string_view text) {
         continue;
       }
       if (code >= 0xE0) code -= 0x20;
+    } else if ((code == 0xC4 || code == 0xC5) && i + 1 < text.size()) {  // the Polish letters, OE
+      code = ((code & 0x1F) << 6) | (static_cast<unsigned char>(text[++i]) & 0x3F);
+      // The capital stands before its small letter: at an odd place from U+0139 to 0148 and from 0179, else at an even one.
+      const bool odd = (code >= 0x139 && code <= 0x148) || code >= 0x179;
+      if ((code & 1) != int(odd)) --code;
     } else if (code < 0x80) {
       code = std::toupper(code);
     }

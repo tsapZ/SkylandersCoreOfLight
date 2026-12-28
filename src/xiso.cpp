@@ -19,6 +19,7 @@
 #include "xiso.h"
 
 #include "error_text.h"
+#include "launcher_texts.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -340,31 +341,31 @@ std::string NotADiscText(NotADisc why, bool german) {
     case NotADisc::kVideoPart:
       return german ? "Da ist kein Xbox-360-Spiel drin. Ein normales PC-Laufwerk liest von einer Xbox-360-Disc nur den "
                       "kleinen Videoteil. Installiere das Spiel auf der Xbox 360 auf einen USB-Stick und kopiere es von dort."
-                    : "There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 "
-                      "disc. Install the game to a USB drive on the Xbox 360 and copy it from there.";
+                    : T("There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 "
+                      "disc. Install the game to a USB drive on the Xbox 360 and copy it from there.");
     case NotADisc::kPs3:
       return german ? "Das ist eine PS3-Disc. Die Spiele brauchen ihre Xbox-360-Disc; eine PS3-Disc hilft nur Imaginators, "
                       "f\xC3\xBCr seine Sprachen (Karte von Imaginators: Y > Sprache und Figuren)."
-                    : "That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its "
-                      "languages (Imaginators' card: Y > Language and figures).";
+                    : T("That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its "
+                      "languages (Imaginators' card: Y > Language and figures).");
     case NotADisc::kPackedParts:
       return german ? "Das installierte Spiel ist nicht vollst\xC3\xA4ndig: Der Ordner mit demselben Namen und .data am "
                       "Ende muss mit allen Dateien daneben liegen."
-                    : "The installed game isn't complete: the folder with the same name and .data at its end has to be "
-                      "next to it, with all its files.";
+                    : T("The installed game isn't complete: the folder with the same name and .data at its end has to be "
+                      "next to it, with all its files.");
     case NotADisc::kPackedUnread:
       return german ? "Von dem installierten Spiel sind alle Dateien da, aber Core of Light findet das Spiel darin nicht. "
                       "Schick mir bitte einen Problembericht."
-                    : "All files of the installed game are there, but Core of Light can't find the game in them. Please "
-                      "send me a problem report.";
+                    : T("All files of the installed game are there, but Core of Light can't find the game in them. Please "
+                      "send me a problem report.");
     case NotADisc::kPackedOther:
       return german ? "Das ist ein Xbox-360-Paket, aber kein Spiel von einer Disc (ein Update oder ein Zusatz)."
-                    : "That's an Xbox 360 package, but not a game from a disc (it's an update or an add-on).";
+                    : T("That's an Xbox 360 package, but not a game from a disc (it's an update or an add-on).");
     case NotADisc::kOther:
       break;
   }
   return german ? "Das ist keine Xbox-360-Disc (ISO, entpackter Ordner oder installiertes Spiel)."
-                : "That isn't an Xbox 360 disc (ISO, unpacked folder or installed game).";
+                : T("That isn't an Xbox 360 disc (ISO, unpacked folder or installed game).");
 }
 
 bool MakeDirs(const fs::path& dir) {
@@ -444,8 +445,8 @@ bool XisoImage::Extract(const fs::path& to, const std::function<bool(uint64_t, u
                             .wstring()
                             .size() >= MAX_PATH) {
       error = {"path too long, over 260 characters: " + e->path,
-               "The game's folder is too deep for Windows: with the disc's files the path gets over 260 characters. "
-               "Install the game into a folder with a shorter path.",
+               T("The game's folder is too deep for Windows: with the disc's files the path gets over 260 characters. "
+                 "Install the game into a folder with a shorter path."),
                "Der Ordner des Spiels liegt zu tief f\xC3\xBCr Windows: Mit den Dateien der Disc wird der Pfad l\xC3\xA4nger als 260 "
                "Zeichen. Installiere das Spiel in einen Ordner mit k\xC3\xBCrzerem Pfad."};
       return false;
@@ -475,7 +476,7 @@ bool XisoImage::Extract(const fs::path& to, const std::function<bool(uint64_t, u
       const size_t n = size_t(std::min<uint64_t>(left, buffer.size()));
       if (!ReadAt(at, buffer.data(), n)) {
         error = {"cannot read " + e.path + " from the image",
-                 "The disc file can't be read to its end (" + e.path + "). It is damaged or not complete: copy it again.",
+                 T("The disc file can't be read to its end (") + e.path + T("). It is damaged or not complete: copy it again."),
                  "Die Disc-Datei l\xC3\xA4sst sich nicht ganz lesen (" + e.path +
                      "). Sie ist besch\xC3\xA4" "digt oder nicht vollst\xC3\xA4ndig: Kopiere sie noch einmal."};
         return false;

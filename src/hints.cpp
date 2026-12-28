@@ -1,4 +1,5 @@
 #include "hints.h"
+#include "launcher_texts.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -129,10 +130,10 @@ std::string ButtonText(const char* button, bool german, const char* key) {
   if (*key && KeyboardHintsShown()) return key;
   if (g_pad == HintPad::kPlayStation && FaceButton(button)) {
     switch (button[0]) {
-      case 'A': return german ? "Kreuz" : "Cross";
-      case 'B': return german ? "Kreis" : "Circle";
-      case 'X': return german ? "Quadrat" : "Square";
-      default: return german ? "Dreieck" : "Triangle";
+      case 'A': return german ? "Kreuz" : T("Cross");
+      case 'B': return german ? "Kreis" : T("Circle");
+      case 'X': return german ? "Quadrat" : T("Square");
+      default: return german ? "Dreieck" : T("Triangle");
     }
   }
   return ShownButton(button);

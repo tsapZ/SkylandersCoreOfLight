@@ -24,9 +24,12 @@ int main() {
   // French or a German system, German on an English one).
   CHECK_LANG("english", "english");
   CHECK_LANG("german", "german");
+  CHECK_LANG("french", "french");
   // Anything else (an empty or unknown value from a hand-edited settings file): as the default.
   CHECK_LANG("", "auto");
-  CHECK_LANG("french", "auto");
+  CHECK_LANG("klingon", "auto");
+  // One no game has.
+  CHECK_LANG("polish", "auto");
   if (g_failures == 0) std::printf("setup_language: ok\n");
   return g_failures == 0 ? 0 : 1;
 }

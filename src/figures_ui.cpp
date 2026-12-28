@@ -20,6 +20,7 @@
 #include "game_modes_ui.h"
 #include "games.h"
 #include "hub_log.h"
+#include "launcher_texts.h"
 #include "profiles.h"
 #include "imgui.h"
 #include "launcher_style.h"
@@ -114,6 +115,8 @@ ImU32 FaceColor(sp::Element e, int alpha) {
   return ImGui::ColorConvertFloat4ToU32({dark(c.x), dark(c.y), dark(c.z), float(alpha) / 255.0f});
 }
 
+// The English ones are the library's:
+// texts: "Magic", "Earth", "Water", "Fire", "Tech", "Undead", "Life", "Air", "Light", "Dark", "Kaos", "Series"
 const char* ElementDe(sp::Element e) {
   switch (e) {
     case sp::Element::kMagic: return "Magie";
@@ -188,11 +191,12 @@ float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* but
 std::string Category(std::string_view c, bool german) {
   // The catalog's "Cores" are just the Skylanders (the owner, 2026-10-24: "Kern-Skylander" can
   // simply be "Skylander").
-  if (c == "Cores") return german ? "Skylander" : "Skylanders";
-  if (!german) return std::string(c);
+  if (c == "Cores") return german ? "Skylander" : T("Skylanders");
+  if (!german) return T(std::string(c));
   // The German words are the discs' own, the newest game's where they differ: "Riesen", "Mini-Skylander", "Kreations-
   // kristalle", "Eons Elite" (Imaginators), "Trap Master", "Swap Force", "LightCore" (Trap Team). No game names a chase
   // variant. The portal menu's BadgeLabel says the same.
+  // texts: 0 with 1
   static const std::pair<std::string_view, std::string_view> kDe[] = {
       {"Variants", "Varianten"},     {"Chase Variants", "Seltene Varianten"},
       {"Items", "Magische Objekte"},   {"Sidekicks", "Mini-Skylander"}, {"LightCores", "LightCore"},
@@ -224,8 +228,9 @@ void DrawKaosMark(ImDrawList* dl, ImVec2 c, float r) {
 
 // The version badge in the menu's language ("Series 2" -> "Serie 2"), as the games' menus have it.
 std::string Badge(const std::string& badge, bool german) {
-  if (!german) return badge;
+  if (!german) return T(badge);  // "Series 2": the word, and its number as it is
   if (badge.starts_with("Series ")) return "Serie " + badge.substr(7);
+  // texts: 0 with 1
   static const std::pair<std::string_view, std::string_view> kDe[] = {
       {"Variant", "Variante"}, {"Chase", "Seltene Variante"}, {"Vehicle", "Fahrzeug"}, {"Trap", "Falle"},
       {"Giant", "Riese"}, {"Swapper", "Swap Force"}, {"Sidekick", "Mini-Skylander"}, {"Eon's Elite", "Eons Elite"},
@@ -263,9 +268,9 @@ std::optional<sp::FigureData> ReadFigureShared(const fs::path& path) {
 std::string PlayTime(uint32_t seconds, bool german) {
   char text[48];
   if (seconds >= 3600) {
-    std::snprintf(text, sizeof(text), german ? "%u Std. %u Min." : "%u h %u min", seconds / 3600, seconds / 60 % 60);
+    std::snprintf(text, sizeof(text), german ? "%u Std. %u Min." : T("%u h %u min"), seconds / 3600, seconds / 60 % 60);
   } else {
-    std::snprintf(text, sizeof(text), german ? "%u Min." : "%u min", seconds / 60);
+    std::snprintf(text, sizeof(text), german ? "%u Min." : T("%u min"), seconds / 60);
   }
   return text;
 }
@@ -478,7 +483,7 @@ void FiguresScreen::Open(const fs::path& figures_dir, const std::vector<Found>* 
       f.character = sp::FavouriteName(*info);
     } else {
       f.name = stem;
-      f.category = german_ ? "Unbekannt" : "Unknown";
+      f.category = german_ ? "Unbekannt" : T("Unknown");
     }
     // A chase figure's file owns that figure's card, not its base's (Every Skylander lists both).
     if (!f.twin) have.insert({f.id, f.variant});
@@ -863,10 +868,10 @@ void FiguresScreen::ToggleFavourite(const Figure& f) {
   sp::SaveFavourites(FavouritesFile(), names);
   favourites_ = sp::LoadFavourites(FavouritesFile());
   if (sp::HasFavourite(favourites_, f.character) != added) {
-    message_ = german_ ? "Die Favoriten lie\xC3\x9F" "en sich nicht speichern." : "Could not save the favourites.";
+    message_ = german_ ? "Die Favoriten lie\xC3\x9F" "en sich nicht speichern." : T("Could not save the favourites.");
   } else {
-    message_ = added ? (german_ ? f.character + " ist jetzt ein Favorit." : f.character + " is a favourite now.")
-                     : (german_ ? f.character + " ist kein Favorit mehr." : f.character + " is no longer a favourite.");
+    message_ = added ? (german_ ? f.character + " ist jetzt ein Favorit." : f.character + T(" is a favourite now."))
+                     : (german_ ? f.character + " ist kein Favorit mehr." : f.character + T(" is no longer a favourite."));
   }
   message_until_ = ImGui::GetTime() + 4.0;
   message_kind_ = NoticeKind::kInfo;
@@ -991,9 +996,9 @@ void FiguresScreen::OpenEdit(const Figure& f) {
   if (const RunKind run = games_ ? ActiveRunKind(*games_) : RunKind::kNormal; run == RunKind::kSoulGems || run == RunKind::kNuzlocke) {
     say(run == RunKind::kNuzlocke
             ? (german_ ? "Nicht im Nuzlocke-Durchlauf: Da z\xC3\xA4hlt, was du erspielst."
-                       : "Not during a Nuzlocke run: what counts there is what you earn by playing.")
+                       : T("Not during a Nuzlocke run: what counts there is what you earn by playing."))
             : (german_ ? "Nicht im Seelenstein-Durchlauf: Da z\xC3\xA4hlt, was du erspielst."
-                       : "Not during a Soul Gem run: what counts there is what you earn by playing."));
+                       : T("Not during a Soul Gem run: what counts there is what you earn by playing.")));
     return;
   }
   FigureEditPage::Subject subject;
@@ -1099,7 +1104,7 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
     float x, y;
   };
   std::vector<Cell> cells;
-  DrawPageTitle(dl, bold_, regular_, u, tree_figure_.name, german_ ? "Verbesserungen" : "Upgrades");
+  DrawPageTitle(dl, bold_, regular_, u, tree_figure_.name, german_ ? "Verbesserungen" : T("Upgrades"));
   const float left = 48 * u, top = 86 * u, bottom = PageBottom(height, u);
   const float panel_w = std::min(380 * u, width * 0.3f);
   const float area_w = width - 2 * left - panel_w - 24 * u;
@@ -1119,11 +1124,11 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
     std::string label = path.name;
     if (label.empty()) {
       switch (path.kind) {
-        case 0: label = german_ ? "Angriffe" : "Attacks"; break;
-        case 1: label = german_ ? "Einfache Verbesserungen" : "Basic upgrades"; break;
-        case 3: label = german_ ? "Seelenstein" : "Soul Gem"; break;
+        case 0: label = german_ ? "Angriffe" : T("Attacks"); break;
+        case 1: label = german_ ? "Einfache Verbesserungen" : T("Basic upgrades"); break;
+        case 3: label = german_ ? "Seelenstein" : T("Soul Gem"); break;
         case 4: label = "Wow Pow"; break;
-        default: label = german_ ? "Pfad" : "Path"; break;
+        default: label = german_ ? "Pfad" : T("Path"); break;
       }
     }
     Text(dl, bold_, 18 * u, {x0, y}, kDim, Fit(bold_, 18 * u, label, col_w - 16 * u));
@@ -1209,8 +1214,8 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
   Text(dl, bold_, 22 * u, {x, y}, kWhite, up->name, w);
   y += 32 * u;
   const bool owned = Owned(tree_figure_, *path, *up);
-  std::string status = owned ? (german_ ? "Gekauft" : "Bought") : (german_ ? "Noch nicht gekauft" : "Not bought yet");
-  if (up->cost) status += "  \xC2\xB7  " + std::to_string(up->cost) + " Gold";
+  std::string status = owned ? (german_ ? "Gekauft" : T("Bought")) : (german_ ? "Noch nicht gekauft" : T("Not bought yet"));
+  if (up->cost) status += "  \xC2\xB7  " + GoldAmount(up->cost, german_);
   Text(dl, regular_, 17 * u, {x, y}, owned ? Rgba(110, 220, 110) : kGold, status, w);
   y += 30 * u;
   Text(dl, regular_, 17 * u, {x, y}, kDim, up->description, w);
@@ -1218,18 +1223,18 @@ void FiguresScreen::DrawTree(float width, float height, float u) {
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   if (CanEdit(tree_figure_)) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Bearbeiten" : "Edit");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Bearbeiten" : T("Edit"));
     if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false)) OpenEdit(tree_figure_);
   } else if (edit_enabled_ && tree_figure_.file.empty() && KindOf(tree_figure_) == 0 &&
              (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_X, false))) {
     // A real toy: its values come from a game's copy of it, there is no figure file to change.
     message_ = german_ ? "Nur Figurendateien lassen sich bearbeiten. Das hier ist eine echte Figur, ihre Werte liegen auf ihr selbst."
-                       : "Only figure files can be edited. This one is a real toy, its values are on the toy itself.";
+                       : T("Only figure files can be edited. This one is a real toy, its values are on the toy itself.");
     message_until_ = ImGui::GetTime() + 5.0;
     message_kind_ = NoticeKind::kInfo;
   }
   DrawMessage(width, u);
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
 }
 
@@ -1467,8 +1472,8 @@ void FiguresScreen::Draw(float width, float height) {
   std::vector<PageTab> words;
   for (int i = 0; i < tabs; ++i) {
     const int kind = tab_list[size_t(i)];
-    PageTab word{kind == kTabEvery        ? (german_ ? "Alle Spiele" : "Every game")
-                 : kind == kTabFavourites ? (german_ ? "Favoriten" : "Favourites")
+    PageTab word{kind == kTabEvery        ? (german_ ? "Alle Spiele" : T("Every game"))
+                 : kind == kTabFavourites ? (german_ ? "Favoriten" : T("Favourites"))
                                           : std::string(kGames[kind]),
                  {},
                  kind >= 0 ? kind : kEveryGame};
@@ -1509,11 +1514,11 @@ void FiguresScreen::Draw(float width, float height) {
     if (pressed(ImGuiKey_GamepadR2) || pressed(ImGuiKey_PageDown)) at = (at + 1) % count;
     std::vector<PageTab> names;
     for (const int k : kinds) {
-      names.push_back({k == kKindTraps      ? (german_ ? "Fallen" : "Traps")
-                       : k == kKindVehicles ? (german_ ? "Fahrzeuge" : "Vehicles")
-                       : k == kKindCrystals ? (german_ ? "Kristalle" : "Crystals")
-                       : k == kKindItems    ? (german_ ? "Magische Objekte" : "Magic items")
-                                            : "Skylanders",
+      names.push_back({k == kKindTraps      ? (german_ ? "Fallen" : T("Traps"))
+                       : k == kKindVehicles ? (german_ ? "Fahrzeuge" : T("Vehicles"))
+                       : k == kKindCrystals ? (german_ ? "Kristalle" : T("Crystals"))
+                       : k == kKindItems    ? (german_ ? "Magische Objekte" : T("Magic items"))
+                                            : T("Skylanders"),
                        {}});
     }
     if (german_ && kinds.front() == 0) names.front().name = "Skylander";
@@ -1571,7 +1576,7 @@ void FiguresScreen::Draw(float width, float height) {
   const float grid_top = by_element ? top + 48 * u : versions_of_.empty() ? top + 8 * u : top + 56 * u;
   if (!versions_of_.empty() && n) {
     Text(dl, bold_, 24 * u, {left + 6 * u, top + 6 * u}, kGold,
-         Fit(bold_, 24 * u, versions_of_ + (german_ ? ": Versionen" : ": versions"), grid_w));
+         Fit(bold_, 24 * u, versions_of_ + (german_ ? ": Versionen" : T(": versions")), grid_w));
   }
   const int visible = std::max(1, int((count_y - 6 * u - grid_top) / row_h));
 
@@ -1627,12 +1632,12 @@ void FiguresScreen::Draw(float width, float height) {
     Text(dl, regular_, 22 * u, {left, grid_top + 10 * u}, kDim,
          tab_ == kTabFavourites && !all_
              ? (german_ ? "Von deinen Favoriten ist keine Figur da (" + ButtonText("X", true, "A") + ": alle Skylander)."
-                        : "None of your favourites is among your figures (" + ButtonText("X", false, "A") + ": every Skylander).")
-         : all_ ? (german_ ? "Keine Skylander." : "No Skylanders.")
+                        : T("None of your favourites is among your figures (") + ButtonText("X", false, "A") + T(": every Skylander)."))
+         : all_ ? (german_ ? "Keine Skylander." : T("No Skylanders."))
               : (german_ ? "Noch keine Figuren. Starte ein Spiel und w\xC3\xA4hle im Portal-Men\xC3\xBC einen Skylander, oder stell einen echten auf dein "
                            "Portal: Dann ist er auch hier. Figurendateien, die du schon hast, kommen nach Dokumente\\Skylanders\\Figures."
-                         : "No figures yet. Start a game and pick a Skylander in the portal menu, or put a real one on your portal: then it "
-                           "shows up here. Figure files you already have go into Documents\\Skylanders\\Figures."),
+                         : T("No figures yet. Start a game and pick a Skylander in the portal menu, or put a real one on your portal: then it "
+                           "shows up here. Figure files you already have go into Documents\\Skylanders\\Figures.")),
          grid_w);
   }
   const auto middle = [&](int c) { return left + step * (float(c) + 0.5f); };
@@ -1760,7 +1765,7 @@ void FiguresScreen::Draw(float width, float height) {
     }
     if (copy_targets_.empty()) {
       message_ = german_ ? "Es gibt kein anderes Profil (Profile: Back im Startbildschirm)."
-                         : "There is no other profile yet. Make one under Profiles (Back on the start screen).";
+                         : T("There is no other profile yet. Make one under Profiles (Back on the start screen).");
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
     } else {
@@ -1774,7 +1779,7 @@ void FiguresScreen::Draw(float width, float height) {
       (ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false) || ImGui::IsKeyPressed(ImGuiKey_Delete, false))) {
     if (AnyGameRuns()) {
       message_ = german_ ? "Erst das Spiel beenden: Es k\xC3\xB6nnte die Figur noch speichern."
-                         : "Close the game first: it could still save this figure.";
+                         : T("Close the game first: it could still save this figure.");
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
     } else {
@@ -1821,7 +1826,7 @@ void FiguresScreen::Draw(float width, float height) {
     } else {
       // Say why nothing opens: the games leave a figure's tree once they have shown it.
       message_ = german_ ? "Noch keine Verbesserungen da: Sie kommen, sobald die Figur einmal im Spiel war."
-                         : "No upgrades here yet: they come once the figure has been in the game.";
+                         : T("No upgrades here yet: they come once the figure has been in the game.");
       message_until_ = ImGui::GetTime() + 5.0;
       message_kind_ = NoticeKind::kInfo;
     }
@@ -1870,17 +1875,17 @@ void FiguresScreen::Draw(float width, float height) {
       group += ", " + badge;
     }
     if (!f.game.empty() && group != f.game) group += (group.empty() ? "" : ", ") + f.game;  // "SuperChargers, SuperChargers"
-    if (f.chests > 1) group = std::to_string(f.chests) + (german_ ? " St\xC3\xBC" "ck, " : " of them, ") + group;
+    if (f.chests > 1) group = std::to_string(f.chests) + (german_ ? " St\xC3\xBC" "ck, " : T(" of them, ")) + group;
     Text(dl, regular_, 17 * u, {name_x, y}, kDim, Fit(regular_, 17 * u, group, beside));
     y += 32 * u;
     // The Soul Gem of its character: found and in which game, or not found yet.
     if (const auto it = f.character.empty() ? gems_.end() : gems_.find(f.character); it != gems_.end()) {
       GemState best = GemState::kMissing;
       for (const Gem& g : it->second) best = std::max(best, g.state);
-      std::string line = best == GemState::kFound   ? (german_ ? "Seelenstein gefunden" : "Soul Gem found")
+      std::string line = best == GemState::kFound   ? (german_ ? "Seelenstein gefunden" : T("Soul Gem found"))
                          : best == GemState::kMaybe ? (german_ ? "Vielleicht gefunden (einer von zwei)"
-                                                               : "Maybe found (one of two)")
-                                                    : (german_ ? "Seelenstein fehlt noch" : "Soul Gem not found yet");
+                                                               : T("Maybe found (one of two)"))
+                                                    : (german_ ? "Seelenstein fehlt noch" : T("Soul Gem not found yet"));
       std::string where;
       for (const Gem& g : it->second) {
         if (g.state == best) where += (where.empty() ? "" : ", ") + g.game;
@@ -1897,10 +1902,10 @@ void FiguresScreen::Draw(float width, float height) {
           f.trap->villain_id ? sp::FindTrapVillain(f.trap->villain_id, f.trap->variant) : nullptr;
       std::string line;
       if (!villain) {
-        line = german_ ? "Leere Falle" : "Empty trap";
+        line = german_ ? "Leere Falle" : T("Empty trap");
       } else {
-        line = (german_ ? "Gefangen: " : "Caught: ") + std::string(villain->name);
-        if (f.trap->evolved) line += german_ ? " (entwickelt)" : " (evolved)";
+        line = (german_ ? "Gefangen: " : T("Caught: ")) + std::string(villain->name);
+        if (f.trap->evolved) line += german_ ? " (entwickelt)" : T(" (evolved)");
       }
       Text(dl, bold_, 20 * u, {x, y}, villain ? Rgba(110, 220, 110) : kDim, line, w);
       y += 36 * u;
@@ -1909,7 +1914,7 @@ void FiguresScreen::Draw(float width, float height) {
     if (f.stats && grows) {
       const sp::FigureStats& s = *f.stats;
       char text[96];
-      std::snprintf(text, sizeof(text), german_ ? "Stufe %u" : "Level %u", unsigned(s.level));
+      std::snprintf(text, sizeof(text), german_ ? "Stufe %u" : T("Level %u"), unsigned(s.level));
       Text(dl, bold_, 24 * u, {x, y}, kGold, text);
       y += 34 * u;
       // The XP bar to the next level.
@@ -1919,7 +1924,7 @@ void FiguresScreen::Draw(float width, float height) {
         dl->AddRectFilled({x, y}, {x + std::max(9 * u, w * std::clamp(p, 0.0f, 1.0f)), y + 9 * u}, kGold, 4.5f * u);
       }
       y += 24 * u;
-      std::snprintf(text, sizeof(text), s.next_xp ? (german_ ? "%u / %u EP" : "%u / %u XP") : german_ ? "%u EP" : "%u XP",
+      std::snprintf(text, sizeof(text), s.next_xp ? (german_ ? "%u / %u EP" : T("%u / %u XP")) : german_ ? "%u EP" : T("%u XP"),
                     unsigned(s.xp), unsigned(s.next_xp));
       Text(dl, regular_, 16 * u, {x, y}, kDim, text);
       y += 34 * u;
@@ -1931,31 +1936,31 @@ void FiguresScreen::Draw(float width, float height) {
       };
       std::vector<Row> rows;
       auto row = [&](const char* label, const std::string& value) { rows.push_back({label, value}); };
-      row("Gold", std::to_string(s.gold));
-      row(german_ ? "Spielzeit" : "Play time", PlayTime(s.play_seconds, german_));
+      row(german_ ? "Gold" : T("Gold"), std::to_string(s.gold));
+      row(german_ ? "Spielzeit" : T("Play time"), PlayTime(s.play_seconds, german_));
       std::snprintf(text, sizeof(text), "%d", sp::UpgradeCount(s));
-      row(german_ ? "Verbesserungen" : "Upgrades", text);
+      row(german_ ? "Verbesserungen" : T("Upgrades"), text);
       if (const int path = sp::UpgradePath(s)) {
-        row(german_ ? "Pfad" : "Path", path == 1 ? (german_ ? "erster" : "first") : (german_ ? "zweiter" : "second"));
+        row(german_ ? "Pfad" : T("Path"), path == 1 ? (german_ ? "erster" : T("first")) : (german_ ? "zweiter" : T("second")));
       }
       // The name given in the game, unless the title says it already (an Imaginator's card is named after it).
       if (!s.nickname.empty() && s.nickname != f.name && sp::DisplayName(s.nickname) != f.name) {
-        row(f.category == "Creation Crystals" ? "Imaginator" : german_ ? "Spitzname" : "Nickname", s.nickname);
+        row(f.category == "Creation Crystals" ? "Imaginator" : german_ ? "Spitzname" : T("Nickname"), s.nickname);
       }
-      if (const sp::BattleClass* c = ClassOf(f)) row(german_ ? "Klasse" : "Class", german_ ? c->german : c->english);
+      if (const sp::BattleClass* c = ClassOf(f)) row(german_ ? "Klasse" : T("Class"), german_ ? c->german : T(c->english));
       if (s.hat) {
         // The hat, as the games name it, with its picture and bonuses.
         auto hat = hats_.find(s.hat);
         const std::string name = hat != hats_.end() ? hat->second.name
-                                                    : (german_ ? "Nr. " : "No. ") + std::to_string(s.hat);
-        row(german_ ? "Hut" : "Hat", name);
+                                                    : (german_ ? "Nr. " : T("No. ")) + std::to_string(s.hat);
+        row(german_ ? "Hut" : T("Hat"), name);
         if (hat != hats_.end()) rows.back().hat = &hat->second;
       }
       // Hero points (Giants' and Swap Force's heroic challenges, 100 at most) and the consoles the
       // figure has been on, as the figure keeps them.
       if (s.hero_points) {
         std::snprintf(text, sizeof(text), "%u / 100", unsigned(s.hero_points));
-        row(german_ ? "Heldenpunkte" : "Hero points", text);
+        row(german_ ? "Heldenpunkte" : T("Hero points"), text);
       }
       if (s.platforms) {
         std::string on;
@@ -1963,12 +1968,12 @@ void FiguresScreen::Draw(float width, float height) {
         for (int bit = 0; bit < 3; ++bit) {
           if (s.platforms & (1 << bit)) on += (on.empty() ? "" : ", ") + std::string(kPlatforms[bit]);
         }
-        if (!on.empty()) row(german_ ? "Gespielt auf" : "Played on", on);
+        if (!on.empty()) row(german_ ? "Gespielt auf" : T("Played on"), on);
       }
       if (s.last_played) {
         const std::string day = DayText(s.last_played->day, s.last_played->month, s.last_played->year, german_);
         std::snprintf(text, sizeof(text), "%s", day.c_str());
-        row(german_ ? "Zuletzt gespielt" : "Last played", text);
+        row(german_ ? "Zuletzt gespielt" : T("Last played"), text);
       }
       // Fitting them: closer together first, then without the hat's picture line, then the last
       // rows left out.
@@ -2001,15 +2006,15 @@ void FiguresScreen::Draw(float width, float height) {
       Text(dl, regular_, 18 * u, {x, y}, kDim,
            f.marked ? (german_ ? "Als \xE2\x80\x9E" "Hab ich\xE2\x80\x9C markiert; im Figurenordner ist keine Datei von ihm. "
                                  "Y nimmt die Markierung zur\xC3\xBC" "ck."
-                               : "Marked \"I own it\"; there is no file of it in the figures folder. Y removes the "
-                                 "mark.")
+                               : T("Marked \"I own it\"; there is no file of it in the figures folder. Y removes the "
+                                 "mark."))
            : f.owned ? (german_ ? "Noch nicht gespielt: Die Figur hat noch keinen Spielstand."
-                                : "Not played yet: the figure has no progress saved.")
+                                : T("Not played yet: the figure has no progress saved."))
                      : !marks_enabled_ || f.twin ? (german_ ? "Nicht in deinem Figurenordner."
-                                                 : "Not in your figures folder.")
+                                                 : T("Not in your figures folder."))
                      : (german_ ? "Nicht in deinem Figurenordner. Hast du ihn trotzdem? Y markiert ihn als "
                                   "\xE2\x80\x9E" "Hab ich\xE2\x80\x9C."
-                                : "Not in your figures folder. Do you have it anyway? Y marks it \"I own it\"."),
+                                : T("Not in your figures folder. Do you have it anyway? Y marks it \"I own it\".")),
            w);
     }
     // The file's name at the bottom, below the rows (left out when they fill the panel).
@@ -2023,60 +2028,60 @@ void FiguresScreen::Draw(float width, float height) {
   char count[96];
   const bool items_shown = !kinds.empty() && kind_ == kKindItems;
   if (items_shown && !all_) {
-    std::snprintf(count, sizeof(count), n == 1 ? (german_ ? "%d Objekt" : "%d item") : (german_ ? "%d Objekte" : "%d items"), n);
+    std::snprintf(count, sizeof(count), n == 1 ? (german_ ? "%d Objekt" : T("%d item")) : (german_ ? "%d Objekte" : T("%d items")), n);
   } else if (all_) {
     const int have = int(std::count_if(every.begin(), every.end(), [](const Figure* f) { return f->owned; }));
-    std::snprintf(count, sizeof(count), german_ ? "Alle, %d von %d dabei" : "All of them, %d of %d owned", have,
+    std::snprintf(count, sizeof(count), german_ ? "Alle, %d von %d dabei" : T("All of them, %d of %d owned"), have,
                   int(every.size()));
   } else {
     const int played = int(std::count_if(every.begin(), every.end(), [](const Figure* f) { return f->played(); }));
     std::snprintf(count, sizeof(count),
-                  every.size() == 1 ? (german_ ? "%d Figur, %d gespielt" : "%d figure, %d played")
-                                    : (german_ ? "%d Figuren, %d gespielt" : "%d figures, %d played"),
+                  every.size() == 1 ? (german_ ? "%d Figur, %d gespielt" : T("%d figure, %d played"))
+                                    : (german_ ? "%d Figuren, %d gespielt" : T("%d figures, %d played")),
                   int(every.size()), played);
   }
-  const std::string counted = (german_ ? "Profil " : "Profile ") + ActiveProfile().name + ": " + count;
+  const std::string counted = (german_ ? "Profil " : T("Profile ")) + ActiveProfile().name + ": " + count;
   Text(dl, regular_, 17 * u, {left, count_y}, kDim, counted);
   DrawMessage(width, u);
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   if (n && versions_of_.empty() && VersionsOf(*shown[selected_], every) > 1) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Versionen" : "Versions");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Versionen" : T("Versions"));
   } else if (n && CanEdit(*shown[selected_]) && !(shown[selected_]->stats && TreeOf(*shown[selected_]))) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Bearbeiten" : "Edit");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Bearbeiten" : T("Edit"));
   } else if (n && shown[selected_]->stats && KindOf(*shown[selected_]) != kKindTraps && shown[selected_]->category != "Items") {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Verbesserungen" : "Upgrades");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Verbesserungen" : T("Upgrades"));
   }
   hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
-            all_        ? (german_ ? "Nur meine" : "Only mine")
-            : items_shown ? (german_ ? "Alle Objekte" : "Every item")
-                          : (german_ ? "Alle Skylander" : "Every Skylander"));
+            all_        ? (german_ ? "Nur meine" : T("Only mine"))
+            : items_shown ? (german_ ? "Alle Objekte" : T("Every item"))
+                          : (german_ ? "Alle Skylander" : T("Every Skylander")));
   if (n && ((marks_enabled_ && !shown[selected_]->twin) || !shown[selected_]->file.empty())) {
     const Figure& f = *shown[selected_];
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
-              !f.file.empty() ? (german_ ? "In anderes Profil kopieren" : "Copy to another profile")
-              : f.marked      ? (german_ ? "Hab ich nicht" : "I don't own it")
-                              : (german_ ? "Hab ich" : "I own it"));
+              !f.file.empty() ? (german_ ? "In anderes Profil kopieren" : T("Copy to another profile"))
+              : f.marked      ? (german_ ? "Hab ich nicht" : T("I don't own it"))
+                              : (german_ ? "Hab ich" : T("I own it")));
   }
   if (n && !shown[selected_]->character.empty()) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "R3", Rgba(80, 90, 140),
-              IsFavourite(*shown[selected_]) ? (german_ ? "Kein Favorit" : "Unfavourite")
-                                             : (german_ ? "Favorit" : "Favourite"),
+              IsFavourite(*shown[selected_]) ? (german_ ? "Kein Favorit" : T("Unfavourite"))
+                                             : (german_ ? "Favorit" : T("Favourite")),
               "F");
   }
   if (n && !shown[selected_]->file.empty()) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "Start", Rgba(80, 90, 140),
               CanReset(*shown[selected_])
-                  ? (german_ ? "Zur\xC3\xBC" "cksetzen / L\xC3\xB6schen" : "Reset / delete")
-                  : (german_ ? "L\xC3\xB6schen" : "Delete"),
+                  ? (german_ ? "Zur\xC3\xBC" "cksetzen / L\xC3\xB6schen" : T("Reset / delete"))
+                  : (german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen")),
               "Del");
   }
   if (marks_enabled_) {
-    hx = Hint(dl, bold_, hs, {hx, hy}, "L3", Rgba(80, 90, 140), german_ ? "Gruppen eintragen" : "Mark groups", "G");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "L3", Rgba(80, 90, 140), german_ ? "Gruppen eintragen" : T("Mark groups"), "G");
   }
-  hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Rangliste" : "Leaderboard");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "Rangliste" : T("Leaderboard"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
   ImGui::End();
 }
@@ -2098,6 +2103,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
   struct List {
     const char *de, *en;
   };
+  // texts: 1 with 0
   static constexpr List kLists[] = {
       {"Spielzeit", "Play time"},         {"Gold", "Gold"},
       {"Stufe", "Level"},                 {"Verbesserungen", "Upgrades"},
@@ -2128,11 +2134,11 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         if (s.play_seconds) entries.push_back({f, double(s.play_seconds), PlayTime(s.play_seconds, german_), {}});
         break;
       case 1:
-        std::snprintf(text, sizeof(text), "%u Gold", unsigned(s.gold));
+        std::snprintf(text, sizeof(text), "%s", GoldAmount(s.gold, german_).c_str());
         if (s.gold) entries.push_back({f, double(s.gold), text, {}});
         break;
       case 2:
-        std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : "Level %u, %u XP",
+        std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : T("Level %u, %u XP"),
                       unsigned(s.level), unsigned(s.xp));
         if (s.xp) entries.push_back({f, double(s.xp), text, {}});
         break;
@@ -2164,11 +2170,11 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         if (int(f->element) == e && f->stats->xp && (!best || f->stats->xp > best->stats->xp)) best = f;
       }
       if (!best) continue;
-      std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : "Level %u, %u XP",
+      std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : T("Level %u, %u XP"),
                     unsigned(best->stats->level), unsigned(best->stats->xp));
       const sp::Element el = sp::Element(e);
       entries.push_back({best, double(100 - e), text,
-                         german_ ? std::string(ElementDe(el)) : std::string(sp::ElementName(el))});
+                         german_ ? std::string(ElementDe(el)) : T(std::string(sp::ElementName(el)))});
     }
   }
   if (board_list_ == 7) {
@@ -2177,6 +2183,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
       const char *de, *en;
       double (*score)(const sp::FigureStats&);  // the higher the better; 0 = not in the running
     };
+    // texts: 1 with 0
     static constexpr Title kTitles[] = {
         {"Der Veteran", "The Veteran", [](const sp::FigureStats& s) { return double(s.play_seconds); }},
         {"Der Meister", "The Master", [](const sp::FigureStats& s) { return double(s.xp); }},
@@ -2208,17 +2215,17 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
         case 0: std::snprintf(text, sizeof(text), "%s", PlayTime(s.play_seconds, german_).c_str()); break;
         case 1:
         case 6:
-          std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : "Level %u, %u XP",
+          std::snprintf(text, sizeof(text), german_ ? "Stufe %u, %u EP" : T("Level %u, %u XP"),
                         unsigned(s.level), unsigned(s.xp));
           break;
-        case 2: std::snprintf(text, sizeof(text), "%u Gold", unsigned(s.gold)); break;
-        case 3: std::snprintf(text, sizeof(text), german_ ? "%d Verbesserungen" : "%d Upgrades", sp::UpgradeCount(s)); break;
-        case 4: std::snprintf(text, sizeof(text), german_ ? "%u Heldenpunkte" : "%u hero points", unsigned(s.hero_points)); break;
+        case 2: std::snprintf(text, sizeof(text), "%s", GoldAmount(s.gold, german_).c_str()); break;
+        case 3: std::snprintf(text, sizeof(text), german_ ? "%d Verbesserungen" : T("%d Upgrades"), sp::UpgradeCount(s)); break;
+        case 4: std::snprintf(text, sizeof(text), german_ ? "%u Heldenpunkte" : T("%u hero points"), unsigned(s.hero_points)); break;
         default:
-          std::snprintf(text, sizeof(text), german_ ? "auf %d Konsolen" : "on %d consoles", int(best_score));
+          std::snprintf(text, sizeof(text), german_ ? "auf %d Konsolen" : T("on %d consoles"), int(best_score));
           break;
       }
-      entries.push_back({best, double(100 - int(t)), text, german_ ? kTitles[t].de : kTitles[t].en});
+      entries.push_back({best, double(100 - int(t)), text, german_ ? kTitles[t].de : T(kTitles[t].en, kTitles[t].de)});
     }
   }
   std::stable_sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) { return a.value > b.value; });
@@ -2237,18 +2244,18 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
     for (const auto& [el, s] : by_element) {
       if (s > most) {
         most = s;
-        favourite = german_ ? ElementDe(el) : std::string(sp::ElementName(el));
+        favourite = german_ ? ElementDe(el) : T(std::string(sp::ElementName(el)));
       }
     }
-    std::string line = (german_ ? "Zusammen " : "In all ") + PlayTime(uint32_t(std::min<uint64_t>(seconds, UINT32_MAX)), german_) +
-                       (german_ ? " gespielt, " : " played, ") + std::to_string(gold) + " Gold";
-    if (!favourite.empty()) line += (german_ ? ", Lieblingselement " : ", favourite element ") + favourite;
-    DrawPageTitle(dl, bold_, regular_, u, german_ ? "Rangliste" : "Leaderboard", line);
+    std::string line = (german_ ? "Zusammen " : T("In all ")) + PlayTime(uint32_t(std::min<uint64_t>(seconds, UINT32_MAX)), german_) +
+                       (german_ ? " gespielt, " : T(" played, ")) + GoldAmount(gold, german_);
+    if (!favourite.empty()) line += (german_ ? ", Lieblingselement " : T(", favourite element ")) + favourite;
+    DrawPageTitle(dl, bold_, regular_, u, german_ ? "Rangliste" : T("Leaderboard"), line);
   }
   // The lists as tabs.
   const float left = 48 * u, right = width - 48 * u;
   std::vector<PageTab> names;
-  for (const List& list : kLists) names.push_back({german_ ? list.de : list.en, {}});
+  for (const List& list : kLists) names.push_back({german_ ? list.de : T(list.en, list.de), {}});
   if (const int clicked = DrawPageTabs(dl, bold_, {left, 74 * u}, right - left, 21 * u, names, board_list_, "LB", "RB");
       clicked >= 0) {
     board_list_ = clicked;
@@ -2270,7 +2277,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
   if (!n) {
     Text(dl, regular_, 22 * u, {left, top + 10 * u}, kDim,
          german_ ? "Noch keine Figur mit Fortschritt: einmal spielen, dann steht sie hier."
-                 : "No figure with progress yet: play one, then it shows here.");
+                 : T("No figure with progress yet: play one, then it shows here."));
   }
   static const ImU32 kMedals[] = {Rgba(255, 204, 64), Rgba(200, 210, 225), Rgba(205, 127, 50)};
   for (int i = board_scroll_; i < n && i < board_scroll_ + visible; ++i) {
@@ -2304,7 +2311,7 @@ void FiguresScreen::DrawBoard(float width, float height, float u) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur" "\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur" "\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
 }
 
@@ -2350,8 +2357,8 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
   const ImVec2 a{(width - pw) * 0.5f, (height - ph) * 0.5f};
   DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
   const float x = a.x + 28 * u, w = pw - 56 * u;
-  const std::string title = count == 3 ? (german_ ? "Zur\xC3\xBC" "cksetzen oder l\xC3\xB6schen: " : "Reset or delete: ")
-                                       : (german_ ? "L\xC3\xB6schen: " : "Delete: ");
+  const std::string title = count == 3 ? (german_ ? "Zur\xC3\xBC" "cksetzen oder l\xC3\xB6schen: " : T("Reset or delete: "))
+                                       : (german_ ? "L\xC3\xB6schen: " : T("Delete: "));
   Text(dl, bold_, 26 * u, {x, a.y + 20 * u}, kGold, Fit(bold_, 26 * u, title + f.name, w));
   // A click on a button chooses it and does it, as A would.
   const float bw = (w - 20 * u * float(count - 1)) / float(count), bh = 52 * u, by = a.y + ph - bh - 22 * u;
@@ -2386,16 +2393,16 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
       "Portal-Men\xC3\xBC im Spiel kann sie zur\xC3\xBC" "ckholen (Sicherungen).";
   const bool chase_reset = manage_choice_ == 1 && sp::IsMadeChaseTwin(f.twin);
   Text(dl, regular_, 20 * u, {x, a.y + 72 * u}, kWhite,
-       chase_reset ? (german_ ? kChaseResetDe : kChaseResetEn)
-                   : (german_ ? kWhatDe[manage_choice_] : kWhatEn[manage_choice_]),
+       chase_reset ? (german_ ? kChaseResetDe : T(kChaseResetEn, kChaseResetDe))
+                   : (german_ ? kWhatDe[manage_choice_] : T(kWhatEn[manage_choice_], kWhatDe[manage_choice_])),
        w);
   for (int k = 0; k < count; ++k) {
     const int b = buttons[size_t(k)];
     const bool on = k == at;
     const ImVec2 p{x + float(k) * (bw + 20 * u), by}, q{p.x + bw, p.y + bh};
-    const std::string label = b == 0   ? (german_ ? "Behalten" : "Keep it")
-                              : b == 1 ? (german_ ? "Zur\xC3\xBC" "cksetzen" : "Reset")
-                                       : (german_ ? "L\xC3\xB6schen" : "Delete");
+    const std::string label = b == 0   ? (german_ ? "Behalten" : T("Keep it"))
+                              : b == 1 ? (german_ ? "Zur\xC3\xBC" "cksetzen" : T("Reset"))
+                                       : (german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen"));
     DrawChoiceButton(dl, bold_, p, q, 22 * u, Fit(bold_, 22 * u, label, bw - 24 * u), on, b != 0);
   }
   const bool go = clicked || once(ImGuiKey_GamepadFaceDown) || once(ImGuiKey_Enter);
@@ -2409,20 +2416,20 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
       for (const Found& g : *games_) exes.push_back(g.exe);
     }
     const bool done = reset ? ResetFigureFile(file, figures_dir_, AnySharesProgress(exes), left_out) : MovePathToTrash(file);
-    message_ = reset ? (done ? (german_ ? "Zur\xC3\xBC" "ckgesetzt: " : "Reset: ") + name +
+    message_ = reset ? (done ? (german_ ? "Zur\xC3\xBC" "ckgesetzt: " : T("Reset: ")) + name +
                                    (german_ ? " (die alte Datei liegt in Backups\\Figures)"
-                                            : " (the old file is in Backups\\Figures)")
+                                            : T(" (the old file is in Backups\\Figures)"))
                              : (german_ ? "Die Figur lie\xC3\x9F sich nicht zur\xC3\xBC" "cksetzen."
-                                        : "Could not reset the figure."))
-                     : (done ? (german_ ? "Gel\xC3\xB6scht: " : "Deleted: ") + name +
-                                   (german_ ? " (im Papierkorb)" : " (in the recycle bin)")
+                                        : T("Could not reset the figure.")))
+                     : (done ? (german_ ? "Gel\xC3\xB6scht: " : T("Deleted: ")) + name +
+                                   (german_ ? " (im Papierkorb)" : T(" (in the recycle bin)"))
                              : (german_ ? "Die Figur lie\xC3\x9F sich nicht l\xC3\xB6schen."
-                                        : "Could not delete the figure."));
+                                        : T("Could not delete the figure.")));
     if (!left_out) {
       message_ += german_ ? ". Die Spiele geben ihr vielleicht wieder den geteilten Fortschritt: shared_progress.txt im "
                             "Figurenordner ist besch\xC3\xA4" "digt oder gesperrt."
-                          : ". The games may give it the shared progress again: shared_progress.txt in the figures folder is "
-                            "damaged or locked.";
+                          : T(". The games may give it the shared progress again: shared_progress.txt in the figures folder is "
+                            "damaged or locked.");
     }
     message_until_ = ImGui::GetTime() + (left_out ? 6.0 : 12.0);
     message_kind_ = done ? NoticeKind::kGood : NoticeKind::kBad;
@@ -2444,8 +2451,8 @@ void FiguresScreen::DrawManage(float width, float height, float u) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
-  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : "Keep it");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : T("Choose"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : T("Keep it"));
   hint_bar_.End(hx);
 }
 
@@ -2475,12 +2482,12 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
   const ImVec2 a{(width - pw) * 0.5f, std::max(20 * u, (height - ph) * 0.5f - 20 * u)};
   DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
   const float x = a.x + 28 * u, w = pw - 56 * u;
-  const std::string where = tab_ >= 0 ? std::string(kGames[tab_]) : (german_ ? "alle Spiele" : "every game");
+  const std::string where = tab_ >= 0 ? std::string(kGames[tab_]) : (german_ ? "alle Spiele" : T("every game"));
   Text(dl, bold_, 26 * u, {x, a.y + 20 * u}, kGold,
-       Fit(bold_, 26 * u, (german_ ? "Hab ich: ganze Gruppen, " : "I own it: whole groups, ") + where, w));
+       Fit(bold_, 26 * u, (german_ ? "Hab ich: ganze Gruppen, " : T("I own it: whole groups, ")) + where, w));
   Text(dl, regular_, 17 * u, {x, a.y + 56 * u}, kDim,
        german_ ? "F\xC3\xBCr deine Sammlung in Core of Light. Figurendateien entstehen dabei nicht."
-               : "For your collection in the launcher. It makes no figure files.",
+               : T("For your collection in the launcher. It makes no figure files."),
        w);
   const float cw = (w - (cols > 1 ? 20 * u : 0)) / float(cols), top = a.y + 96 * u;
   bool clicked = false;
@@ -2541,9 +2548,9 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
     const bool saved = SaveMarks();
     grouping_ = true;  // Open closed the page
     CountGroups();
-    message_ = !saved ? (german_ ? "Die Liste lie\xC3\x9F sich nicht speichern." : "The list could not be saved.")
-               : mark ? std::to_string(missing) + (german_ ? " eingetragen." : " marked as yours.")
-                      : std::to_string(marked) + (german_ ? " wieder ausgetragen." : " marks removed.");
+    message_ = !saved ? (german_ ? "Die Liste lie\xC3\x9F sich nicht speichern." : T("The list could not be saved."))
+               : mark ? std::to_string(missing) + (german_ ? " eingetragen." : T(" marked as yours."))
+                      : std::to_string(marked) + (german_ ? " wieder ausgetragen." : T(" marks removed."));
     message_until_ = ImGui::GetTime() + 5.0;
   } else if (once(ImGuiKey_Escape) || once(ImGuiKey_GamepadFaceRight) || once(ImGuiKey_GamepadL3) || once(ImGuiKey_G)) {
     grouping_ = false;
@@ -2551,16 +2558,16 @@ void FiguresScreen::DrawGroups(float width, float height, float u) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
-  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Ausw\xC3\xA4hlen" : "Choose");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Ausw\xC3\xA4hlen" : T("Choose"));
   if (missing) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
-              ((german_ ? "Hab ich alle (" : "I own them all (") + std::to_string(missing) + ")").c_str());
+              ((german_ ? "Hab ich alle (" : T("I own them all (")) + std::to_string(missing) + ")").c_str());
   }
   if (marked) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
-              ((german_ ? "Wieder austragen (" : "Remove the marks (") + std::to_string(marked) + ")").c_str());
+              ((german_ ? "Wieder austragen (" : T("Remove the marks (")) + std::to_string(marked) + ")").c_str());
   }
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
 }
 
@@ -2579,10 +2586,10 @@ void FiguresScreen::DrawCopy(float width, float height, float u) {
   const ImVec2 a{(width - pw) * 0.5f, (height - ph) * 0.5f};
   DrawQuestionPanel(dl, width, height, a, {a.x + pw, a.y + ph}, u);
   Text(dl, bold_, 26 * u, {a.x + 28 * u, a.y + 20 * u}, kGold,
-       Fit(bold_, 26 * u, (german_ ? "Kopieren: " : "Copy: ") + copy_figure_.name, pw - 56 * u));
+       Fit(bold_, 26 * u, (german_ ? "Kopieren: " : T("Copy: ")) + copy_figure_.name, pw - 56 * u));
   Text(dl, regular_, 18 * u, {a.x + 28 * u, a.y + 58 * u}, kDim,
        german_ ? "In welches Profil? Die Figur bleibt auch hier, wie sie ist."
-               : "To which profile? The figure stays here too, unchanged.");
+               : T("To which profile? The figure stays here too, unchanged."));
   for (int i = 0; i < n; ++i) {
     const float y = a.y + 96 * u + row * float(i);
     if (i == copy_target_) {
@@ -2602,8 +2609,8 @@ void FiguresScreen::DrawCopy(float width, float height, float u) {
     // Keep the file's own extension (.sky, .bin) when it isn't .dump.
     if (copy_figure_.file.extension() != ".dump") dest.replace_extension(copy_figure_.file.extension());
     const bool copied = !fs::exists(dest, ec) && fs::copy_file(copy_figure_.file, dest, ec) && !ec;
-    message_ = copied ? (german_ ? "Kopiert ins Profil " : "Copied to the profile ") + target.name
-                      : (german_ ? "Konnte nicht kopieren" : "Could not copy");
+    message_ = copied ? (german_ ? "Kopiert ins Profil " : T("Copied to the profile ")) + target.name
+                      : (german_ ? "Konnte nicht kopieren" : T("Could not copy"));
     message_until_ = ImGui::GetTime() + 5.0;
     message_kind_ = copied ? NoticeKind::kGood : NoticeKind::kBad;
     copying_ = false;
@@ -2613,8 +2620,8 @@ void FiguresScreen::DrawCopy(float width, float height, float u) {
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
-  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Kopieren" : "Copy");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Kopieren" : T("Copy"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : T("Cancel"));
   hint_bar_.End(hx);
 }
 

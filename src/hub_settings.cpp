@@ -1,5 +1,6 @@
 #include "hub_settings.h"
 
+#include "launcher_texts.h"
 #include "platform.h"
 
 #include <algorithm>
@@ -44,6 +45,11 @@ bool IsOn(const std::string& v, bool fallback) {
 
 std::string Bool(bool b) { return b ? "true" : "false"; }
 
+bool HaveLanguage(const std::string& name) {
+  const std::vector<std::string> all = texts::Languages();
+  return std::find(all.begin(), all.end(), name) != all.end();
+}
+
 GameSetting Switch(const char* key, const char* en, const char* de, const char* help_en, const char* help_de,
                    bool value) {
   GameSetting s;
@@ -69,7 +75,7 @@ HubSettings LoadHubSettings() {
     auto it = values.find(key);
     return it == values.end() ? std::string() : Unquoted(it->second);
   };
-  if (const std::string language = get("language"); language == "german" || language == "english") {
+  if (const std::string language = get("language"); HaveLanguage(language)) {
     s.language = language;
   }
   s.figures_only_mine = IsOn(get("figures_only_mine"), s.figures_only_mine);
@@ -104,16 +110,20 @@ HubSettings LoadHubSettings() {
   return s;
 }
 
+std::string MenuLanguage(const HubSettings& s) {
+  if (HaveLanguage(s.language)) return s.language;
+  const std::string system = SystemLanguage();
+  return HaveLanguage(system) ? system : "english";
+}
+
 bool HubGerman(const HubSettings& s) {
-  if (s.language == "german") return true;
-  if (s.language == "english") return false;
-  return IsGermanOsLocale();
+  return MenuLanguage(s) == "german";
 }
 
 void GamesFolderLabels(std::string& en, std::string& de) {
   const std::u8string u8 = GamesFolder().u8string();
   const std::string path(u8.begin(), u8.end());
-  en = GamesFolderChosen() ? path : "Default: " + path;
+  en = GamesFolderChosen() ? path : T("Default: ") + path;
   de = GamesFolderChosen() ? path : "Standard: " + path;
 }
 
@@ -122,7 +132,7 @@ void DataFolderLabels(std::string& en, std::string& de) {
   const std::string path(u8.begin(), u8.end());
   std::error_code ec;
   const bool standard = !DocumentsMoved() && SkylandersDir() == DocumentsDir() / "Skylanders";
-  en = standard ? "Default: " + path : path;
+  en = standard ? T("Default: ") + path : path;
   de = standard ? "Standard: " + path : path;
 }
 
@@ -135,7 +145,7 @@ void PortableDataLabels(std::string& en, std::string& de) {
   }
   const std::u8string u8 = portable.u8string();
   const std::string path(u8.begin(), u8.end());
-  en = "On: " + path;
+  en = T("On: ") + path;
   de = "An: " + path;
 }
 
@@ -160,9 +170,12 @@ std::shared_ptr<GameSettings> HubSettingsPages(const HubSettings& settings,
   language.type = "string";
   language.category = kCategory;
   language.value = settings.language;
-  language.options = {{"auto", "Automatic", "Automatisch"}, {"german", "Deutsch", "Deutsch"},
-                      {"english", "English", "English"}};
-  page.settings.push_back(language);
+  language.options = {{"auto", "Automatic", "Automatisch"}};
+  // Every language there is a file for, by its own name (lang/README.md in skylanders-portal).
+  for (const std::string& name : texts::Languages()) {
+    language.options.push_back({name, texts::OwnName(name), texts::OwnName(name)});
+  }
+  page.settings.push_back(std::move(language));
   page.settings.push_back(Switch(
       "figures_only_mine", "Show only my figures", "Nur meine Figuren zeigen",
       "On: the figure library opens on your figures. Off: on every Skylander, yours highlighted. X "
@@ -563,12 +576,11 @@ GameSettingsPage OneGameRows(const std::string& key) {
     wiiu.cvar = sc ? "sc_wiiu" : "im_wiiu";
     wiiu.en = "Wii U figures";
     wiiu.de = "Wii-U-Figuren";
-    wiiu.help_en = std::string("The Wii U version of ") + (sc ? "SuperChargers" : "Imaginators") +
-                   " has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or "
-                   "the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
-                   "Nintendo). The converter is downloaded once (" + converter_size +
-                   "); the conversion takes a few minutes. Your "
-                   "game's original files are kept, and pressing here again puts them back.";
+    wiiu.help_en = texts::Fill(T("The Wii U version of %s has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or "
+                                 "the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under "
+                                 "Nintendo). The converter is downloaded once (%s); the conversion takes a few minutes. Your "
+                                 "game's original files are kept, and pressing here again puts them back."),
+                               {sc ? "SuperChargers" : "Imaginators", converter_size});
     wiiu.help_de = std::string("Die Wii-U-Version von ") + (sc ? "SuperChargers" : "Imaginators") +
                    " hat Nintendo-Figuren, die der Xbox-360-Version fehlen. W\xC3\xA4hle dein eigenes Wii-U-Spiel, "
                    "Cemus .wua, wie sie ist, oder den entpackten Ordner, und SkyP4tchers Konverter bringt sie in dein "
@@ -587,13 +599,13 @@ GameSettingsPage OneGameRows(const std::string& key) {
   update.cvar = superchargers ? "import_sc_update" : "import_im_update";  // "import_*": its symbol (setting_look.h)
   update.en = "Title update";
   update.de = "Titel-Update";
-  update.help_en = std::string(superchargers ? "The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks. "
-                                             : "The Xbox 360 update of Imaginators brings two levels, Cursed Tiki Temple "
-                                               "and Lost Imaginite Mines. ") +
-                   "It only works with the USA disc. Pick the packed update from your own console, one big file without "
+  update.help_en = std::string(superchargers ? T("The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks. ")
+                                             : T("The Xbox 360 update of Imaginators brings two levels, Cursed Tiki Temple "
+                                               "and Lost Imaginite Mines. ")) +
+                   T("It only works with the USA disc. Pick the packed update from your own console, one big file without "
                    "an ending such as tu00000006_00000000, and it is checked and unpacked. With the update the game "
                    "keeps saves of its own; your saves are copied over at the first start. Pressing here again takes the "
-                   "update out.";
+                   "update out.");
   update.help_de = std::string(superchargers ? "Das Xbox-360-Update von SuperChargers bringt die Strecken des Racing Action "
                                                "Packs. "
                                              : "Das Xbox-360-Update von Imaginators bringt zwei Level, Cursed Tiki Temple "

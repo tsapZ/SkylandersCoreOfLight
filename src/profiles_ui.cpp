@@ -15,6 +15,7 @@
 #include "achievements.h"
 #include "achievements_ui.h"  // DrawPlatinumTrophy
 #include "imgui.h"
+#include "launcher_texts.h"
 #include "platform.h"
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
@@ -195,7 +196,7 @@ void ProfilesScreen::StartPictureChoice() {
     if (!file.empty()) add(id, variant, {}, file, tab);
   };
   picture_tabs_.clear();
-  PictureTab own{german_ ? "Deine Figuren" : "Your figures", {}};
+  PictureTab own{german_ ? "Deine Figuren" : T("Your figures"), {}};
   std::set<std::pair<uint16_t, uint16_t>> seen;
   for (const auto& candidate : candidates) {
     const auto c = whole(candidate);
@@ -227,7 +228,7 @@ void ProfilesScreen::StartPictureChoice() {
   if (picture_tabs_.empty()) {
     Message(german_ ? "Noch keine Bilder: Jedes Spiel legt die Bilder seiner Figuren ab, sobald es "
                       "ein paar Minuten lief."
-                    : "No pictures yet: each game saves its figures' pictures once it has run for a few minutes.", NoticeKind::kInfo);
+                    : T("No pictures yet: each game saves its figures' pictures once it has run for a few minutes."), NoticeKind::kInfo);
     return;
   }
   // On the picture it has, in the first tab that shows it.
@@ -268,7 +269,7 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
   dl->AddRectFilledMultiColor({0, 0}, {width, height}, Rgba(10, 22, 60), Rgba(10, 22, 60), Rgba(3, 7, 22),
                               Rgba(3, 7, 22));
   const float left = 48 * u, grid_w = width - 96 * u;
-  DrawPageTitle(dl, bold_, regular_, u, german_ ? "Bild ausw\xC3\xA4hlen" : "Choose a picture",
+  DrawPageTitle(dl, bold_, regular_, u, german_ ? "Bild ausw\xC3\xA4hlen" : T("Choose a picture"),
                 Fit(regular_, 18 * u, profiles_[selected_].name, grid_w * 0.4f));
 
   // The tabs, in smaller letters when the window is too narrow for them.
@@ -372,9 +373,9 @@ void ProfilesScreen::DrawPictureChoice(ImDrawList* dl, float width, float height
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
-  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Nehmen" : "Take it");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Kein Bild" : "No picture");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "Nehmen" : T("Take it"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Kein Bild" : T("No picture"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
 }
 
@@ -387,10 +388,10 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
     dl->AddCircle(c, 60 * s, kDim, 48, 4 * s);
     dl->AddLine({c.x - 30 * s, c.y}, {c.x + 30 * s, c.y}, kDim, 6 * s);
     dl->AddLine({c.x, c.y - 30 * s}, {c.x, c.y + 30 * s}, kDim, 6 * s);
-    Centered(dl, bold_, 28 * s, x, w, y + 240 * s, kWhite, german_ ? "Neues Profil" : "New profile");
+    Centered(dl, bold_, 28 * s, x, w, y + 240 * s, kWhite, german_ ? "Neues Profil" : T("New profile"));
     Text(dl, regular_, 19 * s, {x + 20 * s, y + 290 * s}, kDim,
          german_ ? "Eigene Spielst\xC3\xA4nde und Figuren; deine bisherigen bleiben, wie sie sind."
-                 : "Its own saves and figures; your current ones stay as they are.",
+                 : T("Its own saves and figures; your current ones stay as they are."),
          w - 40 * s);
     return;
   }
@@ -399,12 +400,12 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
   DrawProfilePicture(dl, p, {x + w * 0.5f, y + 120 * s}, 70 * s);
   Centered(dl, bold_, 30 * s, x, w, y + 206 * s, kWhite, Fit(bold_, 30 * s, p.name, w - 30 * s));
   if (IsMainProfile(p)) {
-    const std::string about = german_ ? "Deine Daten, wie die Spiele sie kennen" : "Your data as the games keep it";
+    const std::string about = german_ ? "Deine Daten, wie die Spiele sie kennen" : T("Your data as the games keep it");
     const float size = std::min(17 * s, 17 * s * (w - 40 * s) / std::max(1.0f, TextWidth(regular_, 17 * s, about)));
     Centered(dl, regular_, size, x, w, y + 244 * s, kDim, about);
   }
   char figures[96];
-  std::snprintf(figures, sizeof(figures), german_ ? "%d Figuren, %u G" : "%d figures, %u G",
+  std::snprintf(figures, sizeof(figures), german_ ? "%d Figuren, %u G" : T("%d figures, %u G"),
                 figure_counts_[index], gamerscores_[index]);
   Text(dl, regular_, 20 * s, {x + 22 * s, y + 280 * s}, kDim, figures);
   // Its platinum trophies, as cups behind the gamerscore.
@@ -413,11 +414,11 @@ void ProfilesScreen::DrawCard(size_t index, float x, float y, float w, float h, 
                        20 * s, true);
   }
   const std::string saves =
-      saves_[index].empty() ? (german_ ? "Noch keine Spielst\xC3\xA4nde" : "No saves yet")
-                            : (german_ ? "Spielst\xC3\xA4nde: " : "Saves: ") + saves_[index];
+      saves_[index].empty() ? (german_ ? "Noch keine Spielst\xC3\xA4nde" : T("No saves yet"))
+                            : (german_ ? "Spielst\xC3\xA4nde: " : T("Saves: ")) + saves_[index];
   Text(dl, regular_, 18 * s, {x + 22 * s, y + 308 * s}, kDim, saves, w - 44 * s);
   if (active) {
-    const std::string tag = german_ ? "Aktiv" : "Active";
+    const std::string tag = german_ ? "Aktiv" : T("Active");
     // A tick and the word, no pill.
     const float tw = TextWidth(bold_, 20 * s, tag) + 32 * s, tx = x + (w - tw) * 0.5f, ty = y + h - 40 * s;
     DrawNoticeSymbol(dl, NoticeKind::kGood, {tx + 11 * s, ty}, 11 * s);
@@ -437,7 +438,7 @@ void ProfilesScreen::Draw(float width, float height) {
   const float u = UiScale(width, height);
   dl->AddRectFilledMultiColor({0, 0}, {width, height}, Rgba(10, 22, 60), Rgba(10, 22, 60), Rgba(3, 7, 22),
                               Rgba(3, 7, 22));
-  DrawPageTitle(dl, bold_, regular_, u, german_ ? "Profile" : "Profiles");
+  DrawPageTitle(dl, bold_, regular_, u, german_ ? "Profile" : T("Profiles"));
 
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
   auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
@@ -498,13 +499,13 @@ void ProfilesScreen::Draw(float width, float height) {
     };
     std::vector<Action> actions;
     if (on_profile) {
-      actions.push_back({"Y", german_ ? "Bild" : "Picture", Rgba(220, 180, 40), &act_picture});
-      actions.push_back({"X", german_ ? "Name" : "Name", Rgba(50, 120, 220), &act_name});
+      actions.push_back({"Y", german_ ? "Bild" : T("Picture"), Rgba(220, 180, 40), &act_picture});
+      actions.push_back({"X", german_ ? "Name" : T("Name"), Rgba(50, 120, 220), &act_name});
       if (selected_ > 0) {
-        actions.push_back({"Back", german_ ? "L\xC3\xB6schen" : "Delete", Rgba(200, 60, 60), &act_delete});
+        actions.push_back({"Back", german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen"), Rgba(200, 60, 60), &act_delete});
       }
     } else {
-      actions.push_back({"A", german_ ? "Erstellen" : "Create", Rgba(70, 170, 70), &act_create});
+      actions.push_back({"A", german_ ? "Erstellen" : T("Create"), Rgba(70, 170, 70), &act_create});
     }
     const float bh = 40 * u, bgap = 8 * u;
     const float bw = (card_w - bgap * float(actions.size() - 1)) / float(actions.size());
@@ -528,11 +529,11 @@ void ProfilesScreen::Draw(float width, float height) {
       if (confirm || clicked || act_create) {
         if (!on_profile) {
           char name[32];
-          std::snprintf(name, sizeof(name), german_ ? "Profil %zu" : "Profile %zu", profiles_.size() + 1);
+          std::snprintf(name, sizeof(name), german_ ? "Profil %zu" : T("Profile %zu"), profiles_.size() + 1);
           const std::string id = CreateProfile(name);
           if (id.empty()) {
             Message(german_ ? "Das Profil lie\xC3\x9F sich nicht anlegen (Dokumente\\Skylanders\\Profiles)."
-                            : "Could not make the profile (Documents\\Skylanders\\Profiles).");
+                            : T("Could not make the profile (Documents\\Skylanders\\Profiles)."));
           } else {
             Load();
             for (size_t i = 0; i < profiles_.size(); ++i) {
@@ -558,16 +559,16 @@ void ProfilesScreen::Draw(float width, float height) {
         open_ = false;
       }
       hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70),
-                on_profile ? (german_ ? "Mit diesem Profil spielen" : "Play with this profile")
-                           : (german_ ? "Anlegen" : "Create it"));
+                on_profile ? (german_ ? "Mit diesem Profil spielen" : T("Play with this profile"))
+                           : (german_ ? "Anlegen" : T("Create it")));
       if (on_profile) {
-        hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Bild" : "Picture", "Tab");
-        hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Name" : "Name", "F2");
+        hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40), german_ ? "Bild" : T("Picture"), "Tab");
+        hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220), german_ ? "Name" : T("Name"), "F2");
         if (selected_ > 0) {
-          hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "L\xC3\xB6schen" : "Delete", "Del");
+          hx = Hint(dl, bold_, hs, {hx, hy}, "Back", Rgba(80, 90, 140), german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen"), "Del");
         }
       }
-      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
       break;
     }
     case Mode::kNewFigures: {
@@ -576,22 +577,22 @@ void ProfilesScreen::Draw(float width, float height) {
       float y = panel.y + 22 * u;
       const float x = panel.x + 28 * u, w = panel_w - 56 * u;
       Text(dl, bold_, 28 * u, {x, y}, kGold,
-           Fit(bold_, 28 * u, (german_ ? "Figuren f\xC3\xBCr " : "Figures for ") + profiles_[selected_].name, w));
+           Fit(bold_, 28 * u, (german_ ? "Figuren f\xC3\xBCr " : T("Figures for ")) + profiles_[selected_].name, w));
       y += 46 * u;
-      const std::string source = (german_ ? "Aus dem Profil " : "From the profile ") + from.name + ":";
+      const std::string source = (german_ ? "Aus dem Profil " : T("From the profile ")) + from.name + ":";
       Text(dl, regular_, 20 * u, {x, y}, kDim, source, w);
       y += 40 * u;
       float lx = x;
       lx = Hint(dl, bold_, 22 * u, {lx, y}, "A", Rgba(70, 170, 70),
-                german_ ? "Neu anfangen (wie frisch gekauft)" : "Start over (as if just bought)");
+                german_ ? "Neu anfangen (wie frisch gekauft)" : T("Start over (as if just bought)"));
       y += 40 * u;
       lx = Hint(dl, bold_, 22 * u, {x, y}, "X", Rgba(50, 120, 220),
-                german_ ? "Kopien, wie sie sind" : "Copies as they are");
+                german_ ? "Kopien, wie sie sind" : T("Copies as they are"));
       y += 40 * u;
-      lx = Hint(dl, bold_, 22 * u, {x, y}, "Y", Rgba(220, 180, 40), german_ ? "Ohne Figuren" : "No figures");
+      lx = Hint(dl, bold_, 22 * u, {x, y}, "Y", Rgba(220, 180, 40), german_ ? "Ohne Figuren" : T("No figures"));
       y += 40 * u;
       lx = Hint(dl, bold_, 22 * u, {x, y}, "B", Rgba(200, 60, 60),
-                german_ ? "Abbrechen (kein neues Profil)" : "Cancel (no new profile)");
+                german_ ? "Abbrechen (kein neues Profil)" : T("Cancel (no new profile)"));
       (void)lx;
       const bool fresh = confirm, copies = once(ImGuiKey_GamepadFaceLeft) || once(ImGuiKey_X);
       const bool none = once(ImGuiKey_GamepadFaceUp) || once(ImGuiKey_Y);
@@ -607,7 +608,7 @@ void ProfilesScreen::Draw(float width, float height) {
           char text[160];
           std::snprintf(text, sizeof(text),
                         german_ ? (fresh ? "%d Figuren neu angelegt" : "%d Figuren kopiert")
-                                : (fresh ? "%d figures copied as new" : "%d figures copied"),
+                                : (fresh ? T("%d figures copied as new") : T("%d figures copied")),
                         copied);
           Message(text);
         }
@@ -622,7 +623,7 @@ void ProfilesScreen::Draw(float width, float height) {
       const ImVec2 p0{(width - panel_w) * 0.5f, std::max(20 * u, (height - ph) * 0.5f - 30 * u)};
       DrawQuestionPanel(dl, width, height, p0, {p0.x + panel_w, p0.y + ph}, u);
       const float x = p0.x + 28 * u, w = panel_w - 56 * u;
-      Text(dl, bold_, 28 * u, {x, p0.y + 22 * u}, kGold, german_ ? "Name des Profils" : "The profile's name");
+      Text(dl, bold_, 28 * u, {x, p0.y + 22 * u}, kGold, german_ ? "Name des Profils" : T("The profile's name"));
       const NameEntry::Result result = name_entry_.Draw(dl, regular_, bold_, {x, p0.y + 68 * u}, w, 400 * u, u, german_);
       if (result == NameEntry::Result::kDone && !name_entry_.name().empty() && selected_ < profiles_.size()) {
         Profile p = profiles_[selected_];
@@ -635,7 +636,7 @@ void ProfilesScreen::Draw(float width, float height) {
       for (const NameEntry::Hint& hint : NameEntry::Hints(german_)) {
         hx = Hint(dl, bold_, hs, {hx, hy}, hint.button, hint.col, hint.label, hint.key);
       }
-      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : "Cancel");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Abbrechen" : T("Cancel"));
       break;
     }
     case Mode::kPicture:
@@ -646,11 +647,11 @@ void ProfilesScreen::Draw(float width, float height) {
       const float x = panel.x + 28 * u, w = panel_w - 56 * u;
       const Profile& p = profiles_[selected_];
       Text(dl, bold_, 28 * u, {x, panel.y + 22 * u}, kGold,
-           Fit(bold_, 28 * u, (german_ ? "Profil l\xC3\xB6schen: " : "Delete the profile: ") + p.name, w));
+           Fit(bold_, 28 * u, (german_ ? "Profil l\xC3\xB6schen: " : T("Delete the profile: ")) + p.name, w));
       Text(dl, regular_, 20 * u, {x, panel.y + 70 * u}, kWhite,
            german_ ? "Seine Spielst\xC3\xA4nde, Erfolge und Figuren kommen in den Papierkorb (von dort lassen "
                      "sie sich wiederherstellen)."
-                   : "Its saves, achievements and figures go to the recycle bin (they can be restored from there).",
+                   : T("Its saves, achievements and figures go to the recycle bin (they can be restored from there)."),
            w);
       // Two buttons, "Behalten" chosen first (as the games' own yes/no questions): A on a reflex
       // keeps the profile.
@@ -663,7 +664,7 @@ void ProfilesScreen::Draw(float width, float height) {
         for (int k = 0; k < 2; ++k) {
           const bool is_delete = k == 1, on = is_delete == delete_chosen_;
           const ImVec2 a{x + k * (bw + 20 * u), by}, b{a.x + bw, a.y + bh};
-          const char* label = is_delete ? (german_ ? "L\xC3\xB6schen" : "Delete") : (german_ ? "Behalten" : "Keep it");
+          const char* label = is_delete ? (german_ ? "L\xC3\xB6schen" : T("Delete", "L\xC3\xB6schen")) : (german_ ? "Behalten" : T("Keep it"));
           DrawChoiceButton(dl, bold_, a, b, 22 * u, label, on, is_delete);
         }
       }
@@ -672,20 +673,20 @@ void ProfilesScreen::Draw(float width, float height) {
       } else if (once(ImGuiKey_GamepadFaceDown) || once(ImGuiKey_Enter)) {
         const bool was_active = p.id == ActiveProfile().id;
         if (DeleteProfile(p)) {
-          Message(german_ ? "Profil gel\xC3\xB6scht (im Papierkorb)" : "Profile deleted (in the recycle bin)");
+          Message(german_ ? "Profil gel\xC3\xB6scht (im Papierkorb)" : T("Profile deleted (in the recycle bin)"));
           if (was_active) changed_ = true;
           selected_ = 0;
         } else {
           Message(german_ ? "Das Profil lie\xC3\x9F sich nicht l\xC3\xB6schen (l\xC3\xA4uft ein Spiel damit?)"
-                          : "Could not delete the profile (is a game running with it?)", NoticeKind::kBad);
+                          : T("Could not delete the profile (is a game running with it?)"), NoticeKind::kBad);
         }
         Load();
         mode_ = Mode::kList;
       } else if (back) {
         mode_ = Mode::kList;
       }
-      hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose");
-      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : "Keep it");
+      hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : T("Choose"));
+      hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(80, 90, 140), german_ ? "Behalten" : T("Keep it"));
       break;
     }
   }
