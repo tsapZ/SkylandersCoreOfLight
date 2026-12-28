@@ -896,6 +896,7 @@ def assets_with_released(names, assets):
     the platforms and Linux architectures read from the file names."""
     image_arch = {v: k for k, v in sk.APPIMAGE_ARCH.items()}
     platforms, arches = set(assets.platforms), set(assets.arches)
+    names = {n for n in names if "-test-" not in n}  # the testers' files say nothing about what everybody gets
     for n in names:
         if n.endswith(".exe") or n.endswith(".zip"):
             platforms.add("windows")
@@ -911,6 +912,36 @@ def assets_with_released(names, assets):
     new_names = {p.name for p in assets.files}
     files = [pathlib.Path(n) for n in sorted(names) if n not in new_names] + list(assets.files)
     return sk.Assets(files, platforms, arches)
+
+
+TEST_MARK = "> **Test version:** "
+TEST_TEXT = ("for the testers, about a day before everybody else gets it. Core of Light only finds it with *Test versions* "
+             "switched on in its settings.")
+
+
+def test_name(name, version):
+    """The name a file has in the testers' round: <name>-test-<version>, which a launcher without the switch "Test versions" passes
+    over (src/updates.h AssetIsWanted). None for a file only players download by hand (an AppImage)."""
+    if name.endswith(".AppImage"):
+        return None
+    if f"-{version}" in name:
+        return name.replace(f"-{version}", f"-test-{version}", 1)
+    if "-linux-" in name:
+        return name.replace("-linux-", f"-test-{version}-linux-", 1)
+    raise SystemExit(f"{name}: no version in the name, no launcher would find it as a test file")
+
+
+def test_files(repo, version, files):
+    """Copies of the files under their test names."""
+    folder = sk.WORK / "release" / f"test_{repo}_{version}"
+    folder.mkdir(parents=True, exist_ok=True)
+    copies = []
+    for f in files:
+        name = test_name(f.name, version)
+        if name:
+            shutil.copyfile(f, folder / name)
+            copies.append(folder / name)
+    return copies
 
 
 RELEASE_GAP_HOURS = 20  # RULES.md: one release a day per game (the owner, 2026-12-22); 20 h so the next day may start earlier
@@ -931,6 +962,9 @@ def cmd_publish(a):
     folder = pathlib.Path(a.notes).resolve()
     platforms = getattr(a, "platforms", None)
     add = getattr(a, "add", False)
+    test = getattr(a, "test", False)
+    if test and add:
+        raise SystemExit("--test is the testers' round; --add afterwards gives it to everybody")
     plan = []
     for repo in pick_repos(a.repos):
         version = sk.read_version(repo)
@@ -965,6 +999,11 @@ def cmd_publish(a):
             whole = assets_with_released(names, sk.Assets(new, assets.platforms, assets.arches))
             plan.append((repo, version, sk.Assets(new, assets.platforms, assets.arches),
                          notes_for(repo, version, folder, whole)))
+        elif test:
+            copies = test_files(repo, version, assets.files)
+            # Without the footer: its install lines name the files everybody gets.
+            text = notes_for(repo, version, folder, assets).replace(footer(repo, version, assets).strip(), "").rstrip()
+            plan.append((repo, version, sk.Assets(copies, assets.platforms, assets.arches), f"{TEST_MARK}{TEST_TEXT}\n\n{text}\n"))
         else:
             plan.append((repo, version, assets, notes_for(repo, version, folder, assets)))
     for repo, version, assets, notes in plan:
@@ -1095,6 +1134,9 @@ def main():
     s.add_argument("--platforms", nargs="+", metavar="OS",
                    help="assets to publish: windows, linux, or all (default: this machine's); "
                         "the notes describe only what is really there")
+    s.add_argument("--test", action="store_true",
+                   help="the testers' round: the files go up as <name>-test-<version>, which only a launcher with "
+                        "Test versions on takes; --add a day later gives the same release to everybody")
     s.add_argument("--add", action="store_true",
                    help="the release exists: upload the assets it lacks (e.g. --platforms linux after the "
                         "Windows release) and rewrite its notes for everything on it")

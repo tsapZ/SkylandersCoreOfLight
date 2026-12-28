@@ -187,6 +187,17 @@ class Notes(unittest.TestCase):
         self.assertIn("SSARecomp-linux-amd64.tar.gz", notes)
         self.assertNotIn("SSARecomp-linux-arm64.tar.gz", notes)
 
+    def test_testers_round_names(self):
+        name = release.test_name
+        self.assertEqual(name("GiantsRecompSetup-0.12.0-beta.3.exe", "0.12.0-beta.3"), "GiantsRecompSetup-test-0.12.0-beta.3.exe")
+        self.assertEqual(name("GiantsRecomp-linux-amd64.tar.gz", "0.12.0-beta.3"), "GiantsRecomp-test-0.12.0-beta.3-linux-amd64.tar.gz")
+        self.assertIsNone(name("CoreOfLight-1.0.0-x86_64.AppImage", "1.0.0"))
+        with self.assertRaises(SystemExit):
+            name("readme.txt", "1.0.0")
+        # A Linux file for the testers alone doesn't put Linux into the notes everybody reads.
+        whole = release.assets_with_released({"SSARecomp-test-1.0.0-linux-amd64.tar.gz"}, release.sk.Assets([], set(), set()))
+        self.assertEqual((set(whole.platforms), set(whole.arches), list(whole.files)), (set(), set(), []))
+
     def test_add_describes_the_released_files_and_the_new_ones(self):
         # publish --add: a Windows release gets the Linux tarball; the notes name both.
         new = sk.Assets([pathlib.Path("SSARecomp-linux-amd64.tar.gz")], {"linux"}, {"amd64"})
