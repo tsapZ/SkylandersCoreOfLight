@@ -1,0 +1,2289 @@
+# Our texts in Finnish. How this file works: README.md in skylanders-portal/lang, words: its glossary.md
+# A first version by somebody who is not a native speaker: corrections are welcome.
+
+[achievements_ui.cpp]
+en: Profile
+fi: Profiili
+en: No list yet: the game saves its achievements and their pictures once it has run for about half a minute.
+fi: Ei vielä luetteloa: peli tallentaa saavutuksensa ja niiden kuvat, kun se on ollut käynnissä noin puoli minuuttia.
+en: %d of %zu achievements, %u of %u G
+fi: %d/%zu saavutusta, %u/%u G
+en: PLATINUM TROPHY
+fi: PLATINAPOKAALI
+en: Unlocked on
+fi: Avattu
+en: Next save
+fi: Seuraava tallennus
+en: Before it is unlocked:
+fi: Ennen avaamista:
+en: Unlocked
+fi: Avattu
+en: at
+fi: klo
+en: Not unlocked yet
+fi: Ei vielä avattu
+en: %d of this game's %zu achievements
+fi: Tässä pelissä avattu %d/%zu saavutusta
+en: No Soul Gem list yet: the game writes it when it reads its saves. Start it once with this profile.
+fi: Ei vielä sielukiviluetteloa: peli kirjoittaa sen, kun se lukee tallennuksensa. Käynnistä se kerran tällä profiililla.
+en: No save in this game yet.
+fi: Tässä pelissä ei ole vielä tallennusta.
+en: %s: %d of %zu Soul Gems
+fi: %s: sielukiviä %d/%zu
+
+[coop_reason.h]
+en: This takes longer than usual. Keep Core of Light open on both PCs: it is still trying.
+fi: Tämä kestää tavallista kauemmin. Pidä Core of Light auki molemmilla tietokoneilla: se yrittää yhä.
+en: A strict router keeps you apart. Update Core of Light on both PCs and make new codes. If that doesn't help, turn on UPnP in one of the routers.
+fi: Tiukka reititin pitää teidät erillään. Päivittäkää Core of Light molemmilla tietokoneilla ja tehkää uudet koodit. Jos se ei auta, laittakaa UPnP päälle toisessa reitittimessä.
+en: A strict router makes connecting harder. Keep Core of Light open on both PCs: it is still trying.
+fi: Tiukka reititin vaikeuttaa yhteyttä. Pidä Core of Light auki molemmilla tietokoneilla: se yrittää yhä.
+en: Your two routers allow no direct connection. Turn on UPnP in one of them, or both join the same free VPN (Radmin VPN worked for one player). Then make new codes.
+fi: Reitittimenne eivät salli suoraa yhteyttä. Laittakaa UPnP päälle toisessa niistä tai liittykää samaan ilmaiseen VPN:ään (Radmin VPN toimi yhdellä pelaajalla). Tehkää sitten uudet koodit.
+en: Both of your routers are strict, so this usually doesn't work. It is still trying. Better: turn on UPnP in one router and make new codes.
+fi: Molemmat reitittimenne ovat tiukkoja, joten tämä ei yleensä onnistu. Yritys jatkuu yhä. Parempi: laittakaa UPnP päälle toisessa reitittimessä ja tehkää uudet koodit.
+en: Core of Light can't reach the internet from this PC. Check the connection, turn off a VPN or an extra firewall, and make new codes.
+fi: Core of Light ei saa internetyhteyttä tältä tietokoneelta. Tarkista yhteys, laita VPN tai ylimääräinen palomuuri pois päältä ja tehkää uudet koodit.
+en: Core of Light can't reach the internet from your friend's PC. Check the connection there, turn off a VPN or an extra firewall, and make new codes.
+fi: Core of Light ei saa internetyhteyttä kaverisi tietokoneelta. Tarkistakaa yhteys siellä, laittakaa VPN tai ylimääräinen palomuuri pois päältä ja tehkää uudet koodit.
+en: This PC's internet goes through a VPN, which can stop the connection. Turn it off and make new codes.
+fi: Tämän tietokoneen internetyhteys kulkee VPN:n kautta, mikä voi estää yhteyden. Laita se pois päältä ja tehkää uudet koodit.
+en: The code is too old: this PC's internet address has changed since. Make new codes.
+fi: Koodi on liian vanha: tämän tietokoneen internetosoite on vaihtunut sen jälkeen. Tehkää uudet koodit.
+en: You have different versions. Update Core of Light on both PCs, then make new codes.
+fi: Teillä on eri versiot. Päivittäkää Core of Light molemmilla tietokoneilla ja tehkää sitten uudet koodit.
+en: The other PC didn't answer. Update Core of Light on both PCs, make new codes and paste the reply within a minute.
+fi: Toinen tietokone ei vastannut. Päivittäkää Core of Light molemmilla tietokoneilla, tehkää uudet koodit ja liittäkää vastaus minuutin sisällä.
+
+[coop_ui.cpp]
+en: In the game, open the portal menu with your controller and pick one. Your friend's game saves the story.
+fi: Avaa pelissä portaalivalikko ohjaimellasi ja valitse hahmo. Kaverisi peli tallentaa tarinan.
+en: Your own Skylanders come along, no portal or real toys needed.
+fi: Omat Skylanderisi tulevat mukaan, portaalia tai oikeita leluja ei tarvita.
+en: You have no Skylanders here yet: just take one of your friend's in the game.
+fi: Sinulla ei ole täällä vielä Skylandereita: ota vain pelissä joku kaverisi omista.
+en: For "Each on their own copy" your friend needs SuperChargers and Core of Light too, both in the latest version.
+fi: Jos valitset "Kummallakin oma peli", kaverisi tarvitsee myös SuperChargersin ja Core of Lightin, molemmista uusimman version.
+en: SuperChargers is already running: close it first
+fi: SuperChargers on jo käynnissä: sulje se ensin
+en: The co-op add-on is missing
+fi: Co-op-lisäosa puuttuu
+en: Could not start the co-op add-on
+fi: Co-op-lisäosan käynnistys ei onnistunut
+en: The game has ended
+fi: Peli on päättynyt
+en: The game goes on
+fi: Peli jatkuu
+en: Play together (beta)
+fi: Pelaa yhdessä (beta)
+en: Join a friend
+fi: Liity kaverin peliin
+en: Picture quality: up to
+fi: Kuvanlaatu: enintään
+en: Picture quality: automatic
+fi: Kuvanlaatu: automaattinen
+en: My name and picture: shown
+fi: Nimeni ja kuvani: näkyvissä
+en: My name and picture: hidden
+fi: Nimeni ja kuvani: piilossa
+en: Again: disconnect everyone
+fi: Uudelleen: katkaise kaikki yhteydet
+en: Back to the game
+fi: Takaisin peliin
+en: Sharing your own game needs Windows for now.
+fi: Oman pelin jakaminen vaatii toistaiseksi Windowsin.
+en: This PC has no H.264 decoder for the picture. Install the package %s, then join again.
+fi: Tässä tietokoneessa ei ole H.264-dekooderia kuvaa varten. Asenna paketti %s ja liity sitten uudelleen.
+en: Player %s comes first: play as them with a controller here, or invite friend %s.
+fi: Pelaaja %s tulee ensin: ota paikka itse ohjaimella tai kutsu kaveri %s.
+en: Save my progress
+fi: Tallenna edistymiseni
+en: Just try it out
+fi: Kokeilen vain
+en: The XP, gold and hats your figures earn in your friend's game are saved to your files.
+fi: Kaverisi pelissä ansaitut XP, kulta ja hatut tallennetaan figuuritiedostoihisi.
+en: Your figures stay as they are.
+fi: Figuurisi pysyvät ennallaan.
+en: Each on their own copy
+fi: Kummallakin oma peli
+en: Share my game
+fi: Jaa pelini
+en: You play the story in co-op, each on your own PC with your own picture and figures. Your game saves the story.
+fi: Pelaatte tarinaa yhdessä, kumpikin omalla tietokoneellaan, omalla kuvallaan ja omilla figuureillaan. Sinun pelisi tallentaa tarinan.
+en: Your friend sees your game and plays along as player 2. They don't need the game.
+fi: Kaverisi näkee pelisi ja pelaa mukana pelaajana 2. Hän ei tarvitse peliä.
+en: Host a game
+fi: Isännöi peliä
+en: The game runs here. Your friends see it and play along.
+fi: Peli on käynnissä täällä. Kaverisi näkevät sen ja pelaavat mukana.
+en: The game runs on your friend's PC. You see it here and play along with your controller or keyboard.
+fi: Peli on käynnissä kaverisi tietokoneella. Näet sen täällä ja pelaat mukana ohjaimella tai näppäimistöllä.
+en: Your graphics card's video encoder is busy. Close OBS or any other recording, then invite again.
+fi: Näytönohjaimesi videokooderi on varattu. Sulje OBS tai muu tallennusohjelma ja kutsu sitten uudelleen.
+en: Your friend needs SuperChargers and Core of Light in the latest version. Without them, use "Share my game".
+fi: Kaverisi tarvitsee SuperChargersin ja Core of Lightin uusimmat versiot. Ilman niitä valitse "Jaa pelini".
+en: Your friend wants to play SuperChargers with you, each on your own copy. For that you need the latest version of the game here, or your friend can choose "Share my game".
+fi: Kaverisi haluaa pelata kanssasi SuperChargersia niin, että kummallakin on oma peli. Siihen tarvitset täällä pelin uusimman version, tai kaverisi voi valita "Jaa pelini".
+en: That isn't your friend's reply.
+fi: Tämä ei ole kaverisi vastaus.
+en: That isn't your friend's code.
+fi: Tämä ei ole kaverisi koodi.
+en: Different versions
+fi: Eri versiot
+en: This Deck's video decoder didn't start. Please send a report.
+fi: Tämän Deckin videodekooderi ei käynnistynyt. Lähetä siitä ilmoitus.
+en: You
+fi: Sinä
+en: The game runs here
+fi: Peli on käynnissä täällä
+en: You play along
+fi: Pelaat mukana
+en: , slow
+fi: , hidas
+en: No controller found
+fi: Ohjainta ei löytynyt
+en: Window closed
+fi: Ikkuna suljettu
+en: Your friend
+fi: Kaverisi
+en: Friend
+fi: Kaveri
+en: The game runs there
+fi: Peli on käynnissä siellä
+en: Free
+fi: Vapaa
+en: Invite
+fi: Kutsu
+en: X again: really kick them?
+fi: X uudelleen: poistetaanko varmasti?
+en: Connection lost
+fi: Yhteys katkesi
+en: Ended the game
+fi: Lopetti pelin
+en: Invite again
+fi: Kutsu uudelleen
+en: Join again
+fi: Liity uudelleen
+en: Closed their game
+fi: Sulki pelinsä
+en: The game is closed
+fi: Peli on suljettu
+en: That didn't work
+fi: Se ei onnistunut
+en: Try again
+fi: Yritä uudelleen
+en: , step
+fi: , vaihe
+en: of 2
+fi: / 2
+en: Making your code ...
+fi: Luodaan koodiasi ...
+en: Waiting for the game's window ...
+fi: Odotetaan pelin ikkunaa ...
+en: Connecting ...
+fi: Yhdistetään ...
+en: Paste your friend's reply
+fi: Liitä kaverisi vastaus
+en: Send this code to your friend
+fi: Lähetä tämä koodi kaverillesi
+en: Copied
+fi: Kopioitu
+en: Copy code
+fi: Kopioi koodi
+en: Paste
+fi: Liitä
+en: Paste your friend's code
+fi: Liitä kaverisi koodi
+en: Making your reply ...
+fi: Luodaan vastaustasi ...
+en: Waiting for your friend to paste it ...
+fi: Odotetaan, että kaverisi liittää sen ...
+en: Send this reply to your friend
+fi: Lähetä tämä vastaus kaverillesi
+en: Copy reply
+fi: Kopioi vastaus
+en: Your friend isn't connected any more. The game goes on: invite them again with a new code.
+fi: Yhteys kaveriisi on katkennut. Peli jatkuu: kutsu hänet uudelleen uudella koodilla.
+en: The connection to your friend has ended. Ask them for a new code to join again.
+fi: Yhteys kaveriisi on päättynyt. Pyydä häneltä uusi koodi, niin voit liittyä uudelleen.
+en: Your friend ended the session. Ask them for a new code to join again.
+fi: Kaverisi lopetti istunnon. Pyydä häneltä uusi koodi, niin voit liittyä uudelleen.
+en: Your friend closed their game. You can invite them again.
+fi: Kaverisi sulki pelinsä. Voit kutsua hänet uudelleen.
+en: The game has ended.
+fi: Peli on päättynyt.
+en: You closed the window. Ask your friend for a new code to join again.
+fi: Suljit ikkunan. Pyydä kaveriltasi uusi koodi, niin voit liittyä uudelleen.
+en: Connected: the game is in its own window.
+fi: Yhteys on valmis: peli on omassa ikkunassaan.
+en: Invite someone else or start the game. During the game, F10 or Back + LB opens this.
+fi: Kutsu joku lisää tai käynnistä peli. Pelin aikana F10 tai Back + LB avaa tämän.
+en: During the game, F10 or Back + LB opens this.
+fi: Pelin aikana F10 tai Back + LB avaa tämän.
+en: Invite one more friend: they play along with their own controller.
+fi: Kutsu vielä yksi kaveri: hän pelaa mukana omalla ohjaimellaan.
+en: Invite someone else or start the game.
+fi: Kutsu joku lisää tai käynnistä peli.
+en: Invite your friends: each of them gets a code of their own.
+fi: Kutsu kaverisi: jokainen saa oman koodin.
+en: Make a new code and try again.
+fi: Luo uusi koodi ja yritä uudelleen.
+en: Ask for a new code and try again.
+fi: Pyydä uusi koodi ja yritä uudelleen.
+en: Your friend pastes it and gets a reply. Paste that here within a minute.
+fi: Kaverisi liittää sen ja saa vastauksen. Liitä se tähän minuutin sisällä.
+en: Any way you like: a chat, Discord, an email.
+fi: Millä tavalla tahansa: chatissa, Discordissa tai sähköpostilla.
+en: Your friend chooses "Host a game" and sends you their code.
+fi: Kaverisi valitsee "Isännöi peliä" ja lähettää sinulle koodinsa.
+en: Your friend has a minute to paste it.
+fi: Kaverillasi on minuutti aikaa liittää se.
+en: Invite friend again
+fi: Kutsu kaveri uudelleen
+en: Start the game
+fi: Käynnistä peli
+en: Start without player
+fi: Käynnistä ilman pelaajaa
+en: Friends
+fi: Kaverit
+en: Again: really kick
+fi: Uudelleen: poista varmasti
+en: Kick
+fi: Poista pelistä
+en: There is no code on the clipboard
+fi: Leikepöydällä ei ole koodia
+en: That's your own code: paste your friend's
+fi: Tämä on oma koodisi: liitä kaverisi koodi
+
+[data_transfer.cpp]
+en: The export didn't work (can't write to the desktop?).
+fi: Vienti ei onnistunut (eikö työpöydälle voi kirjoittaa?).
+en: The export isn't complete, 1 file is missing: %s. Close all games and make it again.
+fi: Vienti on vajaa, 1 tiedosto puuttuu: %s. Sulje kaikki pelit ja tee se uudelleen.
+en: The export isn't complete, %s files are missing: %s. Close all games and make it again.
+fi: Vienti on vajaa, %s tiedostoa puuttuu: %s. Sulje kaikki pelit ja tee se uudelleen.
+en: On the desktop: %s (%zu figures, %zu saves and more, %zu games' settings).
+fi: Työpöydällä: %s (figuureja %zu, tallennuksia ja muuta %zu, pelien asetuksia %zu).
+en: has no saves yet.
+fi: ei sisällä vielä tallennuksia.
+en: On the desktop: %s (%zu saves%s).
+fi: Työpöydällä: %s (tallennuksia %zu%s).
+en: and your figures
+fi: ja figuurisi
+en: Can't read the file.
+fi: Tiedostoa ei voi lukea.
+en: That isn't a file from "Export my data".
+fi: Tämä ei ole kohdan "Vie tietoni" tiedosto.
+en: The file was packed again; please use the original one from the export.
+fi: Tiedosto on pakattu uudelleen; käytä viennin alkuperäistä tiedostoa.
+en: Set up %s first, then import its saves.
+fi: Ota ensin käyttöön %s ja tuo sitten sen tallennukset.
+en: There's no save in the file.
+fi: Tiedostossa ei ole tallennusta.
+en: %s: the saves from the file are imported (%zu).
+fi: %s: tiedoston tallennukset on tuotu (%zu).
+en: Yours are in the backups (%zu, RT on its card).
+fi: Omasi ovat varmuuskopioissa (%zu, RT pelin kortissa).
+en: Figures: %zu new, %zu there already.
+fi: Figuurit: uusia %zu, jo olemassa %zu.
+en: Import: %zu new, %zu there already.
+fi: Tuonti: uusia %zu, jo olemassa %zu.
+en: One game's settings replaced.
+fi: Yhden pelin asetukset korvattu.
+en: %zu games' settings replaced.
+fi: %zu pelin asetukset korvattu.
+en: %zu figures replaced (yours are in Backups).
+fi: %zu figuuria korvattu (omasi ovat varmuuskopioissa).
+en: The games may give them the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
+fi: Pelit voivat antaa niille taas yhteisen edistymisen: figuurikansion shared_progress.txt on vioittunut tai lukittu.
+en: 1 file differs here, yours stays.
+fi: 1 tiedosto on täällä erilainen, omasi säilyy.
+en: %zu files differ here, yours stay.
+fi: %zu tiedostoa on täällä erilaisia, omasi säilyvät.
+en: Some games aren't set up yet: set them up, then import again for their settings.
+fi: Kaikki pelit eivät ole vielä käyttövalmiita: ota ne käyttöön ja tuo sitten uudelleen, niin niiden asetukset tulevat mukaan.
+en: Couldn't read:
+fi: Lukematta jäi:
+en: files.
+fi: tiedostoa.
+en: Nothing imported: the file is damaged.
+fi: Mitään ei tuotu: tiedosto on vioittunut.
+en: Nothing imported: your saves couldn't be backed up first. Is the game running? Close it and try again.
+fi: Mitään ei tuotu: tallennuksistasi ei saatu ensin varmuuskopiota. Onko peli käynnissä? Sulje se ja yritä uudelleen.
+en: Nothing imported: the saves couldn't be written (is the disk full?).
+fi: Mitään ei tuotu: tallennuksia ei voitu kirjoittaa (onko asema täynnä?).
+en: Nothing imported: the game's saves are in use. Close the game and try again.
+fi: Mitään ei tuotu: pelin tallennukset ovat käytössä. Sulje peli ja yritä uudelleen.
+
+[disc_import.cpp]
+en: Xbox 360 disc (ISO)
+fi: Xbox 360 -levy (ISO)
+en: All files
+fi: Kaikki tiedostot
+en: Choose your own Skylanders disc (Xbox 360, ISO)
+fi: Valitse oma Skylanders-levysi (Xbox 360, ISO)
+en: Choose the folder with the unpacked disc (with default.xex)
+fi: Valitse kansio, jossa on purettu levy (ja tiedosto default.xex)
+en: That folder has no default.xex (the unpacked disc is missing).
+fi: Tässä kansiossa ei ole tiedostoa default.xex (purettu levy puuttuu).
+en: The disc has no default.xex.
+fi: Levyllä ei ole tiedostoa default.xex.
+en: This SuperChargers disc is another edition and can't run as it is, but you can use its languages: SuperChargers' card: Y > Language and figures (set SuperChargers up from a matching disc first).
+fi: Tämä SuperChargers-levy on toinen painos eikä toimi täällä sellaisenaan, mutta voit käyttää sen kieliä: SuperChargersin kortti: Y > Kieli ja figuurit (ota SuperChargers ensin käyttöön sopivalta levyltä).
+en: : this is a different edition (version %s, region %s) than the one the port is made for. The game can't run it, so the disc isn't set up. Use the disc named on the game's page.
+fi: : tämä on eri painos (versio %s, alue %s) kuin se, jolle tämä versio on tehty. Peli ei toimi sillä, joten levyä ei otettu käyttöön. Käytä levyä, joka mainitaan pelin sivulla.
+en: Core of Light doesn't know this disc: another game or another edition (each game is made for one certain disc, usually the European one; see the game's page). "Report a problem" says which disc it is.
+fi: Core of Light ei tunne tätä levyä: toinen peli tai toinen painos (jokainen peli on tehty tietylle levylle, yleensä eurooppalaiselle; katso pelin sivu). "Ilmoita ongelmasta" kertoo, mikä levy on kyseessä.
+en: : the game isn't installed yet (the game first, then its disc).
+fi: : peliä ei ole vielä asennettu (ensin peli, sitten sen levy).
+en: : the folder isn't a complete copy of the disc, %s is missing (* is a language folder such as eng). Some extraction tools leave out subfolders; pick the ISO instead.
+fi: : kansio ei ole täydellinen kopio levystä, %s puuttuu (* on kielikansio, esimerkiksi eng). Jotkin purkuohjelmat jättävät alikansioita pois; valitse silloin ISO.
+en: : the disc is already set up.
+fi: : levy on jo käytössä.
+en: : not enough room on %s (%s free, %s needed).
+fi: : tila ei riitä kohteessa %s (vapaana %s, tarvitaan %s).
+en: the drive
+fi: asema
+en: The game is installed there. To have it on %s: uninstall it in the Windows settings under Apps (your saves stay), then set it up here again.
+fi: Peli on asennettu sinne. Jos haluat sen tänne: %s, poista peli Windowsin asetuksissa kohdassa Sovellukset (tallennuksesi säilyvät) ja ota se sitten uudelleen käyttöön täällä.
+en: : copying the disc into the game's rom folder ...
+fi: : levyä kopioidaan pelin rom-kansioon ...
+en: : unpacking the disc into the game's rom folder ...
+fi: : levyä puretaan pelin rom-kansioon ...
+en: : stopped, the disc isn't set up.
+fi: : keskeytetty, levyä ei otettu käyttöön.
+en: : the disc couldn't be set up.
+fi: : levyn käyttöönotto ei onnistunut.
+en: : disc set up, ready to play.
+fi: : levy on käytössä, valmis pelattavaksi.
+en: The game doesn't need the ISO file any more.
+fi: Peli ei enää tarvitse ISO-tiedostoa.
+
+[ds3_games.cpp]
+en: Europe
+fi: Eurooppa
+en: Australia
+fi: Australia
+en: The 3DS games are Windows-only so far.
+fi: 3DS-pelit toimivat toistaiseksi vain Windowsissa.
+en: Offline: nothing downloaded.
+fi: Offline: mitään ei ladattu.
+en: No connection to GitHub, or the game isn't there yet.
+fi: Ei yhteyttä GitHubiin, tai peliä ei ole siellä vielä.
+en: The download didn't work.
+fi: Lataus ei onnistunut.
+en: The package isn't laid out as expected.
+fi: Paketin rakenne ei ole odotettu.
+en: Couldn't write:
+fi: Kirjoitus ei onnistunut:
+en: The game files couldn't be moved (is the game still running?).
+fi: Pelin tiedostojen siirto ei onnistunut (onko peli yhä käynnissä?).
+en: The old folder couldn't be replaced (is the game still running?).
+fi: Vanhan kansion korvaaminen ei onnistunut (onko peli yhä käynnissä?).
+en: The new folder couldn't be put in place.
+fi: Uutta kansiota ei saatu paikalleen.
+en: This dump isn't the European edition the game was made for.
+fi: Tämä vedos ei ole se eurooppalainen painos, jolle peli on tehty.
+en: The setup couldn't be started.
+fi: Käyttöönoton käynnistys ei onnistunut.
+en: Cancelled.
+fi: Peruutettu.
+en: is ready.
+fi: on valmis.
+en: The game isn't installed yet (Y).
+fi: Peliä ei ole vielä asennettu (Y).
+en: The game isn't set up yet.
+fi: Peli ei ole vielä käyttövalmis.
+en: The game couldn't be started.
+fi: Pelin käynnistys ei onnistunut.
+
+[ds3_settings.cpp]
+en: is installed. Your save stays.
+fi: on asennettu. Tallennuksesi säilyy.
+en: Installed games are in
+fi: Asennetut pelit ovat kansiossa
+en: Where the launcher looks for your cartridges' dumps (.cci or .3ds), two folders deep.
+fi: Mistä launcher etsii pelikorttiesi vedoksia (.cci tai .3ds), kahden kansion syvyydeltä.
+en: Internal resolution
+fi: Sisäinen resoluutio
+en: How finely the game is drawn. Auto fits the window; 1x is the 3DS's own 400x240.
+fi: Kuinka tarkasti peli piirretään. Autom. sovittaa ikkunaan; 1x on 3DS:n oma 400x240.
+en: Auto
+fi: Autom.
+en: Anti-aliasing
+fi: Reunojen tasoitus
+en: Smooths jagged edges.
+fi: Tasoittaa rosoiset reunat.
+en: 2x MSAA
+fi: 2x MSAA
+en: 4x MSAA
+fi: 4x MSAA
+en: 8x MSAA
+fi: 8x MSAA
+en: Texture filtering
+fi: Tekstuurien suodatus
+en: Keeps the ground sharp into the distance.
+fi: Pitää maan terävänä kauas asti.
+en: Standard
+fi: Tavallinen
+en: Upscale textures
+fi: Tekstuurien suurennus
+en: The 3DS's small textures, drawn sharper or softer when they are shown large.
+fi: 3DS:n pienet tekstuurit terävämpinä tai pehmeämpinä, kun ne näkyvät suurina.
+en: Sharp
+fi: Terävä
+en: Smooth
+fi: Pehmeä
+en: F11 switches while playing.
+fi: F11 vaihtaa pelin aikana.
+en: Screens
+fi: Näytöt
+en: Screen layout
+fi: Näyttöjen asettelu
+en: How the 3DS's two screens share the window. F2 switches while playing.
+fi: Miten 3DS:n kaksi näyttöä jakavat ikkunan. F2 vaihtaa pelin aikana.
+en: Stacked
+fi: Allekkain
+en: Stacked, bottom first
+fi: Allekkain, alanäyttö ylhäällä
+en: Side by side
+fi: Vierekkäin
+en: Large top, small bottom
+fi: Ylänäyttö suurena, alanäyttö pienenä
+en: Top screen only
+fi: Vain ylänäyttö
+en: Bottom screen only
+fi: Vain alanäyttö
+en: Separate windows
+fi: Erilliset ikkunat
+en: A window per screen, for two monitors.
+fi: Oma ikkuna kummallekin näytölle, kahta monitoria varten.
+en: Other screen in a corner
+fi: Toinen näyttö kulmassa
+en: With only one screen shown, the other one small in a corner.
+fi: Kun vain yksi näyttö on esillä, toinen näkyy pienenä kulmassa.
+en: When it changes
+fi: Kun jokin muuttuu
+en: Corner
+fi: Kulma
+en: Where the small screen is.
+fi: Missä pieni näyttö on.
+en: Top right
+fi: Oikea yläkulma
+en: Top left
+fi: Vasen yläkulma
+en: Bottom right
+fi: Oikea alakulma
+en: Bottom left
+fi: Vasen alakulma
+en: Speed & audio
+fi: Nopeus ja ääni
+en: Game speed
+fi: Pelin nopeus
+en: Everything runs at this pace, music included. 100 % is the 3DS's own.
+fi: Kaikki kulkee tätä vauhtia, myös musiikki. 100 % on 3DS:n oma.
+en: In the corner of the picture.
+fi: Kuvan kulmassa.
+en: The language the game speaks from its next start on, if your cartridge has it.
+fi: Kieli, jota peli käyttää seuraavasta käynnistyksestä alkaen, jos se on pelikortillasi.
+en: Same as the launcher
+fi: Sama kuin launcherissa
+en: Real portal (USB)
+fi: Oikea portaali (USB)
+en: On: the game talks to your Portal of Power.
+fi: Päällä: peli käyttää omaa Portal of Power -laitettasi.
+en: Off: figures from your figure files, picked in the game (Esc > Portal).
+fi: Pois: figuurit tulevat figuuritiedostoistasi, valinta pelissä (Esc > Portaali).
+en: Back up the save at each start
+fi: Varmuuskopioi tallennus joka käynnistyksessä
+en: The last five copies are kept.
+fi: Viisi viimeisintä kopiota säilyy.
+en: Install again
+fi: Asenna uudelleen
+en: Downloads this game's package again. Your save stays.
+fi: Lataa tämän pelin paketin uudelleen. Tallennuksesi säilyy.
+en: Update
+fi: Päivitä
+en: Folder with your dumps
+fi: Vedostesi kansio
+
+[ds3_setup_error.h]
+en: The setup didn't work
+fi: Käyttöönotto ei onnistunut
+en: The easiest way: decrypt the dump on your console with GodMode9 and use that file.
+fi: Helpoin tapa: pura vedoksen salaus konsolillasi GodMode9-ohjelmalla ja käytä sitä tiedostoa.
+en: : the boot9.bin next to it isn't complete (it has 64 KB).
+fi: : sen vieressä oleva boot9.bin on vajaa (sen koko on 64 kt).
+en: : this dump also needs your console's seeddb.bin next to it.
+fi: : tämä vedos tarvitsee viereensä myös konsolisi tiedoston seeddb.bin.
+en: : this dump needs a newer key that isn't in boot9.bin (aes_keys.txt).
+fi: : tämä vedos tarvitsee uudemman avaimen, jota ei ole tiedostossa boot9.bin (aes_keys.txt).
+en: : the dump is encrypted, put your console's boot9.bin next to it.
+fi: : vedos on salattu, laita sen viereen konsolisi tiedosto boot9.bin.
+
+[ds3_ui.cpp]
+en: Install it first, then you can change its settings.
+fi: Asenna se ensin, sitten voit muuttaa sen asetuksia.
+en: One moment, the game is being set up first.
+fi: Hetki, peliä otetaan ensin käyttöön.
+en: Only the European edition of this game runs so far.
+fi: Tästä pelistä toimii toistaiseksi vain eurooppalainen painos.
+en: The game is starting ...
+fi: Peli käynnistyy ...
+en: Not played yet
+fi: Ei vielä pelattu
+en: Played %llu h %llu min
+fi: Pelattu %llu h %llu min
+en: Played %llu min
+fi: Pelattu %llu min
+en: Played < 1 min
+fi: Pelattu < 1 min
+en: Pick the folder
+fi: Valitse kansio
+en: Install
+fi: Asenna
+en: Set up
+fi: Ota käyttöön
+en: No dump yet
+fi: Ei vielä vedosta
+en: Setting up ...
+fi: Otetaan käyttöön ...
+en: Downloading ...
+fi: Ladataan ...
+en: Only the EU edition runs
+fi: Vain EU-painos toimii
+en: Not installed
+fi: Ei asennettu
+en: Not set up yet
+fi: Ei vielä käyttövalmis
+en: Ready  ·  update available
+fi: Valmis  ·  päivitys saatavilla
+en: Ready
+fi: Valmis
+en: Last saved
+fi: Viimeksi tallennettu
+en: 3DS games
+fi: 3DS-pelit
+en: %d game(s) found.
+fi: Pelejä löytyi %d.
+en: %s: making the game files from your dump ...
+fi: %s: pelitiedostoja luodaan vedoksestasi ...
+en: Getting %s ... %d %%
+fi: Haetaan %s ... %d %%
+en: Looking for the 3DS games ...
+fi: Etsitään 3DS-pelejä ...
+en: Pick the folder with dumps of your own cartridges (.cci or .3ds, European edition).
+fi: Valitse kansio, jossa on omien pelikorttiesi vedoksia (.cci tai .3ds, eurooppalainen painos).
+en: Put dumps of your own cartridges (.cci or .3ds, European edition) in the folder below or pick another one.
+fi: Laita omien pelikorttiesi vedokset (.cci tai .3ds, eurooppalainen painos) alla olevaan kansioon tai valitse toinen.
+en: Game settings
+fi: Pelin asetukset
+en: Dumps from
+fi: Vedosten kansio
+
+[error_text.h]
+en: The drive is full. Free some space and try again.
+fi: Asema on täynnä. Vapauta tilaa ja yritä uudelleen.
+en: The drive is write-protected. Turn the protection off or use another one.
+fi: Asema on kirjoitussuojattu. Poista suojaus tai käytä toista.
+en: Access is blocked. Close the game and try again.
+fi: Käyttö on estetty. Sulje peli ja yritä uudelleen.
+en: It isn't there any more. Is the drive still connected?
+fi: Sitä ei enää ole. Onko asema yhä kytketty?
+en: The drive doesn't answer properly. Is it connected well?
+fi: Asema ei vastaa kunnolla. Onko se kytketty hyvin?
+en: (error
+fi: (virhe
+en: can't be read or written.
+fi: ei ole luettavissa tai kirjoitettavissa.
+en: couldn't be written to its end. Is the drive full? Free some space and try again.
+fi: jäi kirjoittamatta loppuun. Onko asema täynnä? Vapauta tilaa ja yritä uudelleen.
+
+[figure_edit_ui.cpp]
+en: Close the game first: it could still save this figure.
+fi: Sulje ensin peli: se voisi vielä tallentaa tämän figuurin.
+en: This is a copy of a real toy. Those can't be edited.
+fi: Tämä on kopio oikeasta lelusta. Niitä ei voi muokata.
+en: The figure's file can't be read.
+fi: Figuurin tiedostoa ei voi lukea.
+en: Senseis and creation crystals are protected and can't be edited here.
+fi: Senseit ja luomiskristallit on suojattu, eikä niitä voi muokata täällä.
+en: Vehicles can't be edited yet.
+fi: Kulkuneuvoja ei voi vielä muokata.
+en: This figure's save data is damaged. Editing would lose it.
+fi: Tämän figuurin tallennustiedot ovat vioittuneet. Muokkaus hävittäisi ne.
+en: Only Skylanders can be edited.
+fi: Vain Skylandereita voi muokata.
+en: Its name and picture come once a game with this Skylander has been started.
+fi: Sen nimi ja kuva tulevat, kun peli, jossa tämä Skylander on, on käynnistetty kerran.
+en: Upgrade
+fi: Päivitys
+en: Path 1,
+fi: Polku 1,
+en: Path 2,
+fi: Polku 2,
+en: None yet
+fi: Ei vielä
+en: The first
+fi: Ensimmäinen
+en: The second
+fi: Toinen
+en: No.
+fi: Nro
+en: All 56 done
+fi: Kaikki 56 suoritettu
+en: of 56 done
+fi: / 56 suoritettu
+en: No hats yet: they come once a game has run.
+fi: Ei vielä hattuja: ne tulevat, kun jokin peli on ollut käynnissä.
+en: Close the game first, then save.
+fi: Sulje ensin peli ja tallenna sitten.
+en: Saved. Undo brings the figure back as it was before.
+fi: Tallennettu. Kumoa palauttaa figuurin entiselleen.
+en: Not saved: the file has since changed. Open the figure again.
+fi: Ei tallennettu: tiedosto on sillä välin muuttunut. Avaa figuuri uudelleen.
+en: Not saved: the backup could not be made.
+fi: Ei tallennettu: varmuuskopiota ei voitu tehdä.
+en: Could not save the figure.
+fi: Figuurin tallennus ei onnistunut.
+en: The figure is back as it was.
+fi: Figuuri on taas entisellään.
+en: That didn't work. The backup is in Backups\\Figures, the portal menu in the game can put it back.
+fi: Se ei onnistunut. Varmuuskopio on kansiossa Backups\\Figures, ja pelin portaalivalikko voi palauttaa sen.
+en: Edit
+fi: Muokkaa
+en: Basic upgrades
+fi: Peruspäivitykset
+en: Path
+fi: Polku
+en: Level
+fi: Taso
+en: Gold
+fi: Kulta
+en: Heroic Challenges
+fi: Sankarihaasteet
+en: On / off
+fi: Päälle / pois
+en: All hats
+fi: Kaikki hatut
+en: Type
+fi: Kirjoita
+en: Big steps
+fi: Suuret askeleet
+en: Undo
+fi: Kumoa
+en: Unlocked, but the other path counts
+fi: Avattu, mutta toinen polku on voimassa
+en: Spyro's Adventure shows level 10 at most, Giants 15.
+fi: Spyro's Adventure näyttää enintään tason 10, Giants tason 15.
+en: Spyro's Adventure shows level 10 at most.
+fi: Spyro's Adventure näyttää enintään tason 10.
+en: All games together go up to level 20.
+fi: Kaikissa peleissä yhteensä pääsee tasolle 20.
+en: No game lets a figure carry more than 65000.
+fi: Missään pelissä figuurilla ei voi olla yli 65000 kultaa.
+en: Changing keeps what was bought on the other path.
+fi: Vaihto säilyttää sen, mitä toisella polulla on ostettu.
+en: A game older than the hat doesn't show it.
+fi: Hattua vanhempi peli ei näytä sitä.
+en: The name over the figure in the game, 15 letters at most.
+fi: Figuurin yläpuolella pelissä näkyvä nimi, enintään 15 merkkiä.
+en: The 32 of Spyro's Adventure and the 24 of Giants, with their bonuses. Level, gold and hat stay.
+fi: Spyro's Adventuren 32 ja Giantsin 24, bonuksineen. Taso, kulta ja hattu säilyvät.
+en: Not saved yet. The figure is backed up first.
+fi: Ei vielä tallennettu. Figuurista tehdään ensin varmuuskopio.
+en: After that it counts as a cheat in the games.
+fi: Sen jälkeen se lasketaan peleissä huijaukseksi.
+en: Saved. The backup is there.
+fi: Tallennettu. Varmuuskopio on tehty.
+en: Choose a hat
+fi: Valitse hattu
+en: No hat
+fi: Ei hattua
+en: Put on
+fi: Pue
+en: The game doesn't know one of these letters.
+fi: Peli ei tunne jotakin näistä kirjaimista.
+en: Save the changes?
+fi: Tallennetaanko muutokset?
+en: The figure as it is now is backed up first.
+fi: Nykyisestä figuurista tehdään ensin varmuuskopio.
+en: Keep editing
+fi: Jatka muokkausta
+
+[figure_import.cpp]
+en: Imaginators isn't installed: the check needs the game.
+fi: Imaginatorsia ei ole asennettu: tarkistus tarvitsee pelin.
+en: not a figure
+fi: ei figuuri
+en: damaged
+fi: vioittunut
+en: from
+fi: pelistä
+en: (the portal menu makes those)
+fi: (portaalivalikko luo ne)
+en: unknown toy
+fi: tuntematon lelu
+en: No Imaginators figures found
+fi: Imaginators-figuureja ei löytynyt
+en: skipped).
+fi: ohitettu).
+en: This Imaginators version can't check figures yet: please update it.
+fi: Tämä Imaginatorsin versio ei osaa vielä tarkistaa figuureja: päivitä peli.
+en: Imaginators didn't check the figures ("Report a problem" has the log).
+fi: Imaginators ei tarkistanut figuureja ("Ilmoita ongelmasta" sisältää lokin).
+en: refused by the game
+fi: peli hylkäsi
+en: couldn't write
+fi: kirjoitus ei onnistunut
+en: new,
+fi: uutta,
+en: already there
+fi: jo olemassa
+en: skipped (
+fi: ohitettu (
+
+[figures_ui.cpp]
+en: %u h %u min
+fi: %u h %u min
+en: Unknown
+fi: Tuntematon
+en: Could not save the favourites.
+fi: Suosikkien tallennus ei onnistunut.
+en: is a favourite now.
+fi: on nyt suosikki.
+en: is no longer a favourite.
+fi: ei ole enää suosikki.
+en: Not during a Nuzlocke run: what counts there is what you earn by playing.
+fi: Ei Nuzlocke-kierroksen aikana: siinä lasketaan se, minkä ansaitset pelaamalla.
+en: Not during a Soul Gem run: what counts there is what you earn by playing.
+fi: Ei sielukivikierroksen aikana: siinä lasketaan se, minkä ansaitset pelaamalla.
+en: Attacks
+fi: Hyökkäykset
+en: Not bought yet
+fi: Ei vielä ostettu
+en: Only figure files can be edited. This one is a real toy, its values are on the toy itself.
+fi: Vain figuuritiedostoja voi muokata. Tämä on oikea lelu, ja sen arvot ovat itse lelussa.
+en: Every game
+fi: Kaikki pelit
+en: Magic items
+fi: Taikaesineet
+en: : versions
+fi: : versiot
+en: None of your favourites is among your figures (
+fi: Figuureissasi ei ole yhtään suosikkiasi (
+en: : every Skylander).
+fi: : kaikki Skylanderit).
+en: No Skylanders.
+fi: Ei Skylandereita.
+en: No figures yet. Start a game and pick a Skylander in the portal menu, or put a real one on your portal: then it shows up here. Figure files you already have go into Documents\\Skylanders\\Figures.
+fi: Ei vielä figuureja. Käynnistä peli ja valitse Skylander portaalivalikosta tai aseta oikea portaalillesi: sitten se näkyy täällä. Jos sinulla on jo figuuritiedostoja, laita ne kansioon Documents\\Skylanders\\Figures.
+en: There is no other profile yet. Make one under Profiles (Back on the start screen).
+fi: Toista profiilia ei ole vielä. Luo sellainen kohdassa Profiilit (Back aloitusnäytössä).
+en: No upgrades here yet: they come once the figure has been in the game.
+fi: Ei vielä päivityksiä: ne tulevat, kun figuuri on ollut pelissä.
+en: of them,
+fi: kpl,
+en: Soul Gem found
+fi: Sielukivi löydetty
+en: Maybe found (one of two)
+fi: Ehkä löydetty (toinen kahdesta)
+en: Soul Gem not found yet
+fi: Sielukiveä ei ole vielä löydetty
+en: Empty trap
+fi: Tyhjä ansa
+en: Caught:
+fi: Vangittu:
+en: (evolved)
+fi: (kehittynyt)
+en: %u / %u XP
+fi: %u / %u XP
+en: %u XP
+fi: %u XP
+en: first
+fi: ensimmäinen
+en: second
+fi: toinen
+en: Class
+fi: Luokka
+en: Played on
+fi: Pelattu laitteilla
+en: Marked "I own it"; there is no file of it in the figures folder. Y removes the mark.
+fi: Merkitty "Minulla on tämä"; figuurikansiossa ei ole siitä tiedostoa. Y poistaa merkinnän.
+en: Not played yet: the figure has no progress saved.
+fi: Ei vielä pelattu: figuuriin ei ole tallennettu edistymistä.
+en: Not in your figures folder.
+fi: Ei figuurikansiossasi.
+en: Not in your figures folder. Do you have it anyway? Y marks it "I own it".
+fi: Ei figuurikansiossasi. Onko se sinulla silti? Y merkitsee sen: "Minulla on tämä".
+en: %d item
+fi: %d esine
+en: %d items
+fi: %d esinettä
+en: All of them, %d of %d owned
+fi: Kaikki, omia %d/%d
+en: %d figure, %d played
+fi: %d figuuri, pelattu %d
+en: %d figures, %d played
+fi: %d figuuria, pelattu %d
+en: Versions
+fi: Versiot
+en: Only mine
+fi: Vain omani
+en: Every item
+fi: Kaikki esineet
+en: Every Skylander
+fi: Kaikki Skylanderit
+en: Copy to another profile
+fi: Kopioi toiseen profiiliin
+en: I don't own it
+fi: Minulla ei ole tätä
+en: I own it
+fi: Minulla on tämä
+en: Reset / delete
+fi: Nollaa / poista
+en: Mark groups
+fi: Merkitse ryhmiä
+en: Leaderboard
+fi: Tulostaulukko
+en: Level %u, %u XP
+fi: Taso %u, %u XP
+en: %d Upgrades
+fi: Päivityksiä: %d
+en: %u hero points
+fi: %u sankaripistettä
+en: on %d consoles
+fi: %d konsolilla
+en: In all
+fi: Yhteensä
+en: played,
+fi: pelattu,
+en: , favourite element
+fi: , suosikkielementti
+en: No figure with progress yet: play one, then it shows here.
+fi: Ei vielä figuuria, jolla on edistymistä: pelaa jollakin, niin se näkyy täällä.
+en: Reset or delete:
+fi: Nollaa tai poista:
+en: Delete:
+fi: Poista:
+en: Keep it
+fi: Pidä se
+en: Reset:
+fi: Nollattu:
+en: (the old file is in Backups\\Figures)
+fi: (vanha tiedosto on kansiossa Backups\\Figures)
+en: Could not reset the figure.
+fi: Figuurin nollaus ei onnistunut.
+en: Deleted:
+fi: Poistettu:
+en: (in the recycle bin)
+fi: (roskakorissa)
+en: Could not delete the figure.
+fi: Figuurin poisto ei onnistunut.
+en: . The games may give it the shared progress again: shared_progress.txt in the figures folder is damaged or locked.
+fi: . Pelit voivat antaa sille taas yhteisen edistymisen: figuurikansion shared_progress.txt on vioittunut tai lukittu.
+en: every game
+fi: kaikki pelit
+en: I own it: whole groups,
+fi: Omani: kokonaiset ryhmät,
+en: For your collection in the launcher. It makes no figure files.
+fi: Kokoelmaasi varten launcherissa. Se ei luo figuuritiedostoja.
+en: The list could not be saved.
+fi: Luettelon tallennus ei onnistunut.
+en: marked as yours.
+fi: merkitty omiksesi.
+en: marks removed.
+fi: merkintää poistettu.
+en: I own them all (
+fi: Minulla on nämä kaikki (
+en: Remove the marks (
+fi: Poista merkinnät (
+en: Copy:
+fi: Kopioi:
+en: To which profile? The figure stays here too, unchanged.
+fi: Mihin profiiliin? Figuuri jää myös tänne muuttumattomana.
+en: Copied to the profile
+fi: Kopioitu profiiliin
+en: Could not copy
+fi: Kopiointi ei onnistunut:
+en: Copy
+fi: Kopioi
+en: Kaos
+fi: Kaos
+en: Variants
+fi: Erikoisversiot
+en: Chase Variants
+fi: Harvinaiset versiot
+en: Items
+fi: Esineet
+en: LightCores
+fi: LightCoret
+en: Giants
+fi: Jättiläiset
+en: Swappers
+fi: Swapperit
+en: Trap Masters
+fi: Trap Masterit
+en: Minis
+fi: Minit
+en: Vehicle Variants
+fi: Kulkuneuvojen erikoisversiot
+en: SuperChargers
+fi: SuperChargers
+en: Senseis
+fi: Senseit
+en: Sensei Variants
+fi: Senseiden erikoisversiot
+en: Villain Senseis
+fi: Pahis-Senseit
+en: Villain Variants
+fi: Pahisten erikoisversiot
+en: Creation Crystals
+fi: Luomiskristallit
+en: Vehicle Variant
+fi: Kulkuneuvon erikoisversio
+en: Sensei Variant
+fi: Sensein erikoisversio
+en: Villain Variant
+fi: Pahiksen erikoisversio
+en: Creation Crystal
+fi: Luomiskristalli
+en: Villain Sensei
+fi: Pahis-Sensei
+en: Best of each element
+fi: Joka elementin paras
+en: Titles
+fi: Arvonimet
+en: The Veteran
+fi: Veteraani
+en: The Master
+fi: Mestari
+en: The Treasure Hunter
+fi: Aarteenmetsästäjä
+en: The Tinkerer
+fi: Keksijä
+en: The Hero
+fi: Sankari
+en: The Globetrotter
+fi: Maailmanmatkaaja
+en: The Rookie
+fi: Tulokas
+en: Nothing changes.
+fi: Mikään ei muutu.
+en: Back to a new toy: level 1, no gold, upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
+fi: Takaisin uudeksi leluksi: taso 1, ei kultaa, päivityksiä, hattua eikä lempinimeä. Nykyinen tiedosto säilytetään kansiossa Backups\\Figures, ja pelin portaalivalikko voi palauttaa sen (Varmuuskopiot).
+en: The file goes to the recycle bin (it can be restored from there).
+fi: Tiedosto siirtyy roskakoriin (sieltä sen voi palauttaa).
+en: Back to a new toy: this chase variant starts at level 5 with 2100 gold, no upgrades, hat or nickname. The file as it is now is kept in Backups\\Figures, and the portal menu in the game can put it back (Backups).
+fi: Takaisin uudeksi leluksi: tämä harvinainen versio alkaa tasolta 5 ja 2100 kullalla, ilman päivityksiä, hattua ja lempinimeä. Nykyinen tiedosto säilytetään kansiossa Backups\\Figures, ja pelin portaalivalikko voi palauttaa sen (Varmuuskopiot).
+
+[file_browser.cpp]
+en: : packed update (
+fi: : pakattu päivitys (
+en: (PS3 disc, for its languages)
+fi: (PS3-levy, sen kieliä varten)
+en: Find my discs (Downloads, Desktop, Documents and the drives)
+fi: Etsi levyni (Ladatut tiedostot, Työpöytä, Tiedostot ja asemat)
+en: Linux: home folder
+fi: Linux: kotikansio
+en: Downloads
+fi: Ladatut tiedostot
+en: Desktop
+fi: Työpöytä
+en: Documents
+fi: Tiedostot
+en: .. (one level up)
+fi: .. (yksi taso ylös)
+en: Convert this Wii U game
+fi: Muunna tämä Wii U -peli
+en: Use this folder for the 3DS games
+fi: Käytä tätä kansiota 3DS-peleille
+en: Check and import this folder
+fi: Tarkista ja tuo tämä kansio
+en: Put the Skylanders data folder here
+fi: Laita Skylanders-datakansio tänne
+en: Use this folder for the games
+fi: Käytä tätä kansiota peleille
+en: No game here, only the disc's video part
+fi: Täällä ei ole peliä, vain levyn video-osa
+en: Use this folder (an unpacked disc)
+fi: Käytä tätä kansiota (purettu levy)
+en: (installed Xbox 360 game)
+fi: (asennettu Xbox 360 -peli)
+en: Where is your Wii U copy of the game?
+fi: Valitse Wii U -pelisi
+en: Where are your 3DS dumps?
+fi: Valitse 3DS-vedostesi kansio
+en: Which folder has the figure files?
+fi: Valitse figuuritiedostojen kansio
+en: Where should saves and figures go?
+fi: Valitse tallennusten ja figuurien paikka
+en: Where are your games?
+fi: Valitse peliesi kansio
+en: Choose the file you exported
+fi: Valitse viemäsi tiedosto
+en: Choose the packed update of SuperChargers
+fi: Valitse SuperChargersin pakattu päivitys
+en: Choose the packed update of Imaginators
+fi: Valitse Imaginatorsin pakattu päivitys
+en: Choose an Xbox 360 disc of SuperChargers that has the language
+fi: Valitse kieltä varten SuperChargersin Xbox 360 -levy
+en: Choose your PS3 disc of Imaginators
+fi: Valitse Imaginatorsin PS3-levysi
+en: Choose your disc (ISO or unpacked folder)
+fi: Valitse levysi - ISO tai purettu kansio
+en: This PC
+fi: Tämä tietokone
+en: Looking for discs ... %d folders, %s and %s searched
+fi: Etsitään levyjä ... tarkistettu %d kansiota, %s ja %s
+en: ISO file
+fi: ISO-tiedosto
+en: ISO files
+fi: ISO-tiedostoa
+en: unpacked disc
+fi: purettu levy
+en: unpacked discs
+fi: purettua levyä
+en: Skylanders disc
+fi: Skylanders-levy
+en: Skylanders discs
+fi: Skylanders-levyä
+en: no Skylanders disc
+fi: ei Skylanders-levyä
+en: %s and %s in %s
+fi: %s ja %s (%s)
+en: folder
+fi: kansio
+en: folders
+fi: kansiota
+en: Done: found %s, searched %s
+fi: Valmis. Löytyi: %s. Tarkistettu: %s
+en: No Skylanders disc found. B: choose a folder yourself.
+fi: Skylanders-levyä ei löytynyt. B: valitse kansio itse.
+en: One moment ...
+fi: Hetki ...
+en: No folders here.
+fi: Täällä ei ole kansioita.
+en: No update and no folders here.
+fi: Täällä ei ole päivitystä eikä kansioita.
+en: No ISO files and no folders here.
+fi: Täällä ei ole ISO-tiedostoja eikä kansioita.
+en: Open / use
+fi: Avaa / käytä
+en: The Wii U version, not the Xbox 360 one: Cemu's .wua or the folder with content\\archives.
+fi: Wii U -versio, ei Xbox 360 -versio: Cemun .wua tai kansio, jossa on content\\archives.
+en: Dumps of your cartridges (.cci, .3ds) here and two folders down are found.
+fi: Pelikorttiesi vedokset (.cci, .3ds) löytyvät täältä ja kaksi kansiota syvemmältä.
+en: Subfolders count too. Imaginators checks every file itself; only real ones come in.
+fi: Myös alikansiot lasketaan. Imaginators tarkistaa jokaisen tiedoston itse; vain aidot tulevat mukaan.
+en: A Skylanders folder with everything goes in here: saves, figures, profiles.
+fi: Tänne tulee Skylanders-kansio, jossa on kaikki: tallennukset, figuurit ja profiilit.
+en: Games in this folder and its subfolders are found, with their disc; new ones go here.
+fi: Tämän kansion ja sen alikansioiden pelit löytyvät levyineen; uudet pelit tulevat tänne.
+en: Open / add
+fi: Avaa / lisää
+en: Find my discs
+fi: Etsi levyni
+en: is only online. Download it first, then open this folder again.
+fi: on vain verkossa. Lataa se ensin ja avaa sitten tämä kansio uudelleen.
+en: The .zip from "Export my data" or "Share one game's saves".
+fi: Kohdan "Vie tietoni" tai "Jaa yhden pelin tallennukset" .zip-tiedosto.
+en: One big file without an ending from your own console, such as tu00000006_00000000.
+fi: Yksi suuri tiedosto ilman päätettä omalta konsoliltasi, esimerkiksi tu00000006_00000000.
+en: Its .iso or unpacked folder, another edition is fine too; the disc stays as it is.
+fi: Sen .iso tai purettu kansio, toinenkin painos käy; levy pysyy ennallaan.
+en: A decrypted .iso or its unpacked folder; the disc itself stays as it is.
+fi: .iso, jonka salaus on purettu, tai sen purettu kansio; itse levy pysyy ennallaan.
+en: An ISO, an unpacked disc or a game installed by an Xbox 360 (with its .data folder).
+fi: ISO, purettu levy tai Xbox 360:n asentama peli (ja sen .data-kansio).
+
+[first_skylander_ui.cpp]
+en: The run couldn't be saved.
+fi: Kierroksen tallennus ei onnistunut.
+en: joins your run.
+fi: liittyy kierroksellesi.
+en: Skip
+fi: Ohita
+
+[game_modes_ui.cpp]
+en: No run started yet.
+fi: Kierrosta ei ole vielä aloitettu.
+en: Your run:
+fi: Kierroksesi:
+en: Fallen:
+fi: Kaatuneet:
+en: The run couldn't be started again.
+fi: Kierroksen aloittaminen alusta ei onnistunut.
+en: For the main profile
+fi: Pääprofiilille
+en: For the profile
+fi: Profiilille
+en: , in all six games. Another profile keeps its own mode.
+fi: , kaikissa kuudessa pelissä. Toisella profiililla on oma tilansa.
+en: A new run can be started here once no game is running.
+fi: Uuden kierroksen voi aloittaa täällä, kun mikään peli ei ole käynnissä.
+en: Share a code
+fi: Jaa koodi
+en: Yes, start again
+fi: Kyllä, aloita alusta
+
+[game_settings.cpp]
+en: Graphics cache
+fi: Grafiikkavälimuisti
+en: Worth a try when the picture shows errors after an update or after you changed a graphics setting.
+fi: Kokeile, kun kuvassa on virheitä päivityksen tai grafiikka-asetuksen muuttamisen jälkeen.
+en: The game keeps finished parts of its graphics from earlier starts. This deletes them, and the next start makes them again: it stutters a little at first. Your saves stay.
+fi: Peli säilyttää grafiikkansa valmiita osia aiemmista käynnistyksistä. Tämä poistaa ne, ja seuraava käynnistys tekee ne uudelleen: aluksi peli nykii hieman. Tallennuksesi säilyvät.
+en: For a picture that looks wrong. Starts the game once without everything that makes it look better than on the Xbox 360. Go back to the place: does it look right there?
+fi: Kun kuva näyttää väärältä. Käynnistää pelin kerran ilman mitään, mikä parantaa kuvaa Xbox 360:een verrattuna. Mene takaisin samaan paikkaan: näyttääkö se siellä oikealta?
+en: Check game files
+fi: Tarkista pelin tiedostot
+en: Checks that all of the game's files from your disc are there and whole. If something is missing, you see what, and you can add the disc again.
+fi: Tarkistaa, että kaikki levyltäsi tulevat pelin tiedostot ovat tallella ja ehjiä. Jos jotain puuttuu, näet mitä, ja voit lisätä levyn uudelleen.
+en: Clear
+fi: Tyhjennä
+en: Check
+fi: Tarkista
+
+[hub_settings.cpp]
+en: Default:
+fi: Oletus:
+en: On:
+fi: Päällä:
+en: The language of the launcher's menus. Automatic follows your system. Each game's own language is on its card (Y).
+fi: Launcherin valikkojen kieli. Automaattinen seuraa järjestelmääsi. Jokaisen pelin oma kieli on sen kortissa (Y).
+en: Music volume
+fi: Musiikin voimakkuus
+en: How loud the title music plays in the launcher. Press left / right (faster when held) or drag the bar; you hear the change right away. The games' own volume is in their settings.
+fi: Kuinka kovalla aloitusmusiikki soi launcherissa. Paina vasen / oikea (pohjassa nopeammin) tai vedä palkkia; kuulet muutoksen heti. Pelien oma voimakkuus on niiden asetuksissa.
+en: Font
+fi: Fontti
+en: Names and buttons in the font of your games, read from their discs. Automatic takes the game you played last, for the start screen and the pages of all games. A game's own pages always have its own font, except with Plain.
+fi: Nimet ja painikkeet peliesi fontilla, joka luetaan levyiltä. Automaattinen käyttää viimeksi pelaamasi pelin fonttia aloitusnäytössä ja kaikkien pelien sivuilla. Pelin omilla sivuilla on aina sen oma fontti, paitsi valinnalla Pelkistetty.
+en: Handheld mode
+fi: Käsikonsolitila
+en: For handheld PCs (ROG Ally, Legion Go, Steam Deck with Windows): the launcher's screens are drawn bigger, and a game set up here starts at a resolution of 1x, easier on the battery. Automatic: on when the screen is small or the chip is a handheld's. A game's settings you've made stay as they are.
+fi: Käsikonsoleille (ROG Ally, Legion Go, Steam Deck ja Windows): launcherin näytöt piirretään suurempina, ja täällä käyttöön otettu peli alkaa resoluutiolla 1x, joka säästää akkua. Automaattinen: päällä, kun näyttö on pieni tai suoritin on käsikonsolin. Tekemäsi pelien asetukset pysyvät ennallaan.
+en: Games folder
+fi: Pelikansio
+en: Where your games are and where new ones go. The launcher finds the games in this folder and in its subfolders, with their disc, also ones copied there from another PC (another drive, a network drive, a Linux folder when it runs with Proton). A game installed somewhere else stays where it is.
+fi: Missä pelisi ovat ja mihin uudet tulevat. Launcher löytää tämän kansion ja sen alikansioiden pelit levyineen, myös toiselta tietokoneelta sinne kopioidut (toinen asema, verkkoasema, Linux-kansio Protonia käytettäessä). Muualle asennettu peli pysyy paikallaan.
+en: Data folder
+fi: Datakansio
+en: Where the games keep your saves, achievements and figures, and where the launcher keeps its profiles and settings: one folder for all six games. Picking another one moves everything there; the old folder is deleted only when you say so.
+fi: Missä pelit säilyttävät tallennuksesi, saavutuksesi ja figuurisi ja missä launcher säilyttää profiilinsa ja asetuksensa: yksi kansio kaikille kuudelle pelille. Toisen valinta siirtää kaiken sinne; vanha kansio poistetaan vasta, kun sanot niin.
+en: Portable data (USB stick)
+fi: Kannettavat tiedot (USB-tikku)
+en: For a stick or a drive that goes from PC to PC: your saves, achievements, figures, profiles and settings move into a Skylanders folder next to Core of Light, and new games go into a Games folder there. Any PC, any drive letter. Games already set up somewhere else stay there: copy their folders into Games to take them along. Off moves your data back to Documents\\Skylanders.
+fi: Tikulle tai asemalle, joka kulkee tietokoneelta toiselle: tallennuksesi, saavutuksesi, figuurisi, profiilisi ja asetuksesi siirtyvät Core of Lightin viereen Skylanders-kansioon, ja uudet pelit tulevat siellä Games-kansioon. Mikä tahansa tietokone, mikä tahansa asematunnus. Muualla jo käyttöön otetut pelit jäävät sinne: kopioi niiden kansiot Games-kansioon, jos haluat ne mukaan. Pois siirtää tietosi takaisin kansioon Documents\\Skylanders.
+en: Export my data
+fi: Vie tietoni
+en: For a new PC: your figures, saves (with their backups), achievements, profiles, the launcher's settings and each game's settings in one file on the desktop. Not in it: the games (set them up from your discs again), the pictures (the games make them again) and HD packs.
+fi: Uutta tietokonetta varten: figuurisi, tallennuksesi (varmuuskopioineen), saavutukset, profiilit, launcherin asetukset ja jokaisen pelin asetukset yhtenä tiedostona työpöydälle. Mukana eivät ole pelit (ota ne uudelleen käyttöön levyiltäsi), kuvat (pelit tekevät ne uudelleen) eivätkä HD-paketit.
+en: Share one game's saves
+fi: Jaa yhden pelin tallennukset
+en: One game's saves in a file on the desktop, for a friend or your other PC. You pick the game next, and whether your figures come along. "Import my data" takes the file: there that game's saves are backed up first, then replaced.
+fi: Yhden pelin tallennukset tiedostona työpöydälle, kaverille tai toiselle tietokoneellesi. Valitset seuraavaksi pelin ja sen, tulevatko figuurisi mukaan. "Tuo tietoni" ottaa tiedoston vastaan: siellä kyseisen pelin tallennukset varmuuskopioidaan ensin ja korvataan sitten.
+en: Import my data
+fi: Tuo tietoni
+en: Pick the file from "Export my data". Saves that are already here stay. When your settings or Skylanders differ from the file's, you're asked whether to replace them; Skylanders are backed up first. A file from "Share one game's saves" replaces that game's saves, once you agree; yours are backed up first.
+fi: Valitse kohdan "Vie tietoni" tiedosto. Täällä jo olevat tallennukset säilyvät. Jos asetuksesi tai Skylanderisi eroavat tiedostosta, sinulta kysytään, korvataanko ne; Skylandereista tehdään ensin varmuuskopio. Kohdan "Jaa yhden pelin tallennukset" tiedosto korvaa kyseisen pelin tallennukset, kun hyväksyt sen; omistasi tehdään ensin varmuuskopio.
+en: Check for updates
+fi: Tarkista päivitykset
+en: Asks GitHub for new versions of Core of Light and of every game (by itself at most every six hours). A newer Core of Light offers to update itself; a game's update shows on its card.
+fi: Kysyy GitHubista uusia versioita Core of Lightista ja jokaisesta pelistä (itsestään enintään kuuden tunnin välein). Uudempi Core of Light tarjoutuu päivittämään itsensä; pelin päivitys näkyy sen kortissa.
+en: Packs the latest logs and settings of every game, of their setups and of the launcher, and a few facts about this PC (Windows, processor, memory, graphics card), into one text file on the desktop. Your Windows user name, the computer's name and the names of your folders are taken out. Send it along with what happened.
+fi: Pakkaa jokaisen pelin, niiden käyttöönottojen ja launcherin viimeisimmät lokit ja asetukset sekä muutaman tiedon tästä tietokoneesta (Windows, suoritin, muisti, näytönohjain) yhdeksi tekstitiedostoksi työpöydälle. Windows-käyttäjänimesi, tietokoneen nimi ja kansioidesi nimet poistetaan. Lähetä se ja kerro samalla, mitä tapahtui.
+en: How strongly this player's controller vibrates in every game (the same as F4 > Controller in a game). The controller buzzes briefly at each change, so you feel the new strength; saving writes it into all your games.
+fi: Kuinka voimakkaasti tämän pelaajan ohjain tärisee joka pelissä (sama kuin F4 > Ohjain pelissä). Ohjain värähtää lyhyesti jokaisella muutoksella, joten tunnet uuden voimakkuuden; tallennus kirjoittaa sen kaikkiin peleihisi.
+en: The key for this controller button, in all your games (F4 > Keyboard in a game changes it for that game only).
+fi: Tämän ohjaimen painikkeen näppäin kaikissa peleissäsi (F4 > Näppäimistö pelissä muuttaa sen vain siinä pelissä).
+en: Press A (or click), then the key you want. Esc keeps the old one, Delete puts the default back. Saving writes it into every game.
+fi: Paina A (tai napsauta) ja sitten haluamaasi näppäintä. Esc säilyttää vanhan, Delete palauttaa oletuksen. Tallennus kirjoittaa sen joka peliin.
+en: Import Imaginators figures
+fi: Tuo Imaginators-figuureja
+en: Imaginators' own toys (Senseis, creation crystals, chests) can't be made, only copied from real figures. Pick a folder with such figure files (subfolders count too): Imaginators checks each one itself, and only the ones it accepts are added to your figures (with their file names). A figure you have already stays as it is.
+fi: Imaginatorsin omia leluja (Senseit, luomiskristallit, arkut) ei voi luoda, vain kopioida oikeista figuureista. Valitse kansio, jossa on sellaisia figuuritiedostoja (myös alikansiot lasketaan): Imaginators tarkistaa jokaisen itse, ja vain sen hyväksymät lisätään figuureihisi (tiedostonimineen). Figuuri, joka sinulla jo on, pysyy ennallaan.
+en: Imaginators language
+fi: Imaginatorsin kieli
+en: The European Xbox 360 discs of Imaginators speak two languages each: Spanish and Italian, or French and Dutch. Your PS3 disc of the game has more: pick English, German or French, then the PS3 disc (a decrypted .iso or its unpacked folder), and the launcher puts that language's texts, voices and movies into your Imaginators. About a minute; your saves stay. The disc's own languages come back here too.
+fi: Imaginatorsin eurooppalaisilla Xbox 360 -levyillä on kaksi kieltä: espanja ja italia tai ranska ja hollanti. Pelin PS3-levylläsi on enemmän: valitse englanti, saksa tai ranska ja sitten PS3-levy (.iso, jonka salaus on purettu, tai sen purettu kansio), ja launcher lisää kielen tekstit, puheen ja elokuvat Imaginatorsiisi. Kestää noin minuutin; tallennuksesi säilyvät. Täältä saat takaisin myös levyn omat kielet.
+en: SuperChargers language
+fi: SuperChargersin kieli
+en: Each European disc of SuperChargers speaks two of its six languages. Another Xbox 360 disc of the game has others, even one that can't run here itself (another edition): pick the language, then that disc (its .iso or unpacked folder), and the launcher puts its texts, voices and movies into your SuperChargers, in place of one of its two languages. A few minutes, and about 2.5 GB for a copy of your disc's own movies; your saves stay. The disc's own languages come back here too.
+fi: Jokaisella SuperChargersin eurooppalaisella levyllä on kaksi sen kuudesta kielestä. Pelin toisella Xbox 360 -levyllä on muita, myös sellaisella, joka ei itse toimi täällä (toinen painos): valitse kieli ja sitten levy (sen .iso tai purettu kansio), ja launcher laittaa sen tekstit, puheen ja elokuvat SuperChargersiisi yhden sen kahdesta kielestä tilalle. Kestää muutaman minuutin ja vie noin 2,5 Gt levysi omien elokuvien kopioon; tallennuksesi säilyvät. Täältä saat takaisin myös levyn omat kielet.
+en: Wii U figures
+fi: Wii U -figuurit
+en: The Wii U version of %s has Nintendo figures the Xbox 360 one lacks. Pick your own Wii U game, Cemu's .wua as it is or the extracted folder, and SkyP4tcher's converter puts them into your Xbox 360 game (the portal menu shows them under Nintendo). The converter is downloaded once (%s); the conversion takes a few minutes. Your game's original files are kept, and pressing here again puts them back.
+fi: Pelin %s Wii U -versiossa on Nintendo-figuureja, jotka Xbox 360 -versiosta puuttuvat. Valitse oma Wii U -pelisi, Cemun .wua sellaisenaan tai purettu kansio, ja SkyP4tcherin muunnin lisää ne Xbox 360 -peliisi (portaalivalikossa ne ovat kohdassa Nintendo). Muunnin ladataan kerran (%s); muunnos kestää muutaman minuutin. Pelisi alkuperäiset tiedostot säilytetään, ja uusi painallus tässä palauttaa ne.
+en: Imaginators
+fi: Imaginators
+en: Title update
+fi: Virallinen päivitys
+en: The Xbox 360 update of SuperChargers brings the Racing Action Pack tracks.
+fi: SuperChargersin Xbox 360 -päivitys tuo Racing Action Packin radat.
+en: The Xbox 360 update of Imaginators brings two levels, Cursed Tiki Temple and Lost Imaginite Mines.
+fi: Imaginatorsin Xbox 360 -päivitys tuo kaksi kenttää, Cursed Tiki Temple ja Lost Imaginite Mines.
+en: It only works with the USA disc. Pick the packed update from your own console, one big file without an ending such as tu00000006_00000000, and it is checked and unpacked. With the update the game keeps saves of its own; your saves are copied over at the first start. Pressing here again takes the update out.
+fi: Se toimii vain USA:n levyllä. Valitse pakattu päivitys omalta konsoliltasi, yksi suuri tiedosto ilman päätettä, esimerkiksi tu00000006_00000000, niin se tarkistetaan ja puretaan. Päivityksen kanssa pelillä on omat tallennuksensa; nykyiset kopioidaan mukaan ensimmäisessä käynnistyksessä. Uusi painallus tässä poistaa päivityksen.
+en: Core of Light
+fi: Core of Light
+en: Data and backups
+fi: Tiedot ja varmuuskopiot
+en: Updates and help
+fi: Päivitykset ja ohje
+en: On: the figure library opens on your figures. Off: on every Skylander, yours highlighted. X switches in the library too.
+fi: Päällä: figuurikirjasto avautuu omiin figuureihisi. Pois: kaikkiin Skylandereihin, omasi korostettuina. X vaihtaa myös kirjastossa.
+en: Mark figures I own
+fi: Merkitse omat figuurini
+en: On: Y marks a Skylander you have no file of (a figure on the shelf) as yours. Off: only figure files count, and marks are left out.
+fi: Päällä: Y merkitsee omaksesi Skylanderin, josta sinulla ei ole tiedostoa (figuuri hyllyssä). Pois: vain figuuritiedostot lasketaan, merkintöjä ei huomioida.
+en: Show collection progress
+fi: Näytä kokoelman edistyminen
+en: For collectors: each tab of the figure library says how many of its figures you have, e.g. 84/120, and the library shows every figure, the ones you don't have yet greyed.
+fi: Keräilijöille: figuurikirjaston jokainen välilehti kertoo, montako sen figuureista sinulla on, esim. 84/120, ja kirjasto näyttää kaikki figuurit, puuttuvat harmaina.
+en: Edit figures
+fi: Muokkaa figuureja
+en: On: on the page Collection here you can change a Skylander's level, gold, path, upgrades, hat and nickname. Press A on the figure for its upgrades, and there press X. Only figure files, not real toys. A backup is made first. Anything but a new hat or nickname counts as a cheat in the games. Not during a Soul Gem or Nuzlocke run.
+fi: Päällä: täällä Kokoelma-sivulla voit muuttaa Skylanderin tasoa, kultaa, polkua, päivityksiä, hattua ja lempinimeä. Paina figuurin kohdalla A, niin näet sen päivitykset, ja siellä X. Vain figuuritiedostot, ei oikeita leluja. Ensin tehdään varmuuskopio. Kaikki muu paitsi uusi hattu tai lempinimi lasketaan peleissä huijaukseksi. Ei sielukivi- tai Nuzlocke-kierroksen aikana.
+en: Title music
+fi: Aloitusmusiikki
+en: A game's title music while its card is chosen, straight from the game's disc.
+fi: Pelin aloitusmusiikki, kun sen kortti on valittuna, suoraan pelin levyltä.
+en: Animations
+fi: Animaatiot
+en: Screens slide and fade in; sparks of light run round the chosen game's card and the profile picture.
+fi: Näytöt liukuvat ja tulevat pehmeästi esiin; valokipinät kiertävät valitun pelin korttia ja profiilikuvaa.
+en: Automatic (last played game)
+fi: Automaattinen (viimeksi pelattu peli)
+en: Plain
+fi: Pelkistetty
+en: Fullscreen (also at start)
+fi: Koko näyttö (myös käynnistyksessä)
+en: The launcher fills the screen and starts that way, for the TV or a handheld. F11 or Alt+Enter switch it too; --fullscreen on its command line (Steam's launch options) starts it in fullscreen whatever this says.
+fi: Launcher täyttää näytön ja käynnistyy niin, televisiota tai käsikonsolia varten. Myös F11 tai Alt+Enter vaihtaa sen; --fullscreen komentorivillä (Steamin käynnistysvalinnat) käynnistää koko näytön tilassa tästä asetuksesta riippumatta.
+en: Back up saves
+fi: Varmuuskopioi tallennukset
+en: When a game starts and ends and every 60 minutes while it runs, a copy of each of its saves that changed (about 100 KB each; the newest 10 stay). RT on a card shows them and puts one back.
+fi: Kun peli käynnistyy ja päättyy sekä 60 minuutin välein sen aikana, jokaisesta muuttuneesta tallennuksesta tehdään kopio (noin 100 kt kukin; 10 uusinta säilyy). RT pelin kortissa näyttää ne ja palauttaa niistä yhden.
+en: Save to desktop
+fi: Tallenna työpöydälle
+en: Choose game
+fi: Valitse peli
+en: Choose file
+fi: Valitse tiedosto
+en: Update games automatically
+fi: Päivitä pelit automaattisesti
+en: On: a game's new version is installed as soon as a check finds it, one game after the other (a running one after you close it).
+fi: Päällä: pelin uusi versio asennetaan heti, kun tarkistus löytää sen, yksi peli kerrallaan (käynnissä oleva vasta, kun suljet sen).
+en: Off: the update waits on the game's card until you pick it.
+fi: Pois: päivitys odottaa pelin kortissa, kunnes valitset sen.
+en: Check now
+fi: Tarkista nyt
+en: Create report
+fi: Luo ilmoitus
+en: Language and figures
+fi: Kieli ja figuurit
+en: Choose folder
+fi: Valitse kansio
+en: Add
+fi: Lisää
+
+[language_import.cpp]
+en: movies
+fi: elokuvat
+en: restoring
+fi: palautetaan
+en: %s speaks its disc's languages again (%s archives restored).
+fi: %s puhuu taas levynsä kieliä (%s arkistoa palautettu).
+en: Couldn't restore everything (is %s running?).
+fi: Kaikkea ei voitu palauttaa (onko %s käynnissä?).
+en: Imaginators has no disc yet: set its Xbox 360 disc up first.
+fi: Imaginatorsilla ei ole vielä levyä: ota ensin käyttöön sen Xbox 360 -levy.
+en: That isn't a PS3 disc of Imaginators.
+fi: Tämä ei ole Imaginatorsin PS3-levy.
+en: This PS3 disc image is still encrypted: use a decrypted one (.dec.iso) or the unpacked folder.
+fi: Tämän PS3-levyn levykuva on yhä salattu: käytä sellaista, jonka salaus on purettu (.dec.iso), tai purettua kansiota.
+en: Imaginators has that language already.
+fi: Imaginatorsissa on jo tämä kieli.
+en: This install's languages are unknown.
+fi: Tämän asennuksen kielet ovat tuntemattomat.
+en: undoing the previous language
+fi: perutaan edellinen kieli
+en: Couldn't undo the previous language (is Imaginators running?).
+fi: Edellisen kielen peruminen ei onnistunut (onko Imaginators käynnissä?).
+en: looking for the texts
+fi: etsitään tekstejä
+en: texts
+fi: tekstit
+en: voices
+fi: puhe
+en: Imaginators speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language, choose anything but Italian.
+fi: Imaginatorsin kieli on nyt %s (tekstejä %d, puhetta %d, elokuvia %d). Valitse pelissä kohdassa F4 > Peli > Kieli mikä tahansa muu kuin italia.
+en: Imaginators speaks %s now (%d texts, %d voices; the movies stay). In the game's F4 > Game > Language, choose %s.
+fi: Imaginatorsin kieli on nyt %s (tekstejä %d, puhetta %d; elokuvat ennallaan). Valitse pelissä kohdassa F4 > Peli > Kieli %s.
+en: No texts found: does the disc match this Imaginators?
+fi: Tekstejä ei löytynyt: sopiiko levy tähän Imaginatorsiin?
+en: Bowser and Donkey Kong get it once the Wii U figures are converted again.
+fi: Bowser ja Donkey Kong saavat sen, kun Wii U -figuurit muunnetaan uudelleen.
+en: SuperChargers has no disc yet: set its Xbox 360 disc up first.
+fi: SuperChargersilla ei ole vielä levyä: ota ensin käyttöön sen Xbox 360 -levy.
+en: SuperChargers has that language already.
+fi: SuperChargersissa on jo tämä kieli.
+en: That isn't an Xbox 360 disc of SuperChargers.
+fi: Tämä ei ole SuperChargersin Xbox 360 -levy.
+en: That disc doesn't have the language.
+fi: Tällä levyllä ei ole sitä kieltä.
+en: Couldn't undo the previous language (is SuperChargers running?).
+fi: Edellisen kielen peruminen ei onnistunut (onko SuperChargers käynnissä?).
+en: No texts found: does the disc match this SuperChargers?
+fi: Tekstejä ei löytynyt: sopiiko levy tähän SuperChargersiin?
+en: SuperChargers speaks %s now (%d texts, %d voices, %d movies). In the game's F4 > Game > Language: %s.
+fi: SuperChargersin kieli on nyt %s (tekstejä %d, puhetta %d, elokuvia %d). Valitse pelissä kohdassa F4 > Peli > Kieli: %s.
+en: German
+fi: saksa
+en: French
+fi: ranska
+en: Spanish
+fi: espanja
+en: Italian
+fi: italia
+en: Dutch
+fi: hollanti
+
+[launcher_texts.h]
+en: %u Gold
+fi: %u kultaa
+
+[launcher_ui.cpp]
+en: was updated (
+fi: on päivitetty (
+en: is installed. A: add the disc
+fi: on asennettu. A: lisää levy
+en: %s: installation stopped (code %lld)%s%s
+fi: %s: asennus keskeytyi (koodi %lld)%s%s
+en: Missing from the game's folder:
+fi: Pelin kansiosta puuttuu:
+en: Windows Security may have removed it: Protection history > Restore.
+fi: Windowsin suojaus on ehkä poistanut sen: Suojaushistoria > Palauta.
+en: Windows blocked the game before it started, usually Smart App Control.
+fi: Windows esti pelin ennen sen käynnistymistä, yleensä syynä on Smart App Control.
+en: Windows Security > App & browser control > Smart App Control
+fi: Windowsin suojaus > Sovellusten ja selaimen hallinta > Smart App Control
+en: The graphics driver was updated or restarted while the game ran.
+fi: Näytönohjaimen ajuri päivittyi tai käynnistyi uudelleen pelin aikana.
+en: Just start the game again. If it happens often, report it.
+fi: Käynnistä vain peli uudelleen. Jos näin käy usein, tee siitä ilmoitus.
+en: Often /dev/shm is full: restarting the computer empties it.
+fi: Usein /dev/shm on täynnä: tietokoneen uudelleenkäynnistys tyhjentää sen.
+en: Report a problem saves the logs as a text file, without your user name.
+fi: "Ilmoita ongelmasta" tallentaa lokit tekstitiedostona, ilman käyttäjänimeäsi.
+en: The game
+fi: Peli
+en: ended unexpectedly
+fi: päättyi yllättäen
+en: Error code 0x%08lX%s
+fi: Virhekoodi 0x%08lX%s
+en: Report a problem puts the logs on the desktop as a text file, without your user name.
+fi: "Ilmoita ongelmasta" laittaa lokit työpöydälle tekstitiedostona, ilman käyttäjänimeäsi.
+en: On the desktop:
+fi: Työpöydällä:
+en: The game doesn't support this disc version (
+fi: Peli ei tue tätä levyversiota (
+en: : set up another disc)
+fi: : ota käyttöön toinen levy)
+en: Could not start:
+fi: Käynnistys ei onnistunut:
+en: Achievements %d / %zu
+fi: Saavutukset %d / %zu
+en: Getting its pictures ...
+fi: Haetaan sen kuvia ...
+en: Downloading ... %d %%
+fi: Ladataan ... %d %%
+en: Installing ...
+fi: Asennetaan ...
+en: Updating ...
+fi: Päivitetään ...
+en: Update waiting ...
+fi: Päivitys odottaa ...
+en: Another disc version
+fi: Toinen levyversio
+en: Needs its disc
+fi: Tarvitsee levynsä
+en: Checking the disc ...
+fi: Tarkistetaan levyä ...
+en: Add the disc
+fi: Lisää levy
+en: New in Core of Light
+fi: Uutta Core of Lightissa
+en: Launcher settings
+fi: Launcherin asetukset
+en: isn't set up
+fi: ei ole vielä käyttövalmis
+en: The disc's own
+fi: Levyn oma
+en: The disc's own (
+fi: Levyn oma (
+en: (as
+fi: (kuten
+en: needs its Xbox 360 disc first.
+fi: tarvitsee ensin Xbox 360 -levynsä.
+en: Wait until the import or update is done.
+fi: Odota, että tuonti tai päivitys on valmis.
+en: Close %s first.
+fi: Sulje ensin %s.
+en: Close %s first, then try again.
+fi: Sulje ensin %s ja yritä sitten uudelleen.
+en: Wait until the update is unpacked.
+fi: Odota, että päivitys on purettu.
+en: That's an Xbox 360 update for another game. Only SuperChargers and Imaginators take one here.
+fi: Tämä on toisen pelin Xbox 360 -päivitys. Täällä vain SuperChargers ja Imaginators ottavat sellaisen.
+en: That's the update of %s. Set up the game and its disc first.
+fi: Tämän päivityksen peli on %s. Ota ensin käyttöön peli ja sen levy.
+en: Take the title update out of
+fi: Poistetaanko virallinen päivitys pelistä
+en: Take the Wii U figures out of
+fi: Poistetaanko Wii U -figuurit pelistä
+en: Nothing is deleted; your saves from before count again.
+fi: Mitään ei poisteta lopullisesti; aiemmat tallennuksesi ovat taas voimassa.
+en: The game's original files come back; your saves stay.
+fi: Pelin alkuperäiset tiedostot palaavat; tallennuksesi säilyvät.
+en: Take out
+fi: Poista
+en: Keep
+fi: Pidä
+en: The update couldn't be taken out. Is the game still running?
+fi: Päivityksen poisto ei onnistunut. Onko peli yhä käynnissä?
+en: The update is out. Its files are still beside the game, in the folder
+fi: Päivitys on poistettu. Sen tiedostot ovat yhä pelin vieressä kansiossa
+en: Take the Wii U figures out first (the row below), then the language can change.
+fi: Poista ensin Wii U -figuurit (alempi rivi), sitten kielen voi vaihtaa.
+en: SuperChargers needs its Xbox 360 disc first, then the disc with the language.
+fi: SuperChargers tarvitsee ensin Xbox 360 -levynsä ja sitten levyn, jolla kieli on.
+en: Imaginators needs its Xbox 360 disc first, then the PS3 disc for the language.
+fi: Imaginators tarvitsee ensin Xbox 360 -levynsä ja sitten PS3-levyn kieltä varten.
+en: SuperChargers: language
+fi: SuperChargers: kieli
+en: Imaginators: language
+fi: Imaginators: kieli
+en: Which language should SuperChargers speak? Then you pick an Xbox 360 disc of the game that has it (.iso or unpacked folder; another edition is fine).
+fi: Mitä kieltä SuperChargersin pitää puhua? Sitten valitset pelin Xbox 360 -levyn, jolla se on (.iso tai purettu kansio; toinenkin painos käy).
+en: Which language should Imaginators speak? Then you pick your PS3 disc of the game (.iso or unpacked folder).
+fi: Mitä kieltä Imaginatorsin pitää puhua? Sitten valitset pelin PS3-levysi (.iso tai purettu kansio).
+en: Your PS3 disc of Imaginators has texts, voices and movies in more languages. Which one should Imaginators speak?
+fi: Imaginatorsin PS3-levylläsi on tekstit, puhe ja elokuvat useammalla kielellä. Mitä niistä Imaginatorsin pitää puhua?
+en: (the disc's own)
+fi: (levyn oma)
+en: now
+fi: nyt
+en: A few minutes; your saves stay. You can go back here any time.
+fi: Kestää muutaman minuutin; tallennuksesi säilyvät. Voit palata tähän milloin tahansa.
+en: About a minute. Your saves stay; you can go back any time: Y on Imaginators' card > Language and figures.
+fi: Kestää noin minuutin. Tallennuksesi säilyvät; voit palata milloin tahansa: Y Imaginatorsin kortissa > Kieli ja figuurit.
+en: %s speaks %s already.
+fi: %s: %s on jo käytössä.
+en: Xbox 360 portal on USB (not tested yet).
+fi: Xbox 360 -portaali USB:ssä (ei vielä testattu).
+en: Real portal on USB (PS3 / Wii / Wii U).
+fi: Oikea portaali USB:ssä (PS3 / Wii / Wii U).
+en: uses it.
+fi: käyttää sitä.
+en: plays with the virtual portal. To use the real one: the game's settings (Y / Tab) > Portal > "Automatic" or "Real portal only".
+fi: käyttää virtuaalista portaalia. Jos haluat käyttää oikeaa: pelin asetukset (Y / Tab) > Portaali > "Automaattinen" tai "Vain oikea portaali".
+en: Imaginators figures:
+fi: Imaginators-figuurit:
+en: is starting ...
+fi: käynnistyy ...
+en: Quit Core of Light?
+fi: Lopetetaanko Core of Light?
+en: Quit
+fi: Lopeta
+en: Replace the settings?
+fi: Korvataanko asetukset?
+en: These games already have settings on this PC:
+fi: Näillä peleillä on jo asetukset tällä tietokoneella:
+en: . Replace them with the ones from the file? The current ones are kept as a copy next to them. Everything else is imported either way, and nothing is overwritten without asking.
+fi: . Korvataanko ne tiedoston asetuksilla? Nykyisistä jää kopio niiden viereen. Kaikki muu tuodaan joka tapauksessa, eikä mitään korvata kysymättä.
+en: Replace
+fi: Korvaa
+en: Keep mine
+fi: Pidä omani
+en: Replace your Skylanders?
+fi: Korvataanko Skylanderisi?
+en: Different in the file:
+fi: Tiedostossa erilaisia:
+en: Replace them with the ones from the file, with their level, gold and upgrades? Yours are backed up first, and the portal menu in the game can put them back.
+fi: Korvataanko ne tiedoston Skylandereilla tasoineen, kultineen ja päivityksineen? Omistasi tehdään ensin varmuuskopio, ja pelin portaalivalikko voi palauttaa ne.
+en: Close the game first.
+fi: Sulje ensin peli.
+en: Which game? Its saves go into a file on the desktop, without the game's settings.
+fi: Mikä peli? Sen tallennukset menevät tiedostoon työpöydälle, ilman pelin asetuksia.
+en: not set up
+fi: ei käyttövalmis
+en: no saves
+fi: ei tallennuksia
+en: running
+fi: käynnissä
+en: save
+fi: tallennus
+en: saves
+fi: tallennusta
+en: My figures too
+fi: Myös figuurini
+en: Whoever imports the file gets these saves instead of theirs; theirs are backed up first.
+fi: Tiedoston tuoja saa nämä tallennukset omiensa tilalle; hänen omistaan tehdään ensin varmuuskopio.
+en: Exporting ...
+fi: Viedään ...
+en: : replace the saves?
+fi: : korvataanko tallennukset?
+en: Saves in the file: %zu, yours here: %zu. Yours are backed up first (RT on the card puts one back), then replaced by the file's. You're asked before any of your figures is replaced.
+fi: Tallennuksia tiedostossa: %zu, omiasi täällä: %zu. Omistasi tehdään ensin varmuuskopio (RT kortissa palauttaa niistä yhden), sitten ne korvataan tiedoston tallennuksilla. Figuureistasi kysytään ennen kuin yhtään korvataan.
+en: Game files are missing
+fi: Pelin tiedostoja puuttuu
+en: . Add the disc again? Saves and settings stay.
+fi: . Lisätäänkö levy uudelleen? Tallennukset ja asetukset säilyvät.
+en: Update for
+fi: Päivitys pelille
+en: unknown (copied)
+fi: tuntematon (kopioitu)
+en: Installed:
+fi: Asennettu:
+en: ·   New:
+fi: ·   Uusi:
+en: Saves, figures, the disc and the settings stay.
+fi: Tallennukset, figuurit, levy ja asetukset säilyvät.
+en: Play first
+fi: Pelaa ensin
+en: Could not start the installer
+fi: Asennusohjelman käynnistys ei onnistunut
+en: Started offline (--offline): no updates
+fi: Käynnistetty offline-tilassa (--offline): ei päivityksiä
+en: No connection to GitHub: updates can't be checked right now
+fi: Ei yhteyttä GitHubiin: päivityksiä ei voi nyt tarkistaa
+en: There is no %s release yet
+fi: Julkaisua järjestelmälle %s ei ole vielä
+en: New Core of Light version:
+fi: Uusi Core of Light -versio:
+en: No new update: everything is up to date (Core of Light
+fi: Ei uusia päivityksiä: kaikki on ajan tasalla (Core of Light
+en: Looking for updates ...
+fi: Etsitään päivityksiä ...
+en: Updating %zu of %zu: %s
+fi: Päivitetään %zu/%zu: %s
+en: Imaginators is checking the figures ...
+fi: Imaginators tarkistaa figuureja ...
+en: Wii U figures:
+fi: Wii U -figuurit:
+en: Imaginators language:
+fi: Imaginatorsin kieli:
+en: copied
+fi: kopioitu
+en: Updates found
+fi: Päivityksiä löytyi
+en: Saves, figures, the discs and the settings stay.
+fi: Tallennukset, figuurit, levyt ja asetukset säilyvät.
+en: Download
+fi: Lataa
+en: Updating games:
+fi: Päivitetään pelejä:
+en: All games are up to date
+fi: Kaikki pelit ovat ajan tasalla
+en: Not updated:
+fi: Ei päivitetty:
+en: This game isn't set up yet.
+fi: Tämä peli ei ole vielä käyttövalmis.
+en: . To play together you both need the same one.
+fi: . Yhdessä pelaaminen vaatii teiltä molemmilta saman version.
+en: Playing together online only works on Windows so far.
+fi: Yhdessä pelaaminen verkossa toimii toistaiseksi vain Windowsissa.
+en: This game isn't set up yet (
+fi: Tämä peli ei ole vielä käyttövalmis (
+en: : add the disc).
+fi: : lisää levy).
+en: Update all (
+fi: Päivitä kaikki (
+en: No game found in this folder
+fi: Tästä kansiosta ei löytynyt pelejä
+en: 1 game found in this folder
+fi: Tästä kansiosta löytyi 1 peli
+en: %zu games found in this folder
+fi: Tästä kansiosta löytyi %zu peliä
+en: That is the data folder already
+fi: Tämä on jo datakansio
+en: The new folder can't be inside the old one
+fi: Uusi kansio ei voi olla vanhan sisällä
+en: Not possible:
+fi: Ei mahdollista:
+en: %s is in %s: delete it there
+fi: %s on jo kansiossa %s: poista se sieltä
+en: The old folder is now called
+fi: Vanhan kansion nimi on nyt
+en: The move failed:
+fi: Siirto ei onnistunut:
+en: Copied, but the games couldn't be switched to the new folder
+fi: Kopioitu, mutta pelejä ei saatu käyttämään uutta kansiota
+en: Game data now in
+fi: Pelitiedot ovat nyt kansiossa
+en: Moving the game data ...
+fi: Siirretään pelitietoja ...
+en: Saves, figures, profiles and settings. The old folder stays until you delete it.
+fi: Tallennukset, figuurit, profiilit ja asetukset. Vanha kansio säilyy, kunnes poistat sen.
+en: %zu files copied
+fi: %zu tiedostoa kopioitu
+en: Game data moved
+fi: Pelitiedot siirretty
+en: Every game's saves and figures are now in
+fi: Kaikkien pelien tallennukset ja figuurit ovat nyt kansiossa
+en: The old folders are still there; everything in them is in the new place too:
+fi: Vanhat kansiot ovat yhä olemassa; kaikki niiden sisältö on myös uudessa paikassa:
+en: Documents\\
+fi: Documents\\
+en: Delete old ones
+fi: Poista vanhat
+en: Keep them
+fi: Säilytä ne
+en: %d of %d old folders are in the recycle bin. The others hold something newer or are in use.
+fi: Vanhoista kansioista roskakorissa on %d/%d. Muissa on jotain uudempaa tai ne ovat käytössä.
+en: The old folder is in the recycle bin now
+fi: Vanha kansio on nyt roskakorissa
+en: %d old folders are in the recycle bin now
+fi: %d vanhaa kansiota on nyt roskakorissa
+en: Windows didn't start the installer. Look in Windows Security > Protection history whether it was blocked there.
+fi: Windows ei käynnistänyt asennusohjelmaa. Katso kohdasta Windowsin suojaus > Suojaushistoria, estettiinkö se siellä.
+en: The installer couldn't be started.
+fi: Asennusohjelman käynnistys ei onnistunut.
+en: The download failed. Check your internet connection, then try again.
+fi: Lataus ei onnistunut. Tarkista internetyhteytesi ja yritä sitten uudelleen.
+en: Installed: %s   ·   New: %s
+fi: Asennettu: %s   ·   Uusi: %s
+en: Installed: %s   ·   Download: %.1f MB
+fi: Asennettu: %s   ·   Lataus: %.1f Mt
+en: This AppImage doesn't update itself: download the new file from the release page.
+fi: Tämä AppImage ei päivitä itseään: lataa uusi tiedosto julkaisusivulta.
+en: The launcher downloads it, swaps its files and starts again. Games and saves stay.
+fi: Launcher lataa sen, vaihtaa tiedostonsa ja käynnistyy uudelleen. Pelit ja tallennukset säilyvät.
+en: The launcher downloads it, installs it and starts again. Games and saves stay.
+fi: Launcher lataa ja asentaa sen ja käynnistyy uudelleen. Pelit ja tallennukset säilyvät.
+en: Couldn't start the new launcher; please start it yourself.
+fi: Uuden launcherin käynnistys ei onnistunut; käynnistä se itse.
+en: Could not start the update
+fi: Päivityksen käynnistys ei onnistunut
+en: The update's download failed
+fi: Päivityksen lataus ei onnistunut
+en: Release page
+fi: Julkaisusivu
+en: Update now
+fi: Päivitä nyt
+en: That's a Wii U disc image (.wux/.wud), which the import can't read. Make a .wua of it in Cemu (Title Manager), or pick the extracted game.
+fi: Tämä on Wii U -levykuva (.wux/.wud), jota tuonti ei osaa lukea. Tee siitä .wua Cemussa (Title Manager) tai valitse purettu peli.
+en: That isn't an extracted Wii U game (no archives folder) or a .wua.
+fi: Tämä ei ole purettu Wii U -peli (archives-kansio puuttuu) eikä .wua.
+en: The name could not be saved
+fi: Nimen tallennus ei onnistunut
+en: Everything's there (
+fi: Kaikki on tallella (
+en: files)
+fi: tiedostoa)
+en: The game is already running: close it first
+fi: Peli on jo käynnissä: sulje se ensin
+en: Graphics cache cleared: the next start builds it again
+fi: Grafiikkavälimuisti tyhjennetty: seuraava käynnistys luo sen uudelleen
+en: The graphics cache is empty already
+fi: Grafiikkavälimuisti on jo tyhjä
+en: No disc set up yet
+fi: Ei vielä levyä käytössä
+en: Choose an ISO or a folder
+fi: Valitse ISO tai kansio
+en: Documents\\Skylanders\\Figures
+fi: Documents\\Skylanders\\Figures
+en: %d figures in %s
+fi: %d figuuria kansiossa %s
+en: %d figures in the profile %s
+fi: %d figuuria profiilissa %s
+en: : reading its pictures from the disc. Runs in the background and ends by itself.
+fi: : sen kuvia luetaan levyltä. Toimii taustalla ja päättyy itsestään.
+en: Host this game
+fi: Isännöi tätä peliä
+en: Pick the game you host
+fi: Valitse isännöitävä peli
+en: Profiles
+fi: Profiilit
+en: Stop
+fi: Keskeytä
+en: B again: stop setting up the disc (it won't be set up then).
+fi: B uudelleen: keskeytä levyn käyttöönotto (levyä ei silloin oteta käyttöön).
+en: PLATINUM TROPHY!
+fi: PLATINAPOKAALI!
+en: : every achievement unlocked
+fi: : kaikki saavutukset avattu
+en: Collection
+fi: Kokoelma
+en: Play together
+fi: Pelaa yhdessä
+en: This game is being updated
+fi: Tätä peliä päivitetään
+en: A language is being imported
+fi: Kieltä tuodaan
+en: The Wii U figures are being added
+fi: Wii U -figuureja lisätään
+en: The update is being unpacked
+fi: Päivitystä puretaan
+en: The disc is still being checked
+fi: Levyä tarkistetaan vielä
+en: A game is being installed
+fi: Peliä asennetaan
+en: A game is being downloaded
+fi: Peliä ladataan
+en: Looking for its download. Press again in a moment.
+fi: Etsitään sen latausta. Paina hetken päästä uudelleen.
+en: No connection to GitHub. Check your internet connection and try again.
+fi: Ei yhteyttä GitHubiin. Tarkista internetyhteytesi ja yritä uudelleen.
+en: This game isn't installed yet. Its installer is on its GitHub page.
+fi: Tätä peliä ei ole vielä asennettu. Sen asennusohjelma on pelin GitHub-sivulla.
+en: SuperChargers is already running: close it, then connect again
+fi: SuperChargers on jo käynnissä: sulje se ja yhdistä sitten uudelleen
+en: The game is already running
+fi: Peli on jo käynnissä
+en: Changed (by a tool)
+fi: Muutettu (työkalulla)
+en: Added (press to take them out)
+fi: Lisätty (poista painamalla)
+en: Add from my Wii U game
+fi: Lisää Wii U -pelistäni
+en: Added (press to take it out)
+fi: Lisätty (poista painamalla)
+en: %zu file is missing
+fi: %zu tiedosto puuttuu
+en: %zu files are missing
+fi: %zu tiedostoa puuttuu
+en: %zu file isn't complete
+fi: %zu tiedosto on vajaa
+en: %zu files aren't complete
+fi: %zu tiedostoa on vajaita
+
+[plain_errors.cpp]
+en: Something is being moved already. Wait until that is done.
+fi: Jotain siirretään jo. Odota, että se on valmis.
+en: There is something in %s already. Choose another folder.
+fi: Kohteessa %s on jo jotain. Valitse toinen kansio.
+en: The new folder can't be inside the old one. Choose another one.
+fi: Uusi kansio ei voi olla vanhan sisällä. Valitse toinen.
+en: Your data is still in the old place.
+fi: Tietosi ovat yhä vanhassa paikassa.
+en: couldn't be copied. Close all games, check that the drive isn't full, and try again.
+fi: jäi kopioimatta. Sulje kaikki pelit, tarkista, ettei asema ole täynnä, ja yritä uudelleen.
+en: didn't arrive whole. Is the drive full? Free some space and try again.
+fi: ei tullut perille ehjänä. Onko asema täynnä? Vapauta tilaa ja yritä uudelleen.
+en: The new folder can't be written to. Choose another one.
+fi: Uuteen kansioon ei voi kirjoittaa. Valitse toinen.
+en: The program flock is missing. Install the package util-linux and try again.
+fi: Ohjelma flock puuttuu. Asenna paketti util-linux ja yritä uudelleen.
+en: This game is being installed already. Wait until that is done.
+fi: Tätä peliä asennetaan jo. Odota, että se on valmis.
+en: The game is still running. Close it and try again.
+fi: Peli on yhä käynnissä. Sulje se ja yritä uudelleen.
+en: There is a file with the same name where the game's folder has to go. Rename it.
+fi: Pelin kansion paikalla on samanniminen tiedosto. Anna sille toinen nimi.
+en: The game's folder can't be reached. Is the drive connected?
+fi: Pelin kansioon ei saada yhteyttä. Onko asema kytketty?
+en: An interrupted update couldn't be undone. Close the game and try again.
+fi: Keskeytyneen päivityksen peruminen ei onnistunut. Sulje peli ja yritä uudelleen.
+en: The package couldn't be unpacked. Is the drive full? Free some space and try again.
+fi: Paketin purkaminen ei onnistunut. Onko asema täynnä? Vapauta tilaa ja yritä uudelleen.
+en: The game's files couldn't be written. Is the drive full or write-protected?
+fi: Pelin tiedostojen kirjoitus ei onnistunut. Onko asema täynnä tai kirjoitussuojattu?
+en: Something is wrong with the game's package. Please report the problem.
+fi: Pelin paketissa on jotain vikaa. Ilmoita ongelmasta.
+en: Your Wii U game is missing files. Use the complete game; the .wua as it is works best.
+fi: Wii U -pelistäsi puuttuu tiedostoja. Käytä täydellistä peliä; parhaiten toimii .wua sellaisenaan.
+en: The game's program is missing from its folder. Install the game again.
+fi: Pelin ohjelma puuttuu sen kansiosta. Asenna peli uudelleen.
+en: The game's folder is missing files. Set up its Xbox 360 disc again.
+fi: Pelin kansiosta puuttuu tiedostoja. Ota sen Xbox 360 -levy uudelleen käyttöön.
+en: The converter doesn't know the languages of your Xbox 360 disc. Please report the problem.
+fi: Muunnin ei tunne Xbox 360 -levysi kieliä. Ilmoita ongelmasta.
+en: There isn't enough memory. Close other programs and try again.
+fi: Muisti ei riitä. Sulje muita ohjelmia ja yritä uudelleen.
+en: A file of the game is in use or locked. Close the game and try again.
+fi: Jokin pelin tiedosto on käytössä tai lukittu. Sulje peli ja yritä uudelleen.
+
+[portable.cpp]
+en: The downloaded update is damaged.
+fi: Ladattu päivitys on vioittunut.
+en: The update isn't a portable Core of Light.
+fi: Päivitys ei ole Core of Lightin kannettava versio.
+en: Can't write to the launcher's folder.
+fi: Launcherin kansioon ei voi kirjoittaa.
+en: The update is too large.
+fi: Päivitys on liian suuri.
+en: The update would write outside the launcher's folder.
+fi: Päivitys kirjoittaisi launcherin kansion ulkopuolelle.
+en: Your antivirus program took the new version away, most likely a false alarm. You still have the one before.
+fi: Virustorjuntaohjelmasi poisti uuden version, todennäköisesti väärä hälytys. Edellinen versio on sinulla yhä.
+
+[problem_report.cpp]
+en: Could not write the problem report
+fi: Ongelmailmoituksen kirjoitus ei onnistunut
+
+[profiles.cpp]
+en: Main profile
+fi: Pääprofiili
+
+[profiles_ui.cpp]
+en: No pictures yet: each game saves its figures' pictures once it has run for a few minutes.
+fi: Ei vielä kuvia: jokainen peli tallentaa figuuriensa kuvat, kun se on ollut käynnissä muutaman minuutin.
+en: Choose a picture
+fi: Valitse kuva
+en: Take it
+fi: Ota tämä
+en: No picture
+fi: Ei kuvaa
+en: New profile
+fi: Uusi profiili
+en: Its own saves and figures; your current ones stay as they are.
+fi: Omat tallennukset ja figuurit; nykyiset pysyvät ennallaan.
+en: Your data as the games keep it
+fi: Tietosi sellaisina kuin pelit niitä säilyttävät
+en: %d figures, %u G
+fi: %d figuuria, %u G
+en: No saves yet
+fi: Ei vielä tallennuksia
+en: Saves:
+fi: Tallennukset:
+en: Active
+fi: Käytössä
+en: Name
+fi: Nimi
+en: Create
+fi: Luo
+en: Profile %zu
+fi: Profiili %zu
+en: Could not make the profile (Documents\\Skylanders\\Profiles).
+fi: Profiilin luominen ei onnistunut (Documents\\Skylanders\\Profiles).
+en: Play with this profile
+fi: Pelaa tällä profiililla
+en: Create it
+fi: Luo se
+en: Figures for
+fi: Figuurit profiilille
+en: From the profile
+fi: Profiilista
+en: Start over (as if just bought)
+fi: Aloita alusta (kuin juuri ostettuina)
+en: Copies as they are
+fi: Kopiot sellaisinaan
+en: No figures
+fi: Ei figuureja
+en: Cancel (no new profile)
+fi: Peruuta (ei uutta profiilia)
+en: %d figures copied as new
+fi: %d figuuria kopioitu uusina
+en: %d figures copied
+fi: %d figuuria kopioitu
+en: The profile's name
+fi: Profiilin nimi
+en: Delete the profile:
+fi: Poista profiili:
+en: Its saves, achievements and figures go to the recycle bin (they can be restored from there).
+fi: Sen tallennukset, saavutukset ja figuurit siirtyvät roskakoriin (sieltä ne voi palauttaa).
+en: Profile deleted (in the recycle bin)
+fi: Profiili poistettu (roskakorissa)
+en: Could not delete the profile (is a game running with it?)
+fi: Profiilin poisto ei onnistunut (onko sillä peli käynnissä?)
+
+[saves_ui.cpp]
+en: today,
+fi: tänään,
+en: yesterday,
+fi: eilen,
+en: The game's settings
+fi: Pelin asetukset
+en: From the game: the save before its last save
+fi: Peliltä: viimeistä edeltävä tallennus
+en: Your save before an older version was brought back
+fi: Tallennuksesi ennen vanhemman version palautusta
+en: Backed up by the launcher
+fi: Launcherin varmuuskopio
+en: Backed up by you
+fi: Oma varmuuskopiosi
+en: 1 older version
+fi: 1 vanhempi versio
+en: older versions
+fi: vanhempaa versiota
+en: Saves, profile
+fi: Tallennukset, profiili
+en: Back up your saves here, or bring back an older version when you need it.
+fi: Varmuuskopioi tallennuksesi täällä tai palauta tarvittaessa vanhempi versio.
+en: The saves with the title update
+fi: Virallisen päivityksen tallennukset
+en: Your saves
+fi: Tallennuksesi
+en: No save yet: the game makes one when it first saves.
+fi: Ei vielä tallennusta: peli luo sen, kun se tallentaa ensimmäisen kerran.
+en: Gone, but its older versions are still here
+fi: Poissa, mutta sen vanhemmat versiot ovat yhä täällä
+en: Last saved:
+fi: Viimeksi tallennettu:
+en: Older versions of
+fi: Vanhemmat versiot:
+en: Back up now
+fi: Varmuuskopioi nyt
+en: Keeps a copy of the save as it is now.
+fi: Säilyttää kopion tallennuksesta sellaisena kuin se on nyt.
+en: No older versions yet. The game keeps one at its next save, or back it up now with
+fi: Ei vielä vanhempia versioita. Peli säilyttää yhden seuraavan tallennuksensa yhteydessä, tai varmuuskopioi nyt painikkeella
+en: As of
+fi: Tilanne
+en: This save is gone: bring an older version back first
+fi: Tämä tallennus on poissa: palauta ensin vanhempi versio
+en: backed up
+fi: varmuuskopioitu
+en: Could not back it up:
+fi: Varmuuskopiointi ei onnistunut:
+en: Older versions
+fi: Vanhemmat versiot
+en: Open the folder
+fi: Avaa kansio
+en: Bring this one back
+fi: Palauta tämä
+en: To the saves
+fi: Tallennuksiin
+en: Bring back the older version?
+fi: Palautetaanko vanhempi versio?
+en: %s is replaced with the save as of %s.
+fi: Korvattava tallennus: %s. Tilalle tulee tilanne %s.
+en: Your save as it is now is kept first, so you can always go back.
+fi: Nykyinen tallennuksesi otetaan ensin talteen, joten voit aina palata siihen.
+en: Bring it back
+fi: Palauta
+en: brought back
+fi: palautettu
+en: Could not bring it back:
+fi: Palautus ei onnistunut:
+
+[settings_ui.cpp]
+en: different per game
+fi: eri peleissä erilainen
+en: Different per game
+fi: Eri peleissä erilainen
+en: Could not write the settings file
+fi: Asetustiedoston kirjoitus ei onnistunut
+en: 1 setting saved
+fi: 1 asetus tallennettu
+en: %zu settings saved
+fi: %zu asetusta tallennettu
+en: Nothing changed
+fi: Mikään ei muuttunut
+en: Reading the game's settings ...
+fi: Luetaan pelin asetuksia ...
+en: The game didn't report its settings (an older version? An update helps).
+fi: Peli ei ilmoittanut asetuksiaan (vanhempi versio? Päivitys auttaa).
+en: Only with "
+fi: Vain kun "
+en: " on.
+fi: " on päällä.
+en: Your games have different values here and keep them until you choose one.
+fi: Peleilläsi on tässä eri arvot, ja ne säilyvät, kunnes valitset yhden.
+en: Press the key you want. Esc: keep the old one, Delete: the default.
+fi: Paina haluamaasi näppäintä. Esc: pidä vanha, Delete: oletus.
+en: You changed 1 setting and haven't saved it yet.
+fi: Muutit 1 asetusta etkä ole vielä tallentanut sitä.
+en: You changed %zu settings and haven't saved them yet.
+fi: Muutit %zu asetusta etkä ole vielä tallentanut niitä.
+en: Discard
+fi: Hylkää
+
+[setup_ui.cpp]
+en: That's %s, but an edition that doesn't run here. The game's page on GitHub lists the discs that do.
+fi: Peli on %s, mutta tämä painos ei toimi täällä. Pelin GitHub-sivulla luetellaan levyt, jotka toimivat.
+en: That isn't one of the six games.
+fi: Tämä ei ole mikään kuudesta pelistä.
+en: That is the disc of
+fi: Tämän levyn peli on
+en: : filled in there.
+fi: : lisätty sen kohdalle.
+en: Welcome
+fi: Tervetuloa
+en: Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.
+fi: Täällä pelaat kaikkia kuutta Xbox 360:n Skylanders-peliä tietokoneella. Valitse levysi tai anna Core of Lightin etsiä ne tietokoneelta. Se näyttää, kuinka paljon tilaa pelit vievät, ja ottaa ne käyttöön. Siihen kuluu muutama minuutti peliä kohden.
+en: You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.
+fi: Tarvitset omat levysi. Tietokoneen levyasema ei osaa lukea niitä, Xbox 360 osaa: asenna peli siellä USB-asemalle ja valitse se täällä. Myös ISO (koko levy yhtenä tiedostona) tai purettu kansio käy.
+en: Game data
+fi: Pelitiedot
+en: Saves, achievements and figures of every game.
+fi: Kaikkien pelien tallennukset, saavutukset ja figuurit.
+en: Next: your name
+fi: Seuraavaksi: nimesi
+en: Next: your discs
+fi: Seuraavaksi: levysi
+en: Change language
+fi: Vaihda kieli
+en: Another folder
+fi: Toinen kansio
+en: Your name
+fi: Nimesi
+en: This is the name of your profile. Each profile has its own saves, figures and game mode.
+fi: Tämä on profiilisi nimi. Jokaisella profiililla on omat tallennukset, figuurit ja pelitila.
+en: Please enter a name.
+fi: Anna nimi.
+en: You can change the name and the picture later under Profiles.
+fi: Voit vaihtaa nimen ja kuvan myöhemmin kohdassa Profiilit.
+en: Your discs
+fi: Levysi
+en: %s on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder.
+fi: %s pelin kohdalla: valitse sen levy (ISO tai purettu kansio). Core of Light etsii sitten muut samasta kansiosta.
+en: Searched the same folder: %d of 6 games filled in. If one is wrong, %s on it picks another disc.
+fi: Sama kansio tarkistettu: %d/6 peliä lisätty. Jos jokin on väärin, %s sen kohdalla valitsee toisen levyn.
+en: Search done: %d ISOs, %d unpacked discs, %d of 6 games found
+fi: Haku valmis: ISO-tiedostoja %d, purettuja levyjä %d, pelejä löytyi %d/6
+en: Searching ...  %d folders, %d ISOs, %d unpacked discs
+fi: Etsitään ...  kansioita %d, ISO-tiedostoja %d, purettuja levyjä %d
+en: Already set up
+fi: Jo käyttövalmis
+en: found automatically
+fi: löytyi automaattisesti
+en: No disc yet
+fi: Ei vielä levyä
+en: No disc found
+fi: Levyä ei löytynyt
+en: Looking ...
+fi: Etsitään ...
+en: : choose its disc
+fi: : valitse sen levy
+en: free
+fi: vapaana
+en: Needs
+fi: Tarvitaan
+en: free on
+fi: vapaana asemalla
+en: Not enough room: choose fewer games, or another drive under Games folder.
+fi: Tila ei riitä: valitse vähemmän pelejä tai toinen asema kohdassa Pelikansio.
+en: Continue without a disc
+fi: Jatka ilman levyä
+en: Choose its disc
+fi: Valitse sen levy
+en: Search the whole PC
+fi: Etsi koko tietokoneelta
+en: The game couldn't be installed. Try again on its card.
+fi: Pelin asennus ei onnistunut. Yritä uudelleen sen kortissa.
+en: No connection to GitHub, so the game can't be downloaded. Check your internet connection and try again on its card.
+fi: Ei yhteyttä GitHubiin, joten peliä ei voi ladata. Tarkista internetyhteytesi ja yritä uudelleen sen kortissa.
+en: Setting up
+fi: Käyttöönotto
+en: Stopped
+fi: Keskeytetty
+en: Waiting
+fi: Odottaa
+en: Setting up the disc ...  %d %%
+fi: Otetaan levyä käyttöön ...  %d %%
+en: Ready to play
+fi: Valmis pelattavaksi
+en: 1 game is ready
+fi: 1 peli on valmis
+en: %d games are ready
+fi: %d peliä on valmiina
+en: No game is ready
+fi: Yksikään peli ei ole valmis
+en: %s%s. %s: to the games
+fi: %s%s. %s: peleihin
+en: ; the red ones failed, try again on their card
+fi: ; punaiset eivät onnistuneet, yritä uudelleen niiden korteissa
+en: The disc file isn't needed to play any more, keep it wherever you like.
+fi: Levytiedostoa ei enää tarvita pelaamiseen, säilytä sitä missä haluat.
+en: To the games
+fi: Peleihin
+en: Stopping ...
+fi: Keskeytetään ...
+
+[shared_graphics.cpp]
+en: For all your games, from their next start. Each game's own settings can still differ.
+fi: Kaikille peleillesi, niiden seuraavasta käynnistyksestä alkaen. Jokaisen pelin omat asetukset voivat silti poiketa.
+en: games
+fi: peliä
+en: (file locked?)
+fi: (tiedosto lukittu?)
+en: (updating)
+fi: (päivitetään)
+en: Not in:
+fi: Puuttuu peleistä:
+en: Not saved in:
+fi: Tallentamatta peleihin:
+en: Saved, but not in:
+fi: Tallennettu, mutta ei peleihin:
+en: No game is set up yet: there is nothing to change.
+fi: Mikään peli ei ole vielä käyttövalmis: muutettavaa ei ole.
+en: Saved in 1 game.
+fi: Tallennettu 1 peliin.
+en: Saved in all %s games.
+fi: Tallennettu kaikkiin peleihin (%s).
+en: Saved in %s of %s game.
+fi: Tallennettu peleihin: %s/%s.
+en: Saved in %s of %s games.
+fi: Tallennettu peleihin: %s/%s.
+en: %s doesn't have this value and keeps its own.
+fi: %s ei tunne tätä arvoa ja pitää omansa.
+en: %s don't have this value and keep their own.
+fi: %s eivät tunne tätä arvoa ja pitävät omansa.
+en: Some keep their own value.
+fi: Jotkin pitävät oman arvonsa.
+en: Set it again afterwards.
+fi: Aseta se sen jälkeen uudelleen.
+en: How finely the games draw their picture. 1x is close to the console.
+fi: Kuinka tarkasti pelit piirtävät kuvansa. 1x on lähellä konsolia.
+en: The games fill the whole screen.
+fi: Pelit täyttävät koko näytön.
+en: Off: they run in a window.
+fi: Pois: ne toimivat ikkunassa.
+en: Automatic (recommended): in fullscreen the games take the shape of your screen.
+fi: Automaattinen (suositus): koko näytön tilassa pelit käyttävät näyttösi kuvasuhdetta.
+en: How many pictures a second the games show at most: more looks smoother. They were made for 30 and keep their normal speed above that.
+fi: Kuinka monta kuvaa sekunnissa pelit näyttävät enintään: mitä enemmän, sitä sulavammalta se näyttää. Ne tehtiin 30 kuvalle ja säilyttävät tavallisen nopeutensa sen yläpuolellakin.
+en: Best: as many as your screen can show (60, 144 ...). If your PC can't reach that, the games run as fast as it can. Only Giants may then run a little slow.
+fi: Paras: niin monta kuin näyttösi pystyy näyttämään (60, 144 ...). Jos tietokoneesi ei yllä siihen, pelit toimivat niin nopeasti kuin pystyvät. Vain Giants voi silloin toimia hieman hitaasti.
+en: Giants goes up to 165. Above that it keeps its own value.
+fi: Giants yltää arvoon 165. Sen yläpuolella se pitää oman arvonsa.
+en: Graphics, all games
+fi: Kaikkien pelien grafiikka
+
+[title_update_import.cpp]
+en: The update is in %s. Start the game as usual.
+fi: Päivitys on nyt pelissä %s. Käynnistä peli tavalliseen tapaan.
+en: That isn't a packed Xbox 360 update.
+fi: Tämä ei ole pakattu Xbox 360 -päivitys.
+en: This update is for another game, not for
+fi: Tämä päivitys on toiselle pelille, ei tälle:
+en: This update is packed in another way than the ones an Xbox 360 downloads.
+fi: Tämä päivitys on pakattu eri tavalla kuin Xbox 360:n lataamat.
+en: Your %s can't take an update yet. Get the newest version of the game first.
+fi: Pelisi %s ei voi vielä ottaa päivitystä. Hanki ensin pelin uusin versio.
+en: The update only works with the USA disc, and yours is another one.
+fi: Päivitys toimii vain USA:n levyllä, ja sinun levysi on toinen.
+en: This is another version of the update than the one %s runs with here.
+fi: Tämä on päivityksen eri versio kuin se, jota %s käyttää täällä.
+en: This update is in %s already.
+fi: Tämä päivitys on jo pelissä %s.
+en: There is a folder named update beside the game already, with something else in it. Rename it first.
+fi: Pelin vieressä on jo kansio nimeltä update, jossa on jotain muuta. Anna sille ensin toinen nimi.
+en: The update file is damaged or not complete. Copy it from the console again.
+fi: Päivitystiedosto on vioittunut tai vajaa. Kopioi se konsolilta uudelleen.
+en: The update file has a file name in it that doesn't belong in the update folder. Nothing was unpacked.
+fi: Päivitystiedostossa on tiedostonimi, joka ei kuulu päivityskansioon. Mitään ei purettu.
+en: There isn't enough room for the update on the drive with
+fi: Päivitykselle ei ole tarpeeksi tilaa asemalla, jolla on
+en: The update folder beside %s can't be written.
+fi: Pelin %s vieressä olevaan päivityskansioon ei voi kirjoittaa.
+en: Stopped: the update wasn't added.
+fi: Keskeytetty: päivitystä ei lisätty.
+en: Looking at your disc ...
+fi: Tutkitaan levyäsi ...
+en: Unpacking the update ...
+fi: Puretaan päivitystä ...
+
+[whats_new.h]
+en: Game mode: more rules for a run, and a short code that shares them with a friend.
+fi: Pelitila: lisää sääntöjä kierrokselle ja lyhyt koodi, jolla jaat ne kaverille.
+en: Figures are called Collection now, and real toys from your portal count in the leaderboard too.
+fi: Figuurien uusi nimi on Kokoelma, ja myös portaalisi oikeat lelut lasketaan tulostaulukkoon.
+en: If an antivirus takes the new launcher away during an update, the version you had comes back by itself.
+fi: Jos virustorjunta poistaa uuden launcherin päivityksen aikana, aiempi versiosi palaa itsestään.
+en: SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.
+fi: SuperChargers: Boom 5000 -osasi tulevat mukaan, kun kopioit, viet tai tuot tallennuksen.
+
+[wiiu_figures.cpp]
+en: Getting the Wii U converter (
+fi: Haetaan Wii U -muunnin (
+en: , once)
+fi: , vain kerran)
+en: Offline: the Wii U converter isn't downloaded.
+fi: Offline: Wii U -muunninta ei ladata.
+en: Couldn't download the Wii U converter (internet?).
+fi: Wii U -muuntimen lataus ei onnistunut (internet?).
+en: The Wii U converter arrived damaged.
+fi: Ladattu Wii U -muunnin on vioittunut.
+en: Unpacking the Wii U converter
+fi: Puretaan Wii U -muunninta
+en: Couldn't unpack the Wii U converter.
+fi: Wii U -muuntimen purkaminen ei onnistunut.
+en: Couldn't put the Wii U converter in place.
+fi: Wii U -muunninta ei saatu paikalleen.
+en: The Wii U figures aren't available on this system.
+fi: Wii U -figuurit eivät ole saatavilla tässä järjestelmässä.
+en: An old temporary folder can't be removed (
+fi: Vanhaa väliaikaiskansiota ei voi poistaa (
+en: can't be changed right now (is it still running?).
+fi: ei ole juuri nyt muutettavissa (onko se yhä käynnissä?).
+en: Unpacking your .wua
+fi: Puretaan .wua-tiedostoasi
+en: Unpacking your .wua (
+fi: Puretaan .wua-tiedostoasi (
+en: GB, a few minutes)
+fi: Gt, muutama minuutti)
+en: Couldn't unpack the .wua.
+fi: .wua-tiedoston purkaminen ei onnistunut.
+en: Imaginators can't be changed right now (is it still running?).
+fi: Imaginatorsia ei voi juuri nyt muuttaa (onko se yhä käynnissä?).
+en: Converting your Wii U files (a few minutes)
+fi: Muunnetaan Wii U -tiedostojasi (muutama minuutti)
+en: Your Wii U game seems to be missing files. Use the complete game; the .wua as it is works best. (
+fi: Wii U -pelistäsi näyttää puuttuvan tiedostoja. Käytä täydellistä peliä; parhaiten toimii .wua sellaisenaan. (
+en: That didn't work:
+fi: Se ei onnistunut:
+en: The converter was stopped (out of memory?).
+fi: Muunnin keskeytyi (muisti loppui?).
+en: Python didn't start.
+fi: Python ei käynnistynyt.
+en: The Wii U figures are in
+fi: Wii U -figuurit ovat nyt pelissä
+en: : in the portal menu under Nintendo.
+fi: : portaalivalikossa kohdassa Nintendo.
+en: The title update gets them the next time you start the game from here.
+fi: Virallinen päivitys saa ne, kun seuraavan kerran käynnistät pelin täältä.
+en: Putting the original files back
+fi: Palautetaan alkuperäisiä tiedostoja
+en: Not everything could be put back:
+fi: Kaikkea ei voitu palauttaa:
+en: is back as it was.
+fi: on taas entisellään.
+en: Files an update has replaced since then stay as they are (see coreoflight.log).
+fi: Tiedostot, jotka päivitys on sillä välin korvannut, jäävät ennalleen (katso coreoflight.log).
+
+[xiso.cpp]
+en: There is no Xbox 360 game in it. A normal PC drive only reads the small video part of an Xbox 360 disc. Install the game to a USB drive on the Xbox 360 and copy it from there.
+fi: Siinä ei ole Xbox 360 -peliä. Tavallinen tietokoneen levyasema lukee Xbox 360 -levystä vain pienen video-osan. Asenna peli Xbox 360:lla USB-asemalle ja kopioi se sieltä.
+en: That's a PS3 disc. The games need their Xbox 360 disc; a PS3 disc only helps Imaginators, for its languages (Imaginators' card: Y > Language and figures).
+fi: Tämä on PS3-levy. Pelit tarvitsevat Xbox 360 -levynsä; PS3-levystä on apua vain Imaginatorsille, sen kieliä varten (Imaginatorsin kortti: Y > Kieli ja figuurit).
+en: The installed game isn't complete: the folder with the same name and .data at its end has to be next to it, with all its files.
+fi: Asennettu peli on vajaa: sen vieressä pitää olla samanniminen kansio, jonka lopussa on .data, ja kansiossa kaikki tiedostot.
+en: All files of the installed game are there, but Core of Light can't find the game in them. Please send me a problem report.
+fi: Kaikki asennetun pelin tiedostot ovat tallella, mutta Core of Light ei löydä niistä peliä. Lähetä minulle ongelmailmoitus.
+en: That's an Xbox 360 package, but not a game from a disc (it's an update or an add-on).
+fi: Tämä on Xbox 360 -paketti mutta ei levyltä tuleva peli (se on päivitys tai lisäosa).
+en: That isn't an Xbox 360 disc (ISO, unpacked folder or installed game).
+fi: Tämä ei ole Xbox 360 -levy (ISO, purettu kansio tai asennettu peli).
+en: The game's folder is too deep for Windows: with the disc's files the path gets over 260 characters. Install the game into a folder with a shorter path.
+fi: Pelin kansio on Windowsille liian syvällä: levyn tiedostojen kanssa polusta tulee yli 260 merkkiä. Asenna peli kansioon, jonka polku on lyhyempi.
+en: The disc file can't be read to its end (
+fi: Levytiedostoa ei voi lukea loppuun (
+en: ). It is damaged or not complete: copy it again.
+fi: ). Se on vioittunut tai vajaa: kopioi se uudelleen.
+
+# One English word, two meanings: the German line says which.
+[two meanings]
+en: Delete
+de: Löschen
+fi: Poista
+en: Caps
+de: Groß / klein
+fi: Isot / pienet
+
+[launcher_ui.cpp]
+en: Windows has no driver for your graphics card, and the game needs one.
+fi: Windowsissa ei ole näytönohjaimesi ajuria, ja peli tarvitsee sen.
+en: Install the graphics driver, then start the game again.
+fi: Asenna näytönohjaimen ajuri ja käynnistä peli sitten uudelleen.
+en: The game needs DirectX 12, and your graphics card doesn't report it: %s
+fi: Peli tarvitsee DirectX 12:n, eikä näytönohjaimesi ilmoita tukevansa sitä: %s
+en: Cards from before about 2012 can't do it. With a newer one the current driver often helps.
+fi: Noin vuotta 2012 vanhemmat näytönohjaimet eivät pysty siihen. Uudemmilla auttaa usein uusin ajuri.
+en: %s can't start here
+fi: %s ei voi käynnistyä täällä

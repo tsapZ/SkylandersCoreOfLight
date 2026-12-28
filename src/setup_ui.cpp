@@ -18,6 +18,7 @@
 #include "game_settings.h"
 #include "hub_settings.h"
 #include "imgui.h"
+#include "launcher_texts.h"
 #include "nxe_art.h"
 #include "platform.h"
 #include "profiles.h"
@@ -269,10 +270,10 @@ void SetupScreen::TakeSearchResults() {
           const Game& g = AllGames()[size_t(other)];
           message_ = german_ ? "Das ist " + std::string(g.name_de) + ", aber eine Fassung, die hier nicht l\xC3\xA4uft. Welche Discs gehen, steht auf der "
                                "GitHub-Seite des Spiels."
-                             : "That's " + std::string(g.name_en) + ", but an edition that doesn't run here. The game's page on GitHub lists the "
-                               "discs that do.";
+                             : texts::Fill(T("That's %s, but an edition that doesn't run here. The game's page on GitHub lists the discs that do."),
+                                           {g.name_en});
         } else {
-          message_ = german_ ? "Das ist keines der sechs Spiele." : "That isn't one of the six games.";
+          message_ = german_ ? "Das ist keines der sechs Spiele." : T("That isn't one of the six games.");
         }
       }
       continue;
@@ -289,9 +290,9 @@ void SetupScreen::TakeSearchResults() {
       message_.clear();
       if (pick_for_ >= 0 && size_t(pick_for_) != size_t(d.game)) {
         const Game& g = AllGames()[size_t(d.game)];
-        message_ = (german_ ? "Das ist die Disc von " : "That is the disc of ") +
+        message_ = (german_ ? "Das ist die Disc von " : T("That is the disc of ")) +
                    std::string(german_ ? g.name_de : g.name_en) +
-                   (german_ ? ": dort eingetragen." : ": filled in there.");
+                   (german_ ? ": dort eingetragen." : T(": filled in there."));
       }
       selected_ = d.game;
       pick_for_ = -1;
@@ -366,58 +367,63 @@ void SetupScreen::DrawWelcome(float width, float height) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, {});
-  Title(dl, bold_, u, german_ ? "Willkommen" : "Welcome");
+  Title(dl, bold_, u, german_ ? "Willkommen" : T("Welcome"));
   const float left = 48 * u, wrap = std::min(width - 2 * left, 900 * u);
   Text(dl, regular_, 24 * u, {left, 92 * u}, kWhite,
        german_ ? "Hier spielst du alle sechs Skylanders-Spiele der Xbox 360 auf dem PC. Du w\xC3\xA4hlst deine Discs aus oder l\xC3\xA4sst den "
                  "PC danach durchsuchen. Core of Light zeigt, wie viel Platz sie brauchen, und richtet die Spiele ein. Das "
                  "dauert ein paar Minuten pro Spiel."
-               : "Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for "
-                 "them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each.",
+               : T("Here you play all six Xbox 360 Skylanders games on the PC. You choose your discs, or have the PC searched for "
+                 "them. Core of Light shows how much room they need and sets the games up. That takes a few minutes for each."),
        left + wrap);
   Text(dl, regular_, 20 * u, {left, 214 * u}, kDim,
        german_ ? "Du brauchst deine eigenen Discs. Ein PC-Laufwerk kann sie nicht lesen, eine Xbox 360 schon: Installiere das Spiel "
                  "dort auf einen USB-Stick und w\xC3\xA4hl es hier aus. Eine ISO (eine Datei mit der ganzen Disc) oder ein entpackter "
                  "Ordner geht auch."
-               : "You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and "
-                 "choose it here. An ISO (one file with the whole disc) or an unpacked folder works too.",
+               : T("You need your own discs. A PC drive can't read them, an Xbox 360 can: install the game there to a USB drive and "
+                 "choose it here. An ISO (one file with the whole disc) or an unpacked folder works too."),
        left + wrap);
   // The language, left / right.
   const float y = 286 * u;
-  const std::string label = german_ ? "Sprache" : "Language";
+  const std::string label = german_ ? "Sprache" : T("Language");
   Text(dl, bold_, 24 * u, {left, y + 9 * u}, kWhite, label);
   const float bx = left + 260 * u;
   bool clicked = Mouse(0, {bx, y}, {bx + 200 * u, y + 46 * u});
-  Button(dl, bold_, u, bx, y, 200 * u, "<  " + std::string(german_ ? "Deutsch" : "English") + "  >", selected_ == 0);
+  Button(dl, bold_, u, bx, y, 200 * u, "<  " + (german_ ? "Deutsch" : texts::Language().empty() ? "English" : texts::OwnName(texts::Language())) + "  >", selected_ == 0);
   // Where the saves and figures go (the owner's call, 2026-10-24): one folder for every game,
   // Documents\Skylanders unless another is picked here (A: the folder browser).
   {
     const float dy = y + 70 * u;
-    Text(dl, bold_, 24 * u, {left, dy + 9 * u}, kWhite, german_ ? "Spielst\xC3\xA4nde" : "Game data");
+    Text(dl, bold_, 24 * u, {left, dy + 9 * u}, kWhite, german_ ? "Spielst\xC3\xA4nde" : T("Game data"));
     std::string en, de;
     DataFolderLabels(en, de);
-    const std::string where = german_ ? de : en;
+    const std::string where = german_ ? de : T(en, de);
     const float w = std::min(width - bx - left, 760 * u);
     clicked = Mouse(1, {bx, dy}, {bx + w, dy + 46 * u}) || clicked;
     // Shortened at the front in the font the button draws with (a long path ran past it).
     Button(dl, bold_, u, bx, dy, w, FitStart(bold_, 22 * u, where, w - 48 * u), selected_ == 1);
     Text(dl, regular_, 18 * u, {bx, dy + 58 * u}, kDim,
          german_ ? "Spielst\xC3\xA4nde, Erfolge und Figuren aller Spiele."
-                 : "Saves, achievements and figures of every game.");
+                 : T("Saves, achievements and figures of every game."));
   }
-  const std::string next = ask_name_ ? (german_ ? "Weiter: dein Name" : "Next: your name")
-                                     : (german_ ? "Weiter: deine Discs" : "Next: your discs");
+  const std::string next = ask_name_ ? (german_ ? "Weiter: dein Name" : T("Next: your name"))
+                                     : (german_ ? "Weiter: deine Discs" : T("Next: your discs"));
   clicked = Mouse(2, {left, y + 180 * u}, {left + 380 * u, y + 226 * u}) || clicked;
   Button(dl, bold_, u, left, y + 180 * u, 380 * u, next, selected_ == 2);
   if (Up() && selected_ > 0) --selected_;
   if (Down() && selected_ < 2) ++selected_;
   const bool accept = Accept() || clicked;
   if (selected_ == 0 && (Left() || Right() || accept)) {
-    german_ = !german_;
+    const std::vector<std::string> all = texts::Languages();
+    const std::string now = german_ ? "german" : texts::Language().empty() ? "english" : texts::Language();
+    const size_t at = size_t(std::find(all.begin(), all.end(), now) - all.begin());
+    const std::string picked = all[(at + (Left() ? all.size() - 1 : 1)) % all.size()];
+    german_ = picked == "german";
+    SetMenuLanguage(picked);
     // Back on the language the system's gives (what "auto" showed): "auto" again, so the games set
     // up from here keep following the system's language, also a French one (#239, code review
     // 2026-12-13: a toggle there and back used to leave "english" for good).
-    language_ = german_ == IsGermanOsLocale() ? "auto" : (german_ ? "german" : "english");
+    language_ = picked == MenuLanguage(HubSettings()) ? "auto" : picked;
   } else if (selected_ == 1 && accept) {
     job_ = {Job::Kind::kPickDataFolder, 0, {}};
   } else if (selected_ == 2 && accept) {
@@ -441,10 +447,10 @@ void SetupScreen::DrawWelcome(float width, float height) {
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70),
-            selected_ == 0   ? (german_ ? "Sprache wechseln" : "Change language")
-            : selected_ == 1 ? (german_ ? "Anderer Ordner" : "Another folder")
-                             : (german_ ? "Weiter" : "Next"));
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "\xC3\x9C" "berspringen" : "Skip");
+            selected_ == 0   ? (german_ ? "Sprache wechseln" : T("Change language"))
+            : selected_ == 1 ? (german_ ? "Anderer Ordner" : T("Another folder"))
+                             : (german_ ? "Weiter" : T("Next")));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "\xC3\x9C" "berspringen" : T("Skip"));
   hint_bar_.End(hx);
 }
 
@@ -454,16 +460,16 @@ void SetupScreen::DrawName(float width, float height) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, {});
-  Title(dl, bold_, u, german_ ? "Dein Name" : "Your name");
+  Title(dl, bold_, u, german_ ? "Dein Name" : T("Your name"));
   const float w = std::min(720 * u, width - 96 * u), x = (width - w) * 0.5f;
   const std::string about = german_ ? "So hei\xC3\x9Ft dein Profil. Jedes Profil hat eigene Spielst\xC3\xA4nde, eigene Figuren und einen "
                                       "eigenen Spielmodus."
-                                    : "This is the name of your profile. Each profile has its own saves, figures and game mode.";
+                                    : T("This is the name of your profile. Each profile has its own saves, figures and game mode.");
   float y = 84 * u;
   // Without a name the line right above the field says so, not one at the bottom, away from where the player looks.
   const bool missing = name_missing_ >= 0 && ImGui::GetTime() - name_missing_ < 4.0;
   Text(dl, missing ? bold_ : regular_, 20 * u, {x, y}, missing ? kRed : kWhite,
-       missing ? (german_ ? "Gib bitte einen Namen ein." : "Please enter a name.") : about, w);
+       missing ? (german_ ? "Gib bitte einen Namen ein." : T("Please enter a name.")) : about, w);
   y += regular_->CalcTextSizeA(20 * u, FLT_MAX, w, about.c_str()).y + 14 * u;
   // Its picture so far, where there is room beside the keys.
   if (x > 200 * u) {
@@ -476,7 +482,7 @@ void SetupScreen::DrawName(float width, float height) {
       name_entry_.Draw(dl, regular_, bold_, {x, y}, w, std::min(400 * u, note - 10 * u - y), u, german_);
   Text(dl, regular_, 18 * u, {x, note}, kDim,
        german_ ? "Name und Bild lassen sich sp\xC3\xA4ter unter Profile \xC3\xA4ndern."
-               : "You can change the name and the picture later under Profiles.");
+               : T("You can change the name and the picture later under Profiles."));
   if (result == NameEntry::Result::kDone && name_entry_.name().empty()) {
     name_missing_ = ImGui::GetTime();
   } else if (result == NameEntry::Result::kDone) {
@@ -499,7 +505,7 @@ void SetupScreen::DrawName(float width, float height) {
   for (const NameEntry::Hint& hint : NameEntry::Hints(german_)) {
     hx = Hint(dl, bold_, hs, {hx, hy}, hint.button, hint.col, hint.label, hint.key);
   }
-  if (!only_name_) hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  if (!only_name_) hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
 }
 
@@ -507,7 +513,7 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, {});
-  Title(dl, bold_, u, german_ ? "Deine Discs" : "Your discs");
+  Title(dl, bold_, u, german_ ? "Deine Discs" : T("Your discs"));
   const float left = 48 * u, right = width - 48 * u;
   // Nothing is looked for unasked (the owner, 2026-10-23): A on a game chooses its disc, then its
   // folder and the one above are looked through for the others; Y searches the whole PC.
@@ -523,19 +529,19 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     if (!search_) {
       std::snprintf(text, sizeof(text),
                     german_ ? "%s auf einem Spiel: seine Disc w\xC3\xA4hlen (ISO oder entpackter Ordner). Die anderen sucht Core of Light dann im selben Ordner."
-                            : "%s on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder.",
+                            : T("%s on a game: choose its disc (ISO or unpacked folder). Core of Light then looks for the others in the same folder."),
                     a.c_str());
     } else if (done && nearby_) {
       std::snprintf(text, sizeof(text), german_ ? "Im selben Ordner gesucht: %d von 6 Spielen zugeordnet. Stimmt eines nicht, w\xC3\xA4hlt %s darauf eine andere Disc."
-                                                : "Searched the same folder: %d of 6 games filled in. If one is wrong, %s on it picks another disc.",
+                                                : T("Searched the same folder: %d of 6 games filled in. If one is wrong, %s on it picks another disc."),
                     games, a.c_str());
     } else if (done) {
       std::snprintf(text, sizeof(text), german_ ? "Suche fertig: %d ISOs, %d entpackte Discs, %d von 6 Spielen gefunden"
-                                                : "Search done: %d ISOs, %d unpacked discs, %d of 6 games found",
+                                                : T("Search done: %d ISOs, %d unpacked discs, %d of 6 games found"),
                     isos, unpacked, games);
     } else {
       std::snprintf(text, sizeof(text), german_ ? "Suche l\xC3\xA4uft ...  %d Ordner, %d ISOs, %d entpackte Discs"
-                                                : "Searching ...  %d folders, %d ISOs, %d unpacked discs",
+                                                : T("Searching ...  %d folders, %d ISOs, %d unpacked discs"),
                     folders, isos, unpacked);
     }
     Text(dl, regular_, 20 * u, {left, 70 * u}, done || !search_ ? kDim : kGold, text);
@@ -569,7 +575,7 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     ImU32 col = kDim;
     switch (r.state) {
       case State::kReady:
-        state = german_ ? "Schon eingerichtet" : "Already set up";
+        state = german_ ? "Schon eingerichtet" : T("Already set up");
         col = kGreen;
         break;
       case State::kFound: {
@@ -579,7 +585,7 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
         Text(dl, bold_, 20 * u, {sx, y + 17 * u}, col, size);
         float px = sx + TextWidth(bold_, 20 * u, size) + 16 * u;
         if (r.automatic) {
-          const std::string tag = german_ ? "automatisch erkannt" : "found automatically";
+          const std::string tag = german_ ? "automatisch erkannt" : T("found automatically");
           Text(dl, bold_, 16 * u, {px, y + 21 * u}, kGold, tag);
           px += TextWidth(bold_, 16 * u, tag) + 14 * u;
         }
@@ -587,11 +593,11 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
         break;
       }
       default:
-        state = !search_ ? (german_ ? "Noch keine Disc" : "No disc yet")
-                : search_->done ? (german_ ? "Keine Disc gefunden" : "No disc found")
-                                : (german_ ? "Wird gesucht ..." : "Looking ...");
+        state = !search_ ? (german_ ? "Noch keine Disc" : T("No disc yet"))
+                : search_->done ? (german_ ? "Keine Disc gefunden" : T("No disc found"))
+                                : (german_ ? "Wird gesucht ..." : T("Looking ..."));
         if (!search_ || search_->done) {
-          state += "  \xC2\xB7  " + ButtonText("A", german_) + (german_ ? ": Disc w\xC3\xA4hlen" : ": choose its disc");
+          state += "  \xC2\xB7  " + ButtonText("A", german_) + (german_ ? ": Disc w\xC3\xA4hlen" : T(": choose its disc"));
         }
         break;
     }
@@ -629,11 +635,11 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
     clicked = Mouse(n, {left, y}, {right, y + row_h}) || clicked;
     const bool on = selected_ == n;
     DrawRow(dl, {left, y}, {right, y + row_h}, on);
-    Text(dl, bold_, 22 * u, {left + 22 * u, y + 17 * u}, kWhite, german_ ? "Spiele-Ordner" : "Games folder");
+    Text(dl, bold_, 22 * u, {left + 22 * u, y + 17 * u}, kWhite, german_ ? "Spiele-Ordner" : T("Games folder"));
     const bool standard = folder_ <= 0 || folders_.empty();
-    const std::string where = (standard ? (german_ ? "Standard: " : "Default: ") : std::string()) + Utf8(GamesFolder());
+    const std::string where = (standard ? (german_ ? "Standard: " : T("Default: ")) : std::string()) + Utf8(GamesFolder());
     const std::optional<uint64_t> folder_free = FreeBytes(GamesFolder());
-    const std::string room_text = folder_free ? "  \xC2\xB7  " + Gigabytes(*folder_free, german_) + (german_ ? " frei" : " free")
+    const std::string room_text = folder_free ? "  \xC2\xB7  " + Gigabytes(*folder_free, german_) + (german_ ? " frei" : T(" free"))
                                               : std::string();
     const std::string value = (on && folders_.size() > 1 ? "<  " : "") + where + room_text + (on && folders_.size() > 1 ? "  >" : "");
     Text(dl, regular_, 20 * u, {left + 360 * u, y + 17 * u}, on ? kGold : kDim,
@@ -641,20 +647,20 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
   }
   const float sy = top + (n + 1) * (row_h + 4 * u) + 10 * u;
   if (needed) {
-    const std::string text = (german_ ? "Braucht " : "Needs ") + Gigabytes(needed, german_) + "  \xC2\xB7  " +
-                             (free ? (german_ ? "frei auf " : "free on ") + drive + " " + Gigabytes(*free, german_)
+    const std::string text = (german_ ? "Braucht " : T("Needs ")) + Gigabytes(needed, german_) + "  \xC2\xB7  " +
+                             (free ? (german_ ? "frei auf " : T("free on ")) + drive + " " + Gigabytes(*free, german_)
                                    : std::string());
     Text(dl, bold_, 22 * u, {left, sy}, room ? kGreen : kRed, text);
     if (!room) {
       Text(dl, regular_, 19 * u, {left, sy + 30 * u}, kRed,
            german_ ? "Nicht genug Platz: W\xC3\xA4hle weniger Spiele oder unter Spiele-Ordner ein anderes Laufwerk."
-                   : "Not enough room: choose fewer games, or another drive under Games folder.");
+                   : T("Not enough room: choose fewer games, or another drive under Games folder."));
     }
   }
   int chosen = 0;
   for (const Row& r : rows_) chosen += r.chosen ? 1 : 0;
-  const std::string go = chosen ? (german_ ? "Einrichten" : "Set up")
-                                : (german_ ? "Ohne Disc weiter" : "Continue without a disc");
+  const std::string go = chosen ? (german_ ? "Einrichten" : T("Set up"))
+                                : (german_ ? "Ohne Disc weiter" : T("Continue without a disc"));
   const float go_y = sy + (room ? 44 : 64) * u;
   if (!message_.empty()) {  // two or three lines for why a file is no disc, level with the button
     const float mx = left + 340 * u, wrap = right - mx;
@@ -715,12 +721,12 @@ void SetupScreen::DrawDiscs(float width, float height, const Launcher& launcher)
   float hx = foot.x;
   const float hy = foot.y, hs = hint_bar_.Size();
   hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70),
-            selected_ < n ? (german_ ? "Disc w\xC3\xA4hlen" : "Choose its disc")
-            : selected_ == n ? (german_ ? "Anderer Ordner" : "Another folder")
+            selected_ < n ? (german_ ? "Disc w\xC3\xA4hlen" : T("Choose its disc"))
+            : selected_ == n ? (german_ ? "Anderer Ordner" : T("Another folder"))
                              : go);
-  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(60, 110, 220), german_ ? "An / aus" : "On / off");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(200, 170, 40), german_ ? "Ganzen PC durchsuchen" : "Search the whole PC");
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(60, 110, 220), german_ ? "An / aus" : T("On / off"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(200, 170, 40), german_ ? "Ganzen PC durchsuchen" : T("Search the whole PC"));
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
 }
 
@@ -738,7 +744,7 @@ void SetupScreen::Advance(const Launcher& launcher) {
         r.note = launcher.install_note;
         if (r.note.empty()) {
           r.note = german_ ? "Das Spiel lie\xC3\x9F sich nicht installieren. Versuch es auf seiner Karte noch einmal."
-                           : "The game couldn't be installed. Try again on its card.";
+                           : T("The game couldn't be installed. Try again on its card.");
         }
         current_ = -1;
       } else {
@@ -769,7 +775,7 @@ void SetupScreen::Advance(const Launcher& launcher) {
         r.state = State::kFailed;
         r.note = german_ ? "Keine Verbindung zu GitHub, deshalb l\xC3\xA4sst sich das Spiel nicht herunterladen. Pr\xC3\xBC" "f deine Internetverbindung und "
                            "versuch es auf seiner Karte noch einmal."
-                         : "No connection to GitHub, so the game can't be downloaded. Check your internet connection and try again on its card.";
+                         : T("No connection to GitHub, so the game can't be downloaded. Check your internet connection and try again on its card.");
         current_ = -1;
         continue;
       }
@@ -789,7 +795,7 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
   const float u = UiScale(width, height);
   DrawBackdrop(dl, width, height, {});
   const bool done = page_ == Page::kDone;
-  Title(dl, bold_, u, done ? (german_ ? "Fertig" : "Done") : (german_ ? "Einrichten" : "Setting up"));
+  Title(dl, bold_, u, done ? (german_ ? "Fertig" : T("Done")) : (german_ ? "Einrichten" : T("Setting up")));
   const float left = 48 * u, right = width - 48 * u;
   float y = 84 * u;
   int ok = 0, failed = 0;
@@ -808,16 +814,16 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
     ImU32 col = kDim;
     switch (r.state) {
       case State::kWaiting:
-        state = stopping_ ? (german_ ? "Abgebrochen" : "Stopped") : (german_ ? "Wartet" : "Waiting");
+        state = stopping_ ? (german_ ? "Abgebrochen" : T("Stopped")) : (german_ ? "Wartet" : T("Waiting"));
         break;
       case State::kInstalling:
-        state = german_ ? "Wird installiert ..." : "Installing ...";
+        state = german_ ? "Wird installiert ..." : T("Installing ...");
         col = kGold;
         break;
       case State::kImporting: {
         const float p = std::clamp(launcher.import ? launcher.import->progress() : 0.0f, 0.0f, 1.0f);
         char text[64];
-        std::snprintf(text, sizeof(text), german_ ? "Disc wird eingelesen ...  %d %%" : "Setting up the disc ...  %d %%",
+        std::snprintf(text, sizeof(text), german_ ? "Disc wird eingelesen ...  %d %%" : T("Setting up the disc ...  %d %%"),
                       int(p * 100));
         state = text;
         col = kGold;
@@ -827,7 +833,7 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
         break;
       }
       case State::kDone:
-        state = german_ ? "Bereit zum Spielen" : "Ready to play";
+        state = german_ ? "Bereit zum Spielen" : T("Ready to play");
         col = kGreen;
         ++ok;
         break;
@@ -846,12 +852,12 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
     const std::string a = ButtonText("A", german_);
     char text[240];
     const char* ready = german_ ? (ok == 1 ? "1 Spiel ist bereit" : ok ? "%d Spiele sind bereit" : "Kein Spiel ist bereit")
-                                : (ok == 1 ? "1 game is ready" : ok ? "%d games are ready" : "No game is ready");
+                                : (ok == 1 ? T("1 game is ready") : ok ? T("%d games are ready") : T("No game is ready"));
     char first[64];
     std::snprintf(first, sizeof(first), ready, ok);
-    std::snprintf(text, sizeof(text), german_ ? "%s%s. %s: zu den Spielen" : "%s%s. %s: to the games", first,
+    std::snprintf(text, sizeof(text), german_ ? "%s%s. %s: zu den Spielen" : T("%s%s. %s: to the games"), first,
                   failed ? (german_ ? "; bei den roten hat es nicht geklappt, versuch es auf ihrer Karte noch einmal"
-                                    : "; the red ones failed, try again on their card")
+                                    : T("; the red ones failed, try again on their card"))
                          : "",
                   a.c_str());
     Text(dl, bold_, 22 * u, {left, y + 16 * u}, ok ? kGreen : kDim, text, right);
@@ -859,14 +865,14 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
     if (ok && y + 80 * u < foot.y) {
       Text(dl, regular_, 20 * u, {left, y + 48 * u}, kDim,
            german_ ? "Die Disc-Datei wird zum Spielen nicht mehr gebraucht, sie kann liegen, wo du willst."
-                   : "The disc file isn't needed to play any more, keep it wherever you like.",
+                   : T("The disc file isn't needed to play any more, keep it wherever you like."),
            right);
     }
     if (Accept() || Back()) {
       finished_ = true;
       open_ = false;
     }
-    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Zu den Spielen" : "To the games");
+    hx = Hint(dl, bold_, hs, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Zu den Spielen" : T("To the games"));
   } else {
     if (Back() && !stopping_) {
       // Stops after the step running now: the disc being unpacked stops at once (it isn't set up then).
@@ -875,7 +881,7 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
         // Not begun yet (the launcher unpacks an update first): the row ends here, or it took the result of an older disc.
         Row& r = rows_[size_t(current_)];
         r.state = State::kFailed;
-        r.note = german_ ? "Abgebrochen" : "Stopped";
+        r.note = german_ ? "Abgebrochen" : T("Stopped");
         current_ = -1;
         job_ = {};
       } else if (current_ >= 0 && rows_[size_t(current_)].state == State::kImporting) {
@@ -883,7 +889,7 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
       }
     }
     hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60),
-         stopping_ ? (german_ ? "Wird angehalten ..." : "Stopping ...") : (german_ ? "Abbrechen" : "Stop"));
+         stopping_ ? (german_ ? "Wird angehalten ..." : T("Stopping ...")) : (german_ ? "Abbrechen" : T("Stop")));
   }
   hint_bar_.End(hx);
 }

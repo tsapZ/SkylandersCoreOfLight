@@ -10,6 +10,7 @@
 
 #include "games.h"
 #include "imgui.h"
+#include "launcher_texts.h"
 #include "nxe_art.h"
 #include "profiles.h"
 #include "textures.h"
@@ -132,8 +133,8 @@ void AchievementsScreen::Draw(float width, float height) {
   DrawBackdrop(dl, width, height, GameBackground(game_));
   // Whose they are, behind the page's name.
   DrawPageTitle(dl, bold_, regular_, u,
-                gems_ ? (german_ ? "Seelensteine" : "Soul Gems") : (german_ ? "Erfolge" : "Achievements"),
-                (german_ ? "Profil " : "Profile ") + ActiveProfile().name);
+                gems_ ? (german_ ? "Seelensteine" : T("Soul Gems")) : (german_ ? "Erfolge" : T("Achievements")),
+                (IsMainProfile(ActiveProfile()) ? "" : german_ ? "Profil " : T("Profile ")) + ActiveProfile().name);
 
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
   auto once = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
@@ -177,13 +178,13 @@ void AchievementsScreen::Draw(float width, float height) {
     Text(dl, regular_, 22 * u, {left, top + 20 * u}, kDim,
          german_ ? "Noch keine Erfolgsliste: Das Spiel legt seine Erfolge mit Bildern ab, sobald es "
                    "etwa eine halbe Minute lief."
-                 : "No list yet: the game saves its achievements and their pictures once it has run for about "
-                   "half a minute.",
+                 : T("No list yet: the game saves its achievements and their pictures once it has run for about "
+                   "half a minute."),
          width - 2 * left);
   } else {
     char summary[160];
     std::snprintf(summary, sizeof(summary),
-                  german_ ? "%d von %zu Erfolgen, %u von %u G" : "%d of %zu achievements, %u of %u G",
+                  german_ ? "%d von %zu Erfolgen, %u von %u G" : T("%d of %zu achievements, %u of %u G"),
                   list_.unlocked, list_.items.size(), list_.gamerscore, list_.gamerscore_total);
     Text(dl, bold_, 24 * u, {left, top}, kWhite, summary);
     // How far, as a bar, and the platinum trophy in front of it: bright with its date once every
@@ -193,7 +194,7 @@ void AchievementsScreen::Draw(float width, float height) {
     DrawPlatinumTrophy(dl, bar_x - 30 * u, top + 14 * u, 40 * u, list_.platinum);
     if (list_.platinum) {
       const std::string date = FileTimeDate(list_.platinum_time, german_);
-      const std::string label = (german_ ? "PLATIN-TROPH\xC3\x84" "E" : "PLATINUM TROPHY") +
+      const std::string label = (german_ ? "PLATIN-TROPH\xC3\x84" "E" : T("PLATINUM TROPHY")) +
                                 (date.empty() ? std::string() : "  \xC2\xB7  " + date);
       Text(dl, bold_, 24 * u, {bar_x, top}, Rgba(222, 232, 248), label);
     } else {
@@ -270,7 +271,7 @@ void AchievementsScreen::Draw(float width, float height) {
       if (got) {
         const std::string date = FileTimeDate(a.unlocked, german_);
         if (!date.empty()) {
-          const std::string when = (german_ ? "Freigeschaltet am " : "Unlocked on ") + date;
+          const std::string when = (german_ ? "Freigeschaltet am " : T("Unlocked on ")) + date;
           Text(dl, regular_, 15 * u, {tx0, y + 58 * u}, kGreen, when);
         }
       }
@@ -288,13 +289,13 @@ void AchievementsScreen::Draw(float width, float height) {
   }
   if (!info_) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "Y", Rgba(220, 180, 40),
-              gems_ ? (german_ ? "Erfolge" : "Achievements") : (german_ ? "Seelensteine" : "Soul Gems"));
+              gems_ ? (german_ ? "Erfolge" : T("Achievements")) : (german_ ? "Seelensteine" : T("Soul Gems")));
   }
   if (gems_ && gem_list_.slots.size() > 1) {
     hx = Hint(dl, bold_, hs, {hx, hy}, "X", Rgba(50, 120, 220),
-              german_ ? "N\xC3\xA4" "chster Spielstand" : "Next save");
+              german_ ? "N\xC3\xA4" "chster Spielstand" : T("Next save"));
   }
-  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : "Back");
+  hx = Hint(dl, bold_, hs, {hx, hy}, "B", Rgba(200, 60, 60), german_ ? "Zur\xC3\xBC" "ck" : T("Back"));
   hint_bar_.End(hx);
   ImGui::End();
 }
@@ -315,7 +316,7 @@ void AchievementsScreen::DrawInfo(float width, float height, float u) {
   const float about_h = regular_->CalcTextSizeA(21 * u, FLT_MAX, tw, a.description.c_str()).y + 14 * u;
   std::string locked;
   if (!a.locked_description.empty() && a.locked_description != a.description) {
-    locked = (german_ ? "Vor dem Freischalten: " : "Before it is unlocked: ") + a.locked_description;
+    locked = (german_ ? "Vor dem Freischalten: " : T("Before it is unlocked: ")) + a.locked_description;
   }
   const float locked_h = locked.empty() ? 0.0f : regular_->CalcTextSizeA(18 * u, FLT_MAX, tw, locked.c_str()).y + 14 * u;
   // The box grows with a long text, so the unlock line stays above the bottom row (count, Close).
@@ -342,18 +343,18 @@ void AchievementsScreen::DrawInfo(float width, float height, float u) {
   std::string when;
   if (got) {
     const std::string date = FileTimeDate(a.unlocked, german_), clock = FileTimeClock(a.unlocked);
-    when = date.empty() ? (german_ ? "Freigeschaltet" : "Unlocked")
-                        : (german_ ? "Freigeschaltet am " : "Unlocked on ") + date +
-                              (clock.empty() ? std::string() : (german_ ? " um " : " at ") + clock);
+    when = date.empty() ? (german_ ? "Freigeschaltet" : T("Unlocked"))
+                        : (german_ ? "Freigeschaltet am " : T("Unlocked on ")) + date +
+                              (clock.empty() ? std::string() : (german_ ? " um " : T(" at ")) + clock);
   } else {
-    when = german_ ? "Noch nicht freigeschaltet" : "Not unlocked yet";
+    when = german_ ? "Noch nicht freigeschaltet" : T("Not unlocked yet");
   }
   Text(dl, bold_, 21 * u, {tx, p0.y + when_y}, got ? kGreen : kDim, when);
   char count[96];
-  std::snprintf(count, sizeof(count), german_ ? "%d von %zu Erfolgen dieses Spiels" : "%d of this game's %zu achievements",
+  std::snprintf(count, sizeof(count), german_ ? "%d von %zu Erfolgen dieses Spiels" : T("%d of this game's %zu achievements"),
                 list_.unlocked, list_.items.size());
   Text(dl, regular_, 18 * u, {p0.x + 40 * u, p1.y - 44 * u}, kDim, count);
-  Hint(dl, bold_, 22 * u, {p1.x - 170 * u, p1.y - 48 * u}, "B", Rgba(200, 60, 60), german_ ? "Schlie\xC3\x9F" "en" : "Close");
+  Hint(dl, bold_, 22 * u, {p1.x - 170 * u, p1.y - 48 * u}, "B", Rgba(200, 60, 60), german_ ? "Schlie\xC3\x9F" "en" : T("Close"));
 }
 
 // The game's Soul Gem Skylanders as round pictures, the chosen save's found ones bright with a gold
@@ -368,9 +369,9 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
          !gem_list_.known
              ? (german_ ? "Noch keine Seelenstein-Liste: Das Spiel legt sie ab, wenn es seine Spielst\xC3\xA4" "nde "
                           "liest. Starte es einmal mit diesem Profil."
-                        : "No Soul Gem list yet: the game writes it when it reads its saves. Start it once with "
-                          "this profile.")
-             : (german_ ? "Noch kein Spielstand in diesem Spiel." : "No save in this game yet."),
+                        : T("No Soul Gem list yet: the game writes it when it reads its saves. Start it once with "
+                          "this profile."))
+             : (german_ ? "Noch kein Spielstand in diesem Spiel." : T("No save in this game yet.")),
          width - 2 * left);
     return;
   }
@@ -379,12 +380,12 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
   // The game's own count: a level with two gems is two, its "one of two" one found.
   const size_t total = gem_list_.all.size();
   // Named as on the saves screen (saves_ui.cpp SlotName): "Save 2", else the folder's short name.
-  const std::string name = slot.shared   ? (german_ ? "Alle Spielst\xC3\xA4nde" : "All saves")
-                           : slot.number ? (german_ ? "Spielstand " : "Save ") + std::to_string(slot.number)
+  const std::string name = slot.shared   ? (german_ ? "Alle Spielst\xC3\xA4nde" : T("All saves"))
+                           : slot.number ? (german_ ? "Spielstand " : T("Save ")) + std::to_string(slot.number)
                                          : slot.label;
   char summary[160];
   std::snprintf(summary, sizeof(summary),
-                german_ ? "%s: %d von %zu Seelensteinen" : "%s: %d of %zu Soul Gems",
+                german_ ? "%s: %d von %zu Seelensteinen" : T("%s: %d of %zu Soul Gems"),
                 name.c_str(), slot.count, total);
   Text(dl, bold_, 24 * u, {left, top}, kWhite, summary);
   const float bar_w = std::min(420 * u, width - 2 * left);
@@ -447,7 +448,7 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
     Text(dl, bold_, 17 * font_u, {x + (cell_w - TextWidth(bold_, 17 * font_u, name)) * 0.5f, y + 14 * ku + icon}, col,
          name);
     if (state == 2) {
-      const char* maybe = german_ ? "einer von zwei" : "one of two";
+      const char* maybe = german_ ? "einer von zwei" : T("one of two");
       Text(dl, regular_, 14 * font_u,
            {x + (cell_w - TextWidth(regular_, 14 * font_u, maybe)) * 0.5f, y + 14 * ku + icon + 20 * font_u},
            Rgba(140, 170, 220), maybe);

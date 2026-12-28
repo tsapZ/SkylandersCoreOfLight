@@ -1,3 +1,4 @@
+#include "launcher_texts.h"
 #include "shared_graphics.h"
 
 #include <algorithm>
@@ -218,15 +219,15 @@ std::string CommonValue(const Row& row, const std::vector<SharedGame>& games) {
 std::string Label(const SharedChange& change, bool german) {
   std::string value = change.value;
   for (const SettingChoice& o : change.row.options) {
-    if (SameSettingValue(o.value, change.value)) value = german ? o.de : o.en;
+    if (SameSettingValue(o.value, change.value)) value = german ? o.de : T(o.en, o.de);
   }
-  return (german ? change.row.de : change.row.en) + " " + value;
+  return (german ? change.row.de : T(change.row.en, change.row.de)) + " " + value;
 }
 
 std::string Names(const std::vector<size_t>& which, const std::vector<SharedGame>& games, bool german) {
   std::string names;
   for (size_t i = 0; i < which.size(); ++i) {
-    if (i) names += i + 1 == which.size() ? (german ? " und " : " and ") : ", ";
+    if (i) names += i + 1 == which.size() ? (german ? " und " : T(" and ")) : ", ";
     names += german ? games[which[i]].name_de : games[which[i]].name_en;
   }
   return names;
@@ -245,12 +246,12 @@ std::string NotSavedIn(const NotSaved& not_saved, const std::vector<SharedGame>&
   std::string text = not_saved.own ? "Core of Light" : "";
   if (!not_saved.failed.empty()) {
     if (!text.empty()) text += ", ";
-    text += count && not_saved.failed.size() > 1 ? std::to_string(not_saved.failed.size()) + (german ? " Spielen" : " games")
+    text += count && not_saved.failed.size() > 1 ? std::to_string(not_saved.failed.size()) + (german ? " Spielen" : T(" games"))
                                                  : Names(not_saved.failed, games, german);
   }
-  if (!text.empty()) text += german ? " (Datei gesperrt?)" : " (file locked?)";
+  if (!text.empty()) text += german ? " (Datei gesperrt?)" : T(" (file locked?)");
   if (!not_saved.updating.empty()) {
-    text += (text.empty() ? "" : ", ") + Names(not_saved.updating, games, german) + (german ? " (Update l\xC3\xA4uft)" : " (updating)");
+    text += (text.empty() ? "" : ", ") + Names(not_saved.updating, games, german) + (german ? " (Update l\xC3\xA4uft)" : T(" (updating)"));
   }
   return text;
 }
@@ -295,13 +296,13 @@ std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, cons
     return std::find(not_saved.failed.begin(), not_saved.failed.end(), i) == not_saved.failed.end() &&
            std::find(not_saved.updating.begin(), not_saved.updating.end(), i) == not_saved.updating.end();
   };
-  const char* missing = german ? "Nicht in: " : "Not in: ";
+  const char* missing = german ? "Nicht in: " : T("Not in: ");
   if (changes.empty()) {
     // The vibration or the keys, which the launcher keeps itself too.
-    missing = not_saved.own ? (german ? "Nicht gespeichert in: " : "Not saved in: ")
-                            : (german ? "Gespeichert, aber nicht in: " : "Saved, but not in: ");
+    missing = not_saved.own ? (german ? "Nicht gespeichert in: " : T("Not saved in: "))
+                            : (german ? "Gespeichert, aber nicht in: " : T("Saved, but not in: "));
   } else if (games.empty()) {
-    add(german ? "Noch ist kein Spiel eingerichtet: Es gibt nichts zu \xC3\xA4ndern." : "No game is set up yet: there is nothing to change.");
+    add(german ? "Noch ist kein Spiel eingerichtet: Es gibt nichts zu \xC3\xA4ndern." : T("No game is set up yet: there is nothing to change."));
   } else {
     // The games that took at least one of the rows.
     size_t took = 0;
@@ -312,11 +313,11 @@ std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, cons
     }
     const std::string all = std::to_string(games.size());
     if (took == games.size()) {
-      add(games.size() == 1 ? (german ? "In 1 Spiel gespeichert." : "Saved in 1 game.")
-                            : (german ? "In allen " + all + " Spielen gespeichert." : "Saved in all " + all + " games."));
+      add(games.size() == 1 ? (german ? "In 1 Spiel gespeichert." : T("Saved in 1 game."))
+                            : (german ? "In allen " + all + " Spielen gespeichert." : texts::Fill(T("Saved in all %s games."), {all})));
     } else {
       add(german ? "In " + std::to_string(took) + " von " + all + (games.size() == 1 ? " Spiel" : " Spielen") + " gespeichert."
-                 : "Saved in " + std::to_string(took) + " of " + all + (games.size() == 1 ? " game." : " games."));
+                 : texts::Fill(games.size() == 1 ? T("Saved in %s of %s game.") : T("Saved in %s of %s games."), {std::to_string(took), all}));
     }
   }
   if (!not_saved.empty()) {
@@ -332,12 +333,13 @@ std::string SharedGraphicsMessage(const std::vector<SharedChange>& changes, cons
     kept += (kept.empty() ? "" : " ") +
             (german ? Label(c, true) + ": " + names + (one ? " kennt" : " kennen") + " den Wert nicht und " +
                           (one ? "beh\xC3\xA4lt seinen eigenen." : "behalten ihre eigenen.")
-                    : Label(c, false) + ": " + names + (one ? " doesn't" : " don't") + " have this value and " +
-                          (one ? "keeps its own." : "keep their own."));
+                    : Label(c, false) + ": " + texts::Fill(one ? T("%s doesn't have this value and keeps its own.")
+                                                                 : T("%s don't have this value and keep their own."),
+                                                            {names}));
   }
-  if (!kept.empty() && !fits(kept)) kept = german ? "Manche behalten ihren eigenen Wert." : "Some keep their own value.";
+  if (!kept.empty() && !fits(kept)) kept = german ? "Manche behalten ihren eigenen Wert." : T("Some keep their own value.");
   if (!kept.empty() && fits(kept)) add(kept);
-  if (const std::string again = german ? "Stell es danach noch einmal ein." : "Set it again afterwards.";
+  if (const std::string again = german ? "Stell es danach noch einmal ein." : T("Set it again afterwards.");
       !not_saved.updating.empty() && kept.empty() && fits(again)) {
     add(again);
   }

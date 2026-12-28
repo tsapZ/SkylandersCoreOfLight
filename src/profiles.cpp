@@ -8,6 +8,7 @@
 
 #include "games.h"
 #include "hub_log.h"
+#include "launcher_texts.h"
 #include "platform.h"
 #include "portal/data_folder.h"
 #include "portal/figure_catalog.h"
@@ -112,7 +113,7 @@ std::vector<Profile> LoadProfiles(bool german) {
   std::vector<Profile> profiles;
   Profile main;
   main.name = get("main_name");
-  if (main.name.empty()) main.name = german ? "Hauptprofil" : "Main profile";
+  if (main.name.empty()) main.name = german ? "Hauptprofil" : T("Main profile");
   ParsePicture(get("main_picture"), main);
   ParsePictureGame(get("main_picture_game"), main);
   main.root = SkylandersDir();

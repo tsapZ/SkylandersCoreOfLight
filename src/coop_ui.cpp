@@ -20,6 +20,7 @@
 #include "hub_log.h"
 #include "imgui.h"
 #include "launcher_style.h"
+#include "launcher_texts.h"
 #include "nxe_art.h"
 #include "platform.h"
 #include "portal/figure_file.h"
@@ -489,6 +490,8 @@ void CoopScreen::Message(const std::string& text) {
 // the host's portal menu, opened with the guest's controller, lists the guest's own figures (the add-on's
 // --figures-dir=, the profile's figure folder).
 void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, bool back) {
+  // texts: 1 with 0
+  // texts: 3 with 2
   static const TwoCards kChoices[2] = {
       {"Fortschritt speichern", "Save my progress",
        "EP, Gold und H\xC3\xBC" "te, die deine Figuren bei deinem Freund bekommen, kommen in deine Dateien.",
@@ -498,12 +501,12 @@ void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, b
   if (DrawTwoCards(width, top, bottom, u, kChoices, save_choice_,
                    german_ ? "Im Spiel \xC3\xB6" "ffnest du mit deinem Controller das Portal-Men\xC3\xBC und w\xC3\xA4hlst einen aus. "
                              "Die Story speichert das Spiel deines Freundes."
-                           : "In the game, open the portal menu with your controller and pick one. Your friend's game saves the story.",
+                           : T("In the game, open the portal menu with your controller and pick one. Your friend's game saves the story."),
                    // Players missed it as the second half of a small line and thought they need real toys (a video, 2026-12-25).
                    figures_there_ ? (german_ ? "Deine eigenen Skylander kommen mit, ganz ohne Portal und echte Figuren."
-                                             : "Your own Skylanders come along, no portal or real toys needed.")
+                                             : T("Your own Skylanders come along, no portal or real toys needed."))
                                   : (german_ ? "Du hast hier noch keine Skylander: Nimm im Spiel einfach einen von deinem Freund."
-                                             : "You have no Skylanders here yet: just take one of your friend's in the game."))) {
+                                             : T("You have no Skylanders here yet: just take one of your friend's in the game.")))) {
     figure_no_save_ = save_choice_ == 1;
     StartAddon(false);
   }
@@ -511,6 +514,8 @@ void CoopScreen::DrawSaveChoice(float width, float top, float bottom, float u, b
 }
 
 void CoopScreen::DrawWayChoice(float width, float top, float bottom, float u, bool back) {
+  // texts: 1 with 0
+  // texts: 3 with 2
   static const TwoCards kWays[2] = {
       {"Jeder mit eigenem Spiel", "Each on their own copy",
        "Ihr spielt die Story im Koop, jeder auf seinem PC mit eigenem Bild und eigenen Figuren. Die Story speichert dein Spiel.",
@@ -523,12 +528,12 @@ void CoopScreen::DrawWayChoice(float width, float top, float bottom, float u, bo
                    german_ ? "F\xC3\xBCr \xE2\x80\x9EJeder mit eigenem Spiel\xE2\x80\x9C braucht dein Freund SuperChargers "
                              "und Core of Light auch in der "
                              "neuesten Version."
-                           : "For \"Each on their own copy\" your friend needs SuperChargers and Core of Light too, both in the "
-                             "latest version.")) {
+                           : T("For \"Each on their own copy\" your friend needs SuperChargers and Core of Light too, both in the "
+                             "latest version."))) {
     own_copies_ = way_choice_ == 0;
     if (own_copies_ && game_runs_ && game_runs_()) {
       own_copies_ = false;
-      Message(german_ ? "SuperChargers l\xC3\xA4uft schon: Beende es zuerst" : "SuperChargers is already running: close it first");
+      Message(german_ ? "SuperChargers l\xC3\xA4uft schon: Beende es zuerst" : T("SuperChargers is already running: close it first"));
       return;
     }
     friend_slots_ = own_copies_ ? 1 : host_slots_;
@@ -576,8 +581,8 @@ bool CoopScreen::DrawTwoCards(float width, float top, float bottom, float u, con
     const ImVec2 c{a.x + pad + r, a.y + card_h * 0.5f};
     DrawPortalEmblem(dl, c, r, chosen ? kGameSide : kOtherSide, chosen ? kGameCore : kOtherCore);
     const float tx = c.x + r + 28 * u, tw = b.x - pad - tx;
-    Text(dl, bold_, 26 * u, {tx, a.y + card_h * 0.5f - 46 * u}, kWhite, german_ ? cards[i].title_de : cards[i].title_en);
-    Text(dl, regular_, 18 * u, {tx, a.y + card_h * 0.5f - 8 * u}, kDim, german_ ? cards[i].text_de : cards[i].text_en,
+    Text(dl, bold_, 26 * u, {tx, a.y + card_h * 0.5f - 46 * u}, kWhite, german_ ? cards[i].title_de : T(cards[i].title_en, cards[i].title_de));
+    Text(dl, regular_, 18 * u, {tx, a.y + card_h * 0.5f - 8 * u}, kDim, german_ ? cards[i].text_de : T(cards[i].text_en, cards[i].text_de),
          tw);
   }
   float note_y = cards_bottom + 26 * u;
@@ -594,7 +599,7 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   leave_until_ = 0;
   const std::filesystem::path addon = CoopAddonPath();
   if (addon.empty()) {
-    Message(german_ ? "Das Koop-Programm fehlt" : "The co-op add-on is missing");
+    Message(german_ ? "Das Koop-Programm fehlt" : T("The co-op add-on is missing"));
     return;
   }
   // The host's game starts once the friend is connected (Draw): the launcher hides while a game runs, and the codes
@@ -652,7 +657,7 @@ void CoopScreen::StartAddon(bool host, bool game_running, int slot) {
   }
   if (!addons_[slot]->Start(addon, args)) {
     addons_[slot].reset();
-    Message(german_ ? "Das Koop-Programm lie\xC3\x9F sich nicht starten" : "Could not start the co-op add-on");
+    Message(german_ ? "Das Koop-Programm lie\xC3\x9F sich nicht starten" : T("Could not start the co-op add-on"));
     return;
   }
   slot_ = slot;
@@ -907,11 +912,11 @@ void CoopScreen::Draw(float width, float height) {
   for (int slot = 0; front_ && slot < friend_slots_; ++slot) {
     ended = ended || ReadSlot(slot).ended.rfind("the game's window", 0) == 0;
   }
-  const char* title = ended    ? (german_ ? "Das Spiel ist zu Ende" : "The game has ended")
-                      : front_ ? (german_ ? "Das Spiel l\xC3\xA4uft weiter" : "The game goes on")
+  const char* title = ended    ? (german_ ? "Das Spiel ist zu Ende" : T("The game has ended"))
+                      : front_ ? (german_ ? "Das Spiel l\xC3\xA4uft weiter" : T("The game goes on"))
                       : game   ? (german_ ? game->name_de : game->name_en)
-                      : mode_ == Mode::kChoose ? (german_ ? "Zusammen spielen (Beta)" : "Play together (beta)")
-                                               : (german_ ? "Bei einem Freund mitspielen" : "Join a friend");
+                      : mode_ == Mode::kChoose ? (german_ ? "Zusammen spielen (Beta)" : T("Play together (beta)"))
+                                               : (german_ ? "Bei einem Freund mitspielen" : T("Join a friend"));
   const float band_bottom = DrawTitleTagCentered(dl, bold_, width * 0.5f, 24 * u, 32 * u, u, title);
   const float top = band_bottom + 58 * u;
   // The bar at the bottom, as on the start screen.
@@ -940,33 +945,33 @@ void CoopScreen::Draw(float width, float height) {
   }
   if (mode_ == Mode::kChoose) {
     DrawChoice(width, band_bottom + 34 * u, bottom, u, back);
-    hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose"});
+    hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : T("Choose")});
     if (choice_ == 0) {  // only the host sends a picture
       if (Pressed(ImGuiKey_GamepadFaceLeft, ImGuiKey_X)) mbit_ = NextMbit(mbit_);
       const std::string most = std::to_string(mbit_) + " Mbit/s";
       hints.push_back({"X", "X", Rgba(60, 120, 220),
                        german_ ? (mbit_ ? "Bildqualit\xC3\xA4t: bis " + most : "Bildqualit\xC3\xA4t: automatisch")
-                               : (mbit_ ? "Picture quality: up to " + most : "Picture quality: automatic")});
+                               : (mbit_ ? T("Picture quality: up to ") + most : T("Picture quality: automatic"))});
     }
     if (Pressed(ImGuiKey_GamepadFaceUp, ImGuiKey_Y)) show_me_ = !show_me_;
     hints.push_back({"Y", "Y", Rgba(220, 180, 40),
                      german_ ? (show_me_ ? "Mein Name und Bild: an" : "Mein Name und Bild: aus")
-                             : (show_me_ ? "My name and picture: shown" : "My name and picture: hidden")});
+                             : (show_me_ ? T("My name and picture: shown") : T("My name and picture: hidden"))});
   } else if (mode_ == Mode::kWay) {
     DrawWayChoice(width, band_bottom + 34 * u, bottom, u, back);
-    hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose"});
+    hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : T("Choose")});
   } else if (mode_ == Mode::kSave) {
     DrawSaveChoice(width, band_bottom + 34 * u, bottom, u, back);
-    hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : "Choose"});
+    hints.push_back({"A", nullptr, Rgba(70, 170, 70), german_ ? "W\xC3\xA4hlen" : T("Choose")});
   } else if (seats) {
     seats_frame_ = ImGui::GetFrameCount();
     DrawSeats(width, band_bottom + 12 * u, top, bottom, u, back, hints);
   }
   hints.push_back({"B", nullptr, Rgba(200, 60, 60),
-                   leave_until_ > 0 ? (german_ ? "Noch mal: alle trennen" : "Again: disconnect everyone")
-                   : front_         ? (german_ ? "Zur\xC3\xBC" "ck zum Spiel" : "Back to the game")
-                   : trying_        ? (german_ ? "Abbrechen" : "Cancel")
-                                    : (german_ ? "Zur\xC3\xBC" "ck" : "Back")});
+                   leave_until_ > 0 ? (german_ ? "Noch mal: alle trennen" : T("Again: disconnect everyone"))
+                   : front_         ? (german_ ? "Zur\xC3\xBC" "ck zum Spiel" : T("Back to the game"))
+                   : trying_        ? (german_ ? "Abbrechen" : T("Cancel"))
+                                    : (german_ ? "Zur\xC3\xBC" "ck" : T("Back"))});
 
   DrawBottomBar(dl, {bar_l, bar_t}, {bar_r, bar_b}, u);
   static HintRowFit hint_row;
@@ -1006,6 +1011,8 @@ void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool 
     const char* text_de;
     const char* text_en;
   };
+  // texts: 1 with 0
+  // texts: 3 with 2
   static const Choice kChoices[] = {
       {"Gastgeber sein", "Host a game", "Das Spiel l\xC3\xA4uft hier. Deine Freunde sehen es und spielen mit.",
        "The game runs here. Your friends see it and play along."},
@@ -1074,12 +1081,12 @@ void CoopScreen::DrawChoice(float width, float top, float bottom, float u, bool 
     dl->AddRectFilledMultiColor({pa.x, pb.y - 34 * u}, {pb.x, pb.y + 1}, Rgba(30, 50, 92, 0), Rgba(30, 50, 92, 0),
                                 Rgba(30, 50, 92), Rgba(30, 50, 92));
     const float pad = 28 * u, tw = card_w - 2 * pad, ty = pb.y + 8 * u;
-    const char* name = german_ ? kChoices[i].title_de : kChoices[i].title_en;
+    const char* name = german_ ? kChoices[i].title_de : T(kChoices[i].title_en, kChoices[i].title_de);
     const float ns = std::min(28 * u, 28 * u * tw / std::max(1.0f, TextWidth(bold_, 28 * u, name)));
     Text(dl, bold_, ns, {a.x + pad, ty}, can ? kWhite : kDim, name);
-    const char* const about = can       ? (german_ ? kChoices[i].text_de : kChoices[i].text_en)
+    const char* const about = can       ? (german_ ? kChoices[i].text_de : T(kChoices[i].text_en, kChoices[i].text_de))
                               : german_ ? "Dein eigenes Spiel teilen geht im Moment nur unter Windows."
-                                        : "Sharing your own game needs Windows for now.";
+                                        : T("Sharing your own game needs Windows for now.");
     Text(dl, regular_, 18 * u, {a.x + pad, ty + 42 * u}, Rgba(200, 210, 232), about, tw);
     if (!can) dl->AddRectFilled(pa, {pb.x, pb.y}, Rgba(8, 14, 32, 150), round, ImDrawFlags_RoundCornersTop);
   }
@@ -1183,7 +1190,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   trying_ = trying(s) && !front_;  // over the running game B goes back to it, and the invitation stays
 
   // What each card shows.
-  auto text = [&](const char* de, const char* en) { return std::string(german_ ? de : en); };
+  auto text = [&](const char* de, const char* en) { return std::string(german_ ? de : T(en, de)); };
   auto player = [&](int number) { return text("Spieler ", "Player ") + std::to_string(number); };
   // The add-on's own words for a problem, or a player's where there are some: the card's video encoder was taken
   // (OBS recording, 2026-12-21) and the game's window needs it.
@@ -1221,7 +1228,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
       const std::string package = error.substr(start.size());
       return german_ ? "Diesem PC fehlt der H.264-Decoder f\xC3\xBCr das Bild. Installiere das Paket " + package +
                            " und tritt dann noch mal bei."
-                     : "This PC has no H.264 decoder for the picture. Install the package " + package + ", then join again.";
+                     : texts::Fill(T("This PC has no H.264 decoder for the picture. Install the package %s, then join again."), {package});
     }
     return error;
   };
@@ -1404,8 +1411,7 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
     const std::string missing = std::to_string(gap + 2), mate = std::to_string(gap + 1);
     status = german_ ? "Erst kommt Spieler " + missing + ": Spiel ihn mit einem Controller hier oder lad Freund " + mate +
                            " ein."
-                     : "Player " + missing + " comes first: play as them with a controller here, or invite friend " + mate +
-                           ".";
+                     : texts::Fill(T("Player %s comes first: play as them with a controller here, or invite friend %s."), {missing, mate});
     status_col = kGold;
   } else if (s.in()) {
     status = !host ? text("Verbunden: Das Spiel l\xC3\xA4uft im eigenen Fenster.", "Connected: the game is in its own window.")

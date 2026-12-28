@@ -17,6 +17,7 @@
 #include "crc32.h"
 #include "hub_log.h"
 #include "inflate.h"
+#include "launcher_texts.h"
 #include "platform.h"
 
 namespace coreoflight {
@@ -78,7 +79,7 @@ struct Entry {
 
 // Every file of the ZIP, stored or deflated, each checked against its CRC.
 bool ReadZip(const fs::path& file, std::vector<Entry>& entries, bool german, std::string& error) {
-  const std::string broken = german ? "Das heruntergeladene Update ist besch\xC3\xA4" "digt." : "The downloaded update is damaged.";
+  const std::string broken = german ? "Das heruntergeladene Update ist besch\xC3\xA4" "digt." : T("The downloaded update is damaged.");
   std::ifstream in(file, std::ios::binary);
   const std::vector<char> zip((std::istreambuf_iterator<char>(in)), {});
   if (zip.size() < 22) {
@@ -170,7 +171,7 @@ bool EndsWithNoCase(std::string_view text, std::string_view suffix) {
 
 bool ReadTarArchive(const fs::path& archive_file, std::vector<Entry>& entries, bool german, std::string& error) {
   const std::string broken =
-      german ? "Das heruntergeladene Update ist besch\xC3\xA4" "digt." : "The downloaded update is damaged.";
+      german ? "Das heruntergeladene Update ist besch\xC3\xA4" "digt." : T("The downloaded update is damaged.");
 #ifdef _WIN32
   // ExtractArchive is POSIX-only (the Linux tarball is the only tar update there is).
   (void)archive_file;
@@ -314,18 +315,18 @@ bool ApplyPortableUpdate(const fs::path& archive, const fs::path& launcher_dir, 
     has_fonts |= e.path == fs::path("fonts") / "NotoSans-Regular.ttf";
   }
   if (!has_exe || (is_zip ? !has_marker : !has_fonts)) {
-    error = german ? "Das Update ist kein portables Core of Light." : "The update isn't a portable Core of Light.";
+    error = german ? "Das Update ist kein portables Core of Light." : T("The update isn't a portable Core of Light.");
     return false;
   }
   std::error_code ec;
   const std::string cant_write = german ? "In den Ordner von Core of Light l\xC3\xA4sst sich nicht schreiben."
-                                        : "Can't write to the launcher's folder.";
+                                        : T("Can't write to the launcher's folder.");
   // A member below the launcher's folder, and no folder on the way there is a link (an earlier
   // update's file must never lead a write anywhere else).
   uint64_t total = 0;
   for (const Entry& e : entries) total += e.data.size();
   if (total > kArchiveMaxBytes) {
-    error = german ? "Das Update ist zu gro\xC3\x9F." : "The update is too large.";
+    error = german ? "Das Update ist zu gro\xC3\x9F." : T("The update is too large.");
     return false;
   }
   auto contained = [&](const fs::path& rel) {
@@ -357,7 +358,7 @@ bool ApplyPortableUpdate(const fs::path& archive, const fs::path& launcher_dir, 
     if (!contained(e.path)) {
       drop_fresh();
       error = german ? "Das Update schreibt au\xC3\x9F" "erhalb des Ordners von Core of Light."
-                     : "The update would write outside the launcher's folder.";
+                     : T("The update would write outside the launcher's folder.");
       return false;
     }
     const fs::path target = launcher_dir / e.path;
@@ -440,7 +441,7 @@ bool ApplyPortableUpdate(const fs::path& archive, const fs::path& launcher_dir, 
     HubWarn("portable update: the new " + Utf8(exe_name) + " is gone again, the version before is put back");
     roll_back();
     error = german ? "Dein Virenschutz hat die neue Version entfernt, sehr wahrscheinlich ein Fehlalarm. Du hast weiter die vorherige."
-                   : "Your antivirus program took the new version away, most likely a false alarm. You still have the one before.";
+                   : T("Your antivirus program took the new version away, most likely a false alarm. You still have the one before.");
     return false;
   }
 #endif

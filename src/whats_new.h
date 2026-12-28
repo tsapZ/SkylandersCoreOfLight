@@ -11,6 +11,7 @@ struct WhatsNewLine {
   const char* de;
 };
 
+// texts: 0 with 1
 inline constexpr WhatsNewLine kWhatsNew[] = {
     {"Game mode: more rules for a run, and a short code that shares them with a friend.",
      "Spielmodus: mehr Regeln für einen Durchlauf und ein kurzer Code, mit dem du sie teilst."},

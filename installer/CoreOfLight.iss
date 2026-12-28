@@ -49,6 +49,16 @@ CloseApplications=yes
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "disclaimer.txt"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "disclaimer_de.txt"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "disclaimer_fr.txt"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "disclaimer_it.txt"
+Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"; InfoBeforeFile: "disclaimer_nl.txt"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile: "disclaimer_es.txt"
+Name: "portuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; InfoBeforeFile: "disclaimer_pt.txt"
+Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"; InfoBeforeFile: "disclaimer_pl.txt"
+Name: "swedish"; MessagesFile: "compiler:Languages\Swedish.isl"; InfoBeforeFile: "disclaimer_sv.txt"
+Name: "danish"; MessagesFile: "compiler:Languages\Danish.isl"; InfoBeforeFile: "disclaimer_da.txt"
+Name: "norwegian"; MessagesFile: "compiler:Languages\Norwegian.isl"; InfoBeforeFile: "disclaimer_no.txt"
+Name: "finnish"; MessagesFile: "compiler:Languages\Finnish.isl"; InfoBeforeFile: "disclaimer_fi.txt"
 
 [CustomMessages]
 english.UninstallTitle=Uninstall Core of Light
@@ -67,6 +77,86 @@ german.UninstallFigures=Die Figuren (Skylanders\Figures: Level, Gold, Hüte)
 german.UninstallData=Bilder, HD-Texturen, Sicherungen der Spielstände und die Einstellungen von Core of Light
 german.UninstallKeep=Was nicht angehakt ist, bleibt.
 german.AntivirusTookIt=Dein Virenschutz hat die neue Version von Core of Light entfernt, sehr wahrscheinlich ein Fehlalarm. Deine vorherige Version ist wieder da, Spielstände und Figuren wurden nicht angefasst.%n%nSo bekommst du die neue: Öffne in der Windows-Sicherheit Viren- & Bedrohungsschutz > Schutzverlauf, wähle den Eintrag und dann Aktionen > Wiederherstellen, und starte das Update noch einmal.
+french.UninstallTitle=Désinstaller Core of Light
+french.UninstallIntro=Core of Light lui-même est supprimé. Que faut-il supprimer avec lui ?
+french.UninstallGames=Les jeux aussi (les six jeux Recompiled et leurs disques installés)
+french.UninstallSaves=Sauvegardes, succès et profils
+french.UninstallFigures=Les figurines (Skylanders\Figures : niveaux, or, chapeaux)
+french.UninstallData=Images, textures HD, copies de secours et paramètres du lanceur
+french.UninstallKeep=Ce qui n'est pas coché reste.
+french.AntivirusTookIt=Ton antivirus a retiré la nouvelle version de Core of Light, sans doute une fausse alerte. La version que tu avais est de retour, et tes sauvegardes et figurines n'ont pas été touchées.%n%nPour avoir la nouvelle : ouvre dans Sécurité Windows Protection contre les virus et menaces > Historique de protection, choisis l'entrée puis Actions > Restaurer, et refais la mise à jour.
+italian.UninstallTitle=Disinstalla Core of Light
+italian.UninstallIntro=Core of Light viene rimosso. Cosa va eliminato insieme?
+italian.UninstallGames=Anche i giochi (i sei giochi Recompiled e i loro dischi configurati)
+italian.UninstallSaves=Salvataggi, obiettivi e profili
+italian.UninstallFigures=Le statuine (Skylanders\Figures: livelli, oro, cappelli)
+italian.UninstallData=Immagini, texture HD, backup dei salvataggi e impostazioni del launcher
+italian.UninstallKeep=Quello che non è selezionato resta.
+italian.AntivirusTookIt=Il tuo antivirus ha tolto la nuova versione di Core of Light, molto probabilmente per un falso allarme. È tornata la versione che avevi, e i tuoi salvataggi e le tue statuine non sono stati toccati.%n%nPer avere quella nuova: in Sicurezza di Windows apri Protezione da virus e minacce > Cronologia protezione, scegli la voce e poi Azioni > Ripristina, e ripeti l'aggiornamento.
+dutch.UninstallTitle=Core of Light verwijderen
+dutch.UninstallIntro=Core of Light zelf wordt verwijderd. Wat moet er nog meer weg?
+dutch.UninstallGames=Ook de spellen (alle zes de Recompiled-spellen en de discs die ervoor zijn klaargezet)
+dutch.UninstallSaves=Opslagbestanden, prestaties en profielen
+dutch.UninstallFigures=De figuren (Skylanders\Figures: levels, goud, hoofddeksels)
+dutch.UninstallData=Afbeeldingen, HD-textures, back-ups van opslagbestanden en de launcherinstellingen
+dutch.UninstallKeep=Wat niet is aangevinkt, blijft.
+dutch.AntivirusTookIt=Je virusscanner heeft de nieuwe versie van Core of Light weggehaald, waarschijnlijk een vals alarm. De versie die je had is terug, en je opslagbestanden en figuren zijn niet aangeraakt.%n%nZo krijg je de nieuwe: open in Windows-beveiliging Virus- en bedreigingsbeveiliging > Beveiligingsgeschiedenis, kies de vermelding en daarna Acties > Herstellen, en werk opnieuw bij.
+spanish.UninstallTitle=Desinstalar Core of Light
+spanish.UninstallIntro=Core of Light se desinstala. ¿Qué más quieres borrar?
+spanish.UninstallGames=También los juegos (los seis juegos Recompiled y sus discos configurados)
+spanish.UninstallSaves=Guardados, logros y perfiles
+spanish.UninstallFigures=Las figuras (Skylanders\Figures: niveles, oro, sombreros)
+spanish.UninstallData=Imágenes, texturas HD, copias de seguridad de los guardados y ajustes del launcher
+spanish.UninstallKeep=Lo que no esté marcado se queda.
+spanish.AntivirusTookIt=Tu antivirus ha quitado la versión nueva de Core of Light, muy probablemente por una falsa alarma. Vuelves a tener la versión anterior, y tus guardados y figuras siguen intactos.%n%nPara tener la nueva: en Seguridad de Windows abre Protección antivirus y contra amenazas > Historial de protección, elige la entrada y después Acciones > Restaurar, y repite la actualización.
+portuguese.UninstallTitle=Desinstalar o Core of Light
+portuguese.UninstallIntro=O Core of Light será removido. O que mais você quer apagar?
+portuguese.UninstallGames=Também os jogos (os seis jogos Recompiled e os discos configurados para eles)
+portuguese.UninstallSaves=Saves, conquistas e perfis
+portuguese.UninstallFigures=As figuras (Skylanders\Figures: níveis, ouro, chapéus)
+portuguese.UninstallData=Imagens, texturas HD, backups dos saves e configurações do launcher
+portuguese.UninstallKeep=O que não estiver marcado fica.
+portuguese.AntivirusTookIt=Seu antivírus removeu a versão nova do Core of Light, muito provavelmente por um alarme falso. A versão que você tinha está de volta, e seus saves e suas figuras não foram alterados.%n%nPara ter a nova: na Segurança do Windows, abra Proteção contra vírus e ameaças > Histórico de proteção, escolha o item e depois Ações > Restaurar, e atualize de novo.
+polish.UninstallTitle=Odinstaluj Core of Light
+polish.UninstallIntro=Core of Light zostanie usunięty. Co jeszcze usunąć?
+polish.UninstallGames=Także gry (wszystkie sześć gier Recompiled i przygotowane dla nich płyty)
+polish.UninstallSaves=Zapisy, osiągnięcia i profile
+polish.UninstallFigures=Figurki (Skylanders\Figures: poziomy, złoto, kapelusze)
+polish.UninstallData=Obrazki, tekstury HD, kopie zapasowe zapisów i ustawienia launchera
+polish.UninstallKeep=To, co nie jest zaznaczone, zostaje.
+polish.AntivirusTookIt=Twój antywirus usunął nową wersję Core of Light, najpewniej to fałszywy alarm. Poprzednia wersja jest z powrotem, a twoje zapisy i figurki są nietknięte.%n%nAby mieć nową: w Zabezpieczeniach Windows otwórz Ochrona przed wirusami i zagrożeniami > Historia ochrony, wybierz ten wpis, potem Akcje > Przywróć, i zaktualizuj jeszcze raz.
+swedish.UninstallTitle=Avinstallera Core of Light
+swedish.UninstallIntro=Själva Core of Light tas bort. Vad mer ska tas bort?
+swedish.UninstallGames=Spelen också (alla sex Recompiled-spelen och skivorna som lagts till för dem)
+swedish.UninstallSaves=Sparfiler, prestationer och profiler
+swedish.UninstallFigures=Figurerna (Skylanders\Figures: nivåer, guld, hattar)
+swedish.UninstallData=Bilder, HD-texturer, säkerhetskopior av sparfiler och launcherns inställningar
+swedish.UninstallKeep=Det som inte är ikryssat blir kvar.
+swedish.AntivirusTookIt=Ditt antivirusprogram tog bort den nya versionen av Core of Light, troligen ett falskt larm. Versionen du hade innan är tillbaka, och dina sparfiler och figurer har inte rörts.%n%nFör att få den nya: öppna Virus- och hotskydd > Skyddshistorik i Windows-säkerhet, välj posten och sedan Åtgärder > Återställ, och uppdatera igen.
+danish.UninstallTitle=Afinstaller Core of Light
+danish.UninstallIntro=Selve Core of Light fjernes. Hvad skal ellers fjernes?
+danish.UninstallGames=Også spillene (alle seks Recompiled-spil og de diske, der er føjet til dem)
+danish.UninstallSaves=Gemte spil, præstationer og profiler
+danish.UninstallFigures=Figurerne (Skylanders\Figures: niveauer, guld, hatte)
+danish.UninstallData=Billeder, HD-teksturer, sikkerhedskopier af gemte spil og launcherens indstillinger
+danish.UninstallKeep=Det, der ikke er sat flueben ved, bliver.
+danish.AntivirusTookIt=Dit antivirusprogram fjernede den nye version af Core of Light, sandsynligvis en falsk alarm. Den version, du havde før, er tilbage, og dine gemte spil og figurer er ikke rørt.%n%nSådan får du den nye: åbn Virus- og trusselsbeskyttelse > Beskyttelsesoversigt i Windows Sikkerhed, vælg posten og derefter Handlinger > Gendan, og opdater igen.
+norwegian.UninstallTitle=Avinstaller Core of Light
+norwegian.UninstallIntro=Selve Core of Light fjernes. Hva mer skal fjernes?
+norwegian.UninstallGames=Spillene også (alle de seks Recompiled-spillene og platene som er lagt til i dem)
+norwegian.UninstallSaves=Lagringer, prestasjoner og profiler
+norwegian.UninstallFigures=Figurene (Skylanders\Figures: nivåer, gull, hatter)
+norwegian.UninstallData=Bilder, HD-teksturer, sikkerhetskopier av lagringer og innstillingene til launcheren
+norwegian.UninstallKeep=Det som ikke er krysset av, blir liggende.
+norwegian.AntivirusTookIt=Antivirusprogrammet ditt fjernet den nye versjonen av Core of Light, mest sannsynlig en falsk alarm. Versjonen du hadde før, er tilbake, og lagringene og figurene dine er ikke rørt.%n%nSlik får du den nye: åpne Virus- og trusselbeskyttelse > Beskyttelseslogg i Windows Sikkerhet, velg oppføringen og så Handlinger > Gjenopprett, og oppdater på nytt.
+finnish.UninstallTitle=Poista Core of Lightin asennus
+finnish.UninstallIntro=Core of Light poistetaan. Mitä muuta poistetaan?
+finnish.UninstallGames=Myös pelit (kaikki kuusi Recompiled-peliä ja niihin lisätyt levyt)
+finnish.UninstallSaves=Tallennukset, saavutukset ja profiilit
+finnish.UninstallFigures=Figuurit (Skylanders\Figures: tasot, kulta, hatut)
+finnish.UninstallData=Kuvat, HD-tekstuurit, tallennusten varmuuskopiot ja launcherin asetukset
+finnish.UninstallKeep=Valitsematta jätetyt säilyvät.
+finnish.AntivirusTookIt=Virustorjuntaohjelmasi poisti Core of Lightin uuden version, todennäköisesti väärä hälytys. Aiempi versiosi on palautettu, eikä tallennuksiisi ja figuureihisi ole koskettu.%n%nNäin saat uuden: avaa Windowsin suojauksessa Virusten ja uhkien torjunta > Suojaushistoria, valitse kohta ja sitten Toiminnot > Palauta, ja päivitä uudelleen.
 
 [Files]
 Source: "staging\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: KeepOldLauncher

@@ -1,4 +1,5 @@
 #include "key_names.h"
+#include "launcher_texts.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -15,6 +16,7 @@ namespace coreoflight {
 const std::vector<KeyBinding>& KeyBindings() {
   // The labels as the games' F4 > Keyboard page has them (skylanders-portal settings_menu.cpp kKeyRows), the
   // defaults as the SDK defines the settings (rexglue-sdk mnk_input_driver.cpp; no game sets its own).
+  // texts: 1 with 2
   static const std::vector<KeyBinding> bindings = {
       {"keybind_a", "A button", "A-Taste", "Semicolon,Space"},
       {"keybind_b", "B button", "B-Taste", "Quote,Backspace"},
@@ -150,15 +152,15 @@ std::string LayoutKeyName(const std::string& name) {
 
 std::string KeyLabel(const std::string& key, bool german) {
   if (const std::string printed = LayoutKeyName(key); !printed.empty()) return printed;
-  if (key == "Space") return german ? "Leertaste" : "Space";
+  if (key == "Space") return german ? "Leertaste" : T("Space");
   if (key == "Return") return "Enter";
-  if (key == "Backspace") return german ? "R\xC3\xBC" "cktaste" : "Backspace";
-  if (key == "Up") return german ? "Pfeil hoch" : "Up";
-  if (key == "Down") return german ? "Pfeil runter" : "Down";
-  if (key == "Left") return german ? "Pfeil links" : "Left";
-  if (key == "Right") return german ? "Pfeil rechts" : "Right";
-  if (key == "Control") return german ? "Strg" : "Ctrl";
-  if (key == "Shift") return german ? "Umschalt" : "Shift";
+  if (key == "Backspace") return german ? "R\xC3\xBC" "cktaste" : T("Backspace");
+  if (key == "Up") return german ? "Pfeil hoch" : T("Up");
+  if (key == "Down") return german ? "Pfeil runter" : T("Down");
+  if (key == "Left") return german ? "Pfeil links" : T("Left");
+  if (key == "Right") return german ? "Pfeil rechts" : T("Right");
+  if (key == "Control") return german ? "Strg" : T("Ctrl");
+  if (key == "Shift") return german ? "Umschalt" : T("Shift");
   return key;
 }
 
@@ -183,7 +185,7 @@ std::string KeysLabel(const std::string& value, bool german) {
     name += KeyLabel(key.substr(from), german);
     out += (out.empty() ? "" : " / ") + name;
   }
-  return out.empty() ? std::string(german ? "keine" : "none") : out;
+  return out.empty() ? std::string(german ? "keine" : T("none")) : out;
 }
 
 }  // namespace coreoflight

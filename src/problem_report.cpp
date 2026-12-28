@@ -21,6 +21,7 @@
 #include "gpu_tier.h"
 #include "hub_log.h"
 #include "hub_settings.h"
+#include "launcher_texts.h"
 #include "platform.h"
 #include "portal_rex/problem_report.h"  // skylanders-portal: SessionSummary, CleanReportText
 #include "private_words.h"
@@ -392,7 +393,7 @@ fs::path WriteProblemReport(const std::vector<Found>& found, const fs::path& lau
   if (desktop.empty() || !report.Write(report_path)) {
     report_path = documents / filename;
     if (documents.empty() || documents == desktop || !report.Write(report_path)) {
-      error = german ? "Konnte den Problembericht nicht schreiben" : "Could not write the problem report";
+      error = german ? "Konnte den Problembericht nicht schreiben" : T("Could not write the problem report");
       return {};
     }
   }
