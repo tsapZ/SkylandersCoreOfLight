@@ -1,6 +1,5 @@
 #include "launcher_ui.h"
 #include "game_font.h"
-#include "heading.h"
 #include "hints.h"
 
 #include <utility>
@@ -141,12 +140,9 @@ void DrawSky(ImDrawList* dl, float width, float height, float u, bool animate) {
 
 // The title's half width (the logo, or the stone plate without it) and its centre: the window's middle, or
 // left of the profile and the controllers at the top right when the window is narrow.
-constexpr float kLogoHeight = 100;
-constexpr float kPlainHeight = 88;
+constexpr float kLogoHeight = 152;  // the logo's height, in u (196 until the places under the cards, 2026-12-22)
 float TitlePlateHalf(ImFont* bold, float u) {
-  const float logo = kLogoHeight * u * 770.0f / 366.0f;
-  const float plain = kPlainHeight * u * 1920.0f / 570.0f;
-  return 0.5f * std::max({logo, plain, TextWidth(bold, 36 * u, "CORE OF LIGHT") + 80 * u});
+  return std::max(kLogoHeight * u * 770.0f / 366.0f * 0.5f, TextWidth(bold, 54 * u, "CORE OF LIGHT") * 0.5f + 64 * u);
 }
 float TitlePlateCenter(ImFont* bold, float width, float badge_left, float u) {
   return std::max(TitlePlateHalf(bold, u) + 24 * u, std::min(width * 0.5f, badge_left - TitlePlateHalf(bold, u) - 24 * u));
@@ -201,13 +197,13 @@ bool DrawTitleLogo(ImDrawList* dl, ImFont* bold, const std::filesystem::path& ss
 // the same look, centred on `cx`. Our own lettering, nobody's logo. Returns the band's bottom.
 float DrawTitlePlate(ImDrawList* dl, ImFont* bold, float cx, float u) {
   if (const ImTextureID plain = LoadUiTexture(kUiPlainTitle)) {
-    const float h = kPlainHeight * u, w = h * 1920.0f / 570.0f, y = 20 * u;
+    const float h = 132 * u, w = h * 1920.0f / 570.0f, y = 18 * u;
     dl->AddImage(plain, {cx - w * 0.5f, y}, {cx + w * 0.5f, y + h});
     return y + h;
   }
   const char* title = "CORE OF LIGHT";
-  const float size = 36 * u, tw = TextWidth(bold, size, title);
-  const float top = 28 * u, h = 62 * u, half = tw * 0.5f + 40 * u;
+  const float size = 54 * u, tw = TextWidth(bold, size, title);
+  const float top = 28 * u, h = 80 * u, half = tw * 0.5f + 40 * u;
   DrawTitleBand(dl, cx, half, [&](float) { return top; }, [&](float) { return top + h; }, u);
   const float ty = top + (h - size) * 0.5f;
   GoldText(dl, bold, size, {cx - tw * 0.5f, ty}, u, title);
@@ -883,7 +879,7 @@ void LauncherUi::DrawStartBackdrop(ImDrawList* dl, float width, float height) {
     backdrop_since_ = ImGui::GetTime();
   }
   const float t = hub_.animations && backdrop_from_ != SIZE_MAX
-                      ? std::clamp(float((ImGui::GetTime() - backdrop_since_) / 0.32), 0.0f, 1.0f)
+                      ? std::clamp(float((ImGui::GetTime() - backdrop_since_) / 0.35), 0.0f, 1.0f)
                       : 1.0f;
   const ImTextureID current = picture(backdrop_game_);
   const ImTextureID previous = t < 1.0f ? picture(backdrop_from_) : ImTextureID{};
@@ -896,52 +892,133 @@ void LauncherUi::DrawStartBackdrop(ImDrawList* dl, float width, float height) {
   const bool blend = previous && current && previous != current;
   if (blend) dl->AddImage(previous, a, b);
   if (current) {
-    const float fade = blend ? t * t * (3.0f - 2.0f * t) : 1.0f;
+    const float fade = blend ? t : 1.0f;
     dl->AddImage(current, a, b, {0, 0}, {1, 1}, Rgba(255, 255, 255, int(255 * fade)));
   }
 
-  // Keep the art bright on the right. The left edge and footer need contrast for text and controls.
-  const ImU32 clear = Rgba(5, 12, 34, 0);
-  const ImU32 shade = Rgba(5, 12, 34, 206);
-  dl->AddRectFilledMultiColor({0, 0}, {width * 0.74f, height}, shade, clear, clear, shade);
-  dl->AddRectFilledMultiColor({0, height * 0.36f}, {width, height}, clear, clear, shade, shade);
   DrawSkyShade(dl, width, height);
 }
 
-void LauncherUi::DrawGameDetails(size_t index, float x, float bottom, float width, float u) {
+void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool selected) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
-  const GameFontScope font{int(index)};
+  const GameFontScope font{int(index)};  // its card in its own font
   const Game& game = AllGames()[index];
-  const char* name = german_ ? game.name_de : game.name_en;
-  const float top = bottom - 94 * u;
-  const float left = x + 20 * u;
-  const ImU32 shade = Rgba(6, 17, 40, 166), clear = Rgba(6, 17, 40, 0);
-  dl->AddRectFilledMultiColor({x, top - 8 * u}, {x + width, bottom + 6 * u}, shade, clear, clear, shade);
-  dl->AddRectFilled({x, top}, {x + 4 * u, bottom}, kGold, 2 * u);
-
-  // The heading atlas draws from the centre. Leave the right of the screen clear for the artwork.
-  float size = 48 * u;
-  float wide = HeadingWidth(size, name);
-  const float room = width * 0.72f;
-  if (wide > room) {
-    size *= room / wide;
-    wide = room;
-  }
-  const HeadingInk ice = HeadingInkOf(Rgba(215, 242, 255), Rgba(92, 164, 232));
-  if (!DrawHeading(dl, {left + wide * 0.5f, top + 4 * u}, size, name, ice)) {
-    size = 58 * u;
-    if (const float tw = TextWidth(bold_, size, name); tw > room) size *= room / tw;
-    Text(dl, bold_, size, {left, top}, kWhite, name);
-  }
-
-  // Only read the active profile's cached statistics. Nothing here opens a game or a save.
-  std::vector<std::string> lines{std::to_string(game.year)};
-  size_t trophy_at = SIZE_MAX;
-  if (found_[index].exe.empty()) {
-    if (!DownloadingFor(index) && !(install_process_ && install_game_ == index)) {
-      lines.push_back(german_ ? "Nicht installiert" : "Not installed");
+  const Found& f = found_[index];
+  const bool installed = !f.exe.empty();
+  const float s = h / 420.0f;  // the card's own scale
+  const float r = 26 * s;
+  // The light of the core behind the chosen card; not with morpheus284's frame, where only the medallion
+  // lights up (the owner, 2026-11-13: no glow round the whole card).
+  if (selected && !LoadUiTexture(kUiCardBase)) {
+    for (int k = 6; k > 0; --k) {
+      const float grow = k * 7 * s;
+      dl->AddRectFilled({x - grow, y - grow}, {x + w + grow, y + h + grow}, Rgba(255, 210, 90, 10), r + grow);
     }
+  }
+  // morpheus284's frame (#78, CC BY 4.0, built into the exe): its top (the rim and the picture's
+  // window) and its bottom (the rim and the medallion) keep their shape at the card's width; only the
+  // text area between them stretches with the card's height. card_light is the chosen card's, lit.
+  // Without it (or on a card too short for it) the frame drawn from shapes, as before.
+  // The chosen card has the plain frame too: only its medallion lights up, pulsing (the owner, 2026-11-13:
+  // no glow round the whole card), from card_light's petals below.
+  // The co-op screens draw the same card (launcher_style.h StoneCard).
+  StoneCard stone;
+  const bool framed = StoneCardAt({x, y}, {x + w, y + h}, &stone);
+  const ImVec2 win_b = stone.win_b;
+  // The frame (#78): a thick steel-blue rim, a gold line inside it on the chosen card.
+  if (!framed) DrawCardFrame(dl, {x, y}, {x + w, y + h}, r, s, selected);
+  // Two sparks running round the chosen card's border (the owner's wish for more life, 2026-10-24).
+  // Not on morpheus284's frame: there only the medallion lights up (the owner, 2026-11-13).
+  if (selected && hub_.animations && !framed) {
+    const float head = float(ImGui::GetTime()) * 260 * s;
+    const float half = (w + h) - 4 * r + 3.14159265f * r;  // half the border
+    auto along = [&](float d) { return AlongRoundedRect({x, y}, {x + w, y + h}, r, d); };
+    DrawComet(dl, along, head, 8 * s, 14, 4.6f * s);
+    DrawComet(dl, along, head + half, 8 * s, 14, 4.6f * s);
+  }
+  char year[8];
+  std::snprintf(year, sizeof(year), "%d", game.year);
+  // The disc's dashboard tile (its logo, 420x320) at the top, once the game is set up (nxe_art.h);
+  // else the game's colour as a band with the year, and its name below.
+  const ImTextureID tile =
+      index < tile_art_.size() && !tile_art_[index].empty() ? LoadTexture(tile_art_[index]) : ImTextureID{};
+  float content_y = 0;  // where the hero's picture goes; 0: the layout without a tile
+  if (framed) {
+    // The window: the tile fills its width, on the game's colour where it is shorter; the frame
+    // drawn over it hides the edges.
+    DrawCardPicture(dl, stone, tile, installed ? GameColour(index) : Rgba(70, 75, 100));
+    DrawCardYear(dl, bold_, stone, s, game.year);
+    DrawStoneFrame(dl, stone);
+    if (selected) {
+      // Only the medallion lights up on the chosen card, pulsing (the owner, 2026-11-13): a soft golden light round
+      // it and card_light's glowing petals over the plain ones.
+      const float pulse = hub_.animations ? 0.5f + 0.5f * std::sin(float(ImGui::GetTime()) * 3.5f) : 1.0f;
+      DrawStoneLight(dl, stone, Rgba(255, 205, 90), kWhite, pulse);
+    }
+    content_y = win_b.y + 14 * s;
+  } else if (tile) {
+    const float tw = w - 17 * s, th = tw * 320.0f / 420.0f;
+    dl->AddImageRounded(tile, {x + 8.5f * s, y + 8.5f * s}, {x + 8.5f * s + tw, y + 8.5f * s + th}, {0, 0}, {1, 1},
+                        kWhite, r - 8.5f * s, ImDrawFlags_RoundCornersTop);
+    dl->AddLine({x + 8.5f * s, y + 8.5f * s + th}, {x + w - 8.5f * s, y + 8.5f * s + th}, Rgba(14, 26, 58), 2 * s);
+    // The year small in the tile's corner.
+    const float ys = 15 * s, yw = TextWidth(bold_, ys, year);
+    dl->AddRectFilled({x + 14 * s, y + 14 * s}, {x + 26 * s + yw, y + 18 * s + ys}, Rgba(10, 14, 40, 170), 8 * s);
+    Text(dl, bold_, ys, {x + 20 * s, y + 16 * s}, kWhite, year);
+    content_y = y + 8.5f * s + th + 14 * s;
   } else {
+    const ImU32 accent = GameColour(index);
+    dl->AddRectFilled({x + 8.5f * s, y + 8.5f * s}, {x + w - 8.5f * s, y + 72 * s}, installed ? accent : Rgba(70, 75, 100),
+                      r - 8.5f * s, ImDrawFlags_RoundCornersTop);
+    const float year_size = 40 * s;
+    Text(dl, bold_, year_size, {x + (w - TextWidth(bold_, year_size, year)) * 0.5f, y + 14 * s}, kWhite, year);
+  }
+  // The game's hero, once a game has left its picture (figures_ui.h), in the band's corners.
+  if (hero_pictures_.size() <= index) hero_pictures_.resize(AllGames().size());
+  if (hero_pictures_[index].empty() || ImGui::GetTime() > hero_checked_ + 10.0) {
+    if (ImGui::GetTime() > hero_checked_ + 10.0) {
+      hero_checked_ = ImGui::GetTime();
+      for (size_t i = 0; i < AllGames().size(); ++i) {
+        hero_pictures_[i] = FigurePicture(AllGames()[i].hero_id, AllGames()[i].hero_variant);
+      }
+    }
+  }
+  // In a round frame, as the concept's character icons (#78). Smaller where the card is short (two
+  // rows of cards in a narrow window), none where it wouldn't fit above the chosen card's button.
+  // (On the framed card without a tile, the name goes under the window first.)
+  const float hero_y = tile ? content_y + 4 * s : framed ? content_y + 44 * s : y + 144 * s;
+  const float hero_room = std::min(74 * s, y + h - 126 * s - hero_y - 4 * s);
+  const float hero_side = hero_room >= 36 * s ? hero_room : 0.0f;
+  if (!hero_pictures_[index].empty() && hero_side > 0) {
+    if (const ImTextureID texture = LoadTexture(hero_pictures_[index])) {
+      const ImVec2 c{x + w * 0.5f, hero_y + hero_side * 0.5f};
+      dl->AddCircleFilled(c, hero_side * 0.5f + 7 * s, Rgba(16, 30, 64), 48);  // the dark disc it sits on
+      DrawRoundPicture(dl, texture, c, hero_side * 0.5f, installed ? kWhite : Rgba(255, 255, 255, 90));
+    }
+  }
+  if (!tile) {
+    // (the tile's logo already names the game)
+    const char* name = german_ ? game.name_de : game.name_en;
+    float name_size = 34 * s;
+    while (TextWidth(bold_, name_size, name) > w - 28 * s && name_size > 12) name_size -= 1;
+    Text(dl, bold_, name_size, {x + (w - TextWidth(bold_, name_size, name)) * 0.5f, framed ? content_y : y + 110 * s},
+         installed ? kWhite : kDim, name);
+  }
+  // The active profile's play time and achievements (the owner's choice, 2026-10-22: these, not the
+  // game's settings, which are on Y).
+  if (installed) {
+    std::vector<std::string> lines;
+    // The active profile's achievements, once the game left its list; with the platinum trophy
+    // behind them when every one is unlocked.
+    std::string achievements_line;
+    if (index < achievements_.size() && achievements_[index].known) {
+      char text[64];
+      std::snprintf(text, sizeof(text), german_ ? "Erfolge %d / %zu" : "Achievements %d / %zu",
+                    achievements_[index].unlocked, achievements_[index].items.size());
+      lines.insert(lines.begin(), text);
+      if (achievements_[index].platinum) achievements_line = text;
+    }
+    // The active profile's time in it, as far as the launcher started it (under the achievements, #78).
     if (index >= play_seconds_.size() || !play_seconds_[index]) {
       lines.push_back(german_ ? "Noch nicht gespielt" : "Not played yet");
     } else {
@@ -957,123 +1034,35 @@ void LauncherUi::DrawGameDetails(size_t index, float x, float bottom, float widt
       }
       lines.push_back(text);
     }
-    if (index < achievements_.size() && achievements_[index].known) {
-      const auto& awards = achievements_[index];
-      char text[64];
-      std::snprintf(text, sizeof(text), german_ ? "Erfolge %d / %zu" : "Achievements %d / %zu",
-                    awards.unlocked, awards.items.size());
-      if (awards.platinum) trophy_at = lines.size();
-      lines.push_back(text);
+    // A picture export running for it (#12): first, so it shows on every card.
+    if (pictures_process_ && pictures_game_ == index) {
+      lines.insert(lines.begin(), german_ ? "Bilder werden vorbereitet ..." : "Getting its pictures ...");
     }
-    if (index < last_saved_.size() && last_saved_[index]) {
-      lines.push_back((german_ ? "Zuletzt gespeichert " : "Last saved ") + FileTimeDate(last_saved_[index], german_));
-    }
-  }
-
-  // Measure the complete line first so longer translations fit, including the trophy beside achievements.
-  const float gap = 32 * u;
-  float label = 21 * u;
-  float total = 0;
-  for (const auto& line : lines) total += TextWidth(bold_, label, line.c_str());
-  const float available = width - 40 * u - gap * float(lines.size() - 1) - (trophy_at != SIZE_MAX ? 30 * u : 0);
-  if (total > available) label *= available / total;
-  float cursor = left;
-  const float middle = bottom - 16 * u;
-  for (size_t i = 0; i < lines.size(); ++i) {
-    if (i) {
-      dl->AddCircleFilled({cursor + gap * 0.5f, middle}, 2.4f * u, Rgba(148, 186, 229));
-      cursor += gap;
-    }
-    const char* value = lines[i].c_str();
-    Text(dl, bold_, label, {cursor, middle - label * 0.55f}, i ? kWhite : kGold, value);
-    cursor += TextWidth(bold_, label, value);
-    if (i == trophy_at) {
-      DrawPlatinumTrophy(dl, cursor + 15 * u, middle, 24 * u, true);
-      cursor += 30 * u;
+    // As many as fit between the hero's picture (or the name) and the disc's state at the bottom,
+    // or the chosen card's play button (at h - 122).
+    const bool hero_shown = !hero_pictures_[index].empty() && hero_side > 0;
+    float ly = (tile || framed) ? hero_y + (hero_shown ? hero_side + 14 * s : 0) : y + (hero_shown ? 230 : 170) * s;
+    const float lines_end = y + h - 96 * s;  // above the state, as on the concept's cards
+    const size_t fit = size_t(std::max(0.0f, (lines_end - ly) / (21 * s)));
+    if (lines.size() > fit) lines.resize(fit);
+    for (const std::string& line : lines) {
+      // Centred under the picture (#78), or from the left where a line has to wrap.
+      const float lw = TextWidth(regular_, 16.5f * s, line.c_str());
+      const float lx = lw <= w - 44 * s ? x + (w - lw) * 0.5f : x + 22 * s;
+      Text(dl, regular_, 16.5f * s, {lx, ly}, Rgba(226, 234, 248), line.c_str(), w - 44 * s);
+      if (!achievements_line.empty() && line == achievements_line) {
+        DrawPlatinumTrophy(dl, std::min(lx + lw + 16 * s, x + w - 14 * s), ly + 11 * s, 22 * s, true);
+      }
+      // A line that wraps (a wider font, Noto Sans under Wine) pushes the next one down.
+      const float height = regular_->CalcTextSizeA(16.5f * s, FLT_MAX, w - 44 * s, line.c_str()).y;
+      ly += std::max(21 * s, height + 3 * s);
     }
   }
-}
-
-void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool selected) {
-  if (w <= 0 || h <= 0) return;
-  ImDrawList* dl = ImGui::GetWindowDrawList();
-  const GameFontScope font{int(index)};  // its card in its own font
-  const Game& game = AllGames()[index];
-  const Found& f = found_[index];
-  const bool installed = !f.exe.empty();
-  const float s = w / 164.0f;
-  const float radius = 12 * s;
-  const ImVec2 a{x, y}, b{x + w, y + h};
-  const float cx = x + w * 0.5f;
-  const float focus = lift_[index];
-  const ImU32 base = Rgba(10, 24, 51);
-  dl->AddRectFilled({x, y + 6 * s}, {b.x, b.y + 6 * s}, Rgba(2, 6, 21, 124), radius);
-  dl->AddRectFilled(a, b, base, radius);
-
-  // Use the disc's dashboard tile at its own aspect ratio. Without a tile, tint a slice of the
-  // bundled sky in this game's colour. The gradient joins the picture to the caption below it.
-  const ImTextureID tile =
-      index < tile_art_.size() && !tile_art_[index].empty() ? LoadTexture(tile_art_[index]) : ImTextureID{};
-  const float tile_bottom = y + w * 320.0f / 420.0f;
-  if (tile) {
-    dl->AddImageRounded(tile, a, {b.x, tile_bottom}, {0, 0}, {1, 1}, kWhite, radius, ImDrawFlags_RoundCornersTop);
-  } else {
-    const float sky_h = h * 0.72f;
-    const ImVec2 end{b.x, y + sky_h};
-    if (const ImTextureID sky = LoadUiTexture(kUiBackground)) {
-      const float slice = (w / sky_h) * (1080.0f / 1920.0f);
-      const float start = found_.size() > 1 ? (1 - slice) * float(index) / float(found_.size() - 1) : 0;
-      dl->AddImageRounded(sky, a, end, {start, 0}, {start + slice, 1}, kWhite, radius, ImDrawFlags_RoundCornersTop);
-    }
-    const ImU32 tint = (GameColour(index) & ~IM_COL32_A_MASK) | (128u << IM_COL32_A_SHIFT);
-    dl->AddRectFilled(a, end, tint, radius, ImDrawFlags_RoundCornersTop);
-    const ImU32 clear = base & ~IM_COL32_A_MASK;
-    // Cover the anti-aliased lower edge of the tint as well.
-    dl->AddRectFilledMultiColor({x, y + sky_h * 0.35f}, {b.x, end.y + 1}, clear, clear, base, base);
-  }
-
-  // Centre a single label, reducing its size only when a translation or a game font needs the room.
-  auto label = [&](ImFont* face, float size, float middle, ImU32 colour, const char* text) {
-    size *= s;
-    const float room = w - 16 * s;
-    if (const float tw = TextWidth(face, size, text); tw > room) size *= room / tw;
-    Text(dl, face, size, {cx - TextWidth(face, size, text) * 0.5f, middle - size * 0.55f}, colour, text);
-  };
-
-  const bool can_install = !installed && !install_process_ && index < setups_.size() && !setups_[index].empty();
-  const bool needs_disc = installed && f.disc.load() == DiscState::kMissing;
-  const bool action = selected && !BeingUpdated(index) && (can_install || needs_disc);
-  const bool exporting = pictures_process_ && pictures_game_ == index;
-  const ImTextureID hero = hero_pictures_[index].empty() ? ImTextureID{} : LoadTexture(hero_pictures_[index]);
-  if (!tile) {
-    const ImVec2 c{cx, y + 73 * s};
-    if (hero) {
-      DrawRoundPicture(dl, hero, c, 38 * s, kWhite);
-    } else {
-      DrawPortalEmblem(dl, c, 30 * s, Rgba(247, 252, 255, 220), Rgba(20, 40, 76));
-    }
-  }
-
-  // The space between the image and the name can hold a prompt, progress, portrait or year.
-  const float middle = y + 143 * s;
-  if (action) {
-    const char* go = can_install ? (german_ ? "Installieren" : "Install") : (german_ ? "Disc einlesen" : "Add the disc");
-    label(bold_, 18, middle, kGold, go);
-  } else if (exporting) {
-    label(regular_, 16, middle, kGold, german_ ? "Bilder werden vorbereitet ..." : "Getting its pictures ...");
-  } else if (tile && hero) {
-    const ImVec2 c{cx, tile_bottom + 11 * s};
-    dl->AddCircleFilled(c, 28 * s, base);
-    DrawRoundPicture(dl, hero, c, 25 * s, kWhite);
-  } else {
-    label(bold_, 16, middle, kDim, std::to_string(game.year).c_str());
-  }
-  label(bold_, 21, y + 185 * s, kWhite, german_ ? game.name_de : game.name_en);
   // The disc's state.
   const char* state = nullptr;
   ImU32 state_col = kDim;
   const bool installing = install_process_ && install_game_ == index;
-  char downloading[64];
+  static char downloading[64];
   std::snprintf(downloading, sizeof(downloading), german_ ? "L\xC3\xA4" "dt herunter ... %d %%" : "Downloading ... %d %%",
                 int(DownloadProgress() * 100.0f));
   if (!installed) {
@@ -1106,12 +1095,37 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
         break;
     }
   }
-  label(regular_, 17, y + h - 29 * s, state_col, state);
-
-  // The outline brightens at the same rate as the lift, even if the direction changes mid-animation.
-  dl->AddRect(a, b, Rgba(167, 203, 245, 120), radius, 0, std::max(1.0f, s));
-  if (focus > 0.01f) {
-    dl->AddRect(a, b, Rgba(255, 209, 89, int(255 * focus)), radius, 0, std::max(2.0f, 3 * s));
+  // From the left above the medallion, as on the concept's cards (#78).
+  const float state_size = 16.5f * s, text_x = x + 30 * s;
+  Text(dl, regular_, state_size, {text_x, y + h - 88 * s}, state_col, state, w - 48 * s);
+  // When the active profile last saved it.
+  if (installed && index < last_saved_.size() && last_saved_[index]) {
+    const std::string when =
+        (german_ ? "Zuletzt gespeichert " : "Last saved ") + FileTimeDate(last_saved_[index], german_);
+    Text(dl, regular_, 13.5f * s, {text_x, y + h - 66 * s}, Rgba(226, 234, 248), when.c_str(), w - 48 * s);
+  }
+  // The medallion on the frame's bottom edge (#78): the rim bulges round it, a portal emblem inside,
+  // lit gold on the chosen card. morpheus284's frame has its own.
+  if (!framed) {
+    const ImVec2 bc{x + w * 0.5f, y + h - 2 * s};
+    const float br = 24 * s;
+    if (selected) dl->AddCircleFilled(bc, br + 14 * s, Rgba(255, 210, 90, 50), 40);
+    dl->AddCircleFilled(bc, br + 8 * s, Rgba(118, 160, 222), 48);  // the rim's bulge
+    dl->AddCircleFilled(bc, br + 6 * s, Rgba(70, 110, 178), 48);
+    dl->AddCircleFilled(bc, br + 1.5f * s, Rgba(14, 26, 58), 48);
+    dl->AddCircleFilled(bc, br, selected ? Rgba(150, 100, 20) : Rgba(26, 46, 96), 40);
+    dl->AddCircle(bc, br - 4 * s, selected ? Rgba(255, 230, 150, 120) : Rgba(10, 20, 48, 160), 40, 1.5f * s);
+    dl->AddCircle(bc, br, selected ? kGold : Rgba(130, 165, 220), 40, 3.5f * s);
+    DrawPortalEmblem(dl, bc, br * 0.72f, selected ? Rgba(255, 225, 90) : Rgba(120, 155, 210),
+                     selected ? Rgba(150, 100, 20) : Rgba(26, 46, 96));
+  }
+  const DiscState disc_state = f.disc.load();
+  const bool can_install = !installed && !install_process_ && index < setups_.size() && !setups_[index].empty();
+  // Only for what the bar's Play doesn't say (#78: the concept's cards have no button): install it, or
+  // add its disc.
+  if (selected && !BeingUpdated(index) && (can_install || (installed && disc_state == DiscState::kMissing))) {
+    const char* go = can_install ? (german_ ? "Installieren" : "Install") : (german_ ? "Disc einlesen" : "Add the disc");
+    DrawCardButton(dl, bold_, {x + w * 0.5f, y + h - 142 * s}, w, s, go);
   }
 }
 
@@ -4231,7 +4245,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     }
   }
 
-  // Read input first so the background, metadata and highlighted card all use this frame's selection.
+  // Read input first so the background and highlighted card use this frame's selection.
   DrawStartBackdrop(dl, width, height);
   // The profile the games start with at the top right, the title in the middle (left of the profile
   // and the controllers when the window is narrow): the Skylanders logo from Spyro's Adventure's disc
@@ -4246,18 +4260,10 @@ bool LauncherUi::DrawScreens(float width, float height) {
     DrawTitlePlate(dl, bold_, title_cx, u);
   }
 
-  // Refresh the shared portrait cache once for the whole row.
-  if (hero_pictures_.size() != n || ImGui::GetTime() > hero_checked_ + 10.0) {
-    hero_checked_ = ImGui::GetTime();
-    hero_pictures_.resize(n);
-    for (size_t i = 0; i < n; ++i) {
-      hero_pictures_[i] = FigurePicture(AllGames()[i].hero_id, AllGames()[i].hero_variant);
-    }
-  }
-  if (selected_ < n) DrawGameDetails(selected_, row.left, row.top - 28 * u, width - 2 * row.left, u);
   for (size_t i = 0; i < n; ++i) {
     const bool card_focused = i == selected_ && top_focus_ < 0 && place_ < 0;
-    lift_[i] = CardLift(lift_[i], card_focused, io.DeltaTime, hub_.animations);
+    const float target = card_focused ? 1.0f : 0.0f;
+    lift_[i] = hub_.animations ? lift_[i] + (target - lift_[i]) * std::min(1.0f, io.DeltaTime * 12.0f) : target;
     DrawCard(i, row.CardX(i), row.top - lift_[i] * row.lift, row.card_w, row.card_h, card_focused);
   }
   if (!places.empty()) {
@@ -4415,9 +4421,10 @@ bool LauncherUi::DrawScreens(float width, float height) {
     const std::string note =
         german_ ? std::string(game.name_de) + ": Bilder werden von der Disc gelesen. L\xC3\xA4uft im Hintergrund und endet von selbst."
                 : std::string(game.name_en) + ": reading its pictures from the disc. Runs in the background and ends by itself.";
-    // Use the space beside the logo, below any update action.
+    // At the top left, left of the title (the cards' medallions sit above the bar), under the
+    // "update all" pill, wrapped to the room there.
     const float size = 17 * u;
-    const float x = 40 * u, y = notice_y_;
+    const float x = 40 * u, y = 108 * u;
     const float room = std::max(260 * u, TitlePlateCenter(bold_, width, badge_left_, u) - TitlePlateHalf(bold_, u) - x - 20 * u);
     const float wrap = std::min(TextWidth(regular_, size, note.c_str()), room - 50 * u);
     const float th = regular_->CalcTextSizeA(size, FLT_MAX, wrap, note.c_str()).y;
@@ -4443,7 +4450,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     hint_row.End(hint_left, hx, hint_left + bar_r - bar_l - 56 * u);
     const char* banner = german_ ? "W\xC3\xA4hle das Spiel, das bei dir l\xC3\xA4uft" : "Pick the game you host";
     const float bs = 24 * u, bw = TextWidth(bold_, bs, banner) + 60 * u;
-    const ImVec2 ba{(width - bw) * 0.5f, 120 * u}, bb{ba.x + bw, ba.y + 44 * u};
+    const ImVec2 ba{(width - bw) * 0.5f, 146 * u}, bb{ba.x + bw, ba.y + 44 * u};
     dl->AddRectFilled(ba, bb, Rgba(24, 30, 70, 235), 22 * u);
     dl->AddRect(ba, bb, kGold, 22 * u, 0, 2.0f * u);
     Text(dl, bold_, bs, {ba.x + 30 * u, ba.y + (44 * u - bs) * 0.5f - 2 * u}, kGold, banner);

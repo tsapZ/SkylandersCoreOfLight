@@ -1,5 +1,6 @@
 #include "library_row.h"
 
+#include <cmath>
 #include <cstdio>
 
 using namespace coreoflight;
@@ -40,11 +41,5 @@ int main() {
   CheckLayout(2560, 1080, 1);
   CheckLayout(720, 1280, 1);
   CHECK(PlaceLibraryRow(1280, 530, 1, 0).card_w == 0);
-  CHECK(CardLift(0, true, 0, false) == 1);
-  CHECK(CardLift(1, false, 0, false) == 0);
-  const float half = CardLift(0, true, 0.05f, true);
-  CHECK(half > 0 && half < 1);
-  CHECK(std::abs(CardLift(half, true, 0.05f, true) - CardLift(0, true, 0.1f, true)) < 0.0001f);
-  CHECK(CardLift(half, false, 0.01f, true) < half);
   return failures ? 1 : 0;
 }

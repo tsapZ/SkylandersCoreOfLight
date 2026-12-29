@@ -85,7 +85,6 @@ class LauncherUi {
   bool FilesFree(size_t index);  // no update or import is replacing its files
   bool DiscReady(size_t index);  // its disc is there and one the game supports
   void OpenSettings(size_t index);
-  void DrawGameDetails(size_t index, float x, float bottom, float width, float u);
   void DrawCard(size_t index, float x, float y, float w, float h, bool selected);
   // The start screen's background: the chosen card's dashboard picture from its disc, faded over.
   void DrawStartBackdrop(ImDrawList* dl, float width, float height);
