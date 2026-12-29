@@ -45,7 +45,7 @@ asks for a Skylander, the portal menu opens by itself.
 - **Sharper and smoother than the console:** up to 3x the console's 720p, 60 FPS and more, a settings menu in every game. On a Ryzen 5 5600 with a Radeon RX 6800 XT (32 GB RAM, Windows 11) all six hold 60 FPS at 2x (1440p); [more numbers](#how-fast-it-runs).
 - **Native Windows ports, not an emulator:** the games' code is recompiled for the PC. No game data comes with it; the launcher takes it from your own Xbox 360 discs.
 - **Online co-op (beta):** the game runs on one PC, friends join over the internet with their own controller (or keyboard) and their
-  own Skylanders. Windows only for now. [How it works](docs/play-together.md)
+  own Skylanders. Hosting needs Windows, joining also works on Linux (new). [How it works](docs/play-together.md)
 - **Everything in one place:** your figures, saves and achievements, with older versions to go back to.
 
 > Unofficial fan project. Not affiliated with or endorsed by Activision, Toys for Bob or Vicarious
@@ -262,7 +262,7 @@ the game.
 
 ### Play together, over the internet (beta)
 
-Online co-op for all six games, on Windows: the game runs on one PC, and your friends see it, hear it and play
+Online co-op for all six games: the game runs on one Windows PC, and your friends see it, hear it and play
 along with their own controller or keyboard and their own Skylanders, whose progress goes back into their files. You swap two
 codes and the PCs connect directly, no account and no server of mine. How it works and what to do when it doesn't:
 [docs/play-together.md](docs/play-together.md).
@@ -389,7 +389,7 @@ Add the SHA-256 or VirusTotal report link if you have it. [Open an issue](https:
 
 | Part | Issues |
 |---|---|
-| Online co-op out of its beta: more players in more games, more kinds of connections, Linux | [docs/play-together.md](docs/play-together.md) |
+| Online co-op out of its beta: more players in more games, more kinds of connections, hosting on Linux | [docs/play-together.md](docs/play-together.md) |
 
 The order and what is next: [docs/roadmap.md](docs/roadmap.md).
 

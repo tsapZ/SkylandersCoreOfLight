@@ -8,7 +8,9 @@ helps a lot (see below).
 
 ## What you need
 
-- Everyone: Core of Light 0.8.0-beta.1 or newer on **Windows**, and a controller for each player. From 0.8.0-beta.3 on the
+- Everyone: Core of Light 0.8.0-beta.1 or newer on **Windows**, and a controller for each player. From 0.9.0-beta.4 on a friend can also
+  join from **Linux** (very new, so far only tried on one PC of mine; it uses the FFmpeg of your system, the package is
+  called `ffmpeg` almost everywhere). The host needs Windows. From 0.8.0-beta.3 on the
   friend who joins can also play with the keyboard.
 - The host: the game set up, in its newest version, and about 6 Mbit/s of upload for each friend.
 - A way to send each other a text, Discord for example. There is no server of mine in between and no account.
