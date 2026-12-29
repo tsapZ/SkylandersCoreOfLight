@@ -2139,10 +2139,18 @@ void LauncherUi::UpdatePictureExport() {
     if ((pictures_tried_[i] && !again) || f.exe.empty() || f.disc.load() != DiscState::kMatches) continue;
     std::error_code ec;
     // The game adds the pictures that are missing, so a run after an import costs only its half minute.
-    if (!again && std::filesystem::is_regular_file(PicturesDir(i) / "achievements.txt", ec)) continue;
+    if (!again && std::filesystem::is_regular_file(PicturesDir(i) / "achievements.txt", ec)) {
+      // Pictures that came with a later version of the game (Imaginators' chests, SuperChargers' trophies): asked for
+      // once per version, else they stayed away until the game itself ran. Looked at once per start of the launcher.
+      if (!PicturesBehind(i, f)) {
+        pictures_tried_[i] = true;
+        continue;
+      }
+    }
     pictures_tried_[i] = true;
     if (again) pictures_again_.reset();
     if (StartPictureExport(i, f, &pictures_process_)) {
+      PicturesAsked(i, f);
       pictures_game_ = i;
       pictures_since_ = ImGui::GetTime();
     } else {

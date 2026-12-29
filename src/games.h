@@ -186,6 +186,10 @@ std::filesystem::path TitleMusicFile(size_t game);
 // hat and achievement pictures there and quits, hidden and muted, in about half a minute, on user
 // data of its own in the temp folder. False if the game's build can't do it.
 std::filesystem::path PicturesDir(size_t game);
+// Whether an update of the game may bring pictures its folder doesn't have: one of its own items (a chest, a trophy, an
+// adventure pack) has none there, and this build of it wasn't asked yet. PicturesAsked notes that it is being asked.
+bool PicturesBehind(size_t game, const Found& found);
+void PicturesAsked(size_t game, const Found& found);
 bool StartPictureExport(size_t game, const Found& found, void** process);
 bool StartTitleMusicExport(size_t game, const Found& found, void** process);
 // The Imaginators toy files `list` names (one path per line), checked by the game's own code

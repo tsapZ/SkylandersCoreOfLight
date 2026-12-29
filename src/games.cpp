@@ -708,6 +708,44 @@ fs::path PicturesDir(size_t game) {
   return MainFiguresDir().parent_path() / "Pictures" / PathFromUtf8(kGames[game].name_en);
 }
 
+namespace {
+// Which build of the game was asked for its pictures last: the size and the time of its exe.
+std::string BuildMark(const Found& found) {
+  std::error_code ec;
+  const auto size = fs::file_size(found.exe, ec);
+  if (ec) return {};
+  const auto time = fs::last_write_time(found.exe, ec);
+  if (ec) return {};
+  return std::to_string(size) + " " + std::to_string(time.time_since_epoch().count());
+}
+}  // namespace
+
+bool PicturesBehind(size_t game, const Found& found) {
+  if (game >= kGames.size()) return false;
+  const fs::path dir = PicturesDir(game);
+  std::error_code ec;
+  bool missing = false;
+  for (const skylanders::portal::SkylanderInfo& sky : skylanders::portal::AllSkylanders()) {
+    if (sky.game != kGames[game].name_en || sky.category != "Items") continue;
+    if (fs::exists(dir / (std::to_string(sky.id) + "-" + std::to_string(sky.variant) + ".png"), ec)) continue;
+    missing = true;
+    break;
+  }
+  if (!missing) return false;
+  const std::string now = BuildMark(found);
+  std::string asked;
+  if (std::ifstream in(dir / "pictures-asked.txt"); in) std::getline(in, asked);
+  return !now.empty() && asked != now;
+}
+
+void PicturesAsked(size_t game, const Found& found) {
+  const std::string now = BuildMark(found);
+  if (now.empty() || game >= kGames.size()) return;
+  std::error_code ec;
+  fs::create_directories(PicturesDir(game), ec);
+  std::ofstream(PicturesDir(game) / "pictures-asked.txt", std::ios::trunc) << now;
+}
+
 fs::path TitleMusicFile(size_t game) {
   if (game >= kGames.size()) return {};
   return MainFiguresDir().parent_path() / "Pictures" / PathFromUtf8(kGames[game].name_en) / "title_music.wav";

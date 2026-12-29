@@ -57,6 +57,12 @@ float Hint(ImDrawList* dl, ImFont* font, float size, ImVec2 pos, const char* but
   return x + TextWidth(font, size, label) + size * 1.2f;
 }
 
+// How far, as a bar. The light edge keeps it in sight on a dark game picture (Imaginators').
+void DrawBar(ImDrawList* dl, float x, float y, float w, float u, float done) {
+  dl->AddRectFilled({x, y}, {x + w, y + 10 * u}, Rgba(8, 14, 36, 235), 5 * u);
+  if (done > 0) dl->AddRectFilled({x, y}, {x + std::max(10 * u, w * done), y + 10 * u}, kGold, 5 * u);
+  dl->AddRect({x - u, y - u}, {x + w + u, y + 11 * u}, Rgba(150, 180, 225, 200), 6 * u, 0, 1.5f * u);
+}
 }  // namespace
 
 void DrawPlatinumTrophy(ImDrawList* dl, float x, float y, float size, bool earned) {
@@ -199,10 +205,7 @@ void AchievementsScreen::Draw(float width, float height) {
       Text(dl, bold_, 24 * u, {bar_x, top}, Rgba(222, 232, 248), label);
     } else {
       const float done = list_.items.empty() ? 0.0f : float(list_.unlocked) / float(list_.items.size());
-      dl->AddRectFilled({bar_x, top + 9 * u}, {width - left, top + 19 * u}, Rgba(8, 14, 36, 235), 5 * u);
-      if (done > 0) {
-        dl->AddRectFilled({bar_x, top + 9 * u}, {bar_x + std::max(10 * u, bar_w * done), top + 19 * u}, kGold, 5 * u);
-      }
+      DrawBar(dl, bar_x, top + 9 * u, bar_w, u, done);
     }
 
     const int n = int(list_.items.size());
@@ -391,8 +394,7 @@ void AchievementsScreen::DrawGems(float width, float top, float bottom, float u)
   const float bar_w = std::min(420 * u, width - 2 * left);
   const float bar_x = width - left - bar_w;
   const float done = total ? std::min(1.0f, float(slot.count) / float(total)) : 0.0f;
-  dl->AddRectFilled({bar_x, top + 9 * u}, {width - left, top + 19 * u}, Rgba(8, 14, 36, 235), 5 * u);
-  if (done > 0) dl->AddRectFilled({bar_x, top + 9 * u}, {bar_x + std::max(10 * u, bar_w * done), top + 19 * u}, kGold, 5 * u);
+  DrawBar(dl, bar_x, top + 9 * u, bar_w, u, done);
 
   // As large as lets the game's whole list (28 to 41 Skylanders) fit on one screen, down to 60 %; a found one further
   // down went unseen at full size (2026-12-08: Spyro's Adventure's only find was in the third row, two rows showed).
