@@ -1445,12 +1445,10 @@ void CoopScreen::DrawSeats(float width, float line, float top, float bottom, flo
   if (!status.empty()) {
     // The place above the cards holds two lines: a longer sentence moves them down.
     const float wrap = width - 120 * u;
-    if (status_col == kGold) {
-      // A dark plate under a warning: gold on the bright game picture was hard to read.
-      const ImVec2 size = FontFor(regular_, status)->CalcTextSizeA(18 * u, FLT_MAX, wrap, status.c_str());
-      dl->AddRectFilled({(width - size.x) * 0.5f - 16 * u, line - 6 * u}, {(width + size.x) * 0.5f + 16 * u, line + size.y * 1.2f + 4 * u},
-                        Rgba(7, 13, 38, 175), 10 * u);
-    }
+    // A dark plate under it: the words lie on the sky or the game's picture, both too bright for them.
+    const ImVec2 size = FontFor(regular_, status)->CalcTextSizeA(18 * u, FLT_MAX, wrap, status.c_str());
+    dl->AddRectFilled({(width - size.x) * 0.5f - 16 * u, line - 6 * u}, {(width + size.x) * 0.5f + 16 * u, line + size.y * 1.2f + 4 * u},
+                      Rgba(7, 13, 38, 175), 10 * u);
     const float under = CenteredText(dl, regular_, 18 * u, width * 0.5f, line, wrap, status_col, status, 1.2f);
     top = std::max(top, under + 4 * u);
   }
