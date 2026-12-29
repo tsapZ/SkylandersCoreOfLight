@@ -99,6 +99,11 @@ exe and gets out of the way while the game runs; no game needs it.
 - **The card** shows the active profile's play time ("Noch nicht gespielt" before), its
   achievements and when it last saved the game (the owner's choice, 2026-10-22: not the game's
   settings, which are on Y). The chosen card lifts and glows.
+  In `src/launcher_ui.cpp`, `LauncherUi::DrawScreens` works up from the bottom bar and shortcuts.
+  `PlaceLibraryRow` in `src/library_row.h` returns a C++ struct grouping the positions and sizes.
+  It keeps `card_h = card_w * 1.5f` and subtracts that height from the bottom of the row to find
+  its top. `CardX` centres the row and `Contains` uses the same coordinates for mouse input.
+  `tests/library_row_test.cpp` checks the layout and hit areas at different window sizes.
 - **Sets up a disc** (#6): X (D) opens the launcher's own file browser (`src/file_browser.cpp`),
   which the pad drives as well as the keyboard and mouse: folders and .iso files from Downloads on,
   a folder with an unpacked disc ("Diesen Ordner einlesen"), the drives and the usual folders above
@@ -474,8 +479,11 @@ exe and gets out of the way while the game runs; no game needs it.
   `nxeslot.jpg` (the logo tile, 420x320) is at the top of the game's card in place of the colour
   band and the name, and its `nxebg.jpg` (1920x1080) fills the window, darkened, while the game is
   chosen. They are read once and kept next to the games' pictures
-  (`Documents\Skylanders\Pictures\<game>`), so nothing of them is in the repository; a game without
-  a disc keeps the plain card.
+  (`Documents\Skylanders\Pictures\<game>`). In `src/launcher_ui.cpp`, `DrawScreens` reads input before
+  `DrawStartBackdrop` looks up the selected game by its index, `selected_`. The larger of the width
+  and height scale factors fills the window while keeping the picture's proportions. The edges
+  are cropped equally. Missing artwork falls back to the bundled sky. The optional
+  `--start_backdrop=game` switch tries other available game pictures first.
 - Its icon (#11), in Explorer, on shortcuts, the window and the taskbar, is our own drawing of the
   Core of Light (`src/coreoflight.ico`, drawn by `tools/make_icon.ps1`; no art from the discs). The
   games get their own logos from their discs (skylanders-portal `skylanders_game_icon`).
