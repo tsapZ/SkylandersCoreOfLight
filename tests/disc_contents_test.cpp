@@ -113,7 +113,8 @@ static Bytes Archive(uint32_t version, bool big) {
     w.U32(0);
     w.U32(2);
     w.U64(kNames);
-    w.U64(0x40);
+    w.U32(0x40);  // the table's size has 32 bits, whatever the order of the bytes; another number follows
+    w.U32(5);
   }
   for (int i = 0; i < 3; ++i) w.U32(uint32_t(i));  // name hashes
   const auto entry = [&](size_t at, uint32_t length, uint32_t block) {
@@ -185,6 +186,15 @@ static void TestArchive() {
     table[0x0C] = table[0x0D] = table[0x0E] = table[0x0F] = 0xFF;  // the number of files
     CHECK(!CheckArchive(table.data(), table.size(), 1).whole);
   }
+  // An archive without files, as Swap Force has them: 80 bytes, its name table named at 0x800.
+  Writer none{{}, true};
+  for (uint32_t v : {0x1A414749u, 10u, 0u, 0u, 0x800u, 1u, 0u, 0u, 0u, 0u, 0u, 0x800u, 0u, 3u, 0xFFFFFFFFu, 0x800000u, 0u,
+                     0u, 0u, 0u}) {
+    none.U32(v);
+  }
+  CHECK(none.data.size() == 80);
+  const ArchiveCheck empty = CheckArchive(none.data.data(), none.data.size(), 1);
+  CHECK(empty.archive && empty.whole && !empty.packed && !empty.stored);
   const Bytes other(500, 'x');
   CHECK(!CheckArchive(other.data(), other.size(), 1).archive);
   CHECK(!CheckArchive(other.data(), 0, 1).archive);

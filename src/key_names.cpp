@@ -15,7 +15,8 @@ namespace coreoflight {
 
 const std::vector<KeyBinding>& KeyBindings() {
   // The labels as the games' F4 > Keyboard page has them (skylanders-portal settings_menu.cpp kKeyRows), the
-  // defaults as the SDK defines the settings (rexglue-sdk mnk_input_driver.cpp; no game sets its own).
+  // defaults as the SDK defines the settings (rexglue-sdk mnk_input_driver.cpp; only Spyro's Adventure has its own, for the
+  // mouse buttons: skylanders-portal's portal/key_binds.h, SpyroRows).
   // texts: 1 with 2
   static const std::vector<KeyBinding> bindings = {
       {"keybind_a", "A button", "A-Taste", "Semicolon,Space"},

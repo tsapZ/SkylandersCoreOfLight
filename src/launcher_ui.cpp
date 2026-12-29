@@ -29,6 +29,7 @@
 #include "portal/figure_catalog.h"
 #include "portal/figure_file.h"
 #include "portal/figure_info.h"
+#include "portal/key_binds.h"
 #include "game_files.h"
 #include "gpu_tier.h"
 #include "handheld.h"
@@ -45,6 +46,7 @@
 #include "wua_unpack.h"
 
 namespace sp = skylanders::portal;
+namespace binds = skylanders::portal::key_binds;
 
 namespace coreoflight {
 namespace {
@@ -212,6 +214,28 @@ float DrawTitlePlate(ImDrawList* dl, ImFont* bold, float cx, float u) {
   return top + h;
 }
 
+
+// Spyro's Adventure's attack rows as the game takes them, from its settings file.
+binds::AttackRows SpyroAttackRows(const std::unordered_map<std::string, std::string>& settings) {
+  const auto from_file = [&](const char* row) -> std::optional<std::string> {
+    const auto it = settings.find(row);
+    if (it == settings.end()) return std::nullopt;
+    return it->second;
+  };
+  return binds::SpyroRows({from_file("keybind_a"), from_file("keybind_x"), from_file("keybind_y")});
+}
+
+// One of them, or null: any other key is the same in all games.
+const std::string* SpyroRow(const binds::AttackRows& rows, std::string_view cvar) {
+  if (cvar == "keybind_a") return &*rows.a;
+  if (cvar == "keybind_x") return &*rows.x;
+  if (cvar == "keybind_y") return &*rows.y;
+  return nullptr;
+}
+
+std::string JoinKeys(const std::string& keys, const std::string& clicks) {
+  return keys.empty() || clicks.empty() ? keys + clicks : keys + "," + clicks;
+}
 
 }  // namespace
 
@@ -1252,6 +1276,8 @@ void LauncherUi::OpenHubSettings(int page) {
   // The keyboard page (#156): each key as every set-up game has it (its settings file, else the default);
   // empty when the games differ.
   std::map<std::string, std::string> keys;
+  const binds::AttackRows spyro = found_.empty() ? binds::AttackRows{} : SpyroAttackRows(found_[0].settings);
+  const bool only_spyro = OnlySpyroSetUp();
   for (const KeyBinding& k : KeyBindings()) {
     bool first = true;
     std::string common;
@@ -1259,6 +1285,10 @@ void LauncherUi::OpenHubSettings(int page) {
       if (f.exe.empty()) continue;
       std::string value = k.sdk_default;
       if (auto it = f.settings.find(k.cvar); it != f.settings.end()) value = it->second;  // ReadIni: no quotes
+      if (const std::string* own = &f == &found_[0] ? SpyroRow(spyro, k.cvar) : nullptr) {
+        // Its mouse buttons are on other rows; with more games set up, only the keys there are compared.
+        value = only_spyro ? *own : JoinKeys(binds::Part(*own, false), binds::Part(k.sdk_default, true));
+      }
       if (first) common = value;
       else if (value != common) common.clear();
       first = false;
@@ -1273,6 +1303,13 @@ void LauncherUi::OpenHubSettings(int page) {
                       std::move(news));
   hub_screen_.Open(german_ ? "Einstellungen von Core of Light" : T("Launcher settings"), &hub_loader_, {}, page);
   for (int p = 0; p < 2; ++p) rumble_seen_[p].clear();
+}
+
+bool LauncherUi::OnlySpyroSetUp() const {
+  for (size_t i = 0; i < found_.size(); ++i) {
+    if (found_[i].exe.empty() == (i == 0)) return false;
+  }
+  return !found_.empty();
 }
 
 size_t LauncherUi::ImaginatorsIndex() const {
@@ -4204,10 +4241,21 @@ bool LauncherUi::DrawScreens(float width, float height) {
       }
       // The keyboard page's keys (#156) go into every set-up game's settings file the same way, where
       // each game's F4 > Keyboard keeps them (["Input/Keybinds/Controller"]).
+      const binds::AttackRows spyro = found_.empty() ? binds::AttackRows{} : SpyroAttackRows(found_[0].settings);
+      const bool only_spyro = OnlySpyroSetUp();
+      const bool attacks = saved.count("keybind_a") || saved.count("keybind_x") || saved.count("keybind_y");
       for (const KeyBinding& k : KeyBindings()) {
         auto it = saved.find(k.cvar);
+        // Spyro's Adventure has its mouse buttons on other rows (portal/key_binds.h): a new key goes there beside the click the
+        // row has. All three attack rows are written, so that its versions before and after that read the same.
+        const std::string* own = !found_.empty() && !found_[0].exe.empty() ? SpyroRow(spyro, k.cvar) : nullptr;
+        if (own && attacks) {
+          std::string value = it == saved.end() ? *own : it->second;
+          if (it != saved.end() && !only_spyro) value = JoinKeys(binds::Part(it->second, false), binds::Part(*own, true));
+          WriteIntoGame(0, kKeyBindingCategory, k.cvar, "string", value, not_saved);
+        }
         if (it == saved.end()) continue;  // an empty one too: its only click went to another row
-        for (size_t i = 0; i < found_.size(); ++i) {
+        for (size_t i = own ? 1 : 0; i < found_.size(); ++i) {
           if (!found_[i].exe.empty()) WriteIntoGame(i, kKeyBindingCategory, k.cvar, "string", it->second, not_saved);
         }
         HubLog("keyboard page: " + std::string(k.cvar) + " = " + it->second + " for every game");

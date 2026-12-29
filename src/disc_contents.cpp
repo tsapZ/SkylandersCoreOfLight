@@ -15,6 +15,7 @@
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <new>
 #include <thread>
 #include <utility>
 
@@ -84,7 +85,11 @@ ReadState HashFile(const fs::path& path, const std::vector<ImportRecord>* record
     if (!in.read(part.data(), std::streamsize(n))) return ReadState::kUnreadable;
     if (at == 0) {
       keep = keep && size <= kMostArchive && LooksLikeArchive(reinterpret_cast<const uint8_t*>(part.data()), n);
-      if (keep) kept.reserve(size_t(size));
+      try {
+        if (keep) kept.reserve(size_t(size));
+      } catch (const std::bad_alloc&) {
+        keep = false;  // too big for the memory that is left: only its hash then
+      }
     }
     if (keep) kept.insert(kept.end(), part.begin(), part.begin() + std::ptrdiff_t(n));
     if (at < disc_size) {

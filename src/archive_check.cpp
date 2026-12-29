@@ -68,7 +68,9 @@ ArchiveCheck CheckArchive(const uint8_t* data, size_t size, unsigned threads, co
   const uint64_t count = r.U32(0x0C), sector = r.U32(0x10);
   const uint64_t tables_at = v8 ? 0x24 : 0x1C, head = v8 ? 0x34 : 0x38, entry = v8 ? 12 : 16;
   const uint64_t n_large = r.U32(tables_at), n_medium = r.U32(tables_at + 4), n_small = r.U32(tables_at + 8);
-  const uint64_t names_at = v8 ? r.U32(0x1C) : r.U64(0x28), names_size = v8 ? r.U32(0x20) : r.U64(0x30);
+  const uint64_t names_at = v8 ? r.U32(0x1C) : r.U64(0x28), names_size = r.U32(v8 ? 0x20 : 0x30);
+  // An archive without files: its header names a table behind its end (Swap Force has 54 of them).
+  if (!count) return out;
   const uint64_t entries = head + 4 * count, large = entries + entry * count, medium = large + 4 * n_large,
                  small = medium + 2 * n_medium;
   if (!sector || small + n_small > size || names_at > size || names_size > size - names_at) {

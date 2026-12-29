@@ -65,6 +65,7 @@ class SettingsScreen {
   // its value, Esc (or a controller's B) keeps the old one, Delete puts the default back.
   void ListenForKey();
   std::string listen_cvar_;
+  double listen_since_ = 0;  // ImGui's time
   std::string ValueLabel(const GameSetting& s) const;
   // Whether a row can be changed: its enabled_by setting is on (as edited so far), or it has none.
   // `needs`: that setting, for the explanation.

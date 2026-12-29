@@ -352,6 +352,7 @@ class LauncherUi {
   bool language_for_sc_ = false;
   bool import_was_sc_ = false;  // the running / last import is SuperChargers': its end sets the game's language
   size_t ImaginatorsIndex() const;
+  bool OnlySpyroSetUp() const;
   bool ImaginatorsReady() const;  // installed with its Xbox 360 disc
   size_t SuperChargersIndex() const;
   bool SuperChargersReady() const;
