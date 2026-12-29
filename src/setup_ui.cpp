@@ -843,7 +843,9 @@ void SetupScreen::DrawWork(float width, float height, const Launcher& launcher) 
         Text(dl, regular_, 18 * u, {sx, y + 9 * u}, kRed, FitLines(regular_, 18 * u, r.note, right - sx - 24 * u, 46 * u), right - sx - 24 * u);
         break;
     }
-    if (!state.empty()) Text(dl, regular_, 20 * u, {sx, y + 12 * u}, col, FitStart(regular_, 20 * u, state, right - sx - 24 * u));
+    // Beside the name; higher only over the bar of a disc being set up.
+    const float text_y = y + (r.state == State::kImporting ? 12 : 19) * u;
+    if (!state.empty()) Text(dl, regular_, 20 * u, {sx, text_y}, col, FitStart(regular_, 20 * u, state, right - sx - 24 * u));
     y += row_h + 8 * u;
   }
   const ImVec2 foot = hint_bar_.Begin(dl, width, height, u);
