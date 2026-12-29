@@ -13,7 +13,7 @@ permissions:
 env:
   VCVARS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat
   # The program behind Play together, https://github.com/tsapZ/CoreOfLight-PlayTogether, at this commit.
-  PLAY_TOGETHER: c3a356761ab5eacfe914580d451783a432170f56
+  PLAY_TOGETHER: a2dcf20ed1c53e28b1eb99da0aa046d15e3e075e
 
 jobs:
   build:
