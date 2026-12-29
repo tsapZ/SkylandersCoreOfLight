@@ -32,6 +32,7 @@
 #include "hub_log.h"
 #include "key_names.h"
 #include "launcher_style.h"
+#include "library_row.h"
 #include "problem_report.h"
 #include "profiles.h"
 #include "saves.h"
@@ -4159,29 +4160,13 @@ bool LauncherUi::DrawScreens(float width, float height) {
     DrawTitlePlate(dl, bold_, title_cx, u);
   }
 
-  // The cards: six in a row, or three in two rows on a narrow window.
+  // Anchor the row above the shortcuts and the bottom bar. Hosting hides the shortcuts.
   const size_t n = found_.size();
-  const bool two_rows = false;  // one long row, also in a narrow window: the cards get smaller (the owner, #78)
-  const size_t per_row = two_rows ? 3 : n;
-  const float gap = 22 * u;
-  const float area_w = width - 96 * u;
-  float card_w = std::min((area_w - gap * (per_row - 1)) / per_row, 300 * u);
-  float card_h = two_rows ? card_w * 1.25f : card_w * 1.9f;
-  // On a window wider than 16:9 (ultrawide) or a tall one the width alone would make the cards
-  // taller than the room between the title plate and the bar at the bottom; there the height
-  // decides, the cards keep their shape. Each card's badge reaches below it (the gap in between).
-  // Under them the places, but for picking the game to host.
-  const float places_h = coop_host_pick_ ? 0.0f : 122 * u;
-  const float area_top = 180 * u, area_bottom = height - 136 * u - places_h;
-  const float row_gap = two_rows ? gap + 26 * u : 0.0f;
-  const float room_h = (area_bottom - area_top - row_gap) / (two_rows ? 2.0f : 1.0f);
-  if (room_h > 0 && card_h > room_h) {
-    card_w *= room_h / card_h;
-    card_h = room_h;
-  }
-  const float rows_h = two_rows ? 2 * card_h + row_gap : card_h;
-  const float x0 = (width - (card_w * per_row + gap * (per_row - 1))) * 0.5f;
-  const float y0 = area_top + (area_bottom - area_top - rows_h) * 0.5f;
+  const float bar_t = height - 88 * u;
+  const float places_bottom = bar_t - 12 * u;
+  const float places_top = places_bottom - 74 * u;
+  const float row_bottom = coop_host_pick_ ? bar_t - 18 * u : places_top - 16 * u;
+  const LibraryRow row = PlaceLibraryRow(width, row_bottom, u, n);
 
   // Input: d-pad, stick, arrows; A / Enter starts, B / Escape closes.
   auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
@@ -4234,7 +4219,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
         profiles_screen_.Open(&found_);
       }
     }
-  } else if (up && (!two_rows || selected_ < per_row)) {
+  } else if (up) {
     top_focus_ = any_pad ? 0 : 1;
   } else if (down && !places.empty()) {
     // The place under the chosen card.
@@ -4247,15 +4232,11 @@ bool LauncherUi::DrawScreens(float width, float height) {
     if (pressed(ImGuiKey_RightArrow) || pressed(ImGuiKey_GamepadDpadRight) || pressed(ImGuiKey_GamepadLStickRight)) {
       selected_ = (selected_ + 1) % n;
     }
-    if (two_rows && (up || down)) {
-      selected_ = (selected_ + per_row) % n;
-    }
   }
+  if (lift_.size() != n) lift_.assign(n, 0.0f);
+  // Finish selecting before drawing, so a mouse move can never highlight two cards in one frame.
   for (size_t i = 0; i < n; ++i) {
-    const size_t row = i / per_row, col = i % per_row;
-    const float x = x0 + col * (card_w + gap), y = y0 + row * (card_h + row_gap);
-    const bool hovered = io.MousePos.x >= x && io.MousePos.x < x + card_w && io.MousePos.y >= y &&
-                         io.MousePos.y < y + card_h;
+    const bool hovered = row.Contains(i, lift_[i], io.MousePos.x, io.MousePos.y);
     if (hovered && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) {
       selected_ = i;
       top_focus_ = place_ = -1;
@@ -4272,17 +4253,14 @@ bool LauncherUi::DrawScreens(float width, float height) {
       selected_ = i;
       OpenSettings(i);
     }
-    if (lift_.size() != n) lift_.assign(n, 0.0f);
-    // The chosen card looks chosen (lifted, framed, its button shown) only while the focus is on the
-    // cards: with the top bar's controller or profile button focused, two things looked selected and
-    // it wasn't clear what A presses (#59).
+  }
+  for (size_t i = 0; i < n; ++i) {
     const bool card_focused = i == selected_ && top_focus_ < 0 && place_ < 0;
-    const float target = card_focused ? 1.0f : 0.0f;
-    lift_[i] = hub_.animations ? lift_[i] + (target - lift_[i]) * std::min(1.0f, io.DeltaTime * 12.0f) : target;
-    DrawCard(i, x, y - lift_[i] * 12 * u, card_w, card_h, card_focused);
+    lift_[i] = CardLift(lift_[i], card_focused, io.DeltaTime, hub_.animations);
+    DrawCard(i, row.CardX(i), row.top - lift_[i] * row.lift, row.card_w, row.card_h, card_focused);
   }
   if (!places.empty()) {
-    if (const int hit = DrawPlaces(width, area_bottom + 14 * u, height - 124 * u, u); hit >= 0) OpenPlace(places[size_t(hit)]);
+    if (const int hit = DrawPlaces(width, places_top, places_bottom, u); hit >= 0) OpenPlace(places[size_t(hit)]);
   }
   if (!on_top && !on_places && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_Space, false) ||
                   ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false))) {
@@ -4419,7 +4397,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
   // The figure count line that was here went (the owner: nobody needs it there, #25).
   (void)figures;
   // The bar at the bottom (#78): the buttons, the launcher's version at its right end (#22).
-  const float bar_l = 40 * u, bar_r = width - 40 * u, bar_t = height - 112 * u, bar_b = height - 36 * u;
+  const float bar_l = 40 * u, bar_r = width - 40 * u, bar_b = height - 30 * u;
   DrawBottomBar(dl, {bar_l, bar_t}, {bar_r, bar_b}, u);
   // The launcher's version and the credit for the look (#78, CC BY 4.0), small in the corner under the bar
   // (the owner, 2026-11-13: they needn't be that big), so the bar has room for the buttons alone.

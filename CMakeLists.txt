@@ -443,6 +443,9 @@ if(BUILD_TESTING)
   target_include_directories(coreoflight_profile_rules_test PRIVATE src)
   target_compile_features(coreoflight_profile_rules_test PRIVATE cxx_std_20)
   add_test(NAME profile_rules COMMAND coreoflight_profile_rules_test)
+  add_executable(coreoflight_library_row_test tests/library_row_test.cpp)
+  target_include_directories(coreoflight_library_row_test PRIVATE src)
+  add_test(NAME library_row COMMAND coreoflight_library_row_test)
   # The Linux game install/update transaction (games.cpp, game_install.h): synthetic packages in a
   # scratch folder, no game or user data.
   if(NOT WIN32)
