@@ -857,38 +857,50 @@ bool g_backdrop_from_game = false;
 void SetStartBackdropFromGame(bool on) { g_backdrop_from_game = on; }
 
 void LauncherUi::DrawStartBackdrop(ImDrawList* dl, float width, float height) {
-  // morpheus284's background (#78, CC BY 4.0, built into the exe; made from scratch, no game picture as
-  // its reference), filling the window, with the same light shade as below.
-  if (!g_backdrop_from_game && DrawSky(dl, width, height)) return;
-  // --start_backdrop=game, or without it: the chosen game's picture, else any game's (the first with
-  // one), else the deep blue alone.
-  auto picture_of = [&](size_t game) -> std::filesystem::path {
-    if (game < background_art_.size() && !background_art_[game].empty()) return background_art_[game];
-    for (const std::filesystem::path& p : background_art_) {
-      if (!p.empty()) return p;
+  // A missing or unreadable picture normally falls back to the launcher's own sky.
+  auto picture = [&](size_t game) -> ImTextureID {
+    if (game < background_art_.size() && !background_art_[game].empty()) {
+      if (const ImTextureID art = LoadTexture(background_art_[game])) return art;
     }
-    return {};
+    // Keep --start_backdrop=game's fallback to the first available disc picture.
+    if (g_backdrop_from_game) {
+      for (const auto& path : background_art_) {
+        if (!path.empty()) {
+          if (const ImTextureID art = LoadTexture(path)) return art;
+        }
+      }
+    }
+    return LoadUiTexture(kUiBackground);
   };
+
   if (selected_ != backdrop_game_) {
     backdrop_from_ = backdrop_game_;
     backdrop_game_ = selected_;
     backdrop_since_ = ImGui::GetTime();
   }
-  const float fade = backdrop_from_ == SIZE_MAX || !hub_.animations
-                         ? 1.0f
-                         : std::clamp(float((ImGui::GetTime() - backdrop_since_) / 0.35), 0.0f, 1.0f);
-  dl->AddRectFilledMultiColor({0, 0}, {width, height}, Rgba(10, 22, 60), Rgba(10, 22, 60), Rgba(3, 7, 22), Rgba(3, 7, 22));
-  auto draw = [&](const std::filesystem::path& picture, float alpha) {
-    if (picture.empty() || alpha <= 0.0f) return;
-    if (const ImTextureID texture = LoadTexture(picture)) {
-      const float scale = std::max(width / 1920.0f, height / 1080.0f), bw = 1920 * scale, bh = 1080 * scale;
-      dl->AddImage(texture, {(width - bw) * 0.5f, (height - bh) * 0.5f}, {(width + bw) * 0.5f, (height + bh) * 0.5f},
-                   {0, 0}, {1, 1}, IM_COL32(255, 255, 255, int(alpha * 255)));
-    }
-  };
-  if (fade < 1.0f) draw(picture_of(backdrop_from_), 1.0f);
-  draw(picture_of(backdrop_game_), fade);
-  // A light shade only: at the top for the title, at the bottom for the bar.
+  const float t = hub_.animations && backdrop_from_ != SIZE_MAX
+                      ? std::clamp(float((ImGui::GetTime() - backdrop_since_) / 0.32), 0.0f, 1.0f)
+                      : 1.0f;
+  const ImTextureID current = picture(backdrop_game_);
+  const ImTextureID previous = t < 1.0f ? picture(backdrop_from_) : ImTextureID{};
+
+  // Both dashboard pictures and the bundled sky are 16:9. Crop the overflow equally on both sides.
+  const float scale = std::max(width / 1920.0f, height / 1080.0f);
+  const ImVec2 a{(width - 1920 * scale) * 0.5f, (height - 1080 * scale) * 0.5f};
+  const ImVec2 b{width - a.x, height - a.y};
+  dl->AddRectFilled({0, 0}, {width, height}, Rgba(10, 22, 60));
+  const bool blend = previous && current && previous != current;
+  if (blend) dl->AddImage(previous, a, b);
+  if (current) {
+    const float fade = blend ? t * t * (3.0f - 2.0f * t) : 1.0f;
+    dl->AddImage(current, a, b, {0, 0}, {1, 1}, Rgba(255, 255, 255, int(255 * fade)));
+  }
+
+  // Keep the art bright on the right. The left edge and footer need contrast for text and controls.
+  const ImU32 clear = Rgba(5, 12, 34, 0);
+  const ImU32 shade = Rgba(5, 12, 34, 206);
+  dl->AddRectFilledMultiColor({0, 0}, {width * 0.74f, height}, shade, clear, clear, shade);
+  dl->AddRectFilledMultiColor({0, height * 0.36f}, {width, height}, clear, clear, shade, shade);
   DrawSkyShade(dl, width, height);
 }
 
@@ -4143,23 +4155,6 @@ bool LauncherUi::DrawScreens(float width, float height) {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float u = UiScale(width, height);
 
-  // Background (#78; the owner 2026-11-13: the drawn sky out, a picture from the game): the chosen
-  // card's dashboard picture from the player's disc, as the other screens have it, faded over.
-  DrawStartBackdrop(dl, width, height);
-
-  // The profile the games start with at the top right, the title in the middle (left of the profile
-  // and the controllers when the window is narrow): the Skylanders logo from Spyro's Adventure's disc
-  // with our banner, or the lettering drawn from shapes without it.
-  const bool profile_clicked = DrawProfileBadge(width, u);
-  // The messages' place: the top left corner, as wide as the title leaves it, at least enough for a few words a line.
-  notice_y_ = 26 * u;
-  notice_most_ = std::max(300 * u, TitlePlateCenter(bold_, width, badge_left_, u) - TitlePlateHalf(bold_, u) - 48 * u);
-  DrawUpdateAll(width, u);  // "Alle aktualisieren", while there are updates
-  const float title_cx = TitlePlateCenter(bold_, width, badge_left_, u);
-  if (!DrawTitleLogo(dl, bold_, background_art_.empty() ? std::filesystem::path() : background_art_[0], title_cx, u)) {
-    DrawTitlePlate(dl, bold_, title_cx, u);
-  }
-
   // Anchor the row above the shortcuts and the bottom bar. Hosting hides the shortcuts.
   const size_t n = found_.size();
   const float bar_t = height - 88 * u;
@@ -4254,6 +4249,22 @@ bool LauncherUi::DrawScreens(float width, float height) {
       OpenSettings(i);
     }
   }
+
+  // Read input first so the background, metadata and highlighted card all use this frame's selection.
+  DrawStartBackdrop(dl, width, height);
+  // The profile the games start with at the top right, the title in the middle (left of the profile
+  // and the controllers when the window is narrow): the Skylanders logo from Spyro's Adventure's disc
+  // with our banner, or the lettering drawn from shapes without it.
+  const bool profile_clicked = DrawProfileBadge(width, u);
+  // The messages' place: the top left corner, as wide as the title leaves it, at least enough for a few words a line.
+  notice_y_ = 26 * u;
+  notice_most_ = std::max(300 * u, TitlePlateCenter(bold_, width, badge_left_, u) - TitlePlateHalf(bold_, u) - 48 * u);
+  DrawUpdateAll(width, u);  // "Alle aktualisieren", while there are updates
+  const float title_cx = TitlePlateCenter(bold_, width, badge_left_, u);
+  if (!DrawTitleLogo(dl, bold_, background_art_.empty() ? std::filesystem::path() : background_art_[0], title_cx, u)) {
+    DrawTitlePlate(dl, bold_, title_cx, u);
+  }
+
   for (size_t i = 0; i < n; ++i) {
     const bool card_focused = i == selected_ && top_focus_ < 0 && place_ < 0;
     lift_[i] = CardLift(lift_[i], card_focused, io.DeltaTime, hub_.animations);

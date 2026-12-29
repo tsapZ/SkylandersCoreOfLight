@@ -136,7 +136,7 @@ constexpr const char* kUsage =
     "  --fullscreen              start fullscreen\n"
     "  --no_game_art             no game pictures (scripted screenshots)\n"
     "  --own_font                the launcher's own font, as under Wine\n"
-    "  --start_backdrop=game     the first game's backdrop\n"
+    "  --start_backdrop=game     try other game art if the selected game has none\n"
     "  --hint_pad=playstation    controller hints as that pad's (or nintendo)\n"
     "  --portable_update=<zip>   apply a portable update and start it (test)\n"
     "  --sc_language=<spec>      SuperChargers language import (test)\n"

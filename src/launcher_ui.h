@@ -38,8 +38,7 @@ struct ImFont;
 
 namespace coreoflight {
 
-// --start_backdrop=game: the start screen shows the chosen game's dashboard picture from its disc
-// instead of morpheus284's background (#78; to compare the two).
+// --start_backdrop=game: try other discs before the bundled sky if the selected game has no art.
 void SetStartBackdropFromGame(bool on);
 
 class LauncherUi {
