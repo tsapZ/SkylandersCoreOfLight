@@ -13,14 +13,14 @@ struct WhatsNewLine {
 
 // texts: 0 with 1
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Game mode: more rules for a run, and a short code that shares them with a friend.",
-     "Spielmodus: mehr Regeln für einen Durchlauf und ein kurzer Code, mit dem du sie teilst."},
-    {"Figures are called Collection now, and real toys from your portal count in the leaderboard too.",
-     "Die Figuren heißen jetzt Sammlung, und echte Figuren vom Portal zählen auch in der Bestenliste."},
-    {"If an antivirus takes the new launcher away during an update, the version you had comes back by itself.",
-     "Nimmt ein Virenschutz den neuen Launcher beim Update weg, kommt deine alte Version von selbst zurück."},
-    {"SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.",
-     "SuperChargers: Deine Boom-5000-Teile kommen mit, wenn du einen Spielstand kopierst, exportierst oder importierst."},
+    {"Ten more languages for the launcher and for my menus in the games.",
+     "Zehn weitere Sprachen für den Launcher und für meine Menüs in den Spielen."},
+    {"Game mode: you see the rules of a run before it starts, and they stay as they are until it ends.",
+     "Spielmodus: Du siehst die Regeln eines Durchlaufs vor dem Start, und sie bleiben so, bis er endet."},
+    {"Playing online as a guest: your own favorites and last played Skylanders come along.",
+     "Online als Gast: Deine eigenen Favoriten und zuletzt gespielten Skylanders kommen mit."},
+    {"Test versions: a new switch on the page Updates and help gives you the next round about a day early.",
+     "Testversionen: Ein neuer Schalter auf der Seite „Updates und Hilfe“ bringt dir die nächste Runde etwa einen Tag früher."},
 };
 
 }  // namespace coreoflight

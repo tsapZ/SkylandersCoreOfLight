@@ -2095,14 +2095,14 @@ en: Unpacking the update ...
 fr: Extraction de la mise à jour ...
 
 [whats_new.h]
-en: Game mode: more rules for a run, and a short code that shares them with a friend.
-fr: Mode de jeu : plus de règles pour une partie, et un code court pour les partager avec un ami.
-en: Figures are called Collection now, and real toys from your portal count in the leaderboard too.
-fr: Les figurines s'appellent maintenant Collection, et les vrais jouets de ton portail comptent aussi dans le classement.
-en: If an antivirus takes the new launcher away during an update, the version you had comes back by itself.
-fr: Si un antivirus retire le nouveau lanceur pendant une mise à jour, la version que tu avais revient toute seule.
-en: SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.
-fr: SuperChargers : tes pièces Boom 5000 suivent quand tu copies, exportes ou importes une sauvegarde.
+en: Ten more languages for the launcher and for my menus in the games.
+fr: Dix langues de plus pour le lanceur et pour mes menus dans les jeux.
+en: Game mode: you see the rules of a run before it starts, and they stay as they are until it ends.
+fr: Mode de jeu : tu vois les règles d'une partie avant qu'elle commence, et elles restent les mêmes jusqu'à la fin.
+en: Playing online as a guest: your own favorites and last played Skylanders come along.
+fr: Jouer en ligne comme invité : tes favoris et tes derniers Skylanders joués viennent avec toi.
+en: Test versions: a new switch on the page Updates and help gives you the next round about a day early.
+fr: Versions de test : un nouveau réglage sur la page Mises à jour et aide te donne la prochaine version environ un jour plus tôt.
 
 [wiiu_figures.cpp]
 en: Getting the Wii U converter (

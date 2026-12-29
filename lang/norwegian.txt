@@ -2184,14 +2184,14 @@ en: Unpacking the update ...
 no: Pakker ut oppdateringen ...
 
 [whats_new.h]
-en: Game mode: more rules for a run, and a short code that shares them with a friend.
-no: Spillmodus: flere regler for en runde, og en kort kode som deler dem med en venn.
-en: Figures are called Collection now, and real toys from your portal count in the leaderboard too.
-no: Figurer heter Samling nå, og ekte leker fra portalen din teller også på topplisten.
-en: If an antivirus takes the new launcher away during an update, the version you had comes back by itself.
-no: Hvis et antivirusprogram fjerner den nye launcheren under en oppdatering, kommer versjonen du hadde, tilbake av seg selv.
-en: SuperChargers: your Boom 5000 parts go along when you copy, export or import a save.
-no: SuperChargers: Boom 5000-delene dine blir med når du kopierer, eksporterer eller importerer en lagring.
+en: Ten more languages for the launcher and for my menus in the games.
+no: Ti språk til for launcheren og for menyene mine i spillene.
+en: Game mode: you see the rules of a run before it starts, and they stay as they are until it ends.
+no: Spillmodus: du ser reglene for en runde før den begynner, og de forblir slik til den er over.
+en: Playing online as a guest: your own favorites and last played Skylanders come along.
+no: Spill på nett som gjest: dine egne favoritter og sist spilte Skylanders blir med.
+en: Test versions: a new switch on the page Updates and help gives you the next round about a day early.
+no: Testversjoner: en ny innstilling på siden Oppdateringer og hjelp gir deg neste versjon omtrent en dag før.
 
 [wiiu_figures.cpp]
 en: Getting the Wii U converter (
