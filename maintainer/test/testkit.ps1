@@ -217,7 +217,7 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
   # picture doesn't show what an earlier test placed (2026-11-21: Recent led with a figure a night's crash run had put
   # on). The owner's files are only read.
   $menuDir = Join-Path (Join-Path (Split-Path $UserData -Parent) "Skylanders") "Figures"
-  if (Test-Path $menuDir) {
+  if ((Test-Path $menuDir) -and $menuDir -ne (Join-Path $script:Skylanders "Figures")) {
     foreach ($list in "recent", "pinned", "favourites") {
       foreach ($player in 1, 2) {
         $name = "portal_menu_${list}_p$player.txt"
@@ -225,6 +225,10 @@ function Invoke-GameRun([string]$Repo, [string]$Script, [string]$UserData, [stri
         $copy = Join-Path $menuDir $name
         if (Test-Path $own) { Copy-Item $own $copy -Force } elseif (Test-Path $copy) { Remove-Item $copy -Force }
       }
+      # Since the menu keeps them per game: portal_menu_<list>_p<player>_<Game>.txt.
+      Get-ChildItem $menuDir -Filter "portal_menu_${list}_p*_*.txt" -File | Remove-Item -Force
+      Get-ChildItem (Join-Path $script:Skylanders "Figures") -Filter "portal_menu_${list}_p*_*.txt" -File -ErrorAction SilentlyContinue |
+        Copy-Item -Destination $menuDir -Force
     }
   }
   $repoDir = Get-RepoDir $Repo
