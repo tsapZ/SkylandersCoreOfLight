@@ -13,14 +13,14 @@ struct WhatsNewLine {
 
 // texts: 0 with 1
 inline constexpr WhatsNewLine kWhatsNew[] = {
-    {"Ten more languages for the launcher and for my menus in the games.",
-     "Zehn weitere Sprachen für den Launcher und für meine Menüs in den Spielen."},
-    {"Game mode: you see the rules of a run before it starts, and they stay as they are until it ends.",
-     "Spielmodus: Du siehst die Regeln eines Durchlaufs vor dem Start, und sie bleiben so, bis er endet."},
-    {"Playing online as a guest: your own favorites and last played Skylanders come along.",
-     "Online als Gast: Deine eigenen Favoriten und zuletzt gespielten Skylanders kommen mit."},
-    {"Test versions: a new switch on the page Updates and help gives you the next round about a day early.",
-     "Testversionen: Ein neuer Schalter auf der Seite „Updates und Hilfe“ bringt dir die nächste Runde etwa einen Tag früher."},
+    {"Check game files looks inside the files now and names the damaged ones. Before, it only compared their sizes.",
+     "„Spieldateien prüfen“ schaut jetzt in die Dateien hinein und nennt die beschädigten. Vorher wurden nur die Größen verglichen."},
+    {"Setting up a disc tells you right away when the copy is damaged.",
+     "Beim Einrichten einer Disc erfährst du sofort, wenn die Kopie beschädigt ist."},
+    {"Linux: join a friend's game. Your friend hosts on Windows, you join with the code.",
+     "Linux: Spiel bei einem Freund mit. Dein Freund startet das Spiel unter Windows, du kommst mit dem Code dazu."},
+    {"The keys you set for all games can be mouse buttons too: a row takes a left or right click.",
+     "Die Tasten für alle Spiele können jetzt auch Maustasten sein: Eine Zeile nimmt einen Links- oder Rechtsklick an."},
 };
 
 }  // namespace coreoflight

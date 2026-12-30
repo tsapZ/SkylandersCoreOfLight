@@ -2111,14 +2111,14 @@ en: Unpacking the update ...
 fr: Extraction de la mise à jour ...
 
 [whats_new.h]
-en: Ten more languages for the launcher and for my menus in the games.
-fr: Dix langues de plus pour le lanceur et pour mes menus dans les jeux.
-en: Game mode: you see the rules of a run before it starts, and they stay as they are until it ends.
-fr: Mode de jeu : tu vois les règles d'une partie avant qu'elle commence, et elles restent les mêmes jusqu'à la fin.
-en: Playing online as a guest: your own favorites and last played Skylanders come along.
-fr: Jouer en ligne comme invité : tes favoris et tes derniers Skylanders joués viennent avec toi.
-en: Test versions: a new switch on the page Updates and help gives you the next round about a day early.
-fr: Versions de test : un nouveau réglage sur la page Mises à jour et aide te donne la prochaine version environ un jour plus tôt.
+en: Check game files looks inside the files now and names the damaged ones. Before, it only compared their sizes.
+fr: Vérifier les fichiers du jeu regarde maintenant à l'intérieur des fichiers et nomme ceux qui sont abîmés. Avant, seule leur taille était comparée.
+en: Setting up a disc tells you right away when the copy is damaged.
+fr: Quand tu installes un disque, tu sais tout de suite si la copie est abîmée.
+en: Linux: join a friend's game. Your friend hosts on Windows, you join with the code.
+fr: Linux : rejoins la partie d'un ami. Ton ami lance la partie sous Windows, tu entres avec le code.
+en: The keys you set for all games can be mouse buttons too: a row takes a left or right click.
+fr: Les touches pour tous les jeux peuvent aussi être des boutons de souris : une ligne accepte un clic gauche ou droit.
 
 [wiiu_figures.cpp]
 en: Getting the Wii U converter (

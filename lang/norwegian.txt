@@ -2200,14 +2200,14 @@ en: Unpacking the update ...
 no: Pakker ut oppdateringen ...
 
 [whats_new.h]
-en: Ten more languages for the launcher and for my menus in the games.
-no: Ti språk til for launcheren og for menyene mine i spillene.
-en: Game mode: you see the rules of a run before it starts, and they stay as they are until it ends.
-no: Spillmodus: du ser reglene for en runde før den begynner, og de forblir slik til den er over.
-en: Playing online as a guest: your own favorites and last played Skylanders come along.
-no: Spill på nett som gjest: dine egne favoritter og sist spilte Skylanders blir med.
-en: Test versions: a new switch on the page Updates and help gives you the next round about a day early.
-no: Testversjoner: en ny innstilling på siden Oppdateringer og hjelp gir deg neste versjon omtrent en dag før.
+en: Check game files looks inside the files now and names the damaged ones. Before, it only compared their sizes.
+no: Kontroller spillfilene ser nå inn i filene og nevner de skadede. Før ble bare størrelsen sammenlignet.
+en: Setting up a disc tells you right away when the copy is damaged.
+no: Når du setter opp en plate, får du vite med en gang om kopien er skadet.
+en: Linux: join a friend's game. Your friend hosts on Windows, you join with the code.
+no: Linux: bli med i spillet til en venn. Vennen din starter spillet på Windows, og du blir med ved hjelp av koden.
+en: The keys you set for all games can be mouse buttons too: a row takes a left or right click.
+no: Tastene for alle spill kan også være museknapper: en rad tar imot et venstre- eller høyreklikk.
 
 [wiiu_figures.cpp]
 en: Getting the Wii U converter (
