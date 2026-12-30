@@ -1516,7 +1516,7 @@ std::string ImportedLanguage(const fs::path& rom) {
   if (!fs::is_directory(backup, ec) || fs::is_empty(backup, ec)) return {};
   if (auto note = ReadFile(backup / kLanguageNote)) {
     std::string code(note->begin(), note->end());
-    code = code.substr(0, code.find('\n'));  // the first line; SuperChargers' second one is the place
+    code = code.substr(0, code.find('\n'));  // the first line; the second one is the place
     while (!code.empty() && (code.back() == '\n' || code.back() == '\r' || code.back() == ' ')) code.pop_back();
     if (!code.empty()) return code;
   }
@@ -1668,7 +1668,7 @@ void LanguageImport::Start(const fs::path& source, const fs::path& rom, const st
     // Which language it is, once all of it is in (an interrupted run reads as "?": undone first).
     {
       std::ofstream note(job->backup / kLanguageNote, std::ios::binary | std::ios::trunc);
-      note << language << "\n";
+      note << language << "\n" << job->place->code << "\n";
     }
     // Bowser and Donkey Kong (CoL #124): their Wii U files in this language, if the Wii U figures brought them.
     const int wiiu_texts = PointWiiuText(rom, language);

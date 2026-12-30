@@ -47,7 +47,8 @@ std::vector<std::string> SuperChargersInstallLanguages(const std::filesystem::pa
 // The languages of Imaginators' installed disc folder (`rom`), from the same suffixes: "es", "it" on the
 // European Spanish / Italian disc; empty when none is found (a disc whose banks carry no language suffix).
 std::vector<std::string> ImaginatorsInstallLanguages(const std::filesystem::path& rom);
-// The install's language whose place an import into `rom` took ("es"), empty if none (or Imaginators').
+// The install's language whose place an import into `rom` took ("es"), empty if none (or one before 0.9.0-beta.5 into
+// Imaginators, whose note had no place).
 std::string ImportedPlace(const std::filesystem::path& rom);
 
 // The language imported into Imaginators' disc folder (`rom`): "en", "de", "?" for an import

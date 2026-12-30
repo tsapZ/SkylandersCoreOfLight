@@ -350,6 +350,8 @@ class LauncherUi {
   // SuperChargers (#77): the settings' "SuperChargers-Sprache" asks the same way, its languages from
   // another Xbox 360 disc of the game; the question and the browser are for it while this is set.
   bool language_for_sc_ = false;
+  void SetImportedLanguage(bool sc);  // the game's Language set to the one whose place an import took
+  std::string place_undone_;  // Imaginators' import being taken out: the language it sat in place of
   bool import_was_sc_ = false;  // the running / last import is SuperChargers': its end sets the game's language
   size_t ImaginatorsIndex() const;
   bool OnlySpyroSetUp() const;

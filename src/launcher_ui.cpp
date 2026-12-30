@@ -1312,6 +1312,48 @@ bool LauncherUi::OnlySpyroSetUp() const {
   return !found_.empty();
 }
 
+// Both games show an imported language under the name of the one whose place it took: the game's Language set to that
+// name, so it speaks it at once. SuperChargers since #77; Imaginators since a player's USA disc went on in English
+// with German in French's place (2026-12-30). Imaginators shows its Spanish place for every language but Italian, so
+// there only Italian changes. Taken out again: Imaginators' Language goes back to Automatic if it still names that place.
+void LauncherUi::SetImportedLanguage(bool sc) {
+  if (sc ? !SuperChargersReady() : !ImaginatorsReady()) return;
+  const size_t index = sc ? SuperChargersIndex() : ImaginatorsIndex();
+  Found& game = found_[index];
+  static const std::pair<const char*, const char*> kNames[] = {
+      {"en", "english"}, {"de", "german"}, {"es", "spanish"}, {"it", "italian"}, {"fr", "french"}, {"nl", "dutch"}};
+  const auto name_of = [](const std::string& code) -> std::string {
+    for (const auto& [c, name] : kNames) {
+      if (code == c) return name;
+    }
+    return {};
+  };
+  const std::string now = game.settings.count("language") ? game.settings.at("language") : std::string();
+  const std::string place = ImportedPlace(game.rom);
+  std::string name = name_of(place);
+  if (!sc) {
+    const std::string undone = name_of(place_undone_);
+    place_undone_.clear();
+    if (name.empty() && !undone.empty() && now == undone) name = "auto";
+    if (place == "es" && now != "italian") return;
+  }
+  if (name.empty() || name == now) return;
+  const std::filesystem::path toml = game.exe.parent_path() / (UserDataName(game.exe) + ".toml");
+  if (!WriteGameSetting(toml, "Game", "language", "string", name)) {
+    HubWarn("language import: could not set the language of " + UserDataName(game.exe) + " to " + name);
+    return;
+  }
+  game.settings["language"] = name;
+  HubLog("language import: the game's language is " + name + " now");
+  // The import starts from the game's own settings: an open screen shows the new language at once (Adopt; its
+  // TakeSaved then drops the kept copy), else the kept copy goes so the next look reads the file.
+  if (settings_.is_open() && settings_game_ == index) {
+    settings_.Adopt("language", name);
+  } else if (index < loaders_.size()) {
+    loaders_[index] = SettingsLoader();
+  }
+}
+
 size_t LauncherUi::ImaginatorsIndex() const {
   size_t im = 0;
   while (im < AllGames().size() && std::string_view(AllGames()[im].name_en) != "Imaginators") ++im;
@@ -1823,6 +1865,7 @@ bool LauncherUi::DrawLanguage(float width, float height) {
   const std::filesystem::path rom = found_[im].rom;
   if (language_row_ == int(count)) {
     import_was_sc_ = language_for_sc_;
+    place_undone_ = import_was_sc_ ? std::string() : ImportedPlace(rom);
     language_import_.StartRestore(rom, german_, game);
     return true;
   }
@@ -2059,30 +2102,7 @@ bool LauncherUi::Draw(float width, float height) {
   if (const std::string summary = language_import_.TakeSummary(); !summary.empty()) {
     ShowToast(summary, 14.0);
     language_label_pending_ = true;
-    // SuperChargers (#77) shows the imported language under its place's name: the game's F4 > Game >
-    // Language set to that name, so it speaks it at once (the disc's own back: left as it is).
-    if (import_was_sc_ && SuperChargersReady()) {
-      Found& sc = found_[SuperChargersIndex()];
-      const std::string place = ImportedPlace(sc.rom);
-      static const std::pair<const char*, const char*> kNames[] = {
-          {"en", "english"}, {"de", "german"}, {"es", "spanish"}, {"it", "italian"}};
-      for (const auto& [code, name] : kNames) {
-        if (place != code) continue;
-        const std::filesystem::path toml = sc.exe.parent_path() / (UserDataName(sc.exe) + ".toml");
-        if (WriteGameSetting(toml, "Game", "language", "string", name)) {
-          sc.settings["language"] = name;
-          // The import starts from SuperChargers' own settings: an open screen shows the new language at once
-          // (Adopt; its TakeSaved then drops the kept copy), else the kept copy goes so the next look reads the file.
-          if (settings_.is_open() && settings_game_ == SuperChargersIndex()) {
-            settings_.Adopt("language", name);
-          } else if (SuperChargersIndex() < loaders_.size()) {
-            loaders_[SuperChargersIndex()] = SettingsLoader();
-          }
-        } else {
-          HubWarn("language import: could not set SuperChargers' language to " + std::string(name));
-        }
-      }
-    }
+    SetImportedLanguage(import_was_sc_);
   }
   // The data export (shown in Explorer) or import (#40): the launcher's settings, the profiles
   // and the games' settings read again after an import.
