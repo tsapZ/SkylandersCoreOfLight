@@ -1,4 +1,5 @@
 #include "launcher_ui.h"
+#include "card_lift.h"
 #include "game_font.h"
 #include "hints.h"
 
@@ -4521,8 +4522,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
     // cards: with the top bar's controller or profile button focused, two things looked selected and
     // it wasn't clear what A presses (#59).
     const bool card_focused = i == selected_ && top_focus_ < 0 && place_ < 0;
-    const float target = card_focused ? 1.0f : 0.0f;
-    lift_[i] = hub_.animations ? lift_[i] + (target - lift_[i]) * std::min(1.0f, io.DeltaTime * 12.0f) : target;
+    lift_[i] = CardLift(lift_[i], card_focused, io.DeltaTime, hub_.animations);
     DrawCard(i, x, y - lift_[i] * 12 * u, card_w, card_h, card_focused);
   }
   if (!places.empty()) {
