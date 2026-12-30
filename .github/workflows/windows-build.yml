@@ -4,26 +4,42 @@ name: Windows build
 
 on:
   workflow_dispatch:
+    inputs:
+      signing:
+        description: Sign the files with SignPath
+        type: choice
+        options: [none, test-signing, release-signing]
+        default: none
   push:
     branches: [ci/windows-build]
 
 permissions:
   contents: read
+  actions: read
 
 env:
   VCVARS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat
+  # SignPath's name for this project's account there, not a secret.
+  SIGNPATH_ORGANIZATION: f244a027-189f-436b-8f38-3f28211f65e7
   # The program behind Play together, https://github.com/tsapZ/CoreOfLight-PlayTogether, at this commit.
-  PLAY_TOGETHER: a2dcf20ed1c53e28b1eb99da0aa046d15e3e075e
+  PLAY_TOGETHER: c17ba33b33820e549846e01cac701d5a8894f376
 
 jobs:
   build:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 180
     defaults:
       run:
         shell: cmd
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      # In every file's properties, Play together's program included.
+      - name: Version
+        shell: powershell
+        run: |
+          if ((Get-Content -Raw CMakeLists.txt) -notmatch 'set\(COREOFLIGHT_VERSION "([^"]+)"\)') { throw "no version" }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, "CORE_OF_LIGHT_VERSION=$($Matches[1])`n")
 
       - name: Submodules
         run: git submodule update --init --depth 1
@@ -62,12 +78,94 @@ jobs:
             %%t.exe || exit /b 1
           )
 
+      # Signing (docs/code-signing.md), only when the run was started with it. SignPath signs what this run uploaded, and
+      # checks name and version of each file. First the two programs, so that the setup and the ZIP take the signed ones.
+      - name: Programs to sign
+        if: ${{ inputs.signing && inputs.signing != 'none' }}
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force to-sign | Out-Null
+          Copy-Item out\build\release\coreoflight.exe to-sign
+          Copy-Item "$env:RUNNER_TEMP\tools\SkylandersCoop\SkylandersCoop\out\build\skylanders_coop.exe" to-sign
+          Get-ChildItem to-sign | ForEach-Object { "$($_.Name): [$($_.VersionInfo.ProductName)] [$($_.VersionInfo.ProductVersion)]" }
+
+      - name: Upload the programs
+        id: programs
+        if: ${{ inputs.signing && inputs.signing != 'none' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: unsigned-programs
+          path: to-sign/*.exe
+          if-no-files-found: error
+
+      - name: Sign the programs
+        if: ${{ inputs.signing && inputs.signing != 'none' }}
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb  # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION }}
+          project-slug: SkylandersCoreOfLight
+          signing-policy-slug: ${{ inputs.signing }}
+          github-artifact-id: ${{ steps.programs.outputs.artifact-id }}
+          parameters: |
+            version: "${{ env.CORE_OF_LIGHT_VERSION }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+
+      - name: Signed programs back to their places
+        if: ${{ inputs.signing && inputs.signing != 'none' }}
+        shell: powershell
+        run: |
+          $coop = "$env:RUNNER_TEMP\tools\SkylandersCoop\SkylandersCoop\out\build\skylanders_coop.exe"
+          foreach ($p in @(@("signed\coreoflight.exe", "out\build\release\coreoflight.exe"), @("signed\skylanders_coop.exe", $coop))) {
+            $s = Get-AuthenticodeSignature $p[0]
+            "$($p[0]): $($s.Status), $($s.SignerCertificate.Subject)"
+            if (-not $s.SignerCertificate) { throw "$($p[0]) came back without a signature" }
+            Copy-Item -Force $p[0] $p[1]
+            (Get-Item $p[1]).LastWriteTime = Get-Date
+          }
+
       - name: Setup and portable ZIP
         shell: powershell
         run: |
           if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { throw "Inno Setup 6 is not on this machine" }
           $env:SKYLANDERS_TOOLS = "$env:RUNNER_TEMP\tools"
           .\tools\package_installer.ps1
+
+      - name: Upload the setup
+        id: setup
+        if: ${{ inputs.signing && inputs.signing != 'none' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: unsigned-setup
+          path: installer/Output/CoreOfLightSetup-*.exe
+          if-no-files-found: error
+
+      - name: Sign the setup
+        if: ${{ inputs.signing && inputs.signing != 'none' }}
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb  # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION }}
+          project-slug: SkylandersCoreOfLight
+          signing-policy-slug: ${{ inputs.signing }}
+          github-artifact-id: ${{ steps.setup.outputs.artifact-id }}
+          parameters: |
+            version: "${{ env.CORE_OF_LIGHT_VERSION }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-setup
+
+      - name: Signed setup back to its place
+        if: ${{ inputs.signing && inputs.signing != 'none' }}
+        shell: powershell
+        run: |
+          $setup = Get-Item signed-setup\CoreOfLightSetup-*.exe
+          $s = Get-AuthenticodeSignature $setup
+          "$($setup.Name): $($s.Status), $($s.SignerCertificate.Subject)"
+          if (-not $s.SignerCertificate) { throw "the setup came back without a signature" }
+          Copy-Item -Force $setup installer\Output
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
