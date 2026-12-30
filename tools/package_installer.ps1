@@ -128,4 +128,6 @@ if (-not (Test-Path $iscc)) { throw "ISCC.exe not found: install Inno Setup 6 (w
 $numbers = if ($version -match '^(\d+\.\d+\.\d+)(?:-beta\.(\d+))?$') { "$($Matches[1]).$([int]$Matches[2])" } else { throw "version $version ?" }
 & $iscc "/DMyAppVersion=$version" "/DMyAppVersionNumbers=$numbers" (Join-Path $repo "installer\CoreOfLight.iss") | Select-Object -Last 3
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+# "Core of Light" and the version without the blanks Inno Setup leaves behind them: SignPath compares them exactly.
+& (Join-Path $PSScriptRoot "trim_setup_properties.ps1") (Join-Path $repo "installer\Output\CoreOfLightSetup-$version.exe")
 Get-Item (Join-Path $repo "installer\Output\CoreOfLightSetup-$version.exe") | Select-Object Name, Length
