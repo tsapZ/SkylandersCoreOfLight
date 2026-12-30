@@ -5,6 +5,15 @@
 
 namespace coreoflight {
 
+struct CoverCrop {
+  float x, y;  // normalized inset from each edge of the image
+};
+
+inline CoverCrop LibraryCoverCrop(float image_aspect, float card_aspect) {
+  if (image_aspect > card_aspect) return {(1.0f - card_aspect / image_aspect) * 0.5f, 0.0f};
+  return {0.0f, (1.0f - image_aspect / card_aspect) * 0.5f};
+}
+
 // Home screen geometry in pixels. The hit area includes the raised card and its resting position.
 struct LibraryRow {
   float left, top, card_w, card_h, gap, lift;

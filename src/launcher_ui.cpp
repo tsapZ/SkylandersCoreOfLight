@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <iterator>
 #include <mutex>
 #include <thread>
 #include <string_view>
@@ -907,6 +908,84 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
   const bool installed = !f.exe.empty();
   const float s = h / 420.0f;  // the card's own scale
   const float r = 26 * s;
+
+  // The disc's state.
+  const char* state = nullptr;
+  ImU32 state_col = kDim;
+  const bool installing = install_process_ && install_game_ == index;
+  const bool downloading_game = DownloadingFor(index);
+  char downloading[64];
+  std::snprintf(downloading, sizeof(downloading), german_ ? "L\xC3\xA4" "dt herunter ... %d %%" : "Downloading ... %d %%",
+                int(DownloadProgress() * 100.0f));
+  if (!installed) {
+    state = downloading_game ? downloading
+            : installing          ? (german_ ? "Wird installiert ..." : "Installing ...")
+                                  : (german_ ? "Nicht installiert" : "Not installed");
+  } else if (BeingUpdated(index)) {
+    // Its update: downloading, its setup running, or waiting its turn ("Alle aktualisieren").
+    state = downloading_game ? downloading
+            : installing          ? (german_ ? "Wird aktualisiert ..." : "Updating ...")
+                                  : (german_ ? "Update wartet ..." : "Update waiting ...");
+    state_col = kGold;
+  } else {
+    switch (f.disc.load()) {
+      case DiscState::kMatches:
+        state = UpdateAvailable(index) ? (german_ ? "Bereit  \xC2\xB7  Update verf\xC3\xBC" "gbar" : "Ready  \xC2\xB7  update available")
+                                       : (german_ ? "Bereit" : "Ready");
+        state_col = UpdateAvailable(index) ? kGold : Rgba(110, 220, 110);
+        break;
+      case DiscState::kOther:
+        state = german_ ? "Andere Disc-Version" : "Another disc version";
+        state_col = Rgba(240, 170, 60);
+        break;
+      case DiscState::kMissing:
+        state = german_ ? "Disc fehlt noch" : "Needs its disc";
+        state_col = Rgba(255, 158, 146);  // light enough to read this small on the blue
+        break;
+      default:
+        state = german_ ? "Disc wird gepr\xC3\xBC" "ft ..." : "Checking the disc ...";
+        break;
+    }
+  }
+
+  // The game's cover fills the card. Crop the excess symmetrically so the artwork keeps its shape.
+  static constexpr const char* covers[] = {
+      "SAA.png", "Giants.png", "Swap_Force.png", "Trap_Team.png", "SuperChargers.png", "Imaginators.png",
+  };
+  float aspect = 1.0f;
+  if (index < std::size(covers) && w > 0 && h > 0) {
+    const ImTextureID cover = LoadTexture(launcher_dir_ / "assets" / "ui" / "covers" / covers[index], &aspect);
+    if (cover) {
+      const auto crop = LibraryCoverCrop(aspect, w / h);
+      const float corner = 8.0f * s;
+      dl->AddImageRounded(cover, {x, y}, {x + w, y + h}, {crop.x, crop.y}, {1 - crop.x, 1 - crop.y},
+                          kWhite, corner);
+
+      // A small label leaves the artwork visible. Healthy, unselected games can stay unlabelled.
+      const bool can_install = !installed && !install_process_ && index < setups_.size() && !setups_[index].empty();
+      const bool ready = installed && !BeingUpdated(index) && f.disc.load() == DiscState::kMatches && !UpdateAvailable(index);
+      if (selected || !ready) {
+        if (selected && can_install && !downloading_game) {
+          state = german_ ? "Installieren" : "Install";
+          state_col = kGold;
+        }
+        const float pad = 9 * s, bottom = y + h - 12 * s;
+        float size = 21 * s;
+        float label_w = TextWidth(bold_, size, state);
+        const float max_w = w - 4 * pad;
+        if (label_w > max_w) {
+          size *= max_w / label_w;
+          label_w = max_w;
+        }
+        const float left = x + (w - label_w) * 0.5f;
+        dl->AddRectFilled({left - pad, bottom - size - 2 * pad}, {left + label_w + pad, bottom},
+                          Rgba(8, 15, 30, 230), corner);
+        Text(dl, bold_, size, {left, bottom - size - pad}, state_col, state);
+      }
+      if (selected) dl->AddRect({x, y}, {x + w, y + h}, Rgba(255, 215, 100), corner, 0, 3.0f * s);
+      return;
+    }
+  }
   // The light of the core behind the chosen card; not with morpheus284's frame, where only the medallion
   // lights up (the owner, 2026-11-13: no glow round the whole card).
   if (selected && !LoadUiTexture(kUiCardBase)) {
@@ -1056,43 +1135,6 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
       // A line that wraps (a wider font, Noto Sans under Wine) pushes the next one down.
       const float height = regular_->CalcTextSizeA(16.5f * s, FLT_MAX, w - 44 * s, line.c_str()).y;
       ly += std::max(21 * s, height + 3 * s);
-    }
-  }
-  // The disc's state.
-  const char* state = nullptr;
-  ImU32 state_col = kDim;
-  const bool installing = install_process_ && install_game_ == index;
-  static char downloading[64];
-  std::snprintf(downloading, sizeof(downloading), german_ ? "L\xC3\xA4" "dt herunter ... %d %%" : "Downloading ... %d %%",
-                int(DownloadProgress() * 100.0f));
-  if (!installed) {
-    state = DownloadingFor(index) ? downloading
-            : installing          ? (german_ ? "Wird installiert ..." : "Installing ...")
-                                  : (german_ ? "Nicht installiert" : "Not installed");
-  } else if (BeingUpdated(index)) {
-    // Its update: downloading, its setup running, or waiting its turn ("Alle aktualisieren").
-    state = DownloadingFor(index) ? downloading
-            : installing          ? (german_ ? "Wird aktualisiert ..." : "Updating ...")
-                                  : (german_ ? "Update wartet ..." : "Update waiting ...");
-    state_col = kGold;
-  } else {
-    switch (f.disc.load()) {
-      case DiscState::kMatches:
-        state = UpdateAvailable(index) ? (german_ ? "Bereit  \xC2\xB7  Update verf\xC3\xBC" "gbar" : "Ready  \xC2\xB7  update available")
-                                       : (german_ ? "Bereit" : "Ready");
-        state_col = UpdateAvailable(index) ? kGold : Rgba(110, 220, 110);
-        break;
-      case DiscState::kOther:
-        state = german_ ? "Andere Disc-Version" : "Another disc version";
-        state_col = Rgba(240, 170, 60);
-        break;
-      case DiscState::kMissing:
-        state = german_ ? "Disc fehlt noch" : "Needs its disc";
-        state_col = Rgba(255, 158, 146);  // light enough to read this small on the blue
-        break;
-      default:
-        state = german_ ? "Disc wird gepr\xC3\xBC" "ft ..." : "Checking the disc ...";
-        break;
     }
   }
   // From the left above the medallion, as on the concept's cards (#78).

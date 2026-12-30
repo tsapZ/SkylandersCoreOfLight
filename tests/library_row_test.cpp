@@ -41,5 +41,13 @@ int main() {
   CheckLayout(2560, 1080, 1);
   CheckLayout(720, 1280, 1);
   CHECK(PlaceLibraryRow(1280, 530, 1, 0).card_w == 0);
+  const auto wide = LibraryCoverCrop(284.0f / 400, 2.0f / 3);
+  CHECK(wide.x > 0 && wide.y == 0);
+  CHECK(std::abs((1 - 2 * wide.x) * (284.0f / 400) - 2.0f / 3) < 0.0001f);
+  const auto tall = LibraryCoverCrop(0.5f, 2.0f / 3);
+  CHECK(tall.x == 0 && tall.y > 0);
+  CHECK(std::abs(0.5f / (1 - 2 * tall.y) - 2.0f / 3) < 0.0001f);
+  const auto same = LibraryCoverCrop(2.0f / 3, 2.0f / 3);
+  CHECK(same.x == 0 && same.y == 0);
   return failures ? 1 : 0;
 }

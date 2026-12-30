@@ -247,6 +247,18 @@ target_link_libraries(coreoflight PRIVATE coreoflight_zarchive)
 # The fallback font next to the exe (main.cpp LoadFont: where system UI fonts aren't there).
 add_custom_command(TARGET coreoflight POST_BUILD
                    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/fonts $<TARGET_FILE_DIR:coreoflight>/fonts)
+
+# Refresh optional covers on every build, including when the executable is already current.
+file(GLOB COREOFLIGHT_COVERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/ui/Covers/*.png")
+if(COREOFLIGHT_COVERS)
+  add_custom_target(coreoflight_covers
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:coreoflight>/assets/ui/covers"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${COREOFLIGHT_COVERS} "$<TARGET_FILE_DIR:coreoflight>/assets/ui/covers"
+    VERBATIM
+  )
+  add_dependencies(coreoflight coreoflight_covers)
+endif()
+
 if(MSVC)
   target_compile_options(coreoflight PRIVATE /W3 /utf-8)
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")

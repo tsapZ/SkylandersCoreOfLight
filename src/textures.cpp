@@ -71,6 +71,7 @@ IWICImagingFactory* g_wic = nullptr;
 
 struct Entry {
   ID3D11ShaderResourceView* view = nullptr;
+  float aspect = 1.0f;
   std::chrono::steady_clock::time_point tried;
   std::chrono::steady_clock::time_point used{};  // LoadTexture's last time; 0 for the others, which stay
   std::filesystem::file_time_type written{};  // the file's time when LoadTexture read it
@@ -132,19 +133,21 @@ ID3D11ShaderResourceView* TextureOf(const std::vector<uint8_t>& rgba, UINT w, UI
 }
 
 // The first frame of `decoder` as a texture, or nullptr.
-ID3D11ShaderResourceView* TextureFrom(IWICBitmapDecoder* decoder) {
+ID3D11ShaderResourceView* TextureFrom(IWICBitmapDecoder* decoder, float* aspect = nullptr) {
   UINT w = 0, h = 0;
   std::vector<uint8_t> rgba;
-  return PixelsFrom(decoder, w, h, rgba) ? TextureOf(rgba, w, h) : nullptr;
+  if (!PixelsFrom(decoder, w, h, rgba)) return nullptr;
+  if (aspect) *aspect = float(w) / float(h);
+  return TextureOf(rgba, w, h);
 }
 
-ID3D11ShaderResourceView* Decode(const std::filesystem::path& path) {
+ID3D11ShaderResourceView* Decode(const std::filesystem::path& path, float& aspect) {
   if (!g_device || !Wic()) return nullptr;
   IWICBitmapDecoder* decoder = nullptr;
   ID3D11ShaderResourceView* view = nullptr;
   if (SUCCEEDED(g_wic->CreateDecoderFromFilename(path.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand,
                                                  &decoder))) {
-    view = TextureFrom(decoder);
+    view = TextureFrom(decoder, &aspect);
   }
   if (decoder) decoder->Release();
   return view;
@@ -175,6 +178,7 @@ bool g_gl_ready = false;
 
 struct Entry {
   GLuint tex = 0;
+  float aspect = 1.0f;
   std::chrono::steady_clock::time_point tried;
   std::chrono::steady_clock::time_point used{};  // LoadTexture's last time; 0 for the others, which stay
   std::filesystem::file_time_type written{};  // the file's time when LoadTexture read it
@@ -237,11 +241,12 @@ stbi_uc* DecodeRgba(const std::filesystem::path& path, int& w, int& h) {
   return rgba;
 }
 
-GLuint Decode(const std::filesystem::path& path) {
+GLuint Decode(const std::filesystem::path& path, float& aspect) {
   if (!g_gl_ready) return 0;
   int w = 0, h = 0;
   stbi_uc* rgba = DecodeRgba(path, w, h);
   if (!rgba) return 0;
+  aspect = float(w) / float(h);
   const GLuint tex = TextureOf(rgba, w, h);
   stbi_image_free(rgba);
   return tex;
@@ -264,7 +269,7 @@ bool g_no_game_art = false;
 void SetNoGameArt(bool on) { g_no_game_art = on; }
 bool NoGameArt() { return g_no_game_art; }
 
-ImTextureID LoadTexture(const std::filesystem::path& path) {
+ImTextureID LoadTexture(const std::filesystem::path& path, float* aspect) {
   if (g_no_game_art) return ImTextureID{};
   const auto now = std::chrono::steady_clock::now();
 #ifdef _WIN32
@@ -275,8 +280,9 @@ ImTextureID LoadTexture(const std::filesystem::path& path) {
     e.tried = now;
     std::error_code ec;
     e.written = std::filesystem::last_write_time(path, ec);
-    if (!ec) e.view = Decode(path);
+    if (!ec) e.view = Decode(path, e.aspect);
   }
+  if (aspect && e.view) *aspect = e.aspect;
   return e.view ? reinterpret_cast<ImTextureID>(e.view) : ImTextureID{};
 #else
   auto [it, added] = g_textures.try_emplace(PathUtf8(path));
@@ -286,8 +292,9 @@ ImTextureID LoadTexture(const std::filesystem::path& path) {
     e.tried = now;
     std::error_code ec;
     e.written = std::filesystem::last_write_time(path, ec);
-    if (!ec) e.tex = Decode(path);
+    if (!ec) e.tex = Decode(path, e.aspect);
   }
+  if (aspect && e.tex) *aspect = e.aspect;
   return e.tex ? ImTextureID(uintptr_t(e.tex)) : ImTextureID{};
 #endif
 }

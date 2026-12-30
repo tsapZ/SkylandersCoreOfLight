@@ -23,8 +23,8 @@ void SetTextureDevice(void* device);
 #endif
 
 // The picture in `path` (decoded once and kept), or ImTextureID{} if there is none or it can't be
-// read; a missing file is looked for again only after a while.
-ImTextureID LoadTexture(const std::filesystem::path& path);
+// read; a missing file is looked for again only after a while. On success, aspect receives width / height if supplied.
+ImTextureID LoadTexture(const std::filesystem::path& path, float* aspect = nullptr);
 
 // A LoadTexture picture filling the circle at `c`: a square one (Swap Force's and Trap Team's portraits) without its
 // light rim (skylanders-portal picture_shape.h).
