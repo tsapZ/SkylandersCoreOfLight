@@ -10,6 +10,7 @@
 
 #include "launcher_style.h"
 #include "achievements_ui.h"
+#include "card_lift.h"
 #include "data_move.h"
 #include "data_transfer.h"
 #include "saves_ui.h"
@@ -139,7 +140,7 @@ class LauncherUi {
   std::string shown_window_;
   double shown_since_ = 0;
   // How far each card is lifted (0 resting, 1 chosen), eased towards its target each frame.
-  std::vector<float> lift_;
+  std::vector<CardLift> lift_;
 
   std::filesystem::path launcher_dir_;
   bool portable_ = false;  // the portable launcher (portable.h): updates from its ZIP, not the setup
