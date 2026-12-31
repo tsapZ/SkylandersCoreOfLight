@@ -199,6 +199,8 @@ What you need:
 - about 8 GB of free space for each game (10 GB for SuperChargers). A game runs from its own copy, you don't need the ISO
   for playing afterwards
 - a controller (Xbox or compatible); keyboard and mouse work too. A real Portal of Power is optional.
+  The new Steam Controller only acts as keyboard and mouse outside Steam: add Core of Light to Steam as a
+  non-Steam game and start it from there.
 
 The setup isn't signed, so Windows may say "Windows protected your PC": click **More info**, then
 **Run anyway**.

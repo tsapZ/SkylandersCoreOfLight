@@ -2200,14 +2200,8 @@ en: Unpacking the update ...
 fi: Puretaan päivitystä ...
 
 [whats_new.h]
-en: Check game files looks inside the files now and names the damaged ones. Before, it only compared their sizes.
-fi: Tarkista pelin tiedostot katsoo nyt tiedostojen sisään ja nimeää vioittuneet. Ennen se vertasi vain kokoja.
-en: Setting up a disc tells you right away when the copy is damaged.
-fi: Kun otat levyn käyttöön, saat heti tietää, jos kopio on vioittunut.
-en: Linux: join a friend's game. Your friend hosts on Windows, you join with the code.
-fi: Linux: liity kaverin peliin. Kaverisi käynnistää pelin Windowsissa, ja sinä liityt koodilla.
-en: The keys you set for all games can be mouse buttons too: a row takes a left or right click.
-fi: Kaikkien pelien näppäimet voivat olla myös hiiren painikkeita: rivi hyväksyy vasemman tai oikean napsautuksen.
+en: Import a language for Imaginators and the game speaks it right away, on every disc.
+fi: Tuo kieli Imaginatorsiin, niin peli puhuu sitä heti, millä tahansa levyllä.
 
 [wiiu_figures.cpp]
 en: Getting the Wii U converter (

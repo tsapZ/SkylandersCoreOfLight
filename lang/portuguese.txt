@@ -2198,14 +2198,8 @@ en: Unpacking the update ...
 pt: Extraindo a atualização ...
 
 [whats_new.h]
-en: Check game files looks inside the files now and names the damaged ones. Before, it only compared their sizes.
-pt: Verificar arquivos do jogo agora olha dentro dos arquivos e diz quais estão danificados. Antes, só comparava o tamanho.
-en: Setting up a disc tells you right away when the copy is damaged.
-pt: Ao configurar um disco, você fica sabendo na hora se a cópia está danificada.
-en: Linux: join a friend's game. Your friend hosts on Windows, you join with the code.
-pt: Linux: entre no jogo de um amigo. Seu amigo inicia o jogo no Windows e você entra com o código.
-en: The keys you set for all games can be mouse buttons too: a row takes a left or right click.
-pt: As teclas para todos os jogos também podem ser botões do mouse: uma linha aceita um clique esquerdo ou direito.
+en: Import a language for Imaginators and the game speaks it right away, on every disc.
+pt: Importe um idioma para o Imaginators e o jogo fala nele na hora, com qualquer disco.
 
 [wiiu_figures.cpp]
 en: Getting the Wii U converter (

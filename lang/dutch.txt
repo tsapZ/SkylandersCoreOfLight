@@ -2134,14 +2134,8 @@ en: Unpacking the update ...
 nl: De update wordt uitgepakt ...
 
 [whats_new.h]
-en: Check game files looks inside the files now and names the damaged ones. Before, it only compared their sizes.
-nl: Spelbestanden controleren kijkt nu in de bestanden en noemt de beschadigde. Eerst werd alleen de grootte vergeleken.
-en: Setting up a disc tells you right away when the copy is damaged.
-nl: Bij het klaarzetten van een disc hoor je meteen of de kopie beschadigd is.
-en: Linux: join a friend's game. Your friend hosts on Windows, you join with the code.
-nl: Linux: speel mee met een vriend. Je vriend start het spel op Windows, jij doet mee met de code.
-en: The keys you set for all games can be mouse buttons too: a row takes a left or right click.
-nl: De toetsen voor alle games kunnen ook muisknoppen zijn: een rij neemt een linker- of rechterklik aan.
+en: Import a language for Imaginators and the game speaks it right away, on every disc.
+nl: Importeer een taal voor Imaginators en het spel spreekt die meteen, met elke disc.
 
 [wiiu_figures.cpp]
 en: Getting the Wii U converter (
