@@ -60,7 +60,7 @@ asks for a Skylander, the portal menu opens by itself.
 <a href="https://github.com/tsapZ/SSARecomp"><img src=".github/images/cards/ssa.svg" width="32%" alt="Spyro's Adventure (2011): 28 of 28 story levels run, played by hand: finished (story and Heroic Challenges). Online co-op: 2 to 4 players"></a>
 <a href="https://github.com/tsapZ/GiantsRecomp"><img src=".github/images/cards/giants.svg" width="32%" alt="Giants (2012): 24 of 24 story levels run, played by hand: final level (up to the final level, with the arenas). Online co-op: 2 players"></a>
 <a href="https://github.com/tsapZ/SwapForceRecomp"><img src=".github/images/cards/sf.svg" width="32%" alt="Swap Force (2013): 18 of 18 story levels run, played by hand: final level (up to the final level, with swappers). Online co-op: 2 players"></a>
-<a href="https://github.com/tsapZ/TrapTeamRecomp"><img src=".github/images/cards/tt.svg" width="32%" alt="Trap Team (2014): 23 of 23 story levels run, played by hand: most of it (17 of 18 chapters, traps and villains). Online co-op: 2 players"></a>
+<a href="https://github.com/tsapZ/TrapTeamRecomp"><img src=".github/images/cards/tt.svg" width="32%" alt="Trap Team (2014): 23 of 23 story levels run, played by hand: finished (the story and the adventure packs). Online co-op: 2 players"></a>
 <a href="https://github.com/tsapZ/SuperChargersRecomp"><img src=".github/images/cards/sc.svg" width="32%" alt="SuperChargers (2015): 14 of 14 story levels run, played by hand: first levels (the first levels and the Academy). Online co-op: 2 players"></a>
 <a href="https://github.com/tsapZ/ImaginatorsRecomp"><img src=".github/images/cards/im.svg" width="32%" alt="Imaginators (2016): 13 of 13 story levels run, played by hand: finished (the whole story). Online co-op: 2 players"></a>
 </p>
@@ -76,7 +76,7 @@ Click a card for the game's own page. *Played by hand* is how far I or players w
 | **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | finished by players, story and Heroic Challenges; two players up to the Lair of Kaos |
 | **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | by players up to the final level, with the arenas; real 5.1 sound |
 | **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | by a player up to the final level; swappers, real USB portals |
-| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | by players up to Chapter 17 of 18, with traps and villains; Chapter 1 on a real Traptanium portal |
+| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | finished by a player, with the adventure packs; Chapter 1 on a real Traptanium portal |
 | **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first levels and the Academy; four European discs and the USA one |
 | **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | finished by a player; English, German or French from your PS3 disc |
 

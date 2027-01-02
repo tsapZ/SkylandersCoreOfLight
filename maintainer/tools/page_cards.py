@@ -24,7 +24,7 @@ GAMES = [
     ("ssa", "Spyro's Adventure", 2011, 28, 28, 4, "Story and Heroic Challenges", "2 to 4"),
     ("giants", "Giants", 2012, 24, 24, 3, "Up to the final level, with the arenas", "2"),
     ("sf", "Swap Force", 2013, 18, 18, 3, "Up to the final level, with swappers", "2"),
-    ("tt", "Trap Team", 2014, 23, 23, 2, "17 of 18 chapters, traps and villains", "2"),
+    ("tt", "Trap Team", 2014, 23, 23, 4, "The story and the adventure packs", "2"),
     ("sc", "SuperChargers", 2015, 14, 14, 1, "The first levels and the Academy", "2"),
     ("im", "Imaginators", 2016, 13, 13, 4, "The whole story", "2"),
 ]
